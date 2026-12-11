@@ -109,3 +109,79 @@ button.big { font-size: 22px; padding: 14px 26px; background: linear-gradient(18
 
 body.shot #title .tag, body.shot #title .menu, body.shot #title .hint { display: none; }
 body.shot #title { background: radial-gradient(ellipse at center, rgba(7, 9, 15, 0) 40%, rgba(7, 9, 15, 0.6) 100%); }
+
+/* ---------- touch and phones ---------- */
+html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; }
+#c { touch-action: none; }
+#ui { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#garage, .card { touch-action: pan-y; }
+.touchBtns { display: flex; gap: 10px; pointer-events: auto; }
+.touchBtns button { font-size: 18px; padding: 12px 26px; }
+.touchBtns button[hidden] { display: none; }
+#btnLock { background: linear-gradient(180deg, #2fd27a, #13894a); border-color: #9cf5c4; }
+#btnPause { position: absolute; top: calc(env(safe-area-inset-top) + 84px); left: 50%; transform: translateX(-50%); pointer-events: auto; width: 46px; height: 40px; padding: 0; font-size: 16px; letter-spacing: 0.1em; border-radius: 8px; opacity: 0.85; }
+#powerMeter .track { width: min(420px, 86vw); }
+@media (pointer: coarse) {
+  .row { grid-template-columns: 96px 40px 1fr 40px; padding: 4px; }
+  .row button { padding: 8px 0; font-size: 15px; }
+  button:hover { box-shadow: none; border-color: var(--edge); }
+  button.focus, .row.focus, .slider.focus { box-shadow: none; border-color: var(--edge); }
+}
+
+/* portrait phones */
+@media (max-width: 600px) {
+  #hud { top: calc(env(safe-area-inset-top) + 8px); padding: 0 8px; }
+  #hud .side { width: 40vw; padding: 7px 9px; border-radius: 8px; }
+  #hud .name { font-size: 12px; }
+  #hud .name small { display: none; }
+  #hud .bar { height: 9px; margin: 5px 0 4px; }
+  #hud .pips b { width: 12px; height: 5px; }
+  #hud #round { font-size: 11px; }
+  #hud #timer { font-size: 22px; }
+  #btnPause { top: calc(env(safe-area-inset-top) + 64px); }
+  #launch { bottom: calc(env(safe-area-inset-bottom) + 12px); width: 94vw; gap: 8px; }
+  #launchText { font-size: 15px; padding: 7px 12px; }
+  #launch .steps span { font-size: 11px; padding: 4px 8px; }
+  #angleCanvas { width: 200px; height: 115px; }
+  #banner { font-size: 44px; }
+  #toast { font-size: 18px; top: 18%; }
+  .logo .l2 { letter-spacing: 0.4em; }
+  .tag { font-size: 16px; padding: 0 18px; }
+  #title .menu { flex-direction: column; width: 70vw; }
+  #garage { padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px); }
+  #garage .panel { padding: 12px; }
+  #garage .panel.left { margin-top: 34vh; }
+  #garage h2 { font-size: 18px; margin-bottom: 8px; }
+  .card { padding: 18px; }
+  .card.small { width: 88vw; }
+}
+
+/* landscape phones: short screens */
+@media (max-height: 500px) {
+  #hud { top: calc(env(safe-area-inset-top) + 6px); }
+  #hud .side { padding: 6px 10px; width: 30vw; }
+  #hud .bar { margin: 4px 0 3px; height: 9px; }
+  #hud #timer { font-size: 22px; }
+  #btnPause { top: calc(env(safe-area-inset-top) + 58px); }
+  #launch { bottom: calc(env(safe-area-inset-bottom) + 6px); gap: 6px; }
+  #launch .steps { display: none; }
+  #launchText { font-size: 14px; padding: 5px 12px; }
+  #angleCanvas { width: 170px; height: 98px; }
+  #angleMeter, #powerMeter { padding: 6px 10px 4px; }
+  #garage { flex-direction: row; padding: 8px calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 8px); }
+  #garage .panel { width: 300px; margin: 0; padding: 10px; }
+  #garage .panel.left { margin-top: 0; }
+  .row { margin-bottom: 1px; padding: 2px 4px; }
+  .stats .st { margin: 2px 0; }
+  .desc { min-height: 0; margin: 4px 2px; font-size: 13px; }
+  .logo .l1 { font-size: 64px; }
+  .tag { margin-top: 8px; font-size: 15px; }
+  .menu { margin-top: 12px; }
+  .hint { margin-top: 10px; }
+  .card { max-height: 94vh; padding: 14px 20px; }
+}
+@media (max-height: 500px) {
+  #launch { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-end; width: 96vw; }
+  #launchText { flex-basis: 100%; max-width: 560px; }
+  #launch .touchBtns button { padding: 10px 20px; }
+}

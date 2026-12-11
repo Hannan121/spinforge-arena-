@@ -26,15 +26,19 @@ export function createInput(canvas, onFirstInput) {
   canvas.addEventListener('pointermove', (e) => {
     mouse.x = e.clientX; mouse.y = e.clientY;
     mouse.nx = (e.clientX / innerWidth) * 2 - 1; mouse.ny = -(e.clientY / innerHeight) * 2 + 1;
-    mouse.moved = true; state.device = 'keyboard';
+    mouse.moved = true; state.device = e.pointerType === 'touch' ? 'touch' : 'keyboard';
   });
   canvas.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     mouse.x = e.clientX; mouse.y = e.clientY;
     mouse.nx = (e.clientX / innerWidth) * 2 - 1; mouse.ny = -(e.clientY / innerHeight) * 2 + 1;
-    mouse.clicked = true; state.device = 'keyboard'; onFirstInput();
+    mouse.clicked = true; state.device = e.pointerType === 'touch' ? 'touch' : 'keyboard'; onFirstInput();
   });
-  addEventListener('pointerdown', () => onFirstInput());
+  // iOS only lets sound start inside a real tap, so listen for every kind
+  for (const ev of ['pointerdown', 'touchend', 'click']) addEventListener(ev, (e) => {
+    if (e.pointerType === 'touch' || ev === 'touchend') state.device = 'touch';
+    onFirstInput();
+  }, { passive: true });
 
   function deadzone(x, y) {
     const m = Math.hypot(x, y);

@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#07090f" />
   <title>Spinforge Arena</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;600;700&display=swap" />
@@ -74,9 +76,11 @@
       <div class="steps"><span data-s="place">Stand</span><span data-s="aim">Aim</span><span data-s="angle">Bank</span><span data-s="power">Rip</span></div>
       <div id="launchText"></div>
       <div id="angleMeter" hidden><canvas id="angleCanvas" width="260" height="150"></canvas><div class="lbls"><span>FLAT</span><span>BANKED</span></div></div>
+      <div class="touchBtns"><button id="btnLBack">Back</button><button id="btnLock">Lock</button></div>
       <div id="powerMeter" hidden><div class="track"><div class="sweet"></div><div class="slip"></div><i id="powerFill"></i></div><div class="lbls"><span>SOFT</span><span>PERFECT</span></div></div>
     </section>
 
+    <button id="btnPause" aria-label="Pause" hidden>II</button>
     <div id="banner"></div>
     <div id="toast"></div>
 

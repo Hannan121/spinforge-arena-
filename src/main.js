@@ -88,7 +88,9 @@ function toast(text, ms = 900) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms);
 }
 const pad = () => input.state.device === 'pad';
-const K = (kb, gp) => (pad() ? gp : kb);
+const touch = () => input.state.device === 'touch';
+// prompt text for whatever was used last: keys and mouse, controller, or touch
+const K = (kb, gp, tc = kb) => (pad() ? gp : touch() ? tc : kb);
 
 // menu navigation with keys / pad
 function menuNav() {
@@ -252,6 +254,7 @@ function startMatch(keepRival) {
 }
 
 let lstep = 'place';
+let lockedAt = 0;
 const pl = { x: 0, z: 2.5, aim: -Math.PI / 2, bank: 0.4, power: 0.8, perfect: false };
 let meterT = 0, countdownT = 0, aiPlan = null;
 let markerP = null, markerO = null;
@@ -288,13 +291,24 @@ function setLaunchStep(s) {
   $('launch').hidden = s === 'countdown';
   const back = K('Backspace', 'right button');
   const txt = {
-    place: K('<b>Click</b> a spot in the stadium to stand there. (Or move with the arrow keys and press <b>Space</b>.)', 'Move with the <b>left stick</b>, press the <b>bottom button</b> to stand there.'),
-    aim: K(`Point where it heads off, <b>click</b> to lock. (Q/E or arrows turn, Space locks.) ${back} goes back.`, `Aim with the <b>left stick</b>, <b>bottom button</b> to lock. Right button goes back.`),
-    angle: K('Stop the needle: <b>flat</b> keeps spin and stays calm, <b>banked</b> races off aggressively. <b>Click</b> or <b>Space</b>.', 'Stop the needle with the <b>bottom button</b>: flat keeps spin, banked attacks.'),
-    power: K('Rip it! Stop in the <b>gold</b> for a perfect launch. Red means your grip slips. <b>Click</b> or <b>Space</b>.', 'Rip it! Stop in the <b>gold</b> with the <b>bottom button</b>. Red means your grip slips.'),
+    place: K('<b>Click</b> a spot in the stadium to stand there. (Or move with the arrow keys and press <b>Space</b>.)', 'Move with the <b>left stick</b>, press the <b>bottom button</b> to stand there.', '<b>Drag</b> to where you stand, then tap <b>Lock</b>.'),
+    aim: K(`Point where it heads off, <b>click</b> to lock. (Q/E or arrows turn, Space locks.) ${back} goes back.`, `Aim with the <b>left stick</b>, <b>bottom button</b> to lock. Right button goes back.`, '<b>Drag</b> toward where it heads off, then tap <b>Lock</b>.'),
+    angle: K('Stop the needle: <b>flat</b> keeps spin and stays calm, <b>banked</b> races off aggressively. <b>Click</b> or <b>Space</b>.', 'Stop the needle with the <b>bottom button</b>: flat keeps spin, banked attacks.', '<b>Tap</b> to stop the needle: <b>flat</b> keeps spin, <b>banked</b> attacks.'),
+    power: K('Rip it! Stop in the <b>gold</b> for a perfect launch. Red means your grip slips. <b>Click</b> or <b>Space</b>.', 'Rip it! Stop in the <b>gold</b> with the <b>bottom button</b>. Red means your grip slips.', '<b>Tap</b> to rip! Stop in the <b>gold</b> for a perfect launch.'),
   }[s];
   if (txt) $('launchText').innerHTML = txt;
+  refreshTouchButtons();
 }
+function refreshTouchButtons() {
+  const t = touch();
+  $('btnLock').hidden = !(t && (lstep === 'place' || lstep === 'aim'));
+  $('btnLBack').hidden = !(t && ['aim', 'angle', 'power'].includes(lstep));
+}
+let lockReq = false;
+$('btnLock').addEventListener('click', (e) => { e.stopPropagation(); lockReq = true; });
+$('btnLBack').addEventListener('click', (e) => { e.stopPropagation(); backReq = true; });
+let backReq = false;
+$('btnPause').addEventListener('click', (e) => { e.stopPropagation(); setPaused(!paused); });
 
 function surfacePointFromMouse() {
   raycaster.setFromCamera(new THREE.Vector2(input.mouse.nx, input.mouse.ny), camera);
@@ -316,10 +330,14 @@ function updateLaunch(dt) {
   const st = stadium;
   const R = st.R;
   const clicked = input.takeClick();
-  const confirm = input.pressed('confirm') || clicked;
-  const mouseMoved = input.mouse.moved; input.mouse.moved = false;
+  const isTouch = touch();
+  // touch: taps and drags move the marker, the Lock button confirms
+  const confirm = input.pressed('confirm') || lockReq || (clicked && (!isTouch || lstep === 'angle' || lstep === 'power'));
+  lockReq = false;
+  const mouseMoved = input.mouse.moved || clicked; input.mouse.moved = false;
   const stick = input.state.stick;
-  if (input.pressed('back')) {
+  if (input.pressed('back') || backReq) {
+    backReq = false;
     const order = ['place', 'aim', 'angle', 'power'];
     const i = order.indexOf(lstep);
     if (i > 0) { setLaunchStep(order[i - 1]); sound.move(); }
@@ -334,9 +352,10 @@ function updateLaunch(dt) {
     pl.x += (stick.x + (input.held('right') ? 1 : 0) - (input.held('left') ? 1 : 0)) * mv;
     pl.z += (stick.y + (input.held('down') ? 1 : 0) - (input.held('up') ? 1 : 0)) * mv;
     clampLaunch();
-    if (confirm) { sound.lock(); setLaunchStep('aim'); pl.aim = Math.atan2(-pl.z, -pl.x); input.mouse.moved = false; }
+    if (confirm) { sound.lock(); setLaunchStep('aim'); pl.aim = Math.atan2(-pl.z, -pl.x); input.mouse.moved = false; lockedAt = performance.now(); }
   } else if (lstep === 'aim') {
-    if (mouseMoved) { const p = surfacePointFromMouse(); if (p && Math.hypot(p.x - pl.x, p.z - pl.z) > 0.3) pl.aim = Math.atan2(p.z - pl.z, p.x - pl.x); }
+    // ignore the tap that just locked the spot, so it doesn't also set the aim
+    if (mouseMoved && performance.now() - lockedAt > 150) { const p = surfacePointFromMouse(); if (p && Math.hypot(p.x - pl.x, p.z - pl.z) > 0.3) pl.aim = Math.atan2(p.z - pl.z, p.x - pl.x); }
     if (Math.hypot(stick.x, stick.y) > 0.5) pl.aim = Math.atan2(stick.y, stick.x);
     const turn = (input.held('rotR') || input.held('right') ? 1 : 0) - (input.held('rotL') || input.held('left') ? 1 : 0);
     pl.aim += turn * 2.2 * dt;
@@ -565,7 +584,7 @@ function setPaused(p) {
   if (p === paused) return;
   paused = p;
   $('pause').hidden = !p;
-  $('pauseHint').textContent = K('Esc resumes. Arrows and Enter work here too.', 'Start resumes. Left and right change a slider.');
+  $('pauseHint').textContent = K('Esc resumes. Arrows and Enter work here too.', 'Start resumes. Left and right change a slider.', '');
   if (p) { $('volMaster').value = audioSettings().master; $('volMusic').value = audioSettings().music; for (const a of actors) a.hum?.set(0, 0); }
   refocus();
   input.flush();
@@ -610,6 +629,7 @@ function updateActors(dt) {
 
 // ---------- main loop ----------
 let last = performance.now();
+const _fitPos = new THREE.Vector3();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -617,6 +637,8 @@ function frame(now) {
   input.poll();
 
   const inGame = screen === 'launch' || screen === 'battle';
+  $('btnPause').hidden = !inGame || paused;
+  if (screen === 'launch' && touch() !== refreshTouchButtons.was) { refreshTouchButtons.was = touch(); setLaunchStep(lstep); }
   if (input.pressed('pause') && inGame) setPaused(!paused);
 
   if (paused) { menuNav(); }
@@ -627,7 +649,11 @@ function frame(now) {
     }
     if (screen === 'launch') updateLaunch(dt);
     if (screen === 'battle' || screen === 'roundEnd' || screen === 'matchEnd' || (screen === 'title' && demo)) updateBattle(dt);
-    if (screen === 'garage') camTo(0, 1.55, 2.6, 0, 0.32, 0, 1 - Math.exp(-dt * 3));
+    if (screen === 'garage') {
+      // portrait: the parts panel covers the bottom, so frame the top in the upper third
+      if (camera.aspect < 0.8) camTo(0, 2.6, 5.0, 0, -0.9, 0, 1 - Math.exp(-dt * 3));
+      else camTo(0, 1.55, 2.6, 0, 0.32, 0, 1 - Math.exp(-dt * 3));
+    }
     if (screen === 'how') camTo(0, 10, 11, 0, 0, 0, 1 - Math.exp(-dt * 2));
     updateActors(dt);
     sparks.update(dt);
@@ -637,7 +663,10 @@ function frame(now) {
   // camera with shake
   camState.shake *= Math.exp(-dt * 7);
   const sh = camState.shake;
-  camera.position.copy(camState.pos).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
+  // narrow (portrait phone) screens: pull back so the whole stadium fits across
+  const fit = screen === 'garage' ? 1 : Math.max(1, Math.pow(1.3 / camera.aspect, 0.85));
+  _fitPos.copy(camState.pos).sub(camState.look).multiplyScalar(fit).add(camState.look);
+  camera.position.copy(_fitPos).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
   camera.lookAt(camState.look);
   renderer.render(scene, camera);
 }
@@ -648,7 +677,7 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 if (new URLSearchParams(location.search).has('patch-shot')) document.body.classList.add('shot');
 
 // boot: compile shaders with everything visible once before showing the title
-$('titleHint').textContent = 'Press any key, click, or press a controller button';
+$('titleHint').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap Battle to start' : 'Press any key, click, or press a controller button';
 goTitle();
 renderer.compile(scene, camera);
 requestAnimationFrame(frame);
