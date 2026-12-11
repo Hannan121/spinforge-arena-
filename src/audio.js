@@ -71,6 +71,22 @@ export const sound = {
     for (const [m, g] of [[1, 0.12], [2.76, 0.07], [5.4, 0.04]]) tone(base * m, 0.12 + s * 0.3, 'sine', g * (0.4 + s));
     if (stole) tone(300, 0.3, 'sawtooth', 0.05, 0.5);
   },
+  // a deep, heavy crack: a protrusion caught the other rim
+  smash(strength, stole) {
+    const s = Math.min(1, strength / 10);
+    noise(0.22 + s * 0.15, 'bandpass', 1800, 300, 0.7 + s * 0.4, 1.4);
+    tone(110, 0.3, 'square', 0.12 + s * 0.08, 0.45);
+    const base = 700 + Math.random() * 250;
+    for (const [m, g] of [[1, 0.16], [2.4, 0.09], [4.1, 0.05]]) tone(base * m, 0.25 + s * 0.3, 'sine', g);
+    if (stole) tone(300, 0.3, 'sawtooth', 0.05, 0.5);
+  },
+  // a quick, light tick: one of a rapid run of small hits
+  barrage(strength) {
+    const s = Math.min(1, strength / 6);
+    noise(0.035, 'highpass', 4200, 7000, 0.12 + s * 0.2);
+    tone(1700 + Math.random() * 700, 0.05, 'triangle', 0.04 + s * 0.04);
+  },
+  flip() { noise(0.25, 'bandpass', 900, 3500, 0.35, 3); tone(240, 0.12, 'square', 0.08, 1.6); tone(720, 0.14, 'triangle', 0.07, 1, 0.16); },
   wall(strength) {
     const s = Math.min(1, strength / 5);
     tone(140, 0.18, 'sine', 0.25 * s + 0.05, 0.5);

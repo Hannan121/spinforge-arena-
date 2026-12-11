@@ -1,3 +1,5 @@
+import { shapeStats } from './shapes.js';
+
 // Part catalogue. Every top is five layers, top to bottom:
 // face bolt -> energy ring -> fusion wheel (metal) -> spin track -> performance tip.
 // 4D wheels and 4D tips change mode: wheels by flipping their frame before battle,
@@ -25,37 +27,40 @@ export const RINGS = [
 // rEff: how far out the weight sits (inertia). air: air drag. steal: spin steal on opposite-spin contact.
 export const WHEELS = [
   { id: 'talon', name: 'Talon', type: 'Attack', spin: 1, weight: 40, radius: 0.56,
-    atk: 0.9, def: 0.32, sta: 0.3, rEff: 0.9, air: 0.0035, contacts: 3, shape: 'blade', steal: 0,
+    atk: 0.9, def: 0.32, sta: 0.36, rEff: 0.92, air: 0.0035, contacts: 3, shape: 'blade', steal: 0,
     desc: 'Three hooked blades. Hits hard, recoils hard.' },
-  { id: 'rampart', name: 'Rampart', type: 'Defense', spin: 1, weight: 44, radius: 0.57,
-    atk: 0.3, def: 0.9, sta: 0.55, rEff: 1.0, air: 0.003, contacts: 10, shape: 'round', steal: 0,
-    desc: 'Heavy, rounded wall of metal. Deflects attacks.' },
-  { id: 'orbit', name: 'Orbit', type: 'Stamina', spin: 1, weight: 35, radius: 0.6,
-    atk: 0.2, def: 0.45, sta: 0.92, rEff: 1.18, air: 0.0022, contacts: 12, shape: 'ring', steal: 0,
-    desc: 'Weight pushed to the rim. Spins forever.' },
-  { id: 'fulcrum', name: 'Fulcrum', type: 'Balance', spin: 1, weight: 37, radius: 0.57,
+  { id: 'rampart', name: 'Rampart', type: 'Defense', spin: 1, weight: 47, radius: 0.57,
+    atk: 0.3, def: 0.9, sta: 0.55, rEff: 1.0, air: 0.003, contacts: 12, shape: 'ring', steal: 0,
+    desc: 'The heaviest wheel: a smooth wall of metal. Smash attacks slide right off.' },
+  { id: 'orbit', name: 'Orbit', type: 'Stamina', spin: 1, weight: 36, radius: 0.6,
+    atk: 0.2, def: 0.45, sta: 0.92, rEff: 1.18, air: 0.0022, contacts: 8, shape: 'round', steal: 0,
+    desc: 'Weight pushed to the rim. Spins forever; light, so easy to push.' },
+  { id: 'fulcrum', name: 'Fulcrum', type: 'Balance', spin: 1, weight: 40, radius: 0.57,
     atk: 0.58, def: 0.6, sta: 0.6, rEff: 1.02, air: 0.0032, contacts: 6, shape: 'teeth', steal: 0,
     desc: 'Six square teeth. Good at everything, best at nothing.' },
-  { id: 'serpent', name: 'Serpent', type: 'Attack', spin: -1, weight: 37, radius: 0.57,
+  { id: 'hornet', name: 'Hornet', type: 'Attack', spin: 1, weight: 39, radius: 0.57,
+    atk: 0.7, def: 0.45, sta: 0.42, rEff: 0.98, air: 0.0036, contacts: 12, shape: 'spikes', steal: 0,
+    desc: 'Twelve short spikes: a barrage of rapid hits that grinds spin away.' },
+  { id: 'serpent', name: 'Serpent', type: 'Attack', spin: -1, weight: 39, radius: 0.57,
     atk: 0.74, def: 0.42, sta: 0.48, rEff: 0.98, air: 0.0035, contacts: 3, shape: 'hook', steal: 0.6,
     desc: 'LEFT SPIN. Rubber-lined hooks steal spin from right-spinners.' },
-  { id: 'tempest4d', name: 'Tempest 4D', type: '4D', spin: 1, weight: 42, radius: 0.58, is4D: true,
-    rEff: 1.05, desc: 'Metal frame flips: blades out, or a smooth ring.',
+  { id: 'tempest4d', name: 'Tempest 4D', type: '4D', spin: 1, weight: 44, radius: 0.58, is4D: true,
+    rEff: 1.05, desc: 'Its metal frame flips: four blades out for smashing, or the smooth side out to spin and deflect.',
     modes: [
       { id: 'attack', name: 'Attack Mode', atk: 0.9, def: 0.4, sta: 0.4, air: 0.004, contacts: 4, shape: 'blade', steal: 0, rEff: 0.98 },
       { id: 'stamina', name: 'Stamina Mode', atk: 0.36, def: 0.55, sta: 0.88, air: 0.0022, contacts: 12, shape: 'ring', steal: 0, rEff: 1.14 },
     ] },
-  { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: 42, radius: 0.58, is4D: true,
-    rEff: 1.05, desc: 'LEFT SPIN. Frame flips between smashing and draining spin.',
+  { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: 43, radius: 0.58, is4D: true,
+    rEff: 1.05, desc: 'LEFT SPIN. Its frame flips: hooks out to smash, or rounded rubber side out to drain spin.',
     modes: [
       { id: 'smash', name: 'Smash Mode', atk: 0.86, def: 0.46, sta: 0.45, air: 0.0038, contacts: 3, shape: 'hook', steal: 0.3, rEff: 1.0 },
-      { id: 'absorb', name: 'Absorb Mode', atk: 0.4, def: 0.45, sta: 0.52, air: 0.0026, contacts: 8, shape: 'round', steal: 0.5, rEff: 1.0 },
+      { id: 'absorb', name: 'Absorb Mode', atk: 0.4, def: 0.45, sta: 0.52, air: 0.0026, contacts: 8, shape: 'round', steal: 0.35, rEff: 1.0 },
     ] },
-  { id: 'bulwark4d', name: 'Bulwark 4D', type: '4D', spin: 1, weight: 43, radius: 0.58, is4D: true,
-    rEff: 1.04, desc: 'Frame flips between a fortress and a counter-puncher.',
+  { id: 'bulwark4d', name: 'Bulwark 4D', type: '4D', spin: 1, weight: 46, radius: 0.58, is4D: true,
+    rEff: 1.04, desc: 'Its frame flips: the smooth side out as a fortress, or twelve spikes out to barrage back.',
     modes: [
-      { id: 'guard', name: 'Guard Mode', atk: 0.3, def: 0.92, sta: 0.45, air: 0.0029, contacts: 10, shape: 'round', steal: 0, rEff: 1.06 },
-      { id: 'counter', name: 'Counter Mode', atk: 0.64, def: 0.76, sta: 0.5, air: 0.0033, contacts: 6, shape: 'teeth', steal: 0, rEff: 1.0 },
+      { id: 'guard', name: 'Guard Mode', atk: 0.3, def: 0.92, sta: 0.45, air: 0.0029, contacts: 12, shape: 'ring', steal: 0, rEff: 1.06 },
+      { id: 'counter', name: 'Counter Mode', atk: 0.64, def: 0.72, sta: 0.5, air: 0.0034, contacts: 12, shape: 'spikes', steal: 0, rEff: 1.0 },
     ] },
 ];
 
@@ -64,7 +69,7 @@ export const TRACKS = [
   { id: 't85', name: 'T85', height: 85, weight: 1.2, atk: 0.04, def: 0.02, sta: 0, stab: 1.1, wings: 0, desc: 'Low and stable. Hits upward into taller tops.' },
   { id: 't100', name: 'T100', height: 100, weight: 1.3, atk: 0.02, def: 0.02, sta: 0.02, stab: 1.0, wings: 0, desc: 'The standard height.' },
   { id: 'w105', name: 'W105', height: 105, weight: 1.9, atk: 0, def: 0.05, sta: 0.04, stab: 1.0, wings: 3, desc: 'Three wings add weight and smooth airflow.' },
-  { id: 'd125', name: 'D125', height: 125, weight: 2.6, atk: 0, def: 0.08, sta: 0.02, stab: 0.92, wings: 0, desc: 'A defense disc. Heavy, absorbs knockback.' },
+  { id: 'd125', name: 'D125', height: 125, weight: 2.6, atk: 0, def: 0.08, sta: 0.04, stab: 0.98, wings: 0, desc: 'A defense disc. Heavy, absorbs knockback.' },
   { id: 'h145', name: 'H145', height: 145, weight: 1.6, atk: 0, def: 0.02, sta: 0.06, stab: 0.82, wings: 0, desc: 'Tall. Low attackers pass underneath its wheel.' },
 ];
 
@@ -72,16 +77,16 @@ export const TRACKS = [
 // stab: how quickly it recovers from wobble. kb: knockback resistance.
 // 4D tips have a second state they switch to when spin drops below `shiftAt`.
 export const TIPS = [
-  { id: 'f', name: 'Flat', short: 'F', mu: 0.55, drag: 0.016, stab: 0.62, kb: 0, def: 0, shape: 'flat', desc: 'Fast, aggressive flower patterns.' },
-  { id: 'rf', name: 'Rubber Flat', short: 'RF', mu: 0.92, drag: 0.021, stab: 0.58, kb: 0.1, def: 0, shape: 'rflat', desc: 'Maximum grip and speed. Burns stamina.' },
-  { id: 'sf', name: 'Semi-Flat', short: 'SF', mu: 0.34, drag: 0.015, stab: 0.62, kb: 0.02, def: 0.02, shape: 'semiflat', desc: 'Moves, but calms down.' },
-  { id: 's', name: 'Sharp', short: 'S', mu: 0.05, drag: 0.0075, stab: 0.4, kb: -0.06, def: -0.04, shape: 'sharp', desc: 'Sits in the centre. Huge stamina, easy to knock away.' },
-  { id: 'b', name: 'Ball', short: 'B', mu: 0.2, drag: 0.013, stab: 0.78, kb: 0.1, def: 0.1, shape: 'ball', desc: 'Rolls with hits. Steady defender.' },
-  { id: 'wb', name: 'Wide Ball', short: 'WB', mu: 0.26, drag: 0.016, stab: 0.92, kb: 0.16, def: 0.16, shape: 'wball', desc: 'Very hard to topple or push.' },
-  { id: 'shift4d', name: 'Shift 4D', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.6, kb: 0.04, def: 0, shape: 'shift',
-    shiftAt: 0.5, after: { mu: 0.06, drag: 0.01, stab: 0.45, kb: -0.02, def: 0 },
+  { id: 'f', name: 'Flat', short: 'F', mu: 0.62, drag: 0.016, stab: 0.55, kb: 0, def: 0, shape: 'flat', desc: 'Flat and grippy: races around in aggressive flower patterns. Wobbles when hit.' },
+  { id: 'rf', name: 'Rubber Flat', short: 'RF', mu: 0.95, drag: 0.019, stab: 0.48, kb: 0.08, def: 0, shape: 'rflat', desc: 'Widest and grippiest: the most aggressive and fastest tip. Burns stamina, least stable.' },
+  { id: 'sf', name: 'Semi-Flat', short: 'SF', mu: 0.36, drag: 0.014, stab: 0.72, kb: 0.02, def: 0.02, shape: 'semiflat', desc: 'Half flat, half point: moves, then settles. A middle ground.' },
+  { id: 's', name: 'Sharp', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02, shape: 'sharp', desc: 'A fine point: the most stable tip. Settles in the centre and spins forever, but slides when pushed.' },
+  { id: 'b', name: 'Ball', short: 'B', mu: 0.2, drag: 0.013, stab: 0.85, kb: 0.1, def: 0.1, shape: 'ball', desc: 'Rounded: rolls with hits and stays upright. A steady defender.' },
+  { id: 'wb', name: 'Wide Ball', short: 'WB', mu: 0.26, drag: 0.0135, stab: 0.95, kb: 0.16, def: 0.16, shape: 'wball', desc: 'A wide dome: very hard to topple or push.' },
+  { id: 'shift4d', name: 'Shift 4D', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.52, kb: 0.04, def: 0, shape: 'shift',
+    shiftAt: 0.5, after: { mu: 0.05, drag: 0.01, stab: 0.95, kb: -0.02, def: 0 },
     desc: '4D: attacks as a flat, then snaps to a sharp at half spin.' },
-  { id: 'gyro4d', name: 'Gyro Ball 4D', short: 'GB', is4D: true, mu: 0.14, drag: 0.013, stab: 0.8, kb: 0.05, def: 0.04, shape: 'gyro',
+  { id: 'gyro4d', name: 'Gyro Ball 4D', short: 'GB', is4D: true, mu: 0.14, drag: 0.013, stab: 0.9, kb: 0.05, def: 0.04, shape: 'gyro',
     desc: '4D: a free-spinning bearing ball. Barely loses spin.' },
 ];
 
@@ -110,6 +115,7 @@ export function resolveBuild(build) {
     air: w.air,
     contacts: w.contacts,
     shape: w.shape,
+    ...shapeStats(w.shape, w.contacts),
     steal: w.steal,
     atk, def, sta,
     height: track.height,

@@ -29,19 +29,44 @@ export function createTop(build, side) {
 const DEG45 = Math.PI / 4;
 
 // bank 0..1 (0 = flat launch, 1 = 45 degree banked launch), power 0..1
+// A flat launch drops the top fairly straight and slow, so it settles and keeps its spin.
+// A banked launch leans it over: it rips off much faster and sweeps round in a wide arc
+// (which way depends on its spin), before its tip takes over.
 export function launch(top, { x, z, aim, bank, power, perfect }) {
-  const theta = bank * DEG45;
-  const speed = power * (1.0 + 5.0 * Math.sin(theta) / Math.sin(DEG45));
+  const sig = top.stats.spin;
   top.x = x; top.z = z;
+  const speed = power * (3.0 + 5.4 * bank) * (perfect ? 1.06 : 1);
   top.vx = Math.cos(aim) * speed;
   top.vz = Math.sin(aim) * speed;
-  top.s = (0.62 + 0.38 * power) * (1 - 0.1 * bank) * (perfect ? 1.08 : 1);
-  top.tilt = theta * 0.85;
-  top.phi = -Math.PI / 2;
+  top.s = (0.62 + 0.38 * power) * (1 - 0.12 * bank) * (perfect ? 1.08 : 1);
+  top.tilt = bank * DEG45 * 0.8;
+  top.launchDur = top.launchT = 0.5 + 1.1 * bank + 0.3 * power;
+  top.curve = -sig * (0.15 + 2.1 * bank);
+  // start the flower pattern rolling the way it was aimed, so the hand-over is smooth
   const r0 = Math.hypot(x, z);
   top.ux = r0 > 0.3 ? x / r0 : Math.cos(aim); top.uz = r0 > 0.3 ? z / r0 : Math.sin(aim);
+  let psi = aim - Math.atan2(top.uz, top.ux);
+  psi = Math.atan2(Math.sin(psi), Math.cos(psi));
+  top.phi = Math.asin(Math.max(-1, Math.min(1, (sig * psi - Math.PI / 2 - 0.75) / 0.75)));
   top.state = 'spinning';
   top.launchPower = power;
+}
+
+// Where a top would go on its own for the first few seconds: the launch preview line.
+export function predictPath(build, stadium, plan, seconds = 2.4) {
+  const a = createTop(build, 0), b = createTop(build, 1);
+  launch(a, plan);
+  b.state = 'asleep'; b.x = 999; b.z = 999;
+  const w = createWorld(stadium, a, b);
+  const pts = [];
+  const dt = 1 / 120;
+  for (let i = 0; i < seconds * 120; i++) {
+    step(w, dt);
+    if (i % 3 === 0) pts.push([a.x, a.z, a.state === 'out' ? a.y : null]);
+    if (a.state === 'out' && a.y < stadium.h(stadium.R) - 1) break;
+    if (a.state === 'asleep') break;
+  }
+  return { pts, out: a.state === 'out' };
 }
 
 export function createWorld(stadium, a, b) {
@@ -88,6 +113,16 @@ function moveTop(world, t, dt) {
   // gripping tips hold their line instead of sliding down the slope
   const ag = -G * slope / (1 + slope * slope) * (1 - 0.6 * t.mu);
 
+  // The launch carries it first: banked launches curve, and the tip's grip only takes
+  // over as the launch dies away.
+  let carry = 0;
+  if (t.launchT > 0) {
+    t.launchT = Math.max(0, t.launchT - dt);
+    carry = t.launchT / t.launchDur;
+    const c = t.curve * carry * dt, cs = Math.cos(c), sn = Math.sin(c);
+    const vx = t.vx * cs - t.vz * sn; t.vz = t.vx * sn + t.vz * cs; t.vx = vx;
+  }
+
   // Flower pattern: a gripping tip runs along the bowl, and as its lean precesses the
   // rolling direction swings inward, so it dives straight through the centre and out
   // the far side: petals. Near the centre the frame is held so dives carry through.
@@ -97,9 +132,10 @@ function moveTop(world, t, dt) {
   const psi = sig * (Math.PI / 2 + 1.5 * (0.5 + 0.5 * Math.sin(t.phi)));
   const cp = Math.cos(psi), sp = Math.sin(psi);
   const rollX = ux * cp - uz * sp, rollZ = ux * sp + uz * cp;
-  const rollSpeed = Math.pow(Math.max(t.s, 0), 0.6) * (0.4 + t.mu * 3.6 + t.tilt * 5) * 1.3;
+  // flat, grippy tips roll fast; sharp ones barely drive at all
+  const rollSpeed = Math.pow(Math.max(t.s, 0), 0.6) * (0.3 + t.mu * 4.2 + t.tilt * 5) * 1.3;
   t.kbT = Math.max(0, (t.kbT || 0) - dt);
-  const k = 1 - Math.exp(-t.mu * 4.5 * (t.kbT > 0 ? 0.2 : 1) * dt);
+  const k = 1 - Math.exp(-t.mu * 4.5 * (t.kbT > 0 ? 0.2 : 1) * (1 - 0.92 * carry) * dt);
   t.vx += (rollX * rollSpeed - t.vx) * k;
   t.vz += (rollZ * rollSpeed - t.vz) * k;
   t.vx += ag * rx * dt;
@@ -113,7 +149,9 @@ function moveTop(world, t, dt) {
     t.vx += tx * b; t.vz += tz * b;
   }
 
-  const damp = Math.exp(-0.18 * dt);
+  // a fine point settles: the less grip, the more it calms down into the centre
+  // a top that's just been hit skids freely for a moment before the tip bites again
+  const damp = Math.exp(-((0.16 + (1 - t.mu) * 0.55 * t.stab) * (1 - 0.6 * carry) * (t.kbT > 0 ? 0.25 : 1) + 0.9 * carry) * dt);
   t.vx *= damp; t.vz *= damp;
   t.x += t.vx * dt; t.z += t.vz * dt;
 
@@ -125,7 +163,8 @@ function moveTop(world, t, dt) {
 
   // wobble: settles toward a resting lean that grows as spin falls
   const hf = Math.pow(S.height / 100, 1.2) / S.trackStab;
-  const target = Math.min(2, hf * 0.016 / Math.max(t.s, 0.05) ** 2);
+  // sharper, more stable tips stand straighter; wide grippy ones lean and wobble more
+  const target = Math.min(2, hf * 0.016 * (1.35 - 0.6 * t.stab) / Math.max(t.s, 0.05) ** 2);
   const rate = t.tilt > target ? t.stab * (0.8 + 2 * t.s) : 1.2;
   t.tilt += (target - t.tilt) * (1 - Math.exp(-rate * dt));
 
@@ -205,8 +244,9 @@ function collide(world, a, b) {
   // small for opposite spins (which equalize spin instead)
   const sb = bLive ? b.s : 0;
   const slide = A.spin * a.s * A.radius + (bLive ? B.spin : 0) * sb * B.radius;
-  // opposite spins still collide, but more of the contact turns into equalizing spin
-  const grind = 0.6 * Math.abs(slide) + 0.4 * (a.s * A.radius + sb * B.radius);
+  // opposite spins meet head-on: the rims still strike as hard, and the left-spinner
+  // also siphons spin (below)
+  const grind = 0.3 * Math.abs(slide) + 0.7 * (a.s * A.radius + sb * B.radius);
 
   // height mismatch: glancing hits, and the lower top hits upward
   const hd = A.height - B.height;
@@ -214,34 +254,35 @@ function collide(world, a, b) {
   const upA = hd < -15 ? 1 + (-hd) / 70 : 1; // A is lower: lifts B
   const upB = hd > 15 ? 1 + hd / 70 : 1;
 
-  const varA = 1.2 - A.contacts / 15, varB = 1.2 - B.contacts / 15;
-  const roll = 1 + (Math.random() - 0.5) * (varA + varB) * 0.6;
+  // momentum: the heavier top shoves the lighter one more
   const mRed = ma * mb / (ma + mb);
-  const jBase = 1.6 * Math.max(0, -vn) * mRed;
-  const smash = 4.3 * grind * eff * roll;
+  const jBase = 1.4 * Math.max(0, -vn) * mRed;
+  const g = grind * eff;
+  const hA = strike(A, B, g);
+  const hB = bLive ? strike(B, A, g) : NO_HIT;
 
   const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
-  const jB = (jBase + smash * (0.2 + A.atk * 1.6)) * (1 - defB * 0.55) * (1 - b.kb);
-  const jA = (jBase + smash * (0.2 + B.atk * 1.6) + smash * A.atk * 0.3) * (1 - defA * 0.55) * (1 - a.kb);
+  // each top's strike lands on the other, divided by that top's weight below
+  const jB = (jBase + hA.power) * (1 - defB * 0.45) * (1 - b.kb);
+  const jA = (jBase + hB.power + hA.recoil) * (1 - defA * 0.45) * (1 - a.kb);
   a.vx -= nx * jA / ma; a.vz -= nz * jA / ma;
   b.vx += nx * jB / mb; b.vz += nz * jB / mb;
-  const T = 0.3 * smash * Math.sign(slide);
+  const T = 0.25 * (hA.power + hB.power) * Math.sign(slide);
   a.kbT = 0.35; if (bLive) b.kbT = 0.35;
+  a.launchT = 0; if (bLive) b.launchT = 0;
   a.vx -= px * T / ma; a.vz -= pz * T / ma;
   b.vx += px * T / mb; b.vz += pz * T / mb;
 
-  // spin loss
-  const hitPow = grind * eff * roll + Math.max(0, -vn) * 0.3;
-  // attack-heavy wheels drain the other top's spin on every hit
-  const lossA = hitPow * (0.006 + 0.06 * B.atk ** 2) * (1 - defA * 0.55) / a.inertia;
-  const lossB = hitPow * (0.006 + 0.06 * A.atk ** 2) * (1 - defB * 0.55) / b.inertia;
-  a.s = Math.max(0, a.s - lossA);
-  if (bLive) b.s = Math.max(0, b.s - lossB);
+  // spin drained by the other's strike: stamina tops shrug off grinding, but a barrage
+  // of small hits chips away at them anyway
+  const vHit = Math.max(0, -vn) * 0.004;
+  a.s = Math.max(0, a.s - (hB.drain + vHit) * (1 - defA * 0.55) * (1 - 0.45 * A.sta * (1 - 0.7 * hB.barrage)) / a.inertia);
+  if (bLive) b.s = Math.max(0, b.s - (hA.drain + vHit) * (1 - defB * 0.55) * (1 - 0.45 * B.sta * (1 - 0.7 * hA.barrage)) / b.inertia);
 
   // opposite spins: spin steal and equalization
   let stole = false;
   if (bLive && A.spin !== B.spin) {
-    const sa = A.steal * 0.003 * b.s * eff, sbb = B.steal * 0.003 * a.s * eff;
+    const sa = A.steal * 0.002 * b.s * eff, sbb = B.steal * 0.002 * a.s * eff;
     a.s += sa - sbb * 1.2; b.s += sbb - sa * 1.2;
     const eq = 0.004 * (a.s - b.s);
     a.s -= eq; b.s += eq;
@@ -249,19 +290,39 @@ function collide(world, a, b) {
     stole = sa > 0.001 || sbb > 0.001;
   }
 
-  // wobble kicks
-  a.tilt += 0.02 * jA * upB / (a.stab * A.trackStab + 0.2);
-  if (bLive) b.tilt += 0.02 * jB * upA / (b.stab * B.trackStab + 0.2);
+  // wobble kicks: stable tips and heavy tops shrug them off; low tops hit upward
+  a.tilt += 0.022 * jA * upB / ((a.stab * A.trackStab + 0.2) * ma);
+  if (bLive) b.tilt += 0.022 * jB * upA / ((b.stab * B.trackStab + 0.2) * mb);
 
   const strength = jA + jB;
-  world.pairCd = world.t + 0.07;
+  // barrage wheels land hits in quick succession while grinding
+  world.pairCd = world.t + 0.11 - 0.075 * Math.max(A.barrage, bLive ? B.barrage : 0);
   if (strength > 0.05) {
     a.flash = 1; if (bLive) b.flash = 1;
+    const big = hA.power > hB.power ? hA : hB;
     world.events.push({
       type: 'clash', a, b, strength, stole,
+      kind: big.caught && big.smash > 0.5 ? 'smash' : big.barrage > 0.5 ? 'barrage' : 'glance',
       x: a.x + nx * A.radius, z: a.z + nz * A.radius, nx, nz,
     });
   }
+}
+
+const NO_HIT = { power: 0, recoil: 0, drain: 0, caught: false, smash: 0, barrage: 0 };
+const STRIKE = 2.1;
+// One top's rim striking the other's. Deep, sheer protrusions catch the other rim and land
+// a smash; many small protrusions chip away in a barrage; a smooth rim makes protrusions
+// slide off it. The striker's weight is behind every hit.
+function strike(A, B, g) {
+  const catchP = 0.1 + 0.85 * A.smash * (1 - 0.95 * B.smooth);
+  const caught = Math.random() < catchP;
+  const base = g * A.mass * (0.35 + A.atk);
+  let power = caught ? base * (1 + 4.5 * A.smash * (1 - 0.7 * B.smooth)) : base * 0.45 * (1 - 0.5 * B.smooth);
+  power *= (1 - 0.5 * A.barrage) * STRIKE;
+  const drain = g * (0.012 + 0.24 * A.atk ** 2) * (1 + 0.2 * A.barrage) * (caught ? 1.9 : 0.45) * (1 - 0.55 * B.smooth);
+  // a smash bounces the striker back too
+  const recoil = caught ? power * 0.3 * A.smash : 0;
+  return { power, recoil, drain, caught, smash: A.smash, barrage: A.barrage };
 }
 
 // Decide a finished round. Returns null while it's still going.

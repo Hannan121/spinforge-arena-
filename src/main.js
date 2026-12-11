@@ -2,9 +2,9 @@ import './style.css';
 import * as THREE from 'three';
 import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, RIVALS, DEFAULT_BUILD, resolveBuild, byId } from './parts.js';
 import { STADIUMS } from './stadiums.js';
-import { createTop, createWorld, launch, step, judge } from './physics.js';
+import { createTop, createWorld, launch, step, judge, predictPath } from './physics.js';
 import { aiLaunch, DIFFICULTY, styleFor } from './ai.js';
-import { createView, buildStadium, buildTop, buildMarker, createSparks } from './render.js';
+import { createView, buildStadium, buildTop, buildMarker, createSparks, createTrail, createShockwaves, createPathLine } from './render.js';
 import { sound, unlockAudio, createHum, playMusic, setVolume, audioSettings } from './audio.js';
 import { createInput } from './input.js';
 
@@ -17,6 +17,8 @@ const input = createInput($('c'), () => {
   if (!audioReady) { audioReady = true; playMusic(screen === 'battle' ? 'battle' : 'menu'); }
 });
 const sparks = createSparks(scene);
+const waves = createShockwaves(scene);
+const pathLine = createPathLine(scene);
 const raycaster = new THREE.Raycaster();
 
 // ---------- persistent choices ----------
@@ -54,7 +56,7 @@ let timeScale = 1, slowT = 0, roundOverT = 0, roundResult = null;
 let demo = false;
 
 function clearActors() {
-  for (const a of actors) { scene.remove(a.mesh.root); a.hum?.stop(); }
+  for (const a of actors) { scene.remove(a.mesh.root); a.hum?.stop(); if (a.trail) scene.remove(a.trail.mesh); }
   actors = [];
 }
 
@@ -62,7 +64,8 @@ function makeActor(b, side) {
   const top = createTop(b, side);
   const mesh = buildTop(top.stats);
   scene.add(mesh.root);
-  return { top, mesh, hum: null, drop: 0, vphi: Math.random() * 6, visTilt: 0, side };
+  const trail = createTrail(scene, side === 0 ? '#36e0ff' : '#ff4d6d');
+  return { top, mesh, trail, hum: null, drop: 0, vphi: Math.random() * 6, visTilt: 0, side };
 }
 
 // ---------- UI helpers ----------
@@ -177,6 +180,8 @@ function cycleRow(key, d) {
     const w = byId(WHEELS, build.wheel);
     if (!w.is4D) return;
     build.mode = cycle(w.modes, build.mode ?? w.modes[0].id, d);
+    flipNext = true;
+    sound.flip();
   } else if (key === 'rival') opts.rival = RIVAL_OPTS[(RIVAL_OPTS.indexOf(opts.rival) + d + RIVAL_OPTS.length) % RIVAL_OPTS.length];
   else if (key === 'diff') { const ks = Object.keys(DIFFICULTY); opts.diff = ks[(ks.indexOf(opts.diff) + d + ks.length) % ks.length]; }
   else if (key === 'stadium') { opts.stadium = cycle(STADIUMS, opts.stadium, d); setStadium(byId(STADIUMS, opts.stadium)); }
@@ -190,6 +195,7 @@ function cycleRow(key, d) {
   refreshGarage();
 }
 let lastRow = 'wheel';
+let flipNext = false;
 const TYPE_COLOR = { Attack: '#ff5d5d', Defense: '#ffb000', Stamina: '#36e0ff', Balance: '#a46bff' };
 
 function refreshGarage() {
@@ -204,14 +210,23 @@ function refreshGarage() {
   $('v_tip').innerHTML = `${p.tip.name}${p.tip.is4D ? '<small>4D</small>' : ''}`;
   const descs = { bolt: 'Your emblem. Purely for style.', ring: p.ring.desc, wheel: p.wheel.desc, mode: p.mode ? `${p.mode.name}: ${modeBlurb(p.mode)}` : 'Only 4D wheels have modes.', track: p.track.desc, tip: p.tip.desc };
   $('partDesc').textContent = descs[lastRow] ?? p.wheel.desc;
-  const bar = (label, v, color, txt) => `<div class="st"><span>${label}</span><span class="b"><i style="width:${Math.round(v * 100)}%;background:${color}"></i></span><span class="v">${txt}</span></div>`;
+  const bar = (label, v, color, txt, tip = '') => `<div class="st" title="${tip}"><span>${label}</span><span class="b"><i style="width:${Math.round(Math.max(0.03, Math.min(1, v)) * 100)}%;background:${color}"></i></span><span class="v">${txt}</span></div>`;
+  const pct = (v) => Math.round(v * 100);
   $('stats').innerHTML =
     `<div><span class="badge" style="background:${TYPE_COLOR[s.type]};color:#081018">${s.type.toUpperCase()}</span><span class="badge" style="border:1px solid var(--edge)">${s.spin > 0 ? 'RIGHT SPIN' : 'LEFT SPIN'}</span></div>` +
-    bar('Attack', s.atk, '#ff5d5d', Math.round(s.atk * 100)) +
-    bar('Defense', s.def, '#ffb000', Math.round(s.def * 100)) +
-    bar('Stamina', s.sta, '#36e0ff', Math.round(s.sta * 100)) +
-    bar('Weight', (s.weight - 35) / 25, '#c9d4f2', s.weight.toFixed(1) + 'g') +
-    bar('Height', (s.height - 70) / 80, '#a46bff', s.height + '');
+    bar('Attack', s.atk, '#ff5d5d', pct(s.atk)) +
+    bar('Defense', s.def, '#ffb000', pct(s.def)) +
+    bar('Stamina', s.sta, '#36e0ff', pct(s.sta)) +
+    bar('Weight', (s.weight - 40) / 18, '#c9d4f2', s.weight.toFixed(1) + 'g', 'Heavier: knocked back less, and more weight behind every hit') +
+    bar('Height', (s.height - 70) / 80, '#a46bff', s.height + '') +
+    `<div class="sub">How it fights</div><div class="grid2">` +
+    bar('Smash', s.smash, '#ff7a45', pct(s.smash), 'Deep, sheer protrusions: big hits that send tops flying') +
+    bar('Barrage', s.barrage, '#ffd23f', pct(s.barrage), 'Many protrusions: rapid small hits that grind spin away') +
+    bar('Deflect', s.smooth, '#7cf0c8', pct(s.smooth), 'A smooth rim: smash attacks slide off it') +
+    bar('Push', s.mass * (0.35 + s.atk) / 1.9, '#c9d4f2', '×' + (s.mass * (0.35 + s.atk)).toFixed(2), 'Weight behind each hit') +
+    bar('Grip', s.tip.mu, '#ff5d5d', pct(s.tip.mu), 'Flat, grippy tips race around and attack') +
+    bar('Balance', s.tip.stab, '#36e0ff', pct(s.tip.stab), 'Sharp tips stand straight and shrug off wobble') +
+    `</div>`;
 
   const rival = opts.rival === 'random' ? null : byId(RIVALS, opts.rival);
   $('v_rival').textContent = rival ? rival.name : 'Random';
@@ -226,6 +241,10 @@ function refreshGarage() {
   clearActors();
   const a = makeActor(build, 0);
   a.preview = true;
+  a.trail.mesh.visible = false;
+  // a 4D mode change flips the frame over on the core
+  if (flipNext && a.mesh.frame) a.flipT = 0;
+  flipNext = false;
   actors = [a];
 }
 function modeBlurb(m) {
@@ -257,6 +276,7 @@ let lstep = 'place';
 let lockedAt = 0;
 const pl = { x: 0, z: 2.5, aim: -Math.PI / 2, bank: 0.4, power: 0.8, perfect: false };
 let meterT = 0, countdownT = 0, aiPlan = null;
+let pathKey = '', powerPreview = 0.5;
 let markerP = null, markerO = null;
 
 function startRound() {
@@ -370,6 +390,7 @@ function updateLaunch(dt) {
     const ph = (meterT / 0.95) % 2;
     const p = ph < 1 ? ph : 2 - ph;
     $('powerFill').style.left = (p * 100).toFixed(1) + '%';
+    powerPreview = p >= 0.96 ? 0.72 : p >= 0.88 ? 1 : p / 0.88 * 0.95;
     if (confirm) {
       if (p >= 0.88 && p < 0.96) { pl.power = 1; pl.perfect = true; sound.perfect(); toast('PERFECT RIP!', 1100); input.rumble(0.3, 0.6, 150); }
       else if (p >= 0.96) { pl.power = 0.72; pl.perfect = false; sound.lock(); toast('GRIP SLIPPED'); }
@@ -387,6 +408,18 @@ function updateLaunch(dt) {
       }
     }
   }
+
+  // where it will go: the path for this spot, aim and angle (and power, once it's set)
+  if (lstep === 'aim' || lstep === 'angle' || lstep === 'power') {
+    const power = lstep === 'power' ? Math.max(0.25, Math.min(1, powerPreview)) : 0.85;
+    const key = [pl.x, pl.z, pl.aim, pl.bank, power].map((v) => v.toFixed(3)).join();
+    if (key !== pathKey) {
+      pathKey = key;
+      const res = predictPath(match.playerBuild, st, { x: pl.x, z: pl.z, aim: pl.aim, bank: pl.bank, power }, 2.2);
+      pathLine.set(res.pts, st.h, res.out, st.R);
+      $('launchWarn').hidden = !res.out;
+    }
+  } else if (lstep !== 'countdown') { pathLine.hide(); pathKey = ''; $('launchWarn').hidden = true; }
 
   // markers and hovering tops
   const sx = pl.x, sz = pl.z;
@@ -429,8 +462,18 @@ function doLaunch() {
   launch(actors[0].top, { ...pl });
   launch(actors[1].top, aiPlan);
   world = createWorld(stadium, actors[0].top, actors[1].top);
-  for (const a of actors) { a.drop = 1; a.mesh.root.visible = true; a.hum = audioReady ? createHum() : null; }
+  for (const a of actors) {
+    a.drop = 1; a.mesh.root.visible = true; a.hum = audioReady ? createHum() : null;
+    a.trail.reset();
+    // the rip: a ring of air and sparks thrown out along the launch direction
+    const t = a.top, y = stadium.h(Math.hypot(t.x, t.z)) + 0.05;
+    const c = a.side === 0 ? '#36e0ff' : '#ff4d6d';
+    const sp = Math.hypot(t.vx, t.vz);
+    waves.emit(t.x, y, t.z, c, 1.2 + sp * 0.25, 0.5);
+    sparks.emit(t.x, y + 0.2, t.z, 18 + Math.round(sp * 4), c, 2 + sp * 0.6, 1.2);
+  }
   markerP.group.visible = false; markerO.group.visible = false;
+  pathLine.hide(); $('launchWarn').hidden = true;
   sound.launch();
   input.rumble(0.8, 0.4, 200);
   screen = 'battle';
@@ -490,16 +533,34 @@ function updateBattle(dt) {
   else camTo(mx * 0.4, 7.0, 7.4 + mz * 0.35, mx * 0.55, 0.2, mz * 0.5, 1 - Math.exp(-dt * 3));
 }
 
+let lastCallout = 0;
 function handleEvent(e) {
   const st = stadium;
   if (e.type === 'clash') {
     const y = st.h(Math.hypot(e.x, e.z)) + 0.35;
-    const n = Math.min(50, 6 + e.strength * 4);
-    sparks.emit(e.x, y, e.z, n, e.stole ? '#b06bff' : '#ffcf5a', 2 + e.strength * 0.5, 1.5);
-    sound.clash(e.strength, e.stole);
-    camState.shake = Math.min(0.35, camState.shake + e.strength * 0.025);
-    if (!demo) input.rumble(Math.min(1, e.strength / 8), 0.3, 90);
-    if (e.strength > 8 && !demo) slowT = 0.18;
+    if (e.kind === 'smash') {
+      // a protrusion caught the other rim: a big burst, a shockwave and a jolt
+      sparks.emit(e.x, y, e.z, Math.min(70, 20 + e.strength * 4), e.stole ? '#b06bff' : '#ffe08a', 3 + e.strength * 0.45, 2.2);
+      sparks.emit(e.x, y, e.z, 12, '#ffffff', 5 + e.strength * 0.3, 1);
+      waves.emit(e.x, y - 0.25, e.z, '#ffb347', 0.8 + e.strength * 0.09, 0.35);
+      sound.smash(e.strength, e.stole);
+      camState.shake = Math.min(0.45, camState.shake + e.strength * 0.035);
+      if (!demo) input.rumble(Math.min(1, e.strength / 7), 0.5, 130);
+      if (e.strength > 7 && !demo) slowT = 0.22;
+      if (!demo && e.strength > 6 && performance.now() - lastCallout > 1400) { lastCallout = performance.now(); toast('SMASH!', 600); }
+    } else if (e.kind === 'barrage') {
+      // many protrusions: quick little chips
+      sparks.emit(e.x, y, e.z, 5 + Math.round(e.strength), e.stole ? '#b06bff' : '#ff9a3c', 1.6 + e.strength * 0.25, 0.9);
+      sound.barrage(e.strength);
+      camState.shake = Math.min(0.2, camState.shake + 0.02);
+      if (!demo) input.rumble(0.25, 0.15, 40);
+    } else {
+      // glancing off a smooth rim
+      sparks.emit(e.x, y, e.z, Math.min(30, 4 + e.strength * 2.5), e.stole ? '#b06bff' : '#bfe6ff', 1.8 + e.strength * 0.35, 1.2);
+      sound.clash(e.strength * 0.8, e.stole);
+      camState.shake = Math.min(0.3, camState.shake + e.strength * 0.018);
+      if (!demo) input.rumble(Math.min(1, e.strength / 10), 0.25, 70);
+    }
   } else if (e.type === 'wall') {
     sparks.emit(e.x, st.h(st.R) + 0.3, e.z, 10, st.accent, 1.5, 1);
     sound.wall(e.strength);
@@ -607,6 +668,14 @@ function updateActors(dt) {
       m.spinner.rotation.y -= dt * 2 * t.stats.spin;
       m.tilt.quaternion.identity();
       m.blur.material.opacity = 0;
+      if (a.flipT != null && m.frame) {
+        // the frame lifts off the core, turns over and drops back on
+        a.flipT = Math.min(1, a.flipT + dt / 0.55);
+        const k = a.flipT, e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+        m.frame.rotation.x = -Math.PI * (1 - e);
+        m.frame.position.y = m.y0 + 0.045 + Math.sin(Math.PI * k) * 0.35;
+        if (k >= 1) a.flipT = null;
+      }
       continue;
     }
     if (screen === 'launch' && !world) continue;
@@ -622,6 +691,11 @@ function updateActors(dt) {
     m.tilt.quaternion.setFromAxisAngle(_axis, a.visTilt);
     m.spinner.rotation.y = -t.spinAngle;
     m.blur.material.opacity = Math.max(0, Math.min(0.7, (t.s - 0.12) * 0.85));
+    // the trail: brighter and wider the faster it's moving
+    const sp = Math.hypot(t.vx, t.vz);
+    if (t.state === 'spinning') a.trail.push(t.x, stadium.h(Math.min(Math.hypot(t.x, t.z), stadium.R)) + 0.03, t.z, Math.min(0.26, 0.03 + sp * 0.04));
+    else a.trail.push(t.x, y + 0.03, t.z, 0);
+    a.trail.update();
     if (m.tipMesh.userData.ring) m.tipMesh.userData.ring.visible = !t.shifted;
     a.hum?.set(t.state === 'spinning' ? t.s : 0, t.tilt);
   }
@@ -657,6 +731,7 @@ function frame(now) {
     if (screen === 'how') camTo(0, 10, 11, 0, 0, 0, 1 - Math.exp(-dt * 2));
     updateActors(dt);
     sparks.update(dt);
+    waves.update(dt);
     if (match && (screen === 'battle' || screen === 'launch' || screen === 'roundEnd')) updateHud();
   }
 

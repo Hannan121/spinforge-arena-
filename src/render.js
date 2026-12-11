@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { profile } from './shapes.js';
 
 export function createView(canvas) {
   const quality = window.patch?.quality ?? 'high';
@@ -182,38 +183,63 @@ function shade(hex, k) {
 const TIP_H = 0.12;
 const trackH = (mm) => mm * 0.0028;
 
-function profile(shape, u) {
-  switch (shape) {
-    case 'blade': return u < 0.78 ? 0.7 + 0.3 * Math.pow(u / 0.78, 1.7) : 0.7 + 0.3 * ((1 - u) / 0.22) ** 0.6;
-    case 'hook': return u < 0.62 ? 0.74 + 0.26 * Math.sin((u / 0.62) * Math.PI / 2) : 0.74 + 0.26 * ((1 - u) / 0.38) ** 2;
-    case 'round': return 0.94 + 0.06 * Math.cos(u * Math.PI * 2);
-    case 'ring': return 0.975 + 0.025 * Math.cos(u * Math.PI * 2);
-    case 'teeth': {
-      const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-      return 0.82 + 0.18 * ss(0.12, 0.22, u) * (1 - ss(0.62, 0.72, u));
-    }
-    default: return 1;
-  }
-}
-
-function wheelGeometry(shape, R, n, spin) {
-  const s = new THREE.Shape();
-  const steps = 240;
+// The rim outline from shapes.js, so what you see is exactly what the physics hits with.
+function outline(path, shape, R, n, spin) {
+  const steps = 360;
   for (let i = 0; i <= steps; i++) {
     const th = (i / steps) * Math.PI * 2;
     const u = ((th / (Math.PI * 2)) * n) % 1;
     const r = R * profile(shape, u);
     const a = spin > 0 ? th : -th;
-    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r); else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    if (i === 0) path.moveTo(Math.cos(a) * r, Math.sin(a) * r); else path.lineTo(Math.cos(a) * r, Math.sin(a) * r);
   }
-  const holes = shape === 'ring' ? 8 : shape === 'round' ? 6 : n * 2;
+}
+
+const EXTRUDE = { depth: 0.07, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 2, curveSegments: 6 };
+
+function wheelGeometry(shape, R, n, spin) {
+  const s = new THREE.Shape();
+  outline(s, shape, R, n, spin);
+  const holes = shape === 'ring' ? 8 : shape === 'round' ? 6 : Math.min(n * 2, 8);
   for (let k = 0; k < holes; k++) {
     const a = (k / holes) * Math.PI * 2 + 0.3;
     const h = new THREE.Path();
     h.absarc(Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5, R * (shape === 'ring' ? 0.09 : 0.07), 0, Math.PI * 2, true);
     s.holes.push(h);
   }
-  const g = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 2, curveSegments: 6 });
+  const g = new THREE.ExtrudeGeometry(s, EXTRUDE);
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
+
+// A 4D wheel's metal frame: a band whose inside always fits the same core, and whose
+// outside is the mode's outline. Flipping the frame is all that changes between modes.
+export const FRAME_IN = 0.6; // inside every outline's deepest valley (blade: 0.68)
+function frameGeometry(shape, R, n, spin) {
+  const s = new THREE.Shape();
+  outline(s, shape, R, n, spin);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, R * FRAME_IN, 0, Math.PI * 2, true);
+  s.holes.push(hole);
+  const g = new THREE.ExtrudeGeometry(s, { ...EXTRUDE, depth: 0.05 });
+  // centre it on its own axis so it can flip over in place
+  g.translate(0, 0, -0.025);
+  g.rotateX(-Math.PI / 2);
+  return g;
+}
+
+// The core every mode of a 4D wheel shares: metal body with its hole pattern, and the
+// coloured core on top.
+function coreGeometry(R, spin) {
+  const s = new THREE.Shape();
+  s.absarc(0, 0, R * (FRAME_IN + 0.01), 0, Math.PI * 2, false);
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * Math.PI * 2 + 0.3 * spin;
+    const h = new THREE.Path();
+    h.absarc(Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5, R * 0.075, 0, Math.PI * 2, true);
+    s.holes.push(h);
+  }
+  const g = new THREE.ExtrudeGeometry(s, EXTRUDE);
   g.rotateX(-Math.PI / 2);
   return g;
 }
@@ -338,19 +364,34 @@ export function buildTop(stats) {
     spinner.add(disc);
   }
 
-  // fusion wheel (4D: core + metal frame, drawn as two layers)
+  // fusion wheel. A 4D wheel is a fixed core plus a metal frame that flips over to change
+  // mode: the core looks the same in every mode, only the frame's outer edge changes.
   const y0 = TIP_H + th;
-  const wheel = new THREE.Mesh(wheelGeometry(stats.shape, stats.radius, stats.contacts, stats.spin), metal);
-  wheel.position.y = y0;
-  wheel.castShadow = true;
-  spinner.add(wheel);
+  let frame = null;
   if (parts.wheel.is4D) {
-    const core = new THREE.Mesh(wheelGeometry('round', stats.radius * 0.78, 6, stats.spin), new THREE.MeshStandardMaterial({ color: parts.wheel.spin < 0 ? '#6b2bd9' : '#1f6fe0', roughness: 0.4, metalness: 0.3 }));
-    core.position.y = y0 + 0.07;
+    const core = new THREE.Mesh(coreGeometry(stats.radius, stats.spin), metal);
+    core.position.y = y0; core.castShadow = true;
     spinner.add(core);
-    const inner = new THREE.Mesh(wheelGeometry('teeth', stats.radius * 0.62, 4, stats.spin), darkMetal);
+    const coreColor = parts.wheel.spin < 0 ? '#6b2bd9' : parts.wheel.id === 'bulwark4d' ? '#d98a1f' : '#1f6fe0';
+    const pc = new THREE.Mesh(wheelGeometry('round', stats.radius * 0.6, 6, stats.spin), new THREE.MeshStandardMaterial({ color: coreColor, roughness: 0.4, metalness: 0.3 }));
+    pc.position.y = y0 + 0.07;
+    spinner.add(pc);
+    const inner = new THREE.Mesh(wheelGeometry('teeth', stats.radius * 0.5, 4, stats.spin), darkMetal);
     inner.position.y = y0 + 0.1;
     spinner.add(inner);
+    // the frame: a slightly warmer metal so it reads as its own piece
+    frame = new THREE.Group();
+    const frameMat = new THREE.MeshStandardMaterial({ color: '#e9dcc4', metalness: 1, roughness: 0.18 });
+    const band = new THREE.Mesh(frameGeometry(stats.shape, stats.radius, stats.contacts, stats.spin), frameMat);
+    band.castShadow = true;
+    frame.add(band);
+    frame.position.y = y0 + 0.045;
+    spinner.add(frame);
+  } else {
+    const wheel = new THREE.Mesh(wheelGeometry(stats.shape, stats.radius, stats.contacts, stats.spin), metal);
+    wheel.position.y = y0;
+    wheel.castShadow = true;
+    spinner.add(wheel);
   }
 
   // energy ring + face bolt
@@ -371,7 +412,7 @@ export function buildTop(stats) {
   tilt.add(blur);
 
   tipMesh.traverse?.((o) => { if (o.isMesh) o.castShadow = true; });
-  return { root, tilt, spinner, blur, tipMesh, height: ringY + 0.13, y0 };
+  return { root, tilt, spinner, blur, tipMesh, frame, height: ringY + 0.13, y0 };
 }
 
 // Ghost marker for launch placement: ring + aim arrow.
@@ -431,5 +472,122 @@ export function createSparks(scene, max = 600) {
       geo.attributes.position.needsUpdate = true;
       geo.attributes.color.needsUpdate = true;
     },
+  };
+}
+
+// ---------- trails, shockwaves and the launch path ----------
+
+// A glowing ribbon left on the floor behind a top. Additive, so fading the colour to black
+// fades it out.
+export function createTrail(scene, color, N = 48) {
+  const pos = new Float32Array(N * 2 * 3), col = new Float32Array(N * 2 * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const idx = [];
+  for (let i = 0; i < N - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 2;
+  scene.add(mesh);
+  const c = new THREE.Color(color);
+  const pts = []; // {x, y, z, w}
+  return {
+    mesh,
+    reset() { pts.length = 0; },
+    push(x, y, z, w) {
+      pts.unshift({ x, y, z, w });
+      if (pts.length > N) pts.length = N;
+    },
+    update() {
+      for (let i = 0; i < N; i++) {
+        const p = pts[Math.min(i, pts.length - 1)];
+        if (!p) { col.fill(0); break; }
+        const L = pts.length - 1, q = pts[Math.min(i + 1, L)], o = pts[Math.min(Math.max(i - 1, 0), L)];
+        let dx = o.x - q.x, dz = o.z - q.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
+        const f = i < pts.length ? (1 - i / N) : 0;
+        const w = p.w * (0.35 + 0.65 * f);
+        for (const s of [0, 1]) {
+          const k = (i * 2 + s) * 3, sg = s ? 1 : -1;
+          pos[k] = p.x - dz * w * sg; pos[k + 1] = p.y; pos[k + 2] = p.z + dx * w * sg;
+          const a = 0.75 * f * f * Math.min(1, p.w * 3.5);
+          col[k] = c.r * a; col[k + 1] = c.g * a; col[k + 2] = c.b * a;
+        }
+      }
+      geo.attributes.position.needsUpdate = true;
+      geo.attributes.color.needsUpdate = true;
+    },
+  };
+}
+
+// Expanding rings on the floor: launches and big smashes.
+export function createShockwaves(scene, max = 8) {
+  const pool = [];
+  for (let i = 0; i < max; i++) {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = 3;
+    scene.add(m);
+    pool.push({ m, t: 1, dur: 1, size: 1 });
+  }
+  let head = 0;
+  return {
+    emit(x, y, z, color, size = 1.5, dur = 0.45) {
+      const p = pool[head]; head = (head + 1) % max;
+      p.m.position.set(x, y, z); p.m.material.color.set(color); p.t = 0; p.dur = dur; p.size = size; p.m.visible = true;
+    },
+    update(dt) {
+      for (const p of pool) {
+        if (!p.m.visible) continue;
+        p.t += dt;
+        const k = p.t / p.dur;
+        if (k >= 1) { p.m.visible = false; continue; }
+        const s = 0.2 + p.size * (1 - (1 - k) ** 3);
+        p.m.scale.set(s, s, s);
+        p.m.material.opacity = (1 - k) * 0.9;
+      }
+    },
+  };
+}
+
+// The predicted launch path: a dotted line on the floor that turns red where it leaves.
+function dotTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  return new THREE.CanvasTexture(c);
+}
+export function createPathLine(scene, max = 160) {
+  const pos = new Float32Array(max * 3), col = new Float32Array(max * 3);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.3, map: dotTexture(), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: true }));
+  pts.frustumCulled = false; pts.renderOrder = 4; pts.visible = false;
+  scene.add(pts);
+  const cOk = new THREE.Color('#36e0ff'), cOut = new THREE.Color('#ff4d4d');
+  return {
+    obj: pts,
+    // path: [[x, z, yIfFlying]], floorH: h(r), out: whether it leaves the stadium
+    set(path, floorH, out, R) {
+      let n = 0;
+      for (let i = 1; i < path.length && n < max; i += 2) {
+        const [x, z, yo] = path[i];
+        const r = Math.hypot(x, z);
+        const y = yo ?? floorH(Math.min(r, R));
+        pos[n * 3] = x; pos[n * 3 + 1] = y + 0.06; pos[n * 3 + 2] = z;
+        const f = 1 - 0.6 * (i / path.length);
+        const c = (yo != null || r > R) ? cOut : cOk;
+        col[n * 3] = c.r * f; col[n * 3 + 1] = c.g * f; col[n * 3 + 2] = c.b * f;
+        n++;
+      }
+      geo.setDrawRange(0, n);
+      geo.attributes.position.needsUpdate = true;
+      geo.attributes.color.needsUpdate = true;
+      pts.visible = true;
+    },
+    hide() { pts.visible = false; },
   };
 }

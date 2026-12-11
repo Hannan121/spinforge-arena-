@@ -27,8 +27,8 @@
       <div class="cols">
         <div>
           <h3>Your top</h3>
-          <p><b>Face Bolt</b> and <b>Energy Ring</b> sit on top. The metal <b>Fusion Wheel</b> sets weight, attack, defense and stamina, and its spin direction. <b>4D wheels</b> flip their frame into a second mode before battle.</p>
-          <p>The <b>Spin Track</b> sets height: low tracks hit upward into tall tops, tall tracks let low attacks pass under. The <b>Performance Tip</b> decides how it moves: rubber and flat tips race around in flower patterns, sharp tips sit and spin, balls absorb. <b>4D tips</b> change mid-battle.</p>
+          <p><b>Face Bolt</b> and <b>Energy Ring</b> sit on top. The metal <b>Fusion Wheel</b> sets weight and spin direction, and its shape decides how it hits: <b>deep, sheer blades smash</b> tops flying, <b>many small spikes barrage</b> spin away, and a <b>smooth rim deflects</b> smashes. Heavier tops are harder to knock away and hit harder. <b>4D wheels</b> flip their metal frame over the same core to change mode.</p>
+          <p>The <b>Spin Track</b> sets height: low tracks hit upward into tall tops, tall tracks let low attacks pass under. The <b>Performance Tip</b> decides how it moves: <b>flat and rubber tips</b> race around aggressively, <b>sharp tips</b> stand straight and settle in the centre, balls absorb. <b>4D tips</b> change mid-battle.</p>
           <p>Attack beats Stamina. Stamina beats Defense. Defense beats Attack. Left-spin tops steal spin from right-spinners.</p>
         </div>
         <div>
@@ -36,9 +36,10 @@
           <ol>
             <li><b>Stand</b>: pick where in the stadium you launch.</li>
             <li><b>Aim</b>: pick the direction it heads off in.</li>
-            <li><b>Bank</b>: stop the needle. Flat keeps spin and stays calm; banked races off aggressively.</li>
-            <li><b>Rip</b>: stop the power bar. Hit the gold zone for a perfect rip. Past it, your grip slips.</li>
+            <li><b>Bank</b>: stop the needle. Flat drops it in calmly and keeps spin; banked rips it off fast in a wide, curving sweep.</li>
+            <li><b>Rip</b>: stop the power bar. More power, more speed. Hit the gold zone for a perfect rip. Past it, your grip slips.</li>
           </ol>
+          <p>The dotted line shows where your launch will carry it. Red means it flies out.</p>
           <h3>Scoring</h3>
           <p><b>Ring out</b>: 2 points. <b>Outspin</b> (the other top stops first): 1 point. First to 3 wins.</p>
           <h3>Controls</h3>
@@ -74,6 +75,7 @@
 
     <section id="launch" hidden>
       <div class="steps"><span data-s="place">Stand</span><span data-s="aim">Aim</span><span data-s="angle">Bank</span><span data-s="power">Rip</span></div>
+      <div id="launchWarn" hidden>This line leaves the stadium: ease off or aim inward</div>
       <div id="launchText"></div>
       <div id="angleMeter" hidden><canvas id="angleCanvas" width="260" height="150"></canvas><div class="lbls"><span>FLAT</span><span>BANKED</span></div></div>
       <div class="touchBtns"><button id="btnLBack">Back</button><button id="btnLock">Lock</button></div>
