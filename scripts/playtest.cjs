@@ -1,0 +1,56 @@
+// Plays one round headlessly: title -> garage -> launch (place, aim, bank, rip) -> battle -> result.
+const { chromium } = require('playwright');
+const url = process.argv[2] || 'http://127.0.0.1:8080/';
+const out = process.argv[3] || 'shots';
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const errors = [], foreign = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message));
+  page.on('request', (r) => { const h = new URL(r.url()).host; if (!h.startsWith('127.0.0.1')) foreign.push(h); });
+  const t0 = Date.now();
+  await page.goto(url);
+  await page.waitForTimeout(3000);
+  console.log('loaded in', Date.now() - t0, 'ms');
+  const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const s = performance.now(); const f = () => { n++; if (performance.now() - s < 2000) requestAnimationFrame(f); else res(n / 2); }; requestAnimationFrame(f); }));
+  console.log('fps (software GL)', fps);
+  await page.screenshot({ path: `${out}/01-title.png` });
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(1200);
+  console.log('screen', await page.evaluate(() => __game.screen));
+  await page.screenshot({ path: `${out}/02-garage.png` });
+  await page.click('#btnStart');
+  await page.waitForTimeout(1500);
+  await page.mouse.move(800, 420); await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/03-place.png` });
+  await page.mouse.click(800, 420); await page.waitForTimeout(400);
+  await page.mouse.move(560, 300); await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/04-aim.png` });
+  await page.mouse.click(560, 300); await page.waitForTimeout(900);
+  await page.screenshot({ path: `${out}/05-angle.png` });
+  await page.mouse.click(640, 360); await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/06-power.png` });
+  await page.mouse.click(640, 360);
+  console.log('launch plan', JSON.stringify(await page.evaluate(() => __game.pl)));
+  await page.waitForTimeout(1400);
+  await page.screenshot({ path: `${out}/07-countdown.png` });
+  await page.waitForTimeout(2200);
+  console.log('screen', await page.evaluate(() => __game.screen));
+  await page.screenshot({ path: `${out}/08-battle.png` });
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${out}/09-battle.png` });
+  let screen;
+  for (let i = 0; i < 120; i++) { screen = await page.evaluate(() => __game.screen); if (screen === 'roundEnd' || screen === 'matchEnd') break; await page.waitForTimeout(1000); }
+  const info = await page.evaluate(() => ({ t: __game.world?.t, score: __game.match?.score, states: __game.world?.tops.map((t) => t.state) }));
+  console.log('after round:', screen, JSON.stringify(info));
+  await page.screenshot({ path: `${out}/10-result.png` });
+  // pause menu check on the next round
+  await page.click('#btnNext').catch(() => {});
+  await page.waitForTimeout(800);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/11-pause.png` });
+  console.log('errors:', errors.length ? errors : 'none');
+  console.log('other hosts:', [...new Set(foreign)]);
+  await browser.close();
+})();

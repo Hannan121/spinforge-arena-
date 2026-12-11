@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spinforge Arena</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;600;700&display=swap" />
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="ui">
+    <section id="title" class="screen">
+      <div class="logo"><span class="l1">SPINFORGE</span><span class="l2">ARENA</span></div>
+      <p class="tag">Forge a top from five parts. Choose where to stand, where to aim, how to bank and how hard to rip.</p>
+      <div class="menu">
+        <button data-nav id="btnPlay">Battle</button>
+        <button data-nav id="btnHow">How to play</button>
+      </div>
+      <p class="hint" id="titleHint"></p>
+    </section>
+
+    <section id="how" class="screen card" hidden>
+      <h2>How to play</h2>
+      <div class="cols">
+        <div>
+          <h3>Your top</h3>
+          <p><b>Face Bolt</b> and <b>Energy Ring</b> sit on top. The metal <b>Fusion Wheel</b> sets weight, attack, defense and stamina, and its spin direction. <b>4D wheels</b> flip their frame into a second mode before battle.</p>
+          <p>The <b>Spin Track</b> sets height: low tracks hit upward into tall tops, tall tracks let low attacks pass under. The <b>Performance Tip</b> decides how it moves: rubber and flat tips race around in flower patterns, sharp tips sit and spin, balls absorb. <b>4D tips</b> change mid-battle.</p>
+          <p>Attack beats Stamina. Stamina beats Defense. Defense beats Attack. Left-spin tops steal spin from right-spinners.</p>
+        </div>
+        <div>
+          <h3>The launch</h3>
+          <ol>
+            <li><b>Stand</b>: pick where in the stadium you launch.</li>
+            <li><b>Aim</b>: pick the direction it heads off in.</li>
+            <li><b>Bank</b>: stop the needle. Flat keeps spin and stays calm; banked races off aggressively.</li>
+            <li><b>Rip</b>: stop the power bar. Hit the gold zone for a perfect rip. Past it, your grip slips.</li>
+          </ol>
+          <h3>Scoring</h3>
+          <p><b>Ring out</b>: 2 points. <b>Outspin</b> (the other top stops first): 1 point. First to 3 wins.</p>
+          <h3>Controls</h3>
+          <p>Mouse: click, move, click. Keys: arrows or WASD to move and turn, Space to confirm, Backspace to step back, Esc to pause. Controller: left stick, bottom button to confirm, right button back, Start to pause.</p>
+        </div>
+      </div>
+      <div class="menu row"><button data-nav id="btnHowBack">Back</button></div>
+    </section>
+
+    <section id="garage" class="screen" hidden>
+      <div class="panel left">
+        <h2>Your top</h2>
+        <div id="partRows"></div>
+        <div id="partDesc" class="desc"></div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <div class="panel right">
+        <h2>Battle</h2>
+        <div id="battleRows"></div>
+        <div id="battleDesc" class="desc"></div>
+        <div class="menu col">
+          <button data-nav id="btnStart" class="big">Battle!</button>
+          <button data-nav id="btnGarageBack">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="hud" hidden>
+      <div class="side p0"><div class="name" id="n0"></div><div class="bar"><i id="s0"></i></div><div class="pips" id="pp0"></div></div>
+      <div class="mid"><div id="round"></div><div id="timer"></div></div>
+      <div class="side p1"><div class="name" id="n1"></div><div class="bar"><i id="s1"></i></div><div class="pips" id="pp1"></div></div>
+    </section>
+
+    <section id="launch" hidden>
+      <div class="steps"><span data-s="place">Stand</span><span data-s="aim">Aim</span><span data-s="angle">Bank</span><span data-s="power">Rip</span></div>
+      <div id="launchText"></div>
+      <div id="angleMeter" hidden><canvas id="angleCanvas" width="260" height="150"></canvas><div class="lbls"><span>FLAT</span><span>BANKED</span></div></div>
+      <div id="powerMeter" hidden><div class="track"><div class="sweet"></div><div class="slip"></div><i id="powerFill"></i></div><div class="lbls"><span>SOFT</span><span>PERFECT</span></div></div>
+    </section>
+
+    <div id="banner"></div>
+    <div id="toast"></div>
+
+    <section id="roundEnd" class="screen card small" hidden>
+      <h2 id="reTitle"></h2>
+      <p id="reText"></p>
+      <div class="menu col">
+        <button data-nav id="btnNext">Next round</button>
+        <button data-nav id="btnSwap">Swap parts</button>
+      </div>
+    </section>
+
+    <section id="matchEnd" class="screen card small" hidden>
+      <h2 id="meTitle"></h2>
+      <p id="meText"></p>
+      <div class="menu col">
+        <button data-nav id="btnRematch">Rematch</button>
+        <button data-nav id="btnToGarage">Garage</button>
+        <button data-nav id="btnToTitle">Title</button>
+      </div>
+    </section>
+
+    <section id="pause" class="screen card small" hidden>
+      <h2>Paused</h2>
+      <div class="menu col">
+        <button data-nav id="btnResume">Resume</button>
+        <button data-nav id="btnRestart">Restart round</button>
+        <label data-nav class="slider" data-slider="master">Volume <input type="range" min="0" max="1" step="0.05" id="volMaster" /></label>
+        <label data-nav class="slider" data-slider="music">Music <input type="range" min="0" max="1" step="0.05" id="volMusic" /></label>
+        <button data-nav id="btnQuit">Quit to title</button>
+      </div>
+      <p class="hint small" id="pauseHint"></p>
+    </section>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
