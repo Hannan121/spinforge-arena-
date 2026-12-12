@@ -197,59 +197,46 @@ function outline(path, shape, R, n, spin) {
   }
 }
 
-// where in its segment a protrusion peaks
-function peakU(shape) {
-  let best = 0, bu = 0;
-  for (let i = 0; i < 100; i++) { const p = profile(shape, i / 100); if (p > best) { best = p; bu = i / 100; } }
-  return bu;
+// where a protrusion's top sits in its segment: the middle of the part near full height
+function topU(shape) {
+  let max = 0;
+  for (let i = 0; i < 200; i++) max = Math.max(max, profile(shape, i / 200));
+  let sx = 0, sy = 0;
+  for (let i = 0; i < 200; i++) {
+    if (profile(shape, i / 200) < max - 0.03) continue;
+    sx += Math.cos((i / 200) * Math.PI * 2); sy += Math.sin((i / 200) * Math.PI * 2);
+  }
+  return ((Math.atan2(sy, sx) / (Math.PI * 2)) % 1 + 1) % 1;
 }
 
 const EXTRUDE = { depth: 0.07, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 2, curveSegments: 6 };
 
-function wheelGeometry(shape, R, n, spin) {
+function wheelGeometry(shape, R, n, spin, depth = 0.07, holeCount) {
   const s = new THREE.Shape();
   outline(s, shape, R, n, spin);
-  const holes = shape === 'ring' ? 8 : shape === 'round' ? 6 : Math.min(n * 2, 8);
+  const holes = holeCount ?? (shape === 'ring' ? 8 : shape === 'round' ? 6 : Math.min(n * 2, 8));
   for (let k = 0; k < holes; k++) {
     const a = (k / holes) * Math.PI * 2 + 0.3;
     const h = new THREE.Path();
     h.absarc(Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5, R * (shape === 'ring' ? 0.09 : 0.07), 0, Math.PI * 2, true);
     s.holes.push(h);
   }
-  const g = new THREE.ExtrudeGeometry(s, EXTRUDE);
+  const g = new THREE.ExtrudeGeometry(s, { ...EXTRUDE, depth });
   g.rotateX(-Math.PI / 2);
   return g;
 }
 
-// A 4D wheel's metal frame: a band whose inside always fits the same core, and whose
-// outside is the wheel's outline. Modes don't swap it for another part: the same frame is
-// turned over, which mirrors it, so the other face of every protrusion leads.
-export const FRAME_IN = 0.6; // inside every outline's deepest valley (blade: 0.68)
-function frameGeometry(shape, R, n, spin) {
+// A 4D wheel's metal frame: a band that fits round the core, whose outside is the frame's
+// outline. It is centred on its own mid-plane so it can turn over in place.
+export const FRAME_IN = 0.6;
+function frameGeometry(shape, R, n, spin, depth = 0.05, holeR = R * FRAME_IN) {
   const s = new THREE.Shape();
   outline(s, shape, R, n, spin);
   const hole = new THREE.Path();
-  hole.absarc(0, 0, R * FRAME_IN, 0, Math.PI * 2, true);
+  hole.absarc(0, 0, holeR, 0, Math.PI * 2, true);
   s.holes.push(hole);
-  const g = new THREE.ExtrudeGeometry(s, { ...EXTRUDE, depth: 0.05 });
-  // centre it on its own axis so it can flip over in place
-  g.translate(0, 0, -0.025);
-  g.rotateX(-Math.PI / 2);
-  return g;
-}
-
-// The core every mode of a 4D wheel shares: metal body with its hole pattern, and the
-// coloured core on top.
-function coreGeometry(R, spin) {
-  const s = new THREE.Shape();
-  s.absarc(0, 0, R * (FRAME_IN + 0.01), 0, Math.PI * 2, false);
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2 + 0.3 * spin;
-    const h = new THREE.Path();
-    h.absarc(Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5, R * 0.075, 0, Math.PI * 2, true);
-    s.holes.push(h);
-  }
-  const g = new THREE.ExtrudeGeometry(s, EXTRUDE);
+  const g = new THREE.ExtrudeGeometry(s, { ...EXTRUDE, depth });
+  g.translate(0, 0, -depth / 2);
   g.rotateX(-Math.PI / 2);
   return g;
 }
@@ -333,26 +320,57 @@ export function buildTop(stats) {
 
   // tip
   let tipMesh;
+  const cyl = (rt, rb, h, mat, y, open = false) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24, 1, open), mat); m.position.y = y; return m; };
+  const cone = (r, h, mat) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), mat); m.rotation.x = Math.PI; m.position.y = h / 2; return m; };
   switch (parts.tip.shape) {
-    case 'sharp': tipMesh = new THREE.Mesh(new THREE.ConeGeometry(0.09, TIP_H, 20), tipMat); tipMesh.rotation.x = Math.PI; tipMesh.position.y = TIP_H / 2; break;
+    case 'sharp': tipMesh = cone(0.09, TIP_H, tipMat); break;
     case 'ball': tipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), tipMat); tipMesh.position.y = 0.09; break;
     case 'wball': tipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 14), tipMat); tipMesh.scale.y = 0.62; tipMesh.position.y = 0.08; break;
     case 'gyro': {
       tipMesh = new THREE.Group();
       const ball = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), metal); ball.position.y = 0.075; tipMesh.add(ball);
-      const house = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.07, 24), tipMat); house.position.y = 0.12; tipMesh.add(house);
+      tipMesh.add(cyl(0.12, 0.1, 0.07, tipMat, 0.12));
       break;
     }
     case 'shift': {
       tipMesh = new THREE.Group();
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.06, 24, 1, true), tipMat); ring.position.y = 0.06; tipMesh.add(ring);
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.07, TIP_H, 16), metal); cone.rotation.x = Math.PI; cone.position.y = TIP_H / 2; tipMesh.add(cone);
-      tipMesh.userData.ring = ring;
+      const ring = cyl(0.1, 0.08, 0.06, tipMat, 0.06, true); tipMesh.add(ring);
+      tipMesh.add(cone(0.07, TIP_H, metal));
+      tipMesh.userData.onShift = (shifted) => { ring.visible = !shifted; };
       break;
     }
-    case 'semiflat': tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.045, TIP_H, 20), tipMat); tipMesh.position.y = TIP_H / 2; break;
-    case 'rflat': tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, TIP_H, 24), tipMat); tipMesh.position.y = TIP_H / 2; break;
-    default: tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, TIP_H, 24), tipMat); tipMesh.position.y = TIP_H / 2;
+    case 'drop': {
+      // a metal point inside a flat ring that's held up until spin drops, then falls to the floor
+      tipMesh = new THREE.Group();
+      tipMesh.add(cone(0.06, TIP_H, metal));
+      const ring = new THREE.Group();
+      ring.add(cyl(0.095, 0.075, 0.05, tipMat, 0, true));
+      const face = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.075, 24).rotateX(Math.PI / 2), tipMat);
+      face.position.y = -0.025; ring.add(face);
+      ring.position.y = 0.085; tipMesh.add(ring);
+      tipMesh.add(cyl(0.1, 0.1, 0.03, tipMat, TIP_H - 0.015));
+      tipMesh.userData.onShift = (shifted) => { ring.position.y = shifted ? 0.025 : 0.085; };
+      break;
+    }
+    case 'freesharp': {
+      // a metal point in a casing it spins freely inside
+      tipMesh = new THREE.Group();
+      tipMesh.add(cone(0.06, TIP_H, metal));
+      tipMesh.add(cyl(0.1, 0.075, 0.07, tipMat, TIP_H - 0.035));
+      break;
+    }
+    case 'defense': case 'wdefense': {
+      // a wide cone ending in a small rounded end
+      tipMesh = new THREE.Group();
+      const end = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 10), tipMat); end.position.y = 0.05; tipMesh.add(end);
+      tipMesh.add(cyl(0.11, 0.05, TIP_H - 0.05, tipMat, 0.05 + (TIP_H - 0.05) / 2));
+      if (parts.tip.shape === 'wdefense') tipMesh.add(cyl(0.17, 0.15, 0.025, tipMat, 0.075));
+      break;
+    }
+    case 'semiflat': tipMesh = cyl(0.085, 0.045, TIP_H, tipMat, TIP_H / 2); break;
+    case 'rflat': tipMesh = cyl(0.1, 0.09, TIP_H, tipMat, TIP_H / 2); break;
+    case 'xflat': tipMesh = cyl(0.12, 0.105, TIP_H, tipMat, TIP_H / 2); break;
+    default: tipMesh = cyl(0.09, 0.075, TIP_H, tipMat, TIP_H / 2);
   }
   spinner.add(tipMesh);
 
@@ -368,63 +386,102 @@ export function buildTop(stats) {
     w.rotation.y = -a; w.rotation.x = 0.4;
     spinner.add(w);
   }
-  if (parts.track.id === 'd125') {
+  if (parts.track.disc === 'defense') {
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.04, 32), plastic);
     disc.position.y = TIP_H + th * 0.35;
     spinner.add(disc);
   }
+  if (parts.track.disc === 'boost') {
+    // a thick disc with weights set round its edge
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.3, 0.07, 36), plastic);
+    disc.position.y = TIP_H + th * 0.3;
+    spinner.add(disc);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.075, 0.07), darkMetal);
+      w.position.set(Math.cos(a) * 0.29, disc.position.y, Math.sin(a) * 0.29); w.rotation.y = -a;
+      spinner.add(w);
+    }
+  }
+  for (let i = 0; i < (parts.track.claws ?? 0); i++) {
+    // claws hang under the wheel's edge, reaching down and out
+    const a = (i / parts.track.claws) * Math.PI * 2 + 0.5;
+    const c = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.08), plastic);
+    c.position.set(Math.cos(a) * 0.25, TIP_H + th - 0.1, Math.sin(a) * 0.25);
+    c.rotation.y = -a; c.rotation.z = -0.55;
+    spinner.add(c);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.07), plastic);
+    arm.position.set(Math.cos(a) * 0.17, TIP_H + th - 0.03, Math.sin(a) * 0.17); arm.rotation.y = -a;
+    spinner.add(arm);
+  }
 
-  // fusion wheel. A 4D wheel is a fixed core plus a metal frame that flips over to change
-  // mode: the core looks the same in every mode, only the frame's outer edge changes.
+  // fusion wheel. A 4D wheel is a core with its own protrusions and a metal frame that sits
+  // on it. Modes don't swap parts: the frame is set on the core turned round or turned
+  // over, so what you see is the same two pieces arranged another way.
   const y0 = TIP_H + th;
   let frame = null;
+  const R = stats.radius, rim = stats.rim;
   if (parts.wheel.is4D) {
-    const core = new THREE.Mesh(coreGeometry(stats.radius, stats.spin), metal);
+    const w = parts.wheel;
+    const core = new THREE.Mesh(wheelGeometry(w.core.shape, R, w.core.n, stats.spin, 0.06, 6), metal);
     core.position.y = y0; core.castShadow = true;
     spinner.add(core);
-    const coreColor = parts.wheel.spin < 0 ? '#6b2bd9' : parts.wheel.id === 'bulwark4d' ? '#d98a1f' : '#1f6fe0';
-    const pc = new THREE.Mesh(wheelGeometry('round', stats.radius * 0.6, 6, stats.spin), new THREE.MeshStandardMaterial({ color: coreColor, roughness: 0.4, metalness: 0.3 }));
+    // the coloured centre, and a small inner casting
+    const pc = new THREE.Mesh(wheelGeometry('round', R * 0.57, 6, stats.spin, 0.07, 0), new THREE.MeshStandardMaterial({ color: w.hub ?? '#1f6fe0', roughness: 0.4, metalness: 0.3 }));
     pc.position.y = y0 + 0.07;
     spinner.add(pc);
-    const inner = new THREE.Mesh(wheelGeometry('teeth', stats.radius * 0.5, 4, stats.spin), darkMetal);
+    const inner = new THREE.Mesh(wheelGeometry('teeth', R * 0.48, w.core.n, stats.spin, 0.04, 0), darkMetal);
     inner.position.y = y0 + 0.1;
     spinner.add(inner);
-    // the frame: a slightly warmer metal so it reads as its own piece
+    // the frame: a warmer metal so it reads as its own piece. `frame` turns on the core and
+    // `flipper` inside it turns the frame over.
     frame = new THREE.Group();
+    const flipper = new THREE.Group();
+    frame.add(flipper);
     const frameMat = new THREE.MeshStandardMaterial({ color: '#e9dcc4', metalness: 1, roughness: 0.18 });
-    const band = new THREE.Mesh(frameGeometry(stats.shape, stats.radius, stats.contacts, stats.spin), frameMat);
-    band.castShadow = true;
-    frame.add(band);
-    // the frame's top face carries a raised stud behind each protrusion's striking face, so
-    // which way up it sits is plain to see: turned over, the studs are underneath
-    const studMat = new THREE.MeshStandardMaterial({ color: '#b8a27a', metalness: 1, roughness: 0.3 });
-    const studGeo = new THREE.CylinderGeometry(0.035, 0.045, 0.035, 12);
-    const n = stats.contacts, step = n > 6 ? 2 : 1;
-    for (let k = 0; k < n; k += step) {
-      // just behind the peak of protrusion k (peaks sit late in each segment)
-      const u = (k + peakU(stats.shape) - 0.12) / n;
-      const a = (stats.spin > 0 ? -1 : 1) * u * Math.PI * 2;
-      const rr = stats.radius * (FRAME_IN + 0.12);
-      const stud = new THREE.Mesh(studGeo, studMat);
-      stud.position.set(Math.cos(a) * rr, 0.025 + 0.018 + 0.017, -Math.sin(a) * rr);
-      frame.add(stud);
+    if (w.frame.rubber) {
+      // rubber pads moulded onto a thin metal ring
+      const rubber = new THREE.MeshStandardMaterial({ color: '#25222b', roughness: 0.95, metalness: 0 });
+      const pads = new THREE.Mesh(frameGeometry(w.frame.shape, R, w.frame.n, stats.spin, 0.05), rubber);
+      pads.castShadow = true; flipper.add(pads);
+      const band = new THREE.Mesh(frameGeometry('ring', R * 0.78, 12, stats.spin, 0.072, R * FRAME_IN), frameMat);
+      flipper.add(band);
+    } else {
+      const band = new THREE.Mesh(frameGeometry(w.frame.shape, R, w.frame.n, stats.spin), frameMat);
+      band.castShadow = true; flipper.add(band);
     }
-    frame.position.y = y0 + 0.045;
-    frame.rotation.x = stats.flip ? Math.PI : 0;
+    // a raised stud on top of each of the frame's protrusions: which way up the frame sits
+    // is plain to see, since turned over the studs are underneath
+    const studMat = new THREE.MeshStandardMaterial({ color: '#b8a27a', metalness: 1, roughness: 0.3 });
+    const studGeo = new THREE.CylinderGeometry(0.028, 0.036, 0.03, 12);
+    const tu = topU(w.frame.shape);
+    for (let k = 0; k < w.frame.n; k++) {
+      const a = (stats.spin > 0 ? -1 : 1) * ((k + tu) / w.frame.n) * Math.PI * 2;
+      const stud = new THREE.Mesh(studGeo, studMat);
+      stud.position.set(Math.cos(a) * R * 0.86, 0.025 + 0.018 + 0.015, -Math.sin(a) * R * 0.86);
+      flipper.add(stud);
+    }
+    const frameY = y0 + 0.085;
+    frame.userData.pose = (rot, flipAngle, lift = 0) => {
+      frame.rotation.y = -stats.spin * rot;
+      flipper.rotation.x = flipAngle;
+      frame.position.y = frameY + lift;
+    };
+    frame.userData.pose(rim.rot, rim.flip ? Math.PI : 0);
     spinner.add(frame);
   } else {
-    const wheel = new THREE.Mesh(wheelGeometry(stats.shape, stats.radius, stats.contacts, stats.spin), metal);
+    const wheel = new THREE.Mesh(wheelGeometry(rim.shape, R, rim.n, stats.spin), metal);
     wheel.position.y = y0;
     wheel.castShadow = true;
     spinner.add(wheel);
     // a raised inner tier in darker metal: the wheel reads as a thick, stepped casting
-    const tier = new THREE.Mesh(wheelGeometry(stats.shape, stats.radius * 0.74, stats.contacts, stats.spin), darkMetal);
+    const tier = new THREE.Mesh(wheelGeometry(rim.shape, R * 0.74, rim.n, stats.spin), darkMetal);
     tier.position.y = y0 + 0.045;
     spinner.add(tier);
   }
 
   // energy ring + face bolt
-  const ringY = y0 + (parts.wheel.is4D ? 0.15 : 0.12);
+  const ringY = y0 + (parts.wheel.is4D ? 0.16 : 0.12);
   const ring = new THREE.Mesh(ringGeometry(parts.ring.lobes, 0.42), ringMat);
   ring.position.y = ringY;
   spinner.add(ring);

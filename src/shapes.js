@@ -1,16 +1,14 @@
 // Wheel outlines, shared by the renderer (what you see) and the physics (how it hits),
 // so a wheel always fights the way it looks.
 //
-// profile(shape, u) is the rim's radius (as a fraction of the wheel's radius) at u, the
-// position within one contact segment (0..1). A wheel with n contacts repeats it n times.
+// profile(shape, u) is a piece's radius (as a fraction of the wheel's radius) at u, the
+// position within one segment (0..1). A piece with n segments repeats it n times.
 // u runs the way the rim moves as the wheel spins, so the end of each segment (u -> 1) is
-// the face that leads into a hit. A 4D frame turned over (flip) runs the other way round:
-// the same metal, but the other face of every protrusion leads.
+// the face that leads into a hit.
 
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function profile(shape, u, flip = false) {
-  if (flip) u = 1 - u;
+export function profile(shape, u) {
   switch (shape) {
     // long ramp, then a sheer drop: a big hooked blade
     case 'blade': return u < 0.78 ? 0.68 + 0.32 * Math.pow(u / 0.78, 1.7) : 0.68 + 0.32 * ((1 - u) / 0.22) ** 0.6;
@@ -18,47 +16,93 @@ export function profile(shape, u, flip = false) {
     case 'hook': return u < 0.62 ? 0.74 + 0.26 * Math.sin((u / 0.62) * Math.PI / 2) : 0.74 + 0.26 * ((1 - u) / 0.38) ** 2;
     // square teeth
     case 'teeth': return 0.83 + 0.17 * ss(0.12, 0.22, u) * (1 - ss(0.62, 0.72, u));
-    // a ring of small saw teeth: a gentle ramp, then a short sheer step
-    case 'saw': return u < 0.8 ? 0.91 + 0.09 * (u / 0.8) : 0.91 + 0.09 * ((1 - u) / 0.2) ** 0.7;
     // many small, sharp bumps
     case 'spikes': return 0.9 + 0.1 * (1 - Math.abs(u * 2 - 1)) ** 1.5;
     // gentle scallops
     case 'round': return 0.965 + 0.035 * Math.cos(u * Math.PI * 2);
     // almost a perfect circle
     case 'ring': return 0.985 + 0.015 * Math.cos(u * Math.PI * 2);
+
+    // ---- 4D pieces: a core and a metal frame that sits on it ----
+    // a core: a disc with swept blades (a ramp, then a sheer face)
+    case 'sweptCore': return Math.max(0.7, u < 0.42 ? 0 : u < 0.86 ? 0.7 + 0.25 * ((u - 0.42) / 0.44) ** 1.3 : 0.95 - 0.25 * ss(0.86, 0.93, u));
+    // a frame: a thin band with swept blades that reach the full radius
+    case 'sweptFrame': return Math.max(0.7, u < 0.55 ? 0 : u < 0.9 ? 0.7 + 0.3 * ((u - 0.55) / 0.35) ** 1.2 : 1 - 0.3 * ss(0.9, 0.96, u));
+    // a core with three wide square teeth (each half its segment)
+    case 'teethCore': return 0.72 + 0.23 * ss(0.25, 0.3, u) * (1 - ss(0.7, 0.75, u));
+    // a frame of three wide blocks: a ramp at the back, a flat top, a sheer fang at the front.
+    // Each block is centred a quarter of the way along its segment, so turning the frame
+    // over moves the blocks half a segment: from over the core's teeth to over its gaps.
+    case 'fangFrame': {
+      const v = (u + 0.25) % 1;
+      return 0.72 + 0.28 * ss(0.1, 0.3, v) * (1 - ss(0.82, 0.86, v));
+    }
+    // a core with big hooks (curved ramp, sheer tip)
+    case 'hookCore': return Math.max(0.72, u < 0.3 ? 0 : u < 0.8 ? 0.72 + 0.28 * Math.sin(((u - 0.3) / 0.5) * Math.PI / 2) : 1 - 0.28 * ss(0.8, 0.86, u));
+    // a frame with rounded rubber pads
+    case 'padFrame': return 0.74 + 0.22 * (u > 0.29 && u < 0.71 ? 0.5 - 0.5 * Math.cos(((u - 0.29) / 0.42) * Math.PI * 2) : 0);
     default: return 1;
   }
 }
 
-// What the outline means in a fight, measured from the outline itself.
-//  smash:   how deep the protrusions are and how sheer the face that leads into a hit is
-//           -> big, knock-you-flying hits. The same blade leading with its ramp glances off.
-//  barrage: how many protrusions there are (that actually stick out) -> rapid small hits that drain spin
-//  smooth:  how little there is to catch on: a round rim, or protrusions that meet the other
-//           top with a ramp -> other tops' protrusions slide off it
 const cache = new Map();
-export function shapeStats(shape, contacts, flip = false) {
-  const key = shape + contacts + flip;
+
+// ---- the whole rim ----
+// A wheel is one piece ({shape, n}) or, for a 4D wheel, a core and a frame. A mode moves the
+// frame on the core: turns it (rot, in radians, along the way the rim moves) and/or turns
+// it over (flip, which mirrors it). Wherever either piece reaches further out, that's the rim.
+// theta runs the way the rim moves, so a face where the radius drops as theta grows leads.
+export function pieceR(piece, theta, rot = 0, flip = false) {
+  let t = theta - rot;
+  if (flip) t = -t;
+  const u = ((((t / (Math.PI * 2)) * piece.n) % 1) + 1) % 1;
+  return profile(piece.shape, u);
+}
+export function rimR(w, theta) {
+  if (!w.core) return pieceR(w, theta);
+  return Math.max(pieceR(w.core, theta), pieceR(w.frame, theta, w.rot ?? 0, !!w.flip));
+}
+
+// What a rim means in a fight, measured from the rim itself:
+//  smash:   deep protrusions with a sheer leading face and room in front of them to catch
+//           the other top -> big hits. The same blade leading with a ramp glances off.
+//  barrage: how many protrusions stick out -> rapid small hits that grind spin away
+//  smooth:  how little there is to catch on: a round rim, a rim mostly covered by blocks
+//           with narrow gaps, or protrusions that meet the other top with a ramp
+export function rimStats(w) {
+  const key = JSON.stringify([w.shape, w.n, w.core, w.frame, w.rot, w.flip]);
   if (cache.has(key)) return cache.get(key);
+  const N = 1440, d = (Math.PI * 2) / N;
+  const r = [];
+  for (let i = 0; i < N; i++) r.push(rimR(w, i * d));
+  // lead: the steepest leading face, as its average slope over a few degrees, so a small
+  // step between two pieces doesn't count as a sheer face
+  const W = 14; // samples: 3.5 degrees
   let min = Infinity, max = -Infinity, lead = 0;
-  const N = 400;
-  let prev = profile(shape, 0, flip);
-  for (let i = 1; i <= N; i++) {
-    const u = i / N;
-    const p = profile(shape, u % 1, flip);
-    min = Math.min(min, p); max = Math.max(max, p);
-    // the leading face falls away as u runs on; slope per radian of rim, so more contacts
-    // make each edge steeper
-    lead = Math.max(lead, (prev - p) * N * contacts / (Math.PI * 2));
-    prev = p;
+  for (let i = 0; i < N; i++) {
+    min = Math.min(min, r[i]); max = Math.max(max, r[i]);
+    lead = Math.max(lead, (r[(i + N - W) % N] - r[i]) / (W * d));
   }
   const depth = max - min;
+  // protrusions: runs of rim that stand out above the middle of the depth
+  const mid = min + depth * 0.5;
+  let count = 0, covered = 0;
+  for (let i = 0; i < N; i++) {
+    if (r[i] > mid && r[(i + N - 1) % N] <= mid) count++;
+    if (r[i] > max - 0.06) covered++;
+  }
+  if (depth < 0.02) count = 0;
+  const coverage = covered / N;
   const sheer = clamp01(lead / 1.5);
-  const smash = clamp01((depth / 0.3) * (0.4 + 0.6 * sheer));
-  // bumps shallower than a few percent of the radius are just a smooth rim
-  const barrage = clamp01(((contacts - 2) / 10) * clamp01((depth - 0.04) / 0.05) * (0.2 + 0.8 * clamp01(lead / 0.5) ** 2));
-  const smooth = clamp01(1 - (depth / 0.22) * (0.4 + 0.6 * sheer));
-  const res = { depth, smash, barrage, smooth, lead };
+  // fewer, bigger protrusions leave room to dig into the other rim, and so does a rim that
+  // is open: narrow notches between blocks can't catch anything
+  const room = clamp01(Math.sqrt(4 / Math.max(4, count)));
+  const open = Math.min(1, (1 - coverage) * 1.6);
+  const smash = clamp01((depth / 0.3) * (0.4 + 0.6 * sheer) * room * open);
+  const barrage = clamp01(((count - 2) / 10) * clamp01((depth - 0.04) / 0.05) * (0.2 + 0.8 * clamp01(lead / 0.5) ** 2));
+  // (no rim is perfectly smooth: some catch is always possible)
+  const smooth = Math.min(0.95, clamp01(1 - (depth / 0.22) * (0.4 + 0.6 * sheer) * (0.3 + 0.7 * open)));
+  const res = { depth, smash, barrage, smooth, lead, count, coverage };
   cache.set(key, res);
   return res;
 }

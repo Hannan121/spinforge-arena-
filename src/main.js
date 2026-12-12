@@ -26,6 +26,11 @@ const SAVE_KEY = 'spinforge.save';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch {}
 let build = { ...DEFAULT_BUILD, ...(saved.build || {}) };
+{
+  // a saved 4D mode from an older version that this wheel no longer has: use its first
+  const w = byId(WHEELS, build.wheel);
+  build.mode = w.is4D ? (w.modes.find((m) => m.id === build.mode) ?? w.modes[0]).id : null;
+}
 const opts = { rival: 'random', diff: 'pro', stadium: 'classic', ...(saved.opts || {}) };
 const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify({ build, opts }));
 
@@ -179,8 +184,8 @@ function cycleRow(key, d) {
   if (key === 'mode') {
     const w = byId(WHEELS, build.wheel);
     if (!w.is4D) return;
+    modeFrom = resolveBuild(build).rim;
     build.mode = cycle(w.modes, build.mode ?? w.modes[0].id, d);
-    flipNext = true;
     sound.flip();
   } else if (key === 'rival') opts.rival = RIVAL_OPTS[(RIVAL_OPTS.indexOf(opts.rival) + d + RIVAL_OPTS.length) % RIVAL_OPTS.length];
   else if (key === 'diff') { const ks = Object.keys(DIFFICULTY); opts.diff = ks[(ks.indexOf(opts.diff) + d + ks.length) % ks.length]; }
@@ -195,7 +200,7 @@ function cycleRow(key, d) {
   refreshGarage();
 }
 let lastRow = 'wheel';
-let flipNext = false;
+let modeFrom = null; // the frame's place on the core before a mode change, to animate from
 const TYPE_COLOR = { Attack: '#ff5d5d', Defense: '#ffb000', Stamina: '#36e0ff', Balance: '#a46bff' };
 
 function refreshGarage() {
@@ -242,9 +247,9 @@ function refreshGarage() {
   const a = makeActor(build, 0);
   a.preview = true;
   a.trail.mesh.visible = false;
-  // a 4D mode change flips the frame over on the core
-  if (flipNext && a.mesh.frame) a.flipT = 0;
-  flipNext = false;
+  // a 4D mode change: the frame lifts off the core, turns round or over, and drops back on
+  if (modeFrom && a.mesh.frame) a.modeAnim = { from: modeFrom, k: 0 };
+  modeFrom = null;
   actors = [a];
 }
 function modeBlurb(m) {
@@ -673,13 +678,17 @@ function updateActors(dt) {
       m.spinner.rotation.y -= dt * 2 * t.stats.spin;
       m.tilt.quaternion.identity();
       m.blur.material.opacity = 0;
-      if (a.flipT != null && m.frame) {
-        // the frame lifts off the core, turns over and drops back on
-        a.flipT = Math.min(1, a.flipT + dt / 0.55);
-        const k = a.flipT, e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-        m.frame.rotation.x = (t.stats.flip ? Math.PI : 0) - Math.PI * (1 - e);
-        m.frame.position.y = m.y0 + 0.045 + Math.sin(Math.PI * k) * 0.35;
-        if (k >= 1) a.flipT = null;
+      if (a.modeAnim && m.frame) {
+        // lift off, turn round and/or over to the new setting, drop back on
+        const an = a.modeAnim, to = t.stats.rim, from = an.from;
+        an.k = Math.min(1, an.k + dt / 0.8);
+        const k = an.k, u = Math.min(1, Math.max(0, (k - 0.22) / 0.56));
+        const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+        const f0 = from.flip ? Math.PI : 0, f1 = to.flip ? Math.PI : 0;
+        // high enough to turn over clear of the core
+        const lift = Math.min(1, k / 0.22, (1 - k) / 0.22) * (f0 !== f1 ? 0.66 : 0.32);
+        m.frame.userData.pose(from.rot + (to.rot - from.rot) * e, f0 + (f1 - f0) * e, lift);
+        if (k >= 1) a.modeAnim = null;
       }
       continue;
     }
@@ -699,7 +708,7 @@ function updateActors(dt) {
     if (t.state === 'spinning') a.trail.push(bx, stadium.h(Math.min(Math.hypot(bx, bz), stadium.R)) + 0.03, bz, Math.min(0.26, 0.03 + sp * 0.04));
     else a.trail.push(bx, y + 0.03, bz, 0);
     a.trail.update();
-    if (m.tipMesh.userData.ring) m.tipMesh.userData.ring.visible = !t.shifted;
+    m.tipMesh.userData.onShift?.(t.shifted);
     a.hum?.set(t.state === 'spinning' ? t.s : 0, Math.min(1, t.tilt * 2 + (t.onRim ? 0.6 : 0)));
   }
 }
@@ -746,6 +755,8 @@ function frame(now) {
   _fitPos.copy(camState.pos).sub(camState.look).multiplyScalar(fit).add(camState.look);
   camera.position.copy(_fitPos).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
   camera.lookAt(camState.look);
+  const fix = window.__game?.fixCam; // test hook: hold the camera at a set place
+  if (fix) { camera.position.set(...fix.pos); camera.lookAt(...fix.look); }
   renderer.render(scene, camera);
 }
 

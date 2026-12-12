@@ -45,8 +45,21 @@ const TIP_GEO = {
   wball: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.0027, couple: 0.12 },
   gyro: { kind: 'ball', rise: 0.5, r: 0.075, a: 0.04, spinDrag: 0.0026, couple: 0.06 },
   shift: { kind: 'flat', rise: 0.3, th: 0.26, r: 0.07, a: 0.046, edge: 0.02, spinDrag: 0.0035, couple: 0.15 },
+  shifted: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0027, couple: 0.3 },
+  // hard plastic, the widest face: rolls fast but with less grip than rubber, so it skids
+  xflat: { kind: 'flat', rise: 0.28, th: 0.24, r: 0.085, a: 0.065, edge: 0.024, spinDrag: 0.003, couple: 0.12 },
+  // a cone with a small rounded end: between a sharp and a ball
+  defense: { kind: 'ball', rise: 0.5, r: 0.05, a: 0.026, spinDrag: 0.0031, couple: 0.14 },
+  // the same end under a wide skirt that catches the floor when the top leans (skirt: its
+  // radius, skirtH: its height above the tip)
+  wdefense: { kind: 'ball', rise: 0.5, r: 0.055, a: 0.028, spinDrag: 0.0031, couple: 0.14, skirt: 0.17, skirtH: 0.07 },
+  // a point that spins in its casing: the floor barely drags on the spin, and since it
+  // turns with the floor instead of scrubbing it, it does little to stand the top up
+  freesharp: { kind: 'ball', rise: 0.6, r: 0.012, a: 0.003, spinDrag: 0.0014, couple: 0.05 },
+  // Drop 4D: a point until its flat ring drops
+  drop: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0033, couple: 0.3 },
+  dropflat: { kind: 'flat', rise: 0.12, th: 0.2, r: 0.075, a: 0.05, edge: 0.02, spinDrag: 0.003, couple: 0.13 },
 };
-const SHIFTED = { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0027, couple: 0.3 };
 const RIM_MU = 0.32;
 const HIT_CAP = 8.5; // most speed one hit can add to a top
 const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the rest is the floor's give)
@@ -96,6 +109,17 @@ export function addSpin(t, ds) {
   t.s = Math.max(0, spinRate(t) / W0);
 }
 function setSpin(t, s) { addSpin(t, s - spinRate(t) / W0); }
+// Lean the top by `ang` about a level axis at heading `dir`: its axis and its angular
+// momentum turn together.
+function tiltBy(t, ang, dir) {
+  const kx = Math.cos(dir), kz = Math.sin(dir), c = Math.cos(ang), sn = Math.sin(ang);
+  const rot = (x, y, z) => {
+    const d = kx * x + kz * z;
+    return [x * c + (-kz * y) * sn + kx * d * (1 - c), y * c + (kz * x - kx * z) * sn, z * c + (kx * y) * sn + kz * d * (1 - c)];
+  };
+  [t.ax, t.ay, t.az] = rot(t.ax, t.ay, t.az);
+  [t.Lx, t.Ly, t.Lz] = rot(t.Lx, t.Ly, t.Lz);
+}
 
 // floor height and its unit normal at (x, z)
 function floorAt(st, x, z) {
@@ -260,7 +284,9 @@ function moveTop(world, t, dt) {
   // 4D tip mode change
   if (spinning && S.tip.shiftAt && !t.shifted && t.s < S.tip.shiftAt) {
     t.shifted = true;
-    t.geo = SHIFTED;
+    t.geo = TIP_GEO[S.tip.after.shape] ?? TIP_GEO.shifted;
+    // a part that drops lands a little off-centre and jolts the top into a lean
+    if (S.tip.after.kick) tiltBy(t, S.tip.after.kick, Math.random() * Math.PI * 2);
     Object.assign(t, { mu: S.tip.after.mu, drag: S.tip.after.drag, stab: S.tip.after.stab, kb: S.tip.after.kb, tipDef: S.tip.after.def });
     t.muC = 0.15 + 0.8 * t.mu;
     world.events.push({ type: 'shift', top: t });
@@ -332,6 +358,27 @@ function moveTop(world, t, dt) {
     }
   }
 
+  // --- a wide skirt above the tip (Wide Defense): once the top leans far enough, the
+  // skirt's low edge touches down and props it back up ---
+  t.onSkirt = false;
+  if (g.skirt) {
+    const f2 = floorAt(st, t.x, t.z);
+    const d = f2.nx * t.ax + f2.ny * t.ay + f2.nz * t.az;
+    const px = f2.nx - d * t.ax, py = f2.ny - d * t.ay, pz = f2.nz - d * t.az;
+    const pl = Math.hypot(px, py, pz);
+    if (pl > 0.02) {
+      const up = g.skirtH - t.l; // from the centre of mass down to the skirt
+      const rx = t.ax * up - px / pl * g.skirt, ry = t.ay * up - py / pl * g.skirt, rz = t.az * up - pz / pl * g.skirt;
+      const fq = floorAt(st, t.x + rx, t.z + rz);
+      const dq = (fq.h - (t.y + ry)) * fq.ny;
+      if (dq > -0.002) {
+        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, 0.2, dt, 0.4);
+        // the skirt scrapes: it saves the top from falling, at a cost in spin
+        if (j > 0) { t.onSkirt = true; const w = spinRate(t); addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * 0.022 * SPIN_LOSS) / (t.I3 * W0)); }
+      }
+    }
+  }
+
   // --- the wheel's rim, once it leans far enough to touch ---
   t.onRim = false;
   {
@@ -399,7 +446,8 @@ function moveTop(world, t, dt) {
 
   // --- the end of the spin: it falls onto its rim and stops ---
   if (spinning) {
-    t.rimT = t.onRim ? t.rimT + dt : Math.max(0, t.rimT - dt * 2);
+    // lying on the skirt of a wide tip counts too, more slowly
+    t.rimT = t.onRim ? t.rimT + dt : t.onSkirt ? t.rimT + dt * 0.5 : Math.max(0, t.rimT - dt * 2);
     // a fast top scraping its rim recovers; a slow one lying on its rim is finished
     if (t.s < 0.035 || (t.rimT > 1.6 && t.s < 0.3) || t.tilt > 1.3) {
       t.state = 'asleep'; t.endT = world.t; t.endS = t.s;
@@ -489,15 +537,17 @@ function collide(world, a, b) {
   // height mismatch: glancing hits, and the lower top hits upward
   const hd = A.height - B.height;
   const eff = 1 - Math.min(0.45, Math.max(0, Math.abs(hd) - 15) / 130);
-  const upA = hd < -15 ? 1 + (-hd) / 70 : 1; // A is lower: lifts B
-  const upB = hd > 15 ? 1 + hd / 70 : 1;
+  // claws on a taller top's track reach down: the low attacker can't get under to lift it,
+  // and the claws strike at full strength
+  const upA = hd < -15 && !B.claws ? 1 + (-hd) / 70 : 1; // A is lower: lifts B
+  const upB = hd > 15 && !A.claws ? 1 + hd / 70 : 1;
+  const effA = A.claws && hd > 15 ? 1 : eff, effB = B.claws && hd < -15 ? 1 : eff;
 
   // momentum: the heavier top shoves the lighter one more
   const mRed = ma * mb / (ma + mb);
   const jBase = 1.3 * Math.max(0, -vn) * mRed;
-  const g = grind * eff;
-  const hA = strike(A, B, g);
-  const hB = bLive ? strike(B, A, g) : NO_HIT;
+  const hA = strike(A, B, grind * effA);
+  const hB = bLive ? strike(B, A, grind * effB) : NO_HIT;
   // a top that arrives fast lands its strike harder than one rubbing past
   const arrive = 0.55 + 0.45 * Math.min(2.4, Math.max(0, -vn) / 2);
   hA.power *= arrive; hA.recoil *= arrive; hB.power *= arrive; hB.recoil *= arrive;
