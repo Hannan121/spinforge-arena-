@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { profile } from './shapes.js';
 import { TIP_H } from './content/tips.js';
 
@@ -17,9 +18,17 @@ export function createView(canvas) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#07090f');
   scene.fog = new THREE.Fog('#07090f', 22, 48);
+  // reflections: a plain room to start with, then a real white photo studio (White Studio 02,
+  // a Poly Haven HDRI, CC0, from Patch's asset library) once it has loaded, so metal gleams
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  pmrem.dispose();
+  scene.environmentIntensity = 0.9;
+  new HDRLoader().load('assets/hdri/whiteStudio02/white_studio_02_1k.hdr', (hdr) => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    const old = scene.environment;
+    scene.environment = pmrem.fromEquirectangular(hdr).texture;
+    old?.dispose(); hdr.dispose(); pmrem.dispose();
+  }, undefined, () => pmrem.dispose());
 
   const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
   camera.position.set(0, 9, 10);
@@ -211,7 +220,7 @@ function topU(shape) {
 
 const EXTRUDE = { depth: 0.07, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 2, curveSegments: 6 };
 
-function wheelGeometry(shape, R, n, spin, depth = 0.07, holeCount) {
+function wheelGeometry(shape, R, n, spin, depth = 0.07, holeCount, bevel = 0.018) {
   const s = new THREE.Shape();
   outline(s, shape, R, n, spin);
   const holes = holeCount ?? (shape === 'ring' ? 8 : shape === 'round' ? 6 : Math.min(n * 2, 8));
@@ -221,9 +230,28 @@ function wheelGeometry(shape, R, n, spin, depth = 0.07, holeCount) {
     h.absarc(Math.cos(a) * R * 0.5, Math.sin(a) * R * 0.5, R * (shape === 'ring' ? 0.09 : 0.07), 0, Math.PI * 2, true);
     s.holes.push(h);
   }
-  const g = new THREE.ExtrudeGeometry(s, { ...EXTRUDE, depth });
+  const g = new THREE.ExtrudeGeometry(s, { ...EXTRUDE, depth, bevelThickness: bevel, bevelSize: bevel });
   g.rotateX(-Math.PI / 2);
   return g;
+}
+
+// A wheel cast in layers, like the real thing: a lower and an upper plate with a recessed
+// parting groove between them, a raised field on top following the outline, and a slotted
+// screw at the root of each protrusion. All from the same outline the physics uses.
+function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }) {
+  const add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; group.add(m); return m; };
+  const plate = (h - 0.016) * 0.38, groove = h - 0.016 - 2 * plate;
+  add(wheelGeometry(shape, R, n, spin, plate, 0, 0.008), metal, y0);
+  add(wheelGeometry(shape, R * 0.955, n, spin, groove + 0.004, 0, 0.004), dark, y0 + plate + 0.006);
+  add(wheelGeometry(shape, R, n, spin, plate, undefined, 0.008), metal, y0 + plate + groove + 0.016);
+  add(wheelGeometry(shape, R * 0.9, n, spin, 0.006, 0, 0.004), metal, y0 + h + 0.002);
+  const tu = topU(shape), screw = new THREE.CylinderGeometry(0.016, 0.018, 0.012, 14), slot = new THREE.BoxGeometry(0.026, 0.004, 0.005);
+  for (let k = 0; k < n && n <= 8; k++) {
+    const a = (spin > 0 ? -1 : 1) * ((k + tu - 0.06) / n) * Math.PI * 2;
+    const x = Math.cos(a) * R * 0.78, z = -Math.sin(a) * R * 0.78;
+    add(screw, dark, y0 + h + 0.014).position.set(x, y0 + h + 0.014, z);
+    const sl = add(slot, metal, 0); sl.position.set(x, y0 + h + 0.021, z); sl.rotation.y = a;
+  }
 }
 
 // A 4D wheel's metal frame: a band that fits round the core, whose outside is the frame's
@@ -356,6 +384,29 @@ export const TRACK_EXTRAS = {
   },
 };
 
+// Wheels modelled in Blender (a wheel's `model` in content/wheels.js): each loads once, at
+// startup. Until it has (or if it can't), the wheel is drawn from its outline as usual.
+const MODELS = new Map();
+export async function loadModels(wheels, onLoad) {
+  if (!wheels.some((w) => w.model)) return;
+  // the loader comes in its own file, after the game has started
+  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
+    import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  for (const w of wheels) {
+    if (!w.model || MODELS.has(w.model.url)) continue;
+    MODELS.set(w.model.url, null);
+    loader.load(w.model.url, (g) => { MODELS.set(w.model.url, g.scene); onLoad?.(w); },
+      undefined, () => console.warn(`wheel ${w.id}: its model didn't load, so it's drawn from its outline`));
+  }
+}
+// a named piece of a loaded model, with the top's own materials (by the model's material names)
+function modelPiece(src, name, mats) {
+  const o = src.getObjectByName(name).clone(true);
+  o.traverse((m) => { if (m.isMesh) { m.material = mats[m.material.name] ?? mats.Metal; m.castShadow = true; } });
+  return o;
+}
+
 // Builds a top from resolved stats. root sits at the tip's contact point; tilt then spin.
 export function buildTop(stats) {
   const { parts } = stats;
@@ -403,27 +454,45 @@ export function buildTop(stats) {
   // over, so what you see is the same two pieces arranged another way.
   const y0 = TIP_H + th;
   let frame = null;
-  const R = stats.radius, rim = stats.rim;
+  const R = parts.wheel.radius, rim = stats.rim;
+  const model = parts.wheel.model && MODELS.get(parts.wheel.model.url);
   if (parts.wheel.is4D) {
     const w = parts.wheel;
-    const core = new THREE.Mesh(wheelGeometry(w.core.shape, R, w.core.n, stats.spin, 0.06, 6), metal);
-    core.position.y = y0; core.castShadow = true;
-    spinner.add(core);
+    const frameColor = paint.frame ?? '#e9dcc4';
+    const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 1, roughness: 0.18 });
+    if (model) {
+      // the Blender model's core, with the top's own metals
+      const core = modelPiece(model, w.model.core, { Metal: metal, Dark: darkMetal, Frame: frameMat });
+      core.position.y = y0 + (w.model.y ?? 0);
+      spinner.add(core);
+    } else {
+      castWheel(spinner, w.core.shape, R, w.core.n, stats.spin, y0, 0.06, { metal, dark: darkMetal });
+    }
     // the coloured centre, and a small inner casting
-    const pc = new THREE.Mesh(wheelGeometry('round', R * 0.57, 6, stats.spin, 0.07, 0), new THREE.MeshStandardMaterial({ color: paint.hub ?? w.hub ?? '#1f6fe0', roughness: 0.4, metalness: 0.3 }));
-    pc.position.y = y0 + 0.07;
+    // (on a modelled wheel, a smaller one sitting on its raised tier)
+    const pc = new THREE.Mesh(wheelGeometry('round', R * (model ? 0.4 : 0.57), 6, stats.spin, 0.07, 0), new THREE.MeshStandardMaterial({ color: paint.hub ?? w.hub ?? '#1f6fe0', roughness: 0.4, metalness: 0.3 }));
+    pc.position.y = y0 + (model ? 0.085 : 0.07);
     spinner.add(pc);
-    const inner = new THREE.Mesh(wheelGeometry('teeth', R * 0.48, w.core.n, stats.spin, 0.04, 0), darkMetal);
-    inner.position.y = y0 + 0.1;
-    spinner.add(inner);
+    if (!model) {
+      const inner = new THREE.Mesh(wheelGeometry('teeth', R * 0.48, w.core.n, stats.spin, 0.04, 0), darkMetal);
+      inner.position.y = y0 + 0.1;
+      spinner.add(inner);
+    }
     // the frame: a warmer metal so it reads as its own piece. `frame` turns on the core and
     // `flipper` inside it turns the frame over.
     frame = new THREE.Group();
     const flipper = new THREE.Group();
     frame.add(flipper);
-    const frameColor = paint.frame ?? '#e9dcc4';
-    const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 1, roughness: 0.18 });
-    if (w.frame.rubber) {
+    const blades = [];
+    if (model) {
+      // the model's blades: each slides in and out along its own line from the centre
+      w.model.blades.forEach((name, k) => {
+        const b = modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat });
+        const a = ((k + 0.5) / w.frame.n) * Math.PI * 2;
+        blades.push({ b, dx: Math.cos(a), dz: -Math.sin(a) });
+        flipper.add(b);
+      });
+    } else if (w.frame.rubber) {
       // rubber pads moulded onto a thin metal ring
       const rubber = new THREE.MeshStandardMaterial({ color: '#25222b', roughness: 0.95, metalness: 0 });
       const pads = new THREE.Mesh(frameGeometry(w.frame.shape, R, w.frame.n, stats.spin, 0.05), rubber);
@@ -440,7 +509,7 @@ export function buildTop(stats) {
     }
     // a raised stud on top of each of the frame's protrusions: which way up the frame sits
     // is plain to see, since turned over the studs are underneath
-    if (!w.frame.slide) {
+    if (!w.frame.slide && !model) {
       const studMat = new THREE.MeshStandardMaterial({ color: shade(frameColor, 0.8), metalness: 1, roughness: 0.3 });
       const studGeo = new THREE.CylinderGeometry(0.028, 0.036, 0.03, 12);
       const tu = topU(w.frame.shape);
@@ -452,7 +521,7 @@ export function buildTop(stats) {
       }
     }
     // heavy heads (a core with `heads`): a sunken hexagon on top of each
-    if (w.core.heads) {
+    if (w.core.heads && !model) {
       const hexMat = new THREE.MeshStandardMaterial({ color: shade(paint.metal ?? '#d8dde6', 0.42), metalness: 1, roughness: 0.35 });
       const hexGeo = new THREE.CylinderGeometry(R * 0.075, R * 0.075, 0.014, 6);
       for (let k = 0; k < w.core.n; k++) {
@@ -463,7 +532,8 @@ export function buildTop(stats) {
         spinner.add(hex);
       }
     }
-    const frameY = w.frame.slide ? y0 + 0.03 : y0 + 0.085; // a sliding frame sits mid-core
+    // a sliding frame sits mid-core; a model's blades are placed in the model already
+    const frameY = model ? y0 + (w.model.y ?? 0) : w.frame.slide ? y0 + 0.03 : y0 + 0.085;
     frame.userData.pose = (rot, flipAngle, lift = 0) => {
       frame.rotation.y = -stats.spin * rot;
       flipper.rotation.x = flipAngle;
@@ -473,15 +543,14 @@ export function buildTop(stats) {
     frame.userData.slide = !!w.frame.slide;
     if (w.pop) {
       // spring-out pieces: drawn at their tucked-in size until they spring out (k 0..1)
-      frame.userData.setOut = (k) => { const sc = w.pop.tucked + (1 - w.pop.tucked) * k; flipper.scale.set(sc, 1, sc); };
+      frame.userData.setOut = model
+        ? (k) => { const d = -(1 - k) * (1 - w.pop.tucked) * R; for (const { b, dx, dz } of blades) b.position.set(dx * d, 0, dz * d); }
+        : (k) => { const sc = w.pop.tucked + (1 - w.pop.tucked) * k; flipper.scale.set(sc, 1, sc); };
       frame.userData.setOut(0);
     }
     spinner.add(frame);
   } else {
-    const wheel = new THREE.Mesh(wheelGeometry(rim.shape, R, rim.n, stats.spin), metal);
-    wheel.position.y = y0;
-    wheel.castShadow = true;
-    spinner.add(wheel);
+    castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, 0.07, { metal, dark: darkMetal });
     // a raised inner tier in darker metal: the wheel reads as a thick, stepped casting
     const tier = new THREE.Mesh(wheelGeometry(rim.shape, R * 0.74, rim.n, stats.spin), darkMetal);
     tier.position.y = y0 + 0.045;

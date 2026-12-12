@@ -15,7 +15,9 @@
 // frame drawn and measured at pop.tucked of its size) while it spins fast, sprung out
 // once the spin gauge falls to pop.at, when pop.stats replace the mode's own. A frame with
 // `slide` sits inside the core's thickness, so its pieces slide out of the core's sides.
-// A core with `heads` (a share of the radius) gets a sunken hexagon on each protrusion there. A mode can
+// A core with `heads` (a share of the radius) gets a sunken hexagon on each protrusion there.
+// `model` swaps the drawn core and frame for a model made in Blender: its file, and the names
+// of its core and its frame pieces (each slides out along its own line from the centre). A mode can
 // also set `spin` (1 right, -1 left), so one wheel can be used either way round.
 //
 // atk/def/sta: 0..1. weight: grams. radius: world units. rEff: how far out the weight sits
@@ -69,6 +71,8 @@ export const WHEELS = [
   // slots between the heads. Symmetric all round, so it fights the same in either spin.
   { id: 'phalanx4d', name: 'Phalanx 4D', type: '4D', spin: 1, weight: 45, radius: 0.64, is4D: true, rEff: 1.03,
     core: { shape: 'triHeadCore', n: 3, heads: 0.79 }, frame: { shape: 'popBlade', n: 3, slide: true }, hub: '#c8322b',
+    // modelled in Blender from the same outlines (art/blender/phalanx4d.blend)
+    model: { url: 'assets/models/phalanx4d.glb', core: 'Core', blades: ['Blade0', 'Blade1', 'Blade2'], y: -0.004 },
     desc: 'Three heavy heads with smash faces on both sides, and wings to match: it fights the same in left or right spin. Spinning fast, three curved blades sit flush inside and it smashes with the three heads; as its spin drops to 40% the blades spring out between them, widening its reach and steadying it, with six points of contact instead of three.',
     pop: { at: 0.4, tucked: 0.7, stats: { atk: 0.6, def: 0.62, sta: 0.64, air: 0.0032 } },
     modes: [

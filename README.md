@@ -43,6 +43,12 @@ Everything the game is made of lives in `src/content/`, one list per file. Add a
 | `paints.js` | Colour schemes | colours for any of ring, hub, metal, frame, plastic and tip |
 | `rivals.js` | Rivals, in campaign order | a build, a launch style, a home stadium and a skill |
 
+## Art
+
+- Wheels are drawn from the same outlines the physics fights with (`src/shapes.js`): each is cast in layers, with a parting groove, a raised field and a screw at the root of each protrusion.
+- A wheel can instead load a model made in Blender: give it `model` in `content/wheels.js` (its file, and the names of its core and frame pieces). Phalanx 4D was modelled in Patch's cloud Blender from its own outlines: the script is `art/blender/phalanx4d.py`, the scene `art/blender/phalanx4d.blend`, and the game loads `public/assets/models/phalanx4d.glb` (compressed with `gltfpack -cc -kn -km`). Until a model has loaded, its wheel is drawn from its outline.
+- Metal reflects a real white photo studio: "White Studio 02" by Grzegorz Wronkowski (Poly Haven, CC0), from Patch's asset library. Credits are in `public/CREDITS.md` and on the How to play screen.
+
 ## Code
 
 | File | What it does |

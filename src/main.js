@@ -5,7 +5,7 @@ import { STADIUMS } from './stadiums.js';
 import { CONTENT_PROBLEMS } from './content/index.js';
 import { createTop, createWorld, launch, step, judge, predictPath, gauge, MAX_BANK } from './physics.js';
 import { aiLaunch, DIFFICULTY, styleFor } from './ai.js';
-import { createView, buildStadium, buildTop, buildMarker, createSparks, createTrail, createShockwaves, createPathLine } from './render.js';
+import { createView, buildStadium, buildTop, buildMarker, createSparks, createTrail, createShockwaves, createPathLine, loadModels } from './render.js';
 import { sound, unlockAudio, createHum, playMusic, setVolume, audioSettings } from './audio.js';
 import { createInput } from './input.js';
 
@@ -14,6 +14,8 @@ if (CONTENT_PROBLEMS.length) console.error('Problems in src/content (run npm run
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const view = createView($('c'));
+// wheels modelled in Blender: once one has loaded, show it if it's on screen in the garage
+loadModels(WHEELS, (w) => { if (screen === 'garage' && resolveBuild(editing()).parts.wheel.id === w.id) refreshGarage(); });
 const { scene, camera, renderer } = view;
 let audioReady = false;
 const input = createInput($('c'), () => {
