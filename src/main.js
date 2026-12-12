@@ -872,6 +872,8 @@ function hoverTop(a, x, z, aim, bank, dt) {
 function animateMode(a, dt) {
   const m = a.mesh;
   if (!a.modeAnim || !m.frame) return;
+  // sliding pieces don't lift off: the whole wheel just turns the other way round
+  if (m.frame.userData.slide) { a.modeAnim = null; return; }
   const an = a.modeAnim, to = a.top.stats.rim, from = an.from;
   an.k = Math.min(1, an.k + dt / 0.8);
   const k = an.k, u = Math.min(1, Math.max(0, (k - 0.22) / 0.56));

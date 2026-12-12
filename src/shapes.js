@@ -41,13 +41,19 @@ export const PROFILES = {
   hookCore: (u) => Math.max(0.72, u < 0.3 ? 0 : u < 0.8 ? 0.72 + 0.28 * Math.sin(((u - 0.3) / 0.5) * Math.PI / 2) : 1 - 0.28 * ss(0.8, 0.86, u)),
   // a frame with rounded rubber pads
   padFrame: (u) => 0.74 + 0.22 * (u > 0.29 && u < 0.71 ? 0.5 - 0.5 * Math.cos(((u - 0.29) / 0.42) * Math.PI * 2) : 0),
-  // a core with four claws: a long ramp, then a sheer face
-  clawCore: (u) => Math.max(0.7, u < 0.38 ? 0 : u < 0.86 ? 0.7 + 0.24 * ((u - 0.38) / 0.48) ** 1.4 : 0.94 - 0.24 * ss(0.86, 0.91, u)),
-  // spring-out shields: four wide curved plates that close round the core, covering the
-  // claws' sheer faces and leaving only their tips showing in narrow notches
-  shieldFrame: (u) => {
-    const v = (u + 0.2) % 1;
-    return 0.7 + 0.29 * ss(0, 0.08, v) * (1 - ss(0.9, 0.98, v));
+  // ---- dual-spin pieces: symmetric, so they fight the same either way round ----
+  // a core with three heavy heads, square-sided both ways (a smash face whichever way it
+  // spins), and between each pair two low wings curving in to a slot in the middle
+  triHeadCore: (u) => {
+    const d = Math.min(u, 1 - u); // from the nearest head's centre
+    const head = 0.62 + 0.25 * (1 - ss(0.05, 0.085, d));
+    const wing = 0.62 + 0.12 * ss(0.17, 0.29, d) * (1 - ss(0.3, 0.33, d));
+    return Math.max(head, wing);
+  },
+  // spring-out blades: three broad curved blades, one in each slot, reaching past the heads
+  popBlade: (u) => {
+    const e = Math.abs(u - 0.5);
+    return Math.max(0.62, e < 0.32 ? 1 - 0.08 * (e / 0.32) ** 1.5 : 0.92 - 0.3 * ss(0.32, 0.36, e));
   },
 };
 

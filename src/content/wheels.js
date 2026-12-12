@@ -13,7 +13,9 @@
 //
 // A wheel with `pop` has frame pieces that spring in and out with spin: tucked in (the
 // frame drawn and measured at pop.tucked of its size) while it spins fast, sprung out
-// once the spin gauge falls to pop.at, when pop.stats replace the mode's own. A mode can
+// once the spin gauge falls to pop.at, when pop.stats replace the mode's own. A frame with
+// `slide` sits inside the core's thickness, so its pieces slide out of the core's sides.
+// A core with `heads` (a share of the radius) gets a sunken hexagon on each protrusion there. A mode can
 // also set `spin` (1 right, -1 left), so one wheel can be used either way round.
 //
 // atk/def/sta: 0..1. weight: grams. radius: world units. rEff: how far out the weight sits
@@ -63,14 +65,14 @@ export const WHEELS = [
       { id: 'defense', name: 'Defense Mode', blurb: 'fanged blocks fill the gaps between the core\'s teeth, ramps forward, making a near-round wall that smash attacks slide off', turn: 0.25, flip: true, atk: 0.34, def: 0.9, sta: 0.53, air: 0.003, steal: 0 },
       { id: 'counter', name: 'Counter Mode', blurb: 'frame turned over, so its blocks sit on the teeth with sheer fangs forward and gaps to strike back from', turn: 0.25, flip: false, atk: 0.62, def: 0.7, sta: 0.46, air: 0.0034, steal: 0 },
     ] },
-  // Four claws on the core; four curved shields on the frame, held in by counterweights
-  // while it spins fast and sprung out by their springs as the spin drops.
-  { id: 'phalanx4d', name: 'Phalanx 4D', type: '4D', spin: 1, weight: 45, radius: 0.6, is4D: true, rEff: 1.03,
-    core: { shape: 'clawCore', n: 4 }, frame: { shape: 'shieldFrame', n: 4 }, hub: '#c8322b',
-    desc: 'Four sheer claws, with four curved shields tucked in behind them. Spinning fast it attacks with the bare claws; as its spin drops to 40% the shields spring out into a wide, smooth wall. Runs left or right spin.',
-    pop: { at: 0.4, tucked: 0.7, stats: { atk: 0.5, def: 0.72, sta: 0.6, air: 0.0031 } },
+  // Three heavy heads and symmetric wings on the core; three curved blades that slide out of
+  // slots between the heads. Symmetric all round, so it fights the same in either spin.
+  { id: 'phalanx4d', name: 'Phalanx 4D', type: '4D', spin: 1, weight: 45, radius: 0.64, is4D: true, rEff: 1.03,
+    core: { shape: 'triHeadCore', n: 3, heads: 0.79 }, frame: { shape: 'popBlade', n: 3, slide: true }, hub: '#c8322b',
+    desc: 'Three heavy heads with smash faces on both sides, and wings to match: it fights the same in left or right spin. Spinning fast, three curved blades sit flush inside and it smashes with the three heads; as its spin drops to 40% the blades spring out between them, widening its reach and steadying it, with six points of contact instead of three.',
+    pop: { at: 0.4, tucked: 0.7, stats: { atk: 0.6, def: 0.62, sta: 0.64, air: 0.0032 } },
     modes: [
       { id: 'right', name: 'Right Spin', blurb: 'spins right (clockwise), the usual way: it trades blows with other right-spinners', spin: 1, turn: 0, flip: false, atk: 0.84, def: 0.4, sta: 0.42, air: 0.0036, steal: 0 },
-      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners its claws meet theirs head-on and siphon off spin', spin: -1, turn: 0, flip: false, atk: 0.8, def: 0.4, sta: 0.44, air: 0.0036, steal: 0.35 },
+      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners its heads meet theirs head-on and siphon off spin', spin: -1, turn: 0, flip: false, atk: 0.8, def: 0.4, sta: 0.44, air: 0.0036, steal: 0.35 },
     ] },
 ];

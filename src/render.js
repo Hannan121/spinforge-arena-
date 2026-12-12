@@ -430,28 +430,47 @@ export function buildTop(stats) {
       pads.castShadow = true; flipper.add(pads);
       const band = new THREE.Mesh(frameGeometry('ring', R * 0.78, 12, stats.spin, 0.072, R * FRAME_IN), frameMat);
       flipper.add(band);
+    } else if (w.frame.slide) {
+      // blades that slide out of slots in the core's sides: as thick as the core's middle
+      const band = new THREE.Mesh(frameGeometry(w.frame.shape, R, w.frame.n, stats.spin, 0.034, R * 0.5), frameMat);
+      band.castShadow = true; flipper.add(band);
     } else {
       const band = new THREE.Mesh(frameGeometry(w.frame.shape, R, w.frame.n, stats.spin), frameMat);
       band.castShadow = true; flipper.add(band);
     }
     // a raised stud on top of each of the frame's protrusions: which way up the frame sits
     // is plain to see, since turned over the studs are underneath
-    const studMat = new THREE.MeshStandardMaterial({ color: shade(frameColor, 0.8), metalness: 1, roughness: 0.3 });
-    const studGeo = new THREE.CylinderGeometry(0.028, 0.036, 0.03, 12);
-    const tu = topU(w.frame.shape);
-    for (let k = 0; k < w.frame.n; k++) {
-      const a = (stats.spin > 0 ? -1 : 1) * ((k + tu) / w.frame.n) * Math.PI * 2;
-      const stud = new THREE.Mesh(studGeo, studMat);
-      stud.position.set(Math.cos(a) * R * 0.86, 0.025 + 0.018 + 0.015, -Math.sin(a) * R * 0.86);
-      flipper.add(stud);
+    if (!w.frame.slide) {
+      const studMat = new THREE.MeshStandardMaterial({ color: shade(frameColor, 0.8), metalness: 1, roughness: 0.3 });
+      const studGeo = new THREE.CylinderGeometry(0.028, 0.036, 0.03, 12);
+      const tu = topU(w.frame.shape);
+      for (let k = 0; k < w.frame.n; k++) {
+        const a = (stats.spin > 0 ? -1 : 1) * ((k + tu) / w.frame.n) * Math.PI * 2;
+        const stud = new THREE.Mesh(studGeo, studMat);
+        stud.position.set(Math.cos(a) * R * 0.86, 0.025 + 0.018 + 0.015, -Math.sin(a) * R * 0.86);
+        flipper.add(stud);
+      }
     }
-    const frameY = y0 + 0.085;
+    // heavy heads (a core with `heads`): a sunken hexagon on top of each
+    if (w.core.heads) {
+      const hexMat = new THREE.MeshStandardMaterial({ color: shade(paint.metal ?? '#d8dde6', 0.42), metalness: 1, roughness: 0.35 });
+      const hexGeo = new THREE.CylinderGeometry(R * 0.075, R * 0.075, 0.014, 6);
+      for (let k = 0; k < w.core.n; k++) {
+        const a = (k / w.core.n) * Math.PI * 2;
+        const hex = new THREE.Mesh(hexGeo, hexMat);
+        hex.position.set(Math.cos(a) * R * w.core.heads, y0 + 0.08, -Math.sin(a) * R * w.core.heads);
+        hex.rotation.y = a;
+        spinner.add(hex);
+      }
+    }
+    const frameY = w.frame.slide ? y0 + 0.03 : y0 + 0.085; // a sliding frame sits mid-core
     frame.userData.pose = (rot, flipAngle, lift = 0) => {
       frame.rotation.y = -stats.spin * rot;
       flipper.rotation.x = flipAngle;
       frame.position.y = frameY + lift;
     };
     frame.userData.pose(rim.rot, rim.flip ? Math.PI : 0);
+    frame.userData.slide = !!w.frame.slide;
     if (w.pop) {
       // spring-out pieces: drawn at their tucked-in size until they spring out (k 0..1)
       frame.userData.setOut = (k) => { const sc = w.pop.tucked + (1 - w.pop.tucked) * k; flipper.scale.set(sc, 1, sc); };
