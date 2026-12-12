@@ -14,9 +14,12 @@
   <div id="ui">
     <section id="title" class="screen">
       <div class="logo"><span class="l1">SPINFORGE</span><span class="l2">ARENA</span></div>
-      <p class="tag">Forge a top from five parts. Choose where to stand, where to aim, how to bank and how hard to rip.</p>
-      <div class="menu">
-        <button data-nav id="btnPlay">Battle</button>
+      <p class="tag">Forge a top from five parts. Choose where to stand, where to aim, how to bank and how hard to rip. Then take on every blader in the campaign.</p>
+      <div class="menu modes">
+        <button data-nav id="btnCampaign" class="big">Campaign</button>
+        <button data-nav id="btnCustom">Custom Battle</button>
+        <button data-nav id="btnPractice">Practice</button>
+        <button data-nav id="btnGarage">Garage</button>
         <button data-nav id="btnHow">How to play</button>
       </div>
       <p class="hint" id="titleHint"></p>
@@ -30,6 +33,11 @@
           <p><b>Face Bolt</b> and <b>Energy Ring</b> sit on top. The metal <b>Fusion Wheel</b> sets weight and spin direction, and its shape decides how it hits: <b>deep, sheer blades smash</b> tops flying, <b>many small spikes barrage</b> spin away, and a <b>smooth rim deflects</b> smashes. Heavier tops are harder to knock away and hit harder. <b>4D wheels</b> are a core and a metal frame, each with its own blades: a mode sets the frame on the core another way (lined up, turned between, or turned over) to change how the rim hits.</p>
           <p>The <b>Spin Track</b> sets height: low tracks hit upward into tall tops, tall tracks let low attacks pass under. The <b>Performance Tip</b> decides how it moves: <b>flat and rubber tips</b> race around aggressively, <b>sharp tips</b> stand straight and settle in the centre, balls and defense tips absorb. <b>4D tips</b> change mid-battle.</p>
           <p>Attack beats Stamina. Stamina beats Defense. Defense beats Attack. Left-spin tops steal spin from right-spinners.</p>
+          <h3>Modes</h3>
+          <p><b>Campaign</b>: beat every blader in order, each in their home stadium. Bring up to two setups and switch between them before any launch. Your progress is saved.</p>
+          <p><b>Custom Battle</b>: your top or a saved build against any rival, a saved build, or a custom opponent you build in the garage. Pick the skill, stadium and points.</p>
+          <p><b>Practice</b>: launch alone or against an opponent with no score. See how long it lasts, its speed and its whole path, and relaunch the same throw to compare.</p>
+          <p><b>Garage</b>: build your top, give it a colour scheme, and save builds to use anywhere.</p>
         </div>
         <div>
           <h3>The launch</h3>
@@ -41,9 +49,10 @@
           </ol>
           <p>The dotted line shows where your launch will carry it. Red means it flies out.</p>
           <h3>Scoring</h3>
-          <p><b>Ring out</b>: 2 points. <b>Outspin</b> (the other top stops first): 1 point. First to 3 wins.</p>
+          <p><b>Ring out</b>: 2 points. <b>Outspin</b> (the other top stops first): 1 point. First to 3 wins (custom battles let you choose).</p>
+          <p>Before you pick your spot you can switch your 4D wheel's mode (<b>M</b>, or the top button) and, in the campaign, your setup (<b>C</b>, or the left button).</p>
           <h3>Controls</h3>
-          <p>Mouse: click, move, click. Keys: arrows or WASD to move and turn, Space to confirm, Backspace to step back, Esc to pause. Controller: left stick, bottom button to confirm, right button back, Start to pause.</p>
+          <p>Mouse: click, move, click. Keys: arrows or WASD to move and turn, Space to confirm, Backspace to step back, Esc to pause, F to fast-forward in practice. Controller: left stick, bottom button to confirm, right button back, Start to pause.</p>
         </div>
       </div>
       <div class="menu row"><button data-nav id="btnHowBack">Back</button></div>
@@ -57,12 +66,63 @@
         <div class="stats" id="stats"></div>
       </div>
       <div class="panel right">
-        <h2>Battle</h2>
-        <div id="battleRows"></div>
-        <div id="battleDesc" class="desc"></div>
+        <h2>Saved builds</h2>
+        <div class="saveRow"><input id="buildName" maxlength="24" placeholder="Name this build" autocomplete="off" spellcheck="false" /><button data-nav id="btnSaveBuild">Save</button></div>
+        <div id="savedList"></div>
+        <div id="savedNote" class="desc"></div>
         <div class="menu col">
-          <button data-nav id="btnStart" class="big">Battle!</button>
-          <button data-nav id="btnGarageBack">Back</button>
+          <button data-nav id="btnGarageDone" class="big">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="campaign" class="screen split" hidden>
+      <div class="panel right">
+        <h2>Campaign</h2>
+        <div id="ladder"></div>
+        <h3>Your setups</h3>
+        <div id="deckRows"></div>
+        <div id="deckDesc" class="desc"></div>
+        <div class="menu col">
+          <button data-nav id="btnCampFight" class="big">Fight</button>
+          <div class="menu three">
+            <button data-nav id="btnCampGarage">Garage</button>
+            <button data-nav id="btnCampReset">Start over</button>
+            <button data-nav id="btnCampBack">Back</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="custom" class="screen split" hidden>
+      <div class="panel right">
+        <h2>Custom Battle</h2>
+        <div id="customRows"></div>
+        <div id="customDesc" class="desc"></div>
+        <div class="menu col">
+          <button data-nav id="btnCustomGo" class="big">Battle!</button>
+          <div class="menu three">
+            <button data-nav id="btnCustomEditMe">Edit your top</button>
+            <button data-nav id="btnCustomEditOpp">Edit opponent</button>
+            <button data-nav id="btnCustomBack">Back</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="practice" class="screen split" hidden>
+      <div class="panel right">
+        <h2>Practice</h2>
+        <p class="desc intro">Try launches and builds with no score. Run it alone to see how a launch plays out, or against an opponent.</p>
+        <div id="practiceRows"></div>
+        <div id="practiceDesc" class="desc"></div>
+        <div class="menu col">
+          <button data-nav id="btnPracticeGo" class="big">Start practice</button>
+          <div class="menu three">
+            <button data-nav id="btnPracticeEditMe">Edit your top</button>
+            <button data-nav id="btnPracticeEditOpp">Edit opponent</button>
+            <button data-nav id="btnPracticeBack">Back</button>
+          </div>
         </div>
       </div>
     </section>
@@ -75,11 +135,22 @@
 
     <section id="launch" hidden>
       <div class="steps"><span data-s="place">Stand</span><span data-s="aim">Aim</span><span data-s="angle">Bank</span><span data-s="power">Rip</span></div>
+      <div id="prelaunch"><button id="btnSetupSwap"></button><button id="btnModeSwap"></button></div>
       <div id="launchWarn" hidden>This line leaves the stadium: ease off or aim inward</div>
       <div id="launchText"></div>
       <div id="angleMeter" hidden><canvas id="angleCanvas" width="260" height="150"></canvas><div class="lbls"><span>FLAT</span><span>BANKED</span></div></div>
       <div class="touchBtns"><button id="btnLBack">Back</button><button id="btnLock">Lock</button></div>
       <div id="powerMeter" hidden><div class="track"><div class="sweet"></div><div class="slip"></div><i id="powerFill"></i></div><div class="lbls"><span>SOFT</span><span>PERFECT</span></div></div>
+    </section>
+
+    <section id="tele" hidden>
+      <div class="tl"><span>Time</span><b id="tTime"></b></div>
+      <div class="tl"><span>Spin</span><b id="tSpin"></b></div>
+      <div class="tl"><span>Speed</span><b id="tSpeed"></b></div>
+      <div class="tl"><span>Top speed</span><b id="tTop"></b></div>
+      <div class="tl"><span>From centre</span><b id="tDist"></b></div>
+      <div class="tl"><span>Lean</span><b id="tLean"></b></div>
+      <div class="teleBtns"><button id="btnFast">Fast ×4</button><button id="btnEndRun">End run</button></div>
     </section>
 
     <button id="btnPause" aria-label="Pause" hidden>II</button>
@@ -105,11 +176,29 @@
       </div>
     </section>
 
+    <section id="practiceEnd" class="screen split" hidden>
+      <div class="panel right">
+        <h2 id="peTitle">Run 1</h2>
+        <p id="peText" class="desc"></p>
+        <h3>Recent runs</h3>
+        <div id="runLog"></div>
+        <div class="menu col">
+          <button data-nav id="btnRelaunch" class="big">Relaunch the same</button>
+          <div class="menu three">
+            <button data-nav id="btnNewLaunch">New launch</button>
+            <button data-nav id="btnPracticeGarage">Change build</button>
+            <button data-nav id="btnPracticeLeave">Leave</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="pause" class="screen card small" hidden>
       <h2>Paused</h2>
       <div class="menu col">
         <button data-nav id="btnResume">Resume</button>
         <button data-nav id="btnRestart">Restart round</button>
+        <button data-nav id="btnPauseEndRun">End this run</button>
         <label data-nav class="slider" data-slider="master">Volume <input type="range" min="0" max="1" step="0.05" id="volMaster" /></label>
         <label data-nav class="slider" data-slider="music">Music <input type="range" min="0" max="1" step="0.05" id="volMusic" /></label>
         <button data-nav id="btnQuit">Quit to title</button>

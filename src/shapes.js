@@ -8,41 +8,43 @@
 
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function profile(shape, u) {
-  switch (shape) {
-    // long ramp, then a sheer drop: a big hooked blade
-    case 'blade': return u < 0.78 ? 0.68 + 0.32 * Math.pow(u / 0.78, 1.7) : 0.68 + 0.32 * ((1 - u) / 0.22) ** 0.6;
-    // rounded hook
-    case 'hook': return u < 0.62 ? 0.74 + 0.26 * Math.sin((u / 0.62) * Math.PI / 2) : 0.74 + 0.26 * ((1 - u) / 0.38) ** 2;
-    // square teeth
-    case 'teeth': return 0.83 + 0.17 * ss(0.12, 0.22, u) * (1 - ss(0.62, 0.72, u));
-    // many small, sharp bumps
-    case 'spikes': return 0.9 + 0.1 * (1 - Math.abs(u * 2 - 1)) ** 1.5;
-    // gentle scallops
-    case 'round': return 0.965 + 0.035 * Math.cos(u * Math.PI * 2);
-    // almost a perfect circle
-    case 'ring': return 0.985 + 0.015 * Math.cos(u * Math.PI * 2);
+// The outlines, by name. Add your own here, or give a wheel its own function instead of a
+// name (shape: (u) => radius).
+export const PROFILES = {
+  // long ramp, then a sheer drop: a big hooked blade
+  blade: (u) => u < 0.78 ? 0.68 + 0.32 * Math.pow(u / 0.78, 1.7) : 0.68 + 0.32 * ((1 - u) / 0.22) ** 0.6,
+  // rounded hook
+  hook: (u) => u < 0.62 ? 0.74 + 0.26 * Math.sin((u / 0.62) * Math.PI / 2) : 0.74 + 0.26 * ((1 - u) / 0.38) ** 2,
+  // square teeth
+  teeth: (u) => 0.83 + 0.17 * ss(0.12, 0.22, u) * (1 - ss(0.62, 0.72, u)),
+  // many small, sharp bumps
+  spikes: (u) => 0.9 + 0.1 * (1 - Math.abs(u * 2 - 1)) ** 1.5,
+  // gentle scallops
+  round: (u) => 0.965 + 0.035 * Math.cos(u * Math.PI * 2),
+  // almost a perfect circle
+  ring: (u) => 0.985 + 0.015 * Math.cos(u * Math.PI * 2),
+  // ---- 4D pieces: a core and a metal frame that sits on it ----
+  // a core: a disc with swept blades (a ramp, then a sheer face)
+  sweptCore: (u) => Math.max(0.7, u < 0.42 ? 0 : u < 0.86 ? 0.7 + 0.25 * ((u - 0.42) / 0.44) ** 1.3 : 0.95 - 0.25 * ss(0.86, 0.93, u)),
+  // a frame: a thin band with swept blades that reach the full radius
+  sweptFrame: (u) => Math.max(0.7, u < 0.55 ? 0 : u < 0.9 ? 0.7 + 0.3 * ((u - 0.55) / 0.35) ** 1.2 : 1 - 0.3 * ss(0.9, 0.96, u)),
+  // a core with three wide square teeth (each half its segment)
+  teethCore: (u) => 0.72 + 0.23 * ss(0.25, 0.3, u) * (1 - ss(0.7, 0.75, u)),
+  // a frame of three wide blocks: a ramp at the back, a flat top, a sheer fang at the front.
+  // Each block is centred a quarter of the way along its segment, so turning the frame
+  // over moves the blocks half a segment: from over the core's teeth to over its gaps.
+  fangFrame: (u) => {
+    const v = (u + 0.25) % 1;
+    return 0.72 + 0.28 * ss(0.1, 0.3, v) * (1 - ss(0.82, 0.86, v));
+  },
+  // a core with big hooks (curved ramp, sheer tip)
+  hookCore: (u) => Math.max(0.72, u < 0.3 ? 0 : u < 0.8 ? 0.72 + 0.28 * Math.sin(((u - 0.3) / 0.5) * Math.PI / 2) : 1 - 0.28 * ss(0.8, 0.86, u)),
+  // a frame with rounded rubber pads
+  padFrame: (u) => 0.74 + 0.22 * (u > 0.29 && u < 0.71 ? 0.5 - 0.5 * Math.cos(((u - 0.29) / 0.42) * Math.PI * 2) : 0),
+};
 
-    // ---- 4D pieces: a core and a metal frame that sits on it ----
-    // a core: a disc with swept blades (a ramp, then a sheer face)
-    case 'sweptCore': return Math.max(0.7, u < 0.42 ? 0 : u < 0.86 ? 0.7 + 0.25 * ((u - 0.42) / 0.44) ** 1.3 : 0.95 - 0.25 * ss(0.86, 0.93, u));
-    // a frame: a thin band with swept blades that reach the full radius
-    case 'sweptFrame': return Math.max(0.7, u < 0.55 ? 0 : u < 0.9 ? 0.7 + 0.3 * ((u - 0.55) / 0.35) ** 1.2 : 1 - 0.3 * ss(0.9, 0.96, u));
-    // a core with three wide square teeth (each half its segment)
-    case 'teethCore': return 0.72 + 0.23 * ss(0.25, 0.3, u) * (1 - ss(0.7, 0.75, u));
-    // a frame of three wide blocks: a ramp at the back, a flat top, a sheer fang at the front.
-    // Each block is centred a quarter of the way along its segment, so turning the frame
-    // over moves the blocks half a segment: from over the core's teeth to over its gaps.
-    case 'fangFrame': {
-      const v = (u + 0.25) % 1;
-      return 0.72 + 0.28 * ss(0.1, 0.3, v) * (1 - ss(0.82, 0.86, v));
-    }
-    // a core with big hooks (curved ramp, sheer tip)
-    case 'hookCore': return Math.max(0.72, u < 0.3 ? 0 : u < 0.8 ? 0.72 + 0.28 * Math.sin(((u - 0.3) / 0.5) * Math.PI / 2) : 1 - 0.28 * ss(0.8, 0.86, u));
-    // a frame with rounded rubber pads
-    case 'padFrame': return 0.74 + 0.22 * (u > 0.29 && u < 0.71 ? 0.5 - 0.5 * Math.cos(((u - 0.29) / 0.42) * Math.PI * 2) : 0);
-    default: return 1;
-  }
+export function profile(shape, u) {
+  return (typeof shape === 'function' ? shape : PROFILES[shape])?.(u) ?? 1;
 }
 
 const cache = new Map();
@@ -69,9 +71,9 @@ export function rimR(w, theta) {
 //  barrage: how many protrusions stick out -> rapid small hits that grind spin away
 //  smooth:  how little there is to catch on: a round rim, a rim mostly covered by blocks
 //           with narrow gaps, or protrusions that meet the other top with a ramp
-export function rimStats(w) {
-  const key = JSON.stringify([w.shape, w.n, w.core, w.frame, w.rot, w.flip]);
-  if (cache.has(key)) return cache.get(key);
+export function rimStats(w, key = null) {
+  // a key names the rim for the cache (outlines given as functions can't be compared)
+  if (key && cache.has(key)) return cache.get(key);
   const N = 1440, d = (Math.PI * 2) / N;
   const r = [];
   for (let i = 0; i < N; i++) r.push(rimR(w, i * d));
@@ -103,7 +105,7 @@ export function rimStats(w) {
   // (no rim is perfectly smooth: some catch is always possible)
   const smooth = Math.min(0.95, clamp01(1 - (depth / 0.22) * (0.4 + 0.6 * sheer) * (0.3 + 0.7 * open)));
   const res = { depth, smash, barrage, smooth, lead, count, coverage };
-  cache.set(key, res);
+  if (key) cache.set(key, res);
   return res;
 }
 

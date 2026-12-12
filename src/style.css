@@ -43,9 +43,55 @@ button.big { font-size: 22px; padding: 14px 26px; background: linear-gradient(18
 .logo .l2 { font-family: var(--head); font-size: clamp(22px, 3.5vw, 40px); letter-spacing: 0.6em; color: var(--c1); margin-left: 0.6em; }
 .tag { font-size: 19px; max-width: 560px; text-align: center; color: #c9d4f2; margin: 18px 0 0; text-shadow: 0 2px 8px #000; }
 
-/* garage */
-#garage { flex-direction: row; justify-content: space-between; align-items: stretch; padding: 22px; pointer-events: none; }
-#garage .panel { pointer-events: auto; width: 360px; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 18px 18px; backdrop-filter: blur(6px); overflow-y: auto; }
+/* title menu: the modes */
+.menu.modes { flex-wrap: wrap; max-width: 700px; }
+.menu.modes button.big { font-size: 20px; padding: 10px 26px; }
+
+/* garage and the mode screens: panels at the sides, the 3D scene between */
+#garage, .screen.split { flex-direction: row; justify-content: space-between; align-items: stretch; padding: 22px; pointer-events: none; }
+.screen.split { justify-content: flex-end; }
+#ui section.split:not([hidden]), #ui section#garage:not([hidden]) { pointer-events: none; }
+.panel { pointer-events: auto; width: 360px; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 18px 18px; backdrop-filter: blur(6px); overflow-y: auto; }
+.split .panel { width: 380px; }
+.panel .desc b { color: #fff; }
+.panel h3 { margin-top: 12px; }
+.panel .menu { margin-top: 14px; gap: 8px; }
+
+/* saved builds */
+.saveRow { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+.saveRow input { font-family: var(--body); font-size: 16px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--edge); border-radius: 6px; padding: 8px 10px; min-width: 0; user-select: text; }
+.saveRow input:focus { outline: none; border-color: var(--c0); }
+.saveRow button { padding: 8px 16px; }
+.saved { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; background: rgba(255, 255, 255, 0.04); margin-bottom: 4px; }
+.saved:hover, .saved.focus { border-color: var(--c0); }
+.saved.on { background: rgba(54, 224, 255, 0.14); }
+.saved .nm { font-family: var(--head); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.saved .nm small { display: block; font-family: var(--body); font-size: 13px; color: #9fb0d8; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.saved .del { padding: 4px 10px; font-size: 13px; background: rgba(80, 20, 30, 0.8); }
+.empty { color: #8ea2d6; font-size: 14px; padding: 4px 2px; }
+
+/* campaign: the ladder scrolls, so the setups and Fight stay in view */
+#campaign .panel { display: flex; flex-direction: column; }
+#campaign .panel > * { flex-shrink: 0; }
+#campaign #ladder { flex: 0 1 auto; overflow-y: auto; min-height: 96px; }
+.menu.three { flex-direction: row; margin-top: 0; gap: 6px; }
+.menu.three button { flex: 1; font-size: 14px; padding: 8px 4px; }
+
+/* campaign ladder */
+.rung { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 6px; border: 1px solid transparent; margin-bottom: 3px; background: rgba(255, 255, 255, 0.03); }
+.rung .n { font-family: var(--head); color: #6f7fa6; text-align: center; }
+.rung .who { font-size: 14px; line-height: 1.1; }
+.rung .who b { font-family: var(--head); font-weight: 400; color: #fff; }
+.rung .who small { display: block; color: #8ea2d6; font-size: 12px; }
+.rung .st { font-family: var(--head); font-size: 12px; letter-spacing: 0.06em; color: #6f7fa6; }
+.rung.done .st { color: #5dffb4; }
+.rung.next .st { color: var(--gold); }
+.rung.locked { opacity: 0.55; }
+.rung.pick { border-color: var(--gold); background: rgba(255, 204, 51, 0.1); }
+.rung[data-nav] { cursor: pointer; }
+.rung[data-nav]:hover, .rung.focus { border-color: var(--c0); }
+.champ { font-family: var(--head); color: var(--gold); letter-spacing: 0.08em; margin: 4px 0 8px; text-shadow: 0 0 12px rgba(255, 204, 51, 0.6); }
 .row { display: grid; grid-template-columns: 104px 30px 1fr 30px; align-items: center; gap: 6px; padding: 5px 6px; border: 1px solid transparent; border-radius: 6px; margin-bottom: 4px; cursor: default; }
 .row .lbl { font-size: 13px; color: #8ea2d6; text-transform: uppercase; letter-spacing: 0.06em; }
 .row .val { font-family: var(--head); font-size: 15px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -59,6 +105,10 @@ button.big { font-size: 22px; padding: 14px 26px; background: linear-gradient(18
 .stats .sub { margin: 8px 0 2px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #6f7fa6; }
 .stats .grid2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
 .stats .grid2 .st { grid-template-columns: 58px 1fr 34px; gap: 6px; font-size: 12px; margin: 3px 0; }
+#prelaunch { display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; justify-content: center; }
+#prelaunch button { font-size: 15px; padding: 8px 16px; background: linear-gradient(180deg, rgba(70, 48, 120, 0.92), rgba(36, 24, 70, 0.92)); border-color: rgba(190, 150, 255, 0.5); }
+#prelaunch button small { font-family: var(--body); font-size: 12px; color: #c9b8ff; margin-left: 6px; }
+#prelaunch button b { color: var(--gold); font-weight: 400; }
 #launchWarn { color: #ff6b6b; font-weight: 700; letter-spacing: 0.04em; background: rgba(40, 6, 10, 0.75); border: 1px solid rgba(255, 77, 77, 0.5); padding: 4px 12px; border-radius: 8px; font-size: 14px; }
 .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-family: var(--head); font-size: 13px; letter-spacing: 0.08em; margin-right: 6px; }
 
@@ -98,6 +148,21 @@ button.big { font-size: 22px; padding: 14px 26px; background: linear-gradient(18
 #powerMeter .slip { position: absolute; left: 96%; right: 0; top: 0; bottom: 0; background: #c4301f; }
 #powerMeter #powerFill { position: absolute; top: -3px; bottom: -3px; width: 5px; margin-left: -2px; background: #fff; box-shadow: 0 0 10px #fff; left: 0; }
 
+/* practice */
+#hud.solo .p1 { visibility: hidden; }
+#tele { position: absolute; right: 14px; top: 120px; width: 190px; background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; padding: 10px 12px; pointer-events: auto !important; }
+#tele .tl { display: flex; justify-content: space-between; font-size: 14px; color: #9fb0d8; text-transform: uppercase; letter-spacing: 0.05em; margin: 2px 0; }
+#tele .tl b { color: #fff; font-family: var(--head); font-weight: 400; text-transform: none; }
+.teleBtns { display: flex; gap: 6px; margin-top: 8px; }
+.teleBtns button { flex: 1; font-size: 13px; padding: 7px 4px; }
+.teleBtns button.on { border-color: var(--gold); color: var(--gold); }
+#runLog table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#runLog th { font-weight: 600; color: #6f7fa6; text-align: right; padding: 2px 4px; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
+#runLog td { text-align: right; padding: 3px 4px; color: #c9d4f2; border-top: 1px solid rgba(255, 255, 255, 0.06); white-space: nowrap; }
+#runLog th:first-child, #runLog td:first-child { text-align: left; }
+#runLog tr.best td { color: var(--gold); }
+#runLog tr.last td { font-weight: 700; color: #fff; }
+
 #banner { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-family: var(--head); font-size: clamp(40px, 7vw, 92px); letter-spacing: 0.05em; color: #fff; text-shadow: 0 0 30px rgba(54, 224, 255, 0.8), 0 6px 0 rgba(0, 0, 0, 0.5); opacity: 0; transform: scale(0.9); transition: opacity 0.18s, transform 0.18s; pointer-events: none; }
 #banner.show { opacity: 1; transform: scale(1); }
 #banner small { display: block; font-size: 0.3em; letter-spacing: 0.15em; color: var(--gold); margin-top: 6px; }
@@ -105,8 +170,9 @@ button.big { font-size: 22px; padding: 14px 26px; background: linear-gradient(18
 #toast.show { opacity: 1; }
 
 @media (max-width: 860px) {
-  #garage { flex-direction: column; overflow-y: auto; }
-  #garage .panel { width: 100%; margin-bottom: 12px; }
+  #garage, .screen.split { flex-direction: column; overflow-y: auto; pointer-events: auto; }
+  .screen.split { justify-content: flex-start; }
+  #garage .panel, .split .panel { width: 100%; margin-bottom: 12px; flex-shrink: 0; overflow: visible; }
   .card .cols { grid-template-columns: 1fr; }
   #powerMeter .track { width: 300px; }
 }
@@ -118,7 +184,7 @@ body.shot #title { background: radial-gradient(ellipse at center, rgba(7, 9, 15,
 html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; }
 #c { touch-action: none; }
 #ui { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#garage, .card { touch-action: pan-y; }
+#garage, .screen.split, .card { touch-action: pan-y; }
 .touchBtns { display: flex; gap: 10px; pointer-events: auto; }
 .touchBtns button { font-size: 18px; padding: 12px 26px; }
 .touchBtns button[hidden] { display: none; }
@@ -152,10 +218,17 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   .logo .l2 { letter-spacing: 0.4em; }
   .tag { font-size: 16px; padding: 0 18px; }
   #title .menu { flex-direction: column; width: 70vw; }
-  #garage { padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px); }
-  #garage .panel { padding: 12px; }
-  #garage .panel.left { margin-top: 34vh; }
-  #garage h2 { font-size: 18px; margin-bottom: 8px; }
+  #garage, .screen.split { padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px); }
+  #garage .panel, .split .panel { padding: 12px; }
+  #garage .panel.left, .split .panel { margin-top: 34vh; }
+  #practiceEnd .panel { margin-top: auto; }
+  /* the main buttons stay at the bottom of the screen while the panel scrolls */
+  .split .panel { margin-bottom: 0; }
+  .split .panel > .menu.col { position: sticky; bottom: calc(-10px - env(safe-area-inset-bottom)); margin: 8px -12px -12px; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(10, 14, 26, 0.97); border-radius: 0 0 12px 12px; gap: 6px; }
+  #garage h2, .split h2 { font-size: 18px; margin-bottom: 8px; }
+  #tele { top: auto; bottom: calc(env(safe-area-inset-bottom) + 10px); right: 8px; width: 150px; padding: 6px 8px; }
+  #tele .tl { font-size: 11px; margin: 1px 0; }
+  #prelaunch button { font-size: 13px; padding: 7px 10px; }
   .card { padding: 18px; }
   .card.small { width: 88vw; }
 }
@@ -172,9 +245,22 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   #launchText { font-size: 14px; padding: 5px 12px; }
   #angleCanvas { width: 170px; height: 98px; }
   #angleMeter, #powerMeter { padding: 6px 10px 4px; }
-  #garage { flex-direction: row; padding: 8px calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 8px); }
-  #garage .panel { width: 300px; margin: 0; padding: 10px; }
-  #garage .panel.left { margin-top: 0; }
+  #garage, .screen.split { flex-direction: row; padding: 8px calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 8px); overflow: hidden; pointer-events: none; }
+  #garage .panel, .split .panel { width: 300px; margin: 0; padding: 10px; overflow-y: auto; }
+  #garage .panel.left, .split .panel { margin-top: 0; }
+  .split .panel { width: 340px; }
+  .split h2 { font-size: 17px; margin-bottom: 4px; }
+  .split .tip, .split .intro { display: none; }
+  /* the main buttons stay pinned to the bottom of the panel while the rest scrolls */
+  .split .panel > .menu.col { position: sticky; bottom: -10px; margin: 6px -10px -10px; padding: 6px 10px 10px; background: rgba(10, 14, 26, 0.97); border-radius: 0 0 12px 12px; gap: 6px; }
+  .split .panel button.big { font-size: 18px; padding: 8px 16px; }
+  #campaign #ladder { min-height: 64px; }
+  #campaign h3 { display: none; }
+  .rung { padding: 2px 6px; }
+  #tele { top: 70px; width: 150px; padding: 5px 8px; }
+  #tele .tl { font-size: 11px; margin: 0; }
+  .teleBtns { margin-top: 4px; }
+  #prelaunch button { font-size: 13px; padding: 6px 10px; }
   .row { margin-bottom: 1px; padding: 2px 4px; }
   .stats .st { margin: 2px 0; }
   .stats .sub { margin: 4px 0 0; }

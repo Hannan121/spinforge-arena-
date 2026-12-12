@@ -1,0 +1,101 @@
+// Performance tips: what touches the floor. They decide how a top moves.
+//
+// Each tip is self-contained: its stats, how it touches the floor (contact) and how it
+// looks (look). Add an entry here and the garage, the physics and the 3D model pick it up.
+//
+// mu: grip on the floor (0..1, how aggressively it drives). drag: spin it costs (a stat
+// for the garage). stab: how quickly it rights itself. kb: knockback resistance.
+// def: defense bonus.
+//
+// contact, the shape that touches the floor (world units; the whole top is ~1.2 across):
+//   kind 'flat': a flat face. r: face radius, a: radius of the patch that touches when it
+//     sits flat, edge: the patch while it rides its edge, th: lean (radians) at which it's
+//     fully on its edge. Leaning rolls the contact out to the edge and drives the top along.
+//   kind 'ball': a round end. r: its radius (bigger rolls further), a: the squashed patch.
+//   rise: how strongly the floor stands it back up (1 if left out).
+//   spinDrag: friction on the spin per unit of weight. couple: how much of the sliding
+//     friction reaches the spin. skirt, skirtH: a wide skirt (radius, height above the tip)
+//     that catches the floor when it leans.
+//
+// look: color (and rough for its finish), then parts, drawn from the floor up (the tip
+// is TIP_H tall; y is each part's centre):
+//   { cyl: [rTop, rBottom, height], y, open }   { cone: [r, height] } (point down, at the floor)
+//   { ball: r, y, sy }   (sy squashes it)        { disc: [rInner, rOuter], y } (a flat face)
+// mat: 'tip' (default, the tip's colour), 'metal' or 'dark'. name: a part that changes
+// when a 4D tip shifts.
+//
+// 4D tips: shiftAt (a fraction of full spin) and after: the stats, contact and look it
+// changes to. after.look can hide named parts or move them (dy) and kick (radians) jolts
+// the top into a lean as it shifts.
+
+export const TIP_H = 0.12;
+
+export const TIPS = [
+  { id: 'f', name: 'Flat', short: 'F', mu: 0.62, drag: 0.016, stab: 0.55, kb: 0, def: 0,
+    contact: { kind: 'flat', rise: 0.3, th: 0.26, r: 0.07, a: 0.05, edge: 0.02, spinDrag: 0.003, couple: 0.13 },
+    look: { parts: [{ cyl: [0.09, 0.075, TIP_H], y: TIP_H / 2 }] },
+    desc: 'Flat and grippy: races around in aggressive flower patterns. Wobbles when hit.' },
+  { id: 'rf', name: 'Rubber Flat', short: 'RF', mu: 0.95, drag: 0.019, stab: 0.48, kb: 0.08, def: 0,
+    contact: { kind: 'flat', rise: 0.3, th: 0.22, r: 0.08, a: 0.06, edge: 0.024, spinDrag: 0.0032, couple: 0.13 },
+    look: { color: '#d23b3b', rough: 0.9, parts: [{ cyl: [0.1, 0.09, TIP_H], y: TIP_H / 2 }] },
+    desc: 'Widest and grippiest: the most aggressive and fastest tip. Burns stamina, least stable.' },
+  { id: 'xf', name: 'Extreme Flat', short: 'XF', mu: 0.6, drag: 0.017, stab: 0.45, kb: 0.02, def: -0.02,
+    contact: { kind: 'flat', rise: 0.28, th: 0.24, r: 0.085, a: 0.065, edge: 0.024, spinDrag: 0.003, couple: 0.12 },
+    look: { parts: [{ cyl: [0.12, 0.105, TIP_H], y: TIP_H / 2 }] },
+    desc: 'The widest flat, in hard plastic: sweeps round in big loops. Less grip than rubber, so it skids when hit.' },
+  { id: 'sf', name: 'Semi-Flat', short: 'SF', mu: 0.36, drag: 0.014, stab: 0.72, kb: 0.02, def: 0.02,
+    contact: { kind: 'flat', rise: 0.3, th: 0.32, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0022, couple: 0.12 },
+    look: { parts: [{ cyl: [0.085, 0.045, TIP_H], y: TIP_H / 2 }] },
+    desc: 'Half flat, half point: moves, then settles. A middle ground.' },
+  { id: 's', name: 'Sharp', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02,
+    contact: { kind: 'ball', r: 0.012, a: 0.004, spinDrag: 0.0034, couple: 0.3 },
+    look: { parts: [{ cone: [0.09, TIP_H] }] },
+    desc: 'A fine point: the most stable tip. Settles in the centre and spins forever, but slides when pushed.' },
+  { id: 'fs', name: 'Free Sharp', short: 'FS', mu: 0.04, drag: 0.006, stab: 0.95, kb: -0.06, def: -0.02,
+    // a point that spins in its casing: the floor barely drags on the spin, and since it
+    // turns with the floor instead of scrubbing it, it does little to stand the top up
+    contact: { kind: 'ball', rise: 0.6, r: 0.012, a: 0.003, spinDrag: 0.0014, couple: 0.05 },
+    look: { parts: [{ cone: [0.06, TIP_H], mat: 'metal' }, { cyl: [0.1, 0.075, 0.07], y: TIP_H - 0.035 }] },
+    desc: 'A sharp point that spins freely in its casing: barely any friction, so it spins the longest. Easily pushed.' },
+  { id: 'b', name: 'Ball', short: 'B', mu: 0.2, drag: 0.013, stab: 0.85, kb: 0.1, def: 0.1,
+    contact: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.003, couple: 0.12 },
+    look: { parts: [{ ball: 0.09, y: 0.09 }] },
+    desc: 'Rounded: rolls with hits and stays upright. A steady defender.' },
+  { id: 'wb', name: 'Wide Ball', short: 'WB', mu: 0.26, drag: 0.0135, stab: 0.95, kb: 0.16, def: 0.16,
+    contact: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.0027, couple: 0.12 },
+    look: { parts: [{ ball: 0.13, y: 0.08, sy: 0.62 }] },
+    desc: 'A wide dome: very hard to topple or push.' },
+  { id: 'd', name: 'Defense', short: 'D', mu: 0.16, drag: 0.011, stab: 0.92, kb: 0.12, def: 0.12,
+    contact: { kind: 'ball', rise: 0.5, r: 0.05, a: 0.026, spinDrag: 0.0031, couple: 0.14 },
+    look: { parts: [{ ball: 0.05, y: 0.05 }, { cyl: [0.11, 0.05, TIP_H - 0.05], y: 0.05 + (TIP_H - 0.05) / 2 }] },
+    desc: 'A wide cone with a small rounded end: settles in the centre fast and stays there, upright and hard to push.' },
+  { id: 'wd', name: 'Wide Defense', short: 'WD', mu: 0.18, drag: 0.012, stab: 0.96, kb: 0.1, def: 0.1,
+    contact: { kind: 'ball', rise: 0.5, r: 0.055, a: 0.028, spinDrag: 0.0031, couple: 0.14, skirt: 0.17, skirtH: 0.07 },
+    look: { parts: [{ ball: 0.05, y: 0.05 }, { cyl: [0.11, 0.05, TIP_H - 0.05], y: 0.05 + (TIP_H - 0.05) / 2 }, { cyl: [0.17, 0.15, 0.025], y: 0.075 }] },
+    desc: 'A rounded end under a wide skirt: when it leans, the skirt catches the floor and holds it up.' },
+  { id: 'shift4d', name: 'Shift 4D', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.52, kb: 0.04, def: 0,
+    contact: { kind: 'flat', rise: 0.3, th: 0.26, r: 0.07, a: 0.046, edge: 0.02, spinDrag: 0.0035, couple: 0.15 },
+    look: { color: '#ffb000', parts: [{ cyl: [0.1, 0.08, 0.06], y: 0.06, open: true, name: 'ring' }, { cone: [0.07, TIP_H], mat: 'metal' }] },
+    shiftAt: 0.5,
+    after: { mu: 0.05, drag: 0.01, stab: 0.95, kb: -0.02, def: 0,
+      contact: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0027, couple: 0.3 },
+      look: { hide: ['ring'] }, label: 'SHARP' },
+    desc: '4D: attacks as a flat, then snaps to a sharp at half spin.' },
+  { id: 'gyro4d', name: 'Gyro Ball 4D', short: 'GB', is4D: true, mu: 0.14, drag: 0.013, stab: 0.9, kb: 0.05, def: 0.04,
+    contact: { kind: 'ball', rise: 0.5, r: 0.075, a: 0.04, spinDrag: 0.0026, couple: 0.06 },
+    look: { color: '#ffb000', parts: [{ ball: 0.075, y: 0.075, mat: 'metal' }, { cyl: [0.12, 0.1, 0.07], y: 0.12 }] },
+    desc: '4D: a free-spinning bearing ball. Barely loses spin.' },
+  { id: 'drop4d', name: 'Drop 4D', short: 'DR', is4D: true, mu: 0.06, drag: 0.008, stab: 0.96, kb: -0.02, def: 0,
+    contact: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0033, couple: 0.3 },
+    look: { color: '#ffb000', parts: [
+      { cone: [0.06, TIP_H], mat: 'metal' },
+      { cyl: [0.095, 0.075, 0.05], y: 0.085, open: true, name: 'drop' },
+      { disc: [0.03, 0.075], y: 0.06, name: 'drop' },
+      { cyl: [0.1, 0.1, 0.03], y: TIP_H - 0.015 },
+    ] },
+    shiftAt: 0.34,
+    after: { mu: 0.7, drag: 0.016, stab: 0.45, kb: 0.02, def: 0, kick: 0.14,
+      contact: { kind: 'flat', rise: 0.12, th: 0.2, r: 0.075, a: 0.05, edge: 0.02, spinDrag: 0.003, couple: 0.13 },
+      look: { move: { drop: -0.06 } }, label: 'FLAT' },
+    desc: '4D: a sharp point while it spins fast. As spin drops, a flat ring drops to the floor and jolts it into a lean, and it starts roaming again.' },
+];

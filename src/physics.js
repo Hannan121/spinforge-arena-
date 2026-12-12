@@ -17,6 +17,7 @@
 // No rendering in here, so it runs headless for balancing.
 import { resolveBuild } from './parts.js';
 import { inPocket } from './stadiums.js';
+import { TIP_H } from './content/tips.js';
 
 export const G = 18;
 export const W0 = 60; // rad/s of a full-power rip; s (0..~1.1) is spin as a fraction of this
@@ -28,44 +29,12 @@ export const MAX_BANK = 0.45; // radians of lean at a fully banked launch (about
 export const TIME_SCALE = 2;
 const SPIN_LOSS = 1 / TIME_SCALE;
 
-// Where each tip touches the floor. flat: the face's radius (it rides the face's edge when
-// leaning). ball: the sphere's radius (contact slides round the ball as it leans).
-// spinDrag: friction torque per unit of normal force that the contact puts on the spin.
-// couple: how much of the tip's sliding friction acts on the spin itself (the rest of the
-// tip's grip still drives and steers the top in full). Grippier faces lose more.
-const TIP_GEO = {
-  // r: the face's radius, as render.js draws it. a: radius of the patch that touches when the face sits
-  // flat (flat tips) or of the squashed contact under a round tip. edge: the patch while a
-  // flat face rides its edge.
-  rflat: { kind: 'flat', rise: 0.3, th: 0.22, r: 0.08, a: 0.06, edge: 0.024, spinDrag: 0.0032, couple: 0.13 },
-  flat: { kind: 'flat', rise: 0.3, th: 0.26, r: 0.07, a: 0.05, edge: 0.02, spinDrag: 0.003, couple: 0.13 },
-  semiflat: { kind: 'flat', rise: 0.3, th: 0.32, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0022, couple: 0.12 },
-  sharp: { kind: 'ball', r: 0.012, a: 0.004, spinDrag: 0.0034, couple: 0.3 },
-  ball: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.003, couple: 0.12 },
-  wball: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.0027, couple: 0.12 },
-  gyro: { kind: 'ball', rise: 0.5, r: 0.075, a: 0.04, spinDrag: 0.0026, couple: 0.06 },
-  shift: { kind: 'flat', rise: 0.3, th: 0.26, r: 0.07, a: 0.046, edge: 0.02, spinDrag: 0.0035, couple: 0.15 },
-  shifted: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0027, couple: 0.3 },
-  // hard plastic, the widest face: rolls fast but with less grip than rubber, so it skids
-  xflat: { kind: 'flat', rise: 0.28, th: 0.24, r: 0.085, a: 0.065, edge: 0.024, spinDrag: 0.003, couple: 0.12 },
-  // a cone with a small rounded end: between a sharp and a ball
-  defense: { kind: 'ball', rise: 0.5, r: 0.05, a: 0.026, spinDrag: 0.0031, couple: 0.14 },
-  // the same end under a wide skirt that catches the floor when the top leans (skirt: its
-  // radius, skirtH: its height above the tip)
-  wdefense: { kind: 'ball', rise: 0.5, r: 0.055, a: 0.028, spinDrag: 0.0031, couple: 0.14, skirt: 0.17, skirtH: 0.07 },
-  // a point that spins in its casing: the floor barely drags on the spin, and since it
-  // turns with the floor instead of scrubbing it, it does little to stand the top up
-  freesharp: { kind: 'ball', rise: 0.6, r: 0.012, a: 0.003, spinDrag: 0.0014, couple: 0.05 },
-  // Drop 4D: a point until its flat ring drops
-  drop: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0033, couple: 0.3 },
-  dropflat: { kind: 'flat', rise: 0.12, th: 0.2, r: 0.075, a: 0.05, edge: 0.02, spinDrag: 0.003, couple: 0.13 },
-};
+// How each tip touches the floor is in its entry in content/tips.js (contact).
 const RIM_MU = 0.32;
 const HIT_CAP = 8.5; // most speed one hit can add to a top
 const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the rest is the floor's give)
 
 // Body geometry from the build, matched to how render.js draws the top.
-const TIP_H = 0.12;
 const trackH = (mm) => mm * 0.0028;
 
 export function createTop(build, side) {
@@ -77,7 +46,7 @@ export function createTop(build, side) {
   const I3 = m * k3 * k3;
   const l = TIP_H + trackH(stats.height) + 0.04; // tip to centre of mass
   const I1 = 0.5 * I3 + m * 0.012; // a flat, disc-like body
-  const geo = TIP_GEO[tip.shape] ?? TIP_GEO.flat;
+  const geo = tip.contact;
   // below this spin a top can't hold itself up gyroscopically (the "fast top" limit,
   // I3 w > 2 sqrt(I1 m g l)): it starts to lean, wobble and fall
   const sCrit = 2 * Math.sqrt(I1 * m * G * l) / I3 / W0;
@@ -284,7 +253,7 @@ function moveTop(world, t, dt) {
   // 4D tip mode change
   if (spinning && S.tip.shiftAt && !t.shifted && t.s < S.tip.shiftAt) {
     t.shifted = true;
-    t.geo = TIP_GEO[S.tip.after.shape] ?? TIP_GEO.shifted;
+    t.geo = S.tip.after.contact;
     // a part that drops lands a little off-centre and jolts the top into a lean
     if (S.tip.after.kick) tiltBy(t, S.tip.after.kick, Math.random() * Math.PI * 2);
     Object.assign(t, { mu: S.tip.after.mu, drag: S.tip.after.drag, stab: S.tip.after.stab, kb: S.tip.after.kb, tipDef: S.tip.after.def });

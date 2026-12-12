@@ -1,6 +1,6 @@
 # Spinforge Arena
 
-A 3D spinning-top battler for the browser. Build a top from five parts, choose where you stand, aim, bank and rip, then battle rivals across four stadiums.
+A 3D spinning-top battler for the browser. Build a top from five parts, choose where you stand, aim, bank and rip, then fight your way through a campaign of rivals across five stadiums.
 
 **Play it:** https://patch.gg/play/hisham/spinforge-arena
 
@@ -10,8 +10,12 @@ A 3D spinning-top battler for the browser. Build a top from five parts, choose w
 - **Shape decides the hit:** a wheel's outline (shared by the renderer and the physics) sets its Smash (deep, sheer protrusions), Barrage (many protrusions) and Deflect (smooth rim) ratings. Weight matters: heavy tops get knocked back less and hit harder. Flat tips are fast and aggressive, sharp tips stable and long-lived.
 - **Rigid-body spin physics:** each top is simulated as a real gyroscope (mass, spin and tilt inertia, angular momentum) on a bowl that works like a gravity well. Tip friction follows the spinning contact patch: a wide flat face glides and drives itself along, a fine point grips and barely moves. Rubber Flat is the fastest and wildest, then Extreme Flat (wide hard plastic, less grip), Flat and Semi-Flat; Ball and Wide Ball roll in slow orbits; Defense and Wide Defense settle in the centre fast (Wide Defense's skirt catches the floor when it leans); Sharp creeps to the centre and Free Sharp, a point that spins in its casing, outlasts it. Tracks run from T85 to T230, with wings (W105), a defense disc (D125), claws that hit back at low attackers (C145) and a heavy boost disc (BD145). A hard, fully banked launch rides the outer bowl in a wide ellipse, then spirals into the centre as spin fades; a flat launch flowers closer in. As spin runs out, tops wobble wider, roll round on their rim and settle.
 - **Skill launch:** pick your spot, aim, stop the bank needle and time the power bar. Banked launches rip off fast and curve; flat ones drop in calmly. A dotted line predicts the path and warns when it flies out.
-- **Four stadiums:** Classic Bowl, Cyclone Ridge, Gravity Well and Open Mesa.
-- **Six rivals** at Rookie, Pro or Champion skill. Ring out for 2 points, outspin for 1, first to 3 wins.
+- **Five stadiums:** Classic Bowl, Cyclone Ridge, Gravity Well, Open Mesa and Twin Crater (a trough rings the centre, so tops settle into it and keep meeting).
+- **Campaign:** beat eight rivals in order, each in their home stadium at Rookie, Pro or Champion skill. Bring up to two setups and switch between them, and between 4D modes, before any launch. Progress is saved.
+- **Custom battle:** your top or a saved build against any rival, a saved build or a custom opponent built in the garage, with your choice of skill, stadium and points to win.
+- **Practice:** launch alone or against an opponent with no score. Live telemetry (spin, speed, distance from the centre, lean), the whole path traced on the floor, a log of recent runs, fast-forward, and "relaunch the same" to compare one change at a time.
+- **Saved builds and colour schemes:** name and save builds in the garage; give any top one of eight colour schemes.
+- Ring out for 2 points, outspin for 1.
 - Plays with mouse and keys, a controller, or touch on phones.
 
 ## Run it
@@ -21,20 +25,37 @@ npm install
 npm run dev      # play locally
 npm run build    # build into dist/
 npm run sim      # headless balance check: every rival against every other
+npm run check    # validate src/content and print what every wheel and rival adds up to
 ```
+
+## Adding content
+
+Everything the game is made of lives in `src/content/`, one list per file. Add an entry and it shows up in the garage, the battles, the campaign and practice. Run `npm run check` afterwards: it lists any problem (a missing number, an unknown shape, a rival that names a part that doesn't exist) and prints the new part's ratings. The game also logs problems to the console when it starts.
+
+| File | Holds | To add one |
+| --- | --- | --- |
+| `bolts.js` | Face bolts (looks only) | an id, name, colour, weight and a `glyph(g)` that draws the emblem on a 2D canvas |
+| `rings.js` | Energy rings | stat bonuses, weight, colour and how many lobes it has |
+| `wheels.js` | Fusion wheels, plain and 4D | a plain wheel needs a `shape` (a name from `PROFILES` in `src/shapes.js`, or your own function of u from 0 to 1 that returns the rim's radius as a fraction) and how many times it repeats. A 4D wheel has a `core` and a `frame`, each a shape and count, and `modes`, each saying how far the frame `turn`s on the core and whether it's `flip`ped. The physics measures smash, barrage and deflect from the outline itself |
+| `tracks.js` | Spin tracks | height and stats, plus `extras` (wings, a disc, a boost disc, claws). A new kind of extra is drawn in `TRACK_EXTRAS` in `src/render.js` |
+| `tips.js` | Performance tips | stats, a `contact` (flat face or round end, its sizes and friction) and a `look` built from cylinders, cones, balls and discs. A 4D tip adds `shiftAt` and an `after` state it changes to |
+| `stadiums.js` | Stadiums | radius, floor height `h(r)`, wall height, exit pockets, colours and glowing rails |
+| `paints.js` | Colour schemes | colours for any of ring, hub, metal, frame, plastic and tip |
+| `rivals.js` | Rivals, in campaign order | a build, a launch style, a home stadium and a skill |
 
 ## Code
 
 | File | What it does |
 | --- | --- |
-| `src/parts.js` | Every part and its stats, rival builds, and how a build turns into physics numbers |
+| `src/content/` | Every part, 4D wheel, tip, stadium, colour scheme and rival (see Adding content), and the checks they must pass |
+| `src/parts.js` | How a build turns into the numbers the physics and the renderer use |
 | `src/shapes.js` | Wheel outlines (single wheels, and 4D cores and frames combined into one rim), and the Smash / Barrage / Deflect ratings measured from the rim |
 | `src/physics.js` | Rigid-body top simulation (gyroscopic precession, tip and rim contacts, friction), launch and path prediction, shape- and weight-based hits, spin steal, ring-outs and judging a round (no rendering, runs headless) |
-| `src/stadiums.js` | Stadium shapes, walls, exit pockets |
+| `src/stadiums.js` | Exit pockets: whether a spot on the rim is open |
 | `src/ai.js` | How rivals choose their launch |
 | `src/render.js` | three.js stadiums, procedural tops (4D core and the frame that turns and flips on it), sparks, trails and the launch path |
 | `src/audio.js` | Synthesized sound effects and music |
 | `src/input.js` | Keyboard, mouse, touch and controller as one set of actions |
-| `src/main.js` | Screens, garage, launch steps, battle loop and HUD |
+| `src/main.js` | Screens and modes (campaign, custom battle, practice), garage and saved builds, launch steps, battle loop and HUD |
 
 Built with [three.js](https://threejs.org) and [Vite](https://vite.dev).

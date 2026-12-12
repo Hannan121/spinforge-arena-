@@ -1,14 +1,18 @@
 import './style.css';
 import * as THREE from 'three';
-import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, RIVALS, DEFAULT_BUILD, resolveBuild, byId } from './parts.js';
+import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS, DEFAULT_BUILD, resolveBuild, byId, cleanBuild, buildName } from './parts.js';
 import { STADIUMS } from './stadiums.js';
+import { CONTENT_PROBLEMS } from './content/index.js';
 import { createTop, createWorld, launch, step, judge, predictPath, MAX_BANK } from './physics.js';
 import { aiLaunch, DIFFICULTY, styleFor } from './ai.js';
 import { createView, buildStadium, buildTop, buildMarker, createSparks, createTrail, createShockwaves, createPathLine } from './render.js';
 import { sound, unlockAudio, createHum, playMusic, setVolume, audioSettings } from './audio.js';
 import { createInput } from './input.js';
 
+if (CONTENT_PROBLEMS.length) console.error('Problems in src/content (run npm run check):\n' + CONTENT_PROBLEMS.join('\n'));
+
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const view = createView($('c'));
 const { scene, camera, renderer } = view;
 let audioReady = false;
@@ -19,20 +23,58 @@ const input = createInput($('c'), () => {
 const sparks = createSparks(scene);
 const waves = createShockwaves(scene);
 const pathLine = createPathLine(scene);
+// practice: the whole path of the run, as dots that brighten toward the latest
+const runTrace = createPathLine(scene, 1400, { color: '#7cf0c8', size: 0.16, stride: 1, fade: 'end' });
 const raycaster = new THREE.Raycaster();
 
-// ---------- persistent choices ----------
+// ---------- what's saved between visits ----------
+// build: your top (the garage's). oppBuild: the custom opponent. builds: the saved-builds
+// library. camp: campaign progress and the two setups you bring. opts: menu choices.
 const SAVE_KEY = 'spinforge.save';
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch {}
-let build = { ...DEFAULT_BUILD, ...(saved.build || {}) };
-{
-  // a saved 4D mode from an older version that this wheel no longer has: use its first
-  const w = byId(WHEELS, build.wheel);
-  build.mode = w.is4D ? (w.modes.find((m) => m.id === build.mode) ?? w.modes[0]).id : null;
+try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch {}
+let build = cleanBuild({ ...DEFAULT_BUILD, ...(saved.build || {}) });
+let oppBuild = cleanBuild(saved.oppBuild ?? RIVALS[0].build);
+const library = (Array.isArray(saved.builds) ? saved.builds : [])
+  .filter((b) => b && b.id && b.name)
+  .map((b) => ({ id: String(b.id), name: String(b.name).slice(0, 24), build: cleanBuild(b.build) }));
+const opts = { opp: 'random', diff: 'pro', stadium: 'classic', target: 3, you: 'garage', pYou: 'garage', pOpp: 'none', pDiff: 'pro', pStadium: 'classic', ...(saved.opts || {}) };
+if (opts.rival) { opts.opp = opts.rival === 'random' ? 'random' : 'rival:' + opts.rival; delete opts.rival; } // older saves
+for (const k of ['diff', 'pDiff']) if (!DIFFICULTY[opts[k]]) opts[k] = 'pro';
+for (const k of ['stadium', 'pStadium']) opts[k] = byId(STADIUMS, opts[k]).id;
+const camp = { beaten: 0, ...(saved.camp || {}) };
+camp.deck = { a: 'garage', b: null, ...(saved.camp?.deck || {}) };
+camp.beaten = Math.max(0, Math.min(RIVALS.length, camp.beaten | 0));
+const persist = () => {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ build, oppBuild, opts, camp, builds: library })); } catch {}
+};
+
+const PART_KEYS = ['bolt', 'ring', 'wheel', 'mode', 'track', 'tip', 'paint'];
+const sameBuild = (a, b) => PART_KEYS.every((k) => (a[k] ?? null) === (b[k] ?? null));
+const modeShort = (m) => m.name.replace(/ Mode$/, '');
+// "Talon T85RF", plus the 4D mode if it has one
+function buildLabel(b) {
+  const s = resolveBuild(b);
+  return buildName(b) + (s.parts.mode ? ' ' + modeShort(s.parts.mode) : '');
 }
-const opts = { rival: 'random', diff: 'pro', stadium: 'classic', ...(saved.opts || {}) };
-const persist = () => localStorage.setItem(SAVE_KEY, JSON.stringify({ build, opts }));
+
+// your top, or one of your saved builds
+function youChoices() {
+  return [{ id: 'garage', name: 'Your top', build }, ...library.map((s) => ({ id: 'saved:' + s.id, name: s.name, build: s.build }))];
+}
+const pickYou = (id) => youChoices().find((c) => c.id === id) ?? youChoices()[0];
+// who you can fight: a rival, one of your saved builds, or the custom opponent
+function oppChoices(withNone) {
+  return [
+    ...(withNone ? [{ id: 'none', name: 'No opponent', none: true }] : []),
+    { id: 'random', name: 'Random rival', random: true },
+    ...RIVALS.map((r) => ({ id: 'rival:' + r.id, name: r.name, title: r.title, build: r.build, style: r.style })),
+    ...library.map((s) => ({ id: 'saved:' + s.id, name: s.name, title: '(saved build)', build: s.build })),
+    { id: 'custom', name: 'Custom opponent', title: '(built in the garage)', build: oppBuild, custom: true },
+  ];
+}
+const pickOpp = (list, id) => list.find((c) => c.id === id) ?? list[0];
+const rivalOpp = (r) => ({ name: r.name, title: r.title, build: cleanBuild(r.build), style: r.style });
 
 // ---------- scene state ----------
 let screen = 'title';
@@ -56,36 +98,75 @@ function camTo(px, py, pz, lx, ly, lz, k) {
 // ---------- match / round state ----------
 let match = null;
 let world = null;
-let actors = []; // { top, mesh, hum, drop, vphi, visTilt, side }
+let actors = []; // { top, mesh, trail, hum, drop, side, preview?, dummy? }
 let timeScale = 1, slowT = 0, roundOverT = 0, roundResult = null;
 let demo = false;
+let fast = false; // practice: fast-forward
+let runStats = null; // practice: what the current run has done so far
 
+function disposeActor(a) {
+  scene.remove(a.mesh.root); a.hum?.stop();
+  scene.remove(a.trail.mesh); a.trail.mesh.geometry.dispose();
+  a.mesh.root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.geometry.dispose();
+    for (const m of [].concat(o.material)) m.dispose();
+  });
+}
 function clearActors() {
-  for (const a of actors) { scene.remove(a.mesh.root); a.hum?.stop(); if (a.trail) scene.remove(a.trail.mesh); }
+  for (const a of actors) disposeActor(a);
   actors = [];
+  if (markerP) { markerP.group.visible = false; markerO.group.visible = false; }
+  pathLine.hide(); runTrace.hide(); $('launchWarn').hidden = true;
 }
 
-function makeActor(b, side) {
+function makeActor(b, side, trailN = 48) {
   const top = createTop(b, side);
   const mesh = buildTop(top.stats);
   scene.add(mesh.root);
-  const trail = createTrail(scene, side === 0 ? '#36e0ff' : '#ff4d6d');
-  return { top, mesh, trail, hum: null, drop: 0, vphi: Math.random() * 6, visTilt: 0, side };
+  const trail = createTrail(scene, side === 0 ? '#36e0ff' : '#ff4d6d', trailN);
+  return { top, mesh, trail, hum: null, drop: 0, side };
+}
+// practice alone: a stand-in for the second top, parked far away where nothing meets it
+function makeDummy(b) {
+  const a = makeActor(b, 1);
+  a.dummy = true;
+  a.mesh.root.visible = false; a.trail.mesh.visible = false;
+  Object.assign(a.top, { state: 'asleep', parked: true, x: 999, z: 999 });
+  return a;
+}
+// tops sitting still in the stadium for the menus: at = [x, z]
+function showPreview(list) {
+  clearActors();
+  actors = list.map((p, i) => {
+    const a = makeActor(p.build, i);
+    a.preview = true; a.at = p.at ?? [0, 0];
+    a.trail.mesh.visible = false;
+    return a;
+  });
+  return actors;
 }
 
 // ---------- UI helpers ----------
-const screens = ['title', 'how', 'garage', 'hud', 'launch', 'roundEnd', 'matchEnd', 'pause'];
+const screens = ['title', 'how', 'garage', 'campaign', 'custom', 'practice', 'hud', 'launch', 'tele', 'roundEnd', 'matchEnd', 'practiceEnd', 'pause'];
+const MENU_SCREENS = ['title', 'how', 'garage', 'campaign', 'custom', 'practice', 'roundEnd', 'matchEnd', 'practiceEnd'];
+const PREVIEW_SCREENS = ['garage', 'campaign', 'custom', 'practice'];
 function show(...ids) { for (const s of screens) $(s).hidden = !ids.includes(s); refocus(); }
 let focusIdx = 0;
 function navItems() {
-  const top = !$('pause').hidden ? $('pause') : [...document.querySelectorAll('#ui section:not([hidden])')].pop();
+  const top = !$('pause').hidden ? $('pause') : [...document.querySelectorAll('#ui section:not([hidden])')].filter((s) => s.querySelector('[data-nav]')).pop();
   return top ? [...top.querySelectorAll('[data-nav]')].filter((e) => !e.hidden && e.offsetParent !== null) : [];
 }
 function refocus() { focusIdx = 0; paintFocus(); }
 function paintFocus() {
   const items = navItems();
+  focusIdx = Math.min(focusIdx, Math.max(0, items.length - 1));
   document.querySelectorAll('.focus').forEach((e) => e.classList.remove('focus'));
-  if (input.state.device === 'pad' || input.state.device === 'keyboard') items[focusIdx]?.classList.add('focus');
+  if (input.state.device === 'pad' || input.state.device === 'keyboard') {
+    const it = items[focusIdx];
+    it?.classList.add('focus');
+    if (input.state.navigated) it?.scrollIntoView?.({ block: 'nearest' });
+  }
 }
 function bannerShow(html, ms = 1400) {
   const b = $('banner'); b.innerHTML = html; b.classList.add('show');
@@ -99,13 +180,29 @@ const pad = () => input.state.device === 'pad';
 const touch = () => input.state.device === 'touch';
 // prompt text for whatever was used last: keys and mouse, controller, or touch
 const K = (kb, gp, tc = kb) => (pad() ? gp : touch() ? tc : kb);
+// a button that needs a second press within 3 s (for deleting and resetting)
+const armedAt = {};
+function armed(key, el, text) {
+  const now = performance.now();
+  if (armedAt[key] && now - armedAt[key] < 3000) { armedAt[key] = 0; return true; }
+  armedAt[key] = now;
+  const was = el.textContent; el.textContent = text;
+  setTimeout(() => { if (el.textContent === text) el.textContent = was; }, 3000);
+  return false;
+}
 
 // menu navigation with keys / pad
 function menuNav() {
   const items = navItems();
+  if (input.pressed('back') && $('pause').hidden) {
+    const sec = [...document.querySelectorAll('#ui section:not([hidden])')].pop();
+    const b = sec?.querySelector('[data-back]');
+    if (b && !b.hidden) { b.click(); return; }
+  }
   if (!items.length) return;
-  if (input.pressed('down')) { focusIdx = (focusIdx + 1) % items.length; sound.move(); paintFocus(); }
-  if (input.pressed('up')) { focusIdx = (focusIdx - 1 + items.length) % items.length; sound.move(); paintFocus(); }
+  const moveFocus = (d) => { focusIdx = (focusIdx + d + items.length) % items.length; sound.move(); input.state.navigated = true; paintFocus(); };
+  if (input.pressed('down')) moveFocus(1);
+  if (input.pressed('up')) moveFocus(-1);
   const it = items[focusIdx];
   if (!it) return;
   if (input.pressed('left') || input.pressed('right')) {
@@ -119,14 +216,48 @@ document.addEventListener('mouseover', (e) => {
   const el = e.target.closest?.('[data-nav]');
   if (!el) return;
   const items = navItems(); const i = items.indexOf(el);
-  if (i >= 0) { focusIdx = i; paintFocus(); }
+  if (i >= 0) { focusIdx = i; input.state.navigated = false; paintFocus(); }
 });
 document.addEventListener('click', (e) => { if (e.target.closest('button')) { unlockAudio(); sound.click(); } });
 
+// ---------- option rows ----------
+// Every ◀ value ▶ row in the menus. Each has a label and what a step left or right does.
+const ROWS = {};
+const defRow = (key, label, cycleFn) => (ROWS[key] = { label, cycle: cycleFn });
+function cycle(list, id, d) {
+  const i = list.findIndex((p) => p.id === id);
+  return list[(i + d + list.length) % list.length].id;
+}
+function cycleKey(obj, key, d) { const ks = Object.keys(obj); return ks[(ks.indexOf(key) + d + ks.length) % ks.length]; }
+function fillRows(el, keys) {
+  $(el).innerHTML = keys.map((key) => `<div class="row" data-nav data-row="${key}"><span class="lbl">${ROWS[key].label}</span><button data-d="-1" aria-label="previous">◀</button><span class="val" id="v_${key}"></span><button data-d="1" aria-label="next">▶</button></div>`).join('');
+  $(el).querySelectorAll('.row').forEach((row) => {
+    row.querySelectorAll('button').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); cycleRow(row.dataset.row, +b.dataset.d); }));
+  });
+}
+function cycleRow(key, d) {
+  sound.move();
+  ROWS[key].cycle(d);
+  lastRow = key;
+  persist();
+  refreshScreen();
+}
+function refreshScreen() {
+  if (screen === 'garage') refreshGarage();
+  else if (screen === 'campaign') refreshCampaign();
+  else if (screen === 'custom') refreshCustom();
+  else if (screen === 'practice') refreshPractice();
+}
+const dim = (key, on) => { const r = document.querySelector(`[data-row="${key}"]`); if (r) r.style.opacity = on ? 1 : 0.35; };
+
 // ---------- title ----------
-$('btnPlay').onclick = () => goGarage();
-$('btnHow').onclick = () => show('how');
-$('btnHowBack').onclick = () => show('title');
+$('btnCampaign').onclick = () => goCampaign();
+$('btnCustom').onclick = () => goCustom();
+$('btnPractice').onclick = () => goPractice();
+$('btnGarage').onclick = () => goGarage({ target: 'me', done: goTitle, label: 'Done' });
+$('btnHow').onclick = () => { screen = 'how'; show('how'); };
+$('btnHowBack').onclick = () => goTitle();
+$('btnHowBack').dataset.back = '';
 
 function goTitle() {
   match = null; paused = false;
@@ -143,77 +274,76 @@ function startDemo() {
   clearActors();
   const [r0, r1] = shuffle(RIVALS.slice()).slice(0, 2);
   actors = [makeActor(r0.build, 0), makeActor(r1.build, 1)];
-  for (const a of actors) {
-    const style = RIVALS.find((r) => r.build === a.top.build)?.style ?? styleFor(a.top.stats);
-    launch(a.top, aiLaunch(a.top.stats, stadium, style, DIFFICULTY.champion));
-  }
+  launch(actors[0].top, aiLaunch(actors[0].top.stats, stadium, r0.style, DIFFICULTY.champion));
+  launch(actors[1].top, aiLaunch(actors[1].top.stats, stadium, r1.style, DIFFICULTY.champion));
   world = createWorld(stadium, actors[0].top, actors[1].top);
-  roundResult = null; roundOverT = 0; timeScale = 1;
+  roundResult = null; roundOverT = 0; timeScale = 1; fast = false;
 }
 
 // ---------- garage ----------
-const PART_ROWS = [
-  { key: 'bolt', label: 'Face Bolt', list: BOLTS },
-  { key: 'ring', label: 'Energy Ring', list: RINGS },
-  { key: 'wheel', label: 'Fusion Wheel', list: WHEELS },
-  { key: 'mode', label: '4D Mode', list: null },
-  { key: 'track', label: 'Spin Track', list: TRACKS },
-  { key: 'tip', label: 'Tip', list: TIPS },
-];
-const BATTLE_ROWS = [
-  { key: 'rival', label: 'Rival' },
-  { key: 'diff', label: 'Skill' },
-  { key: 'stadium', label: 'Stadium' },
-];
-function rowHtml(key, label) {
-  return `<div class="row" data-nav data-row="${key}"><span class="lbl">${label}</span><button data-d="-1">◀</button><span class="val" id="v_${key}"></span><button data-d="1">▶</button></div>`;
-}
-$('partRows').innerHTML = PART_ROWS.map((r) => rowHtml(r.key, r.label)).join('');
-$('battleRows').innerHTML = BATTLE_ROWS.map((r) => rowHtml(r.key, r.label)).join('');
-document.querySelectorAll('.row').forEach((row) => {
-  row.querySelectorAll('button').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); cycleRow(row.dataset.row, +b.dataset.d); }));
-});
-const RIVAL_OPTS = ['random', ...RIVALS.map((r) => r.id)];
-
-function cycle(list, id, d) {
-  const i = list.findIndex((p) => p.id === id);
-  return list[(i + d + list.length) % list.length].id;
-}
-function cycleRow(key, d) {
-  sound.move();
-  if (key === 'mode') {
-    const w = byId(WHEELS, build.wheel);
-    if (!w.is4D) return;
-    modeFrom = resolveBuild(build).rim;
-    build.mode = cycle(w.modes, build.mode ?? w.modes[0].id, d);
-    sound.flip();
-  } else if (key === 'rival') opts.rival = RIVAL_OPTS[(RIVAL_OPTS.indexOf(opts.rival) + d + RIVAL_OPTS.length) % RIVAL_OPTS.length];
-  else if (key === 'diff') { const ks = Object.keys(DIFFICULTY); opts.diff = ks[(ks.indexOf(opts.diff) + d + ks.length) % ks.length]; }
-  else if (key === 'stadium') { opts.stadium = cycle(STADIUMS, opts.stadium, d); setStadium(byId(STADIUMS, opts.stadium)); }
-  else {
-    const row = PART_ROWS.find((r) => r.key === key);
-    build[key] = cycle(row.list, build[key], d);
-    if (key === 'wheel') { const w = byId(WHEELS, build.wheel); build.mode = w.is4D ? w.modes[0].id : null; }
-  }
-  lastRow = key;
-  persist();
-  refreshGarage();
-}
+// The garage edits one build: your top, or the custom opponent (gctx.target). Done goes
+// back to wherever it was opened from.
+const PART_LISTS = { bolt: BOLTS, ring: RINGS, wheel: WHEELS, track: TRACKS, tip: TIPS, paint: PAINTS };
+const PART_LABELS = { bolt: 'Face Bolt', ring: 'Energy Ring', wheel: 'Fusion Wheel', mode: '4D Mode', track: 'Spin Track', tip: 'Tip', paint: 'Colours' };
+let gctx = { target: 'me', done: goTitle, label: 'Done' };
+const editing = () => (gctx.target === 'opp' ? oppBuild : build);
+function setEditing(b) { if (gctx.target === 'opp') oppBuild = b; else build = b; }
 let lastRow = 'wheel';
 let modeFrom = null; // the frame's place on the core before a mode change, to animate from
+
+for (const key of PART_KEYS) {
+  defRow(key, PART_LABELS[key], (d) => {
+    const b = editing();
+    if (key === 'mode') {
+      const w = byId(WHEELS, b.wheel);
+      if (!w.is4D) return;
+      modeFrom = resolveBuild(b).rim;
+      b.mode = cycle(w.modes, b.mode ?? w.modes[0].id, d);
+      sound.flip();
+      return;
+    }
+    b[key] = cycle(PART_LISTS[key], b[key], d);
+    if (key === 'wheel') { const w = byId(WHEELS, b.wheel); b.mode = w.is4D ? w.modes[0].id : null; }
+  });
+}
+fillRows('partRows', PART_KEYS);
 const TYPE_COLOR = { Attack: '#ff5d5d', Defense: '#ffb000', Stamina: '#36e0ff', Balance: '#a46bff' };
+const swatch = (c) => `<span class="sw" style="background:${c}"></span>`;
+
+function goGarage(ctx) {
+  gctx = ctx;
+  screen = 'garage'; paused = false; demo = false;
+  world = null;
+  document.querySelector('#garage .left h2').textContent = ctx.target === 'opp' ? 'Custom opponent' : 'Your top';
+  $('btnGarageDone').textContent = ctx.label;
+  $('buildName').value = '';
+  $('savedNote').textContent = '';
+  lastRow = 'wheel';
+  show('garage');
+  playMusic('menu');
+  refreshGarage();
+}
+$('btnGarageDone').onclick = () => { persist(); gctx.done(); };
+$('btnGarageDone').dataset.back = '';
 
 function refreshGarage() {
-  const s = resolveBuild(build);
+  const b = editing();
+  const s = resolveBuild(b);
   const p = s.parts;
   $('v_bolt').textContent = p.bolt.name;
   $('v_ring').textContent = p.ring.name;
   $('v_wheel').innerHTML = `${p.wheel.name}${p.wheel.spin < 0 ? '<small>LEFT</small>' : ''}`;
   $('v_mode').textContent = p.mode ? p.mode.name : '—';
-  document.querySelector('[data-row="mode"]').style.opacity = p.mode ? 1 : 0.35;
+  dim('mode', !!p.mode);
   $('v_track').textContent = p.track.name;
   $('v_tip').innerHTML = `${p.tip.name}${p.tip.is4D ? '<small>4D</small>' : ''}`;
-  const descs = { bolt: 'Your emblem. Purely for style.', ring: p.ring.desc, wheel: p.wheel.desc, mode: p.mode ? `${p.mode.name}: ${modeBlurb(p.mode)}` : 'Only 4D wheels have modes.', track: p.track.desc, tip: p.tip.desc };
+  $('v_paint').innerHTML = swatch(p.paint.ring ?? p.ring.color) + p.paint.name;
+  const descs = {
+    bolt: 'Your emblem. Purely for style.', ring: p.ring.desc, wheel: p.wheel.desc,
+    mode: p.mode ? `${p.mode.name}: ${p.mode.blurb} You can also switch modes before each launch.` : 'Only 4D wheels have modes.',
+    track: p.track.desc, tip: p.tip.desc,
+    paint: `${p.paint.name}: a colour scheme for the whole top. Looks only; it changes nothing in battle.`,
+  };
   $('partDesc').textContent = descs[lastRow] ?? p.wheel.desc;
   const bar = (label, v, color, txt, tip = '') => `<div class="st" title="${tip}"><span>${label}</span><span class="b"><i style="width:${Math.round(Math.max(0.03, Math.min(1, v)) * 100)}%;background:${color}"></i></span><span class="v">${txt}</span></div>`;
   const pct = (v) => Math.round(v * 100);
@@ -232,50 +362,248 @@ function refreshGarage() {
     bar('Grip', s.tip.mu, '#ff5d5d', pct(s.tip.mu), 'Flat, grippy tips race around and attack') +
     bar('Balance', s.tip.stab, '#36e0ff', pct(s.tip.stab), 'Sharp tips stand straight and shrug off wobble') +
     `</div>`;
-
-  const rival = opts.rival === 'random' ? null : byId(RIVALS, opts.rival);
-  $('v_rival').textContent = rival ? rival.name : 'Random';
-  $('v_diff').textContent = DIFFICULTY[opts.diff].name;
-  $('v_stadium').textContent = byId(STADIUMS, opts.stadium).name;
-  let bd = byId(STADIUMS, opts.stadium).desc;
-  if (rival) { const rs = resolveBuild(rival.build); bd = `<b>${rival.name} ${rival.title}</b>: ${rs.type}, ${rs.parts.wheel.name}${rs.parts.mode ? ' ' + rs.parts.mode.name : ''} ${rs.parts.track.name} ${rs.parts.tip.short}.<br>${bd}`; }
-  $('battleDesc').innerHTML = bd;
-  if (match) $('btnStart').textContent = 'Continue match'; else $('btnStart').textContent = 'Battle!';
+  $('buildName').placeholder = `Name it (${buildName(b)})`;
+  refreshSaved();
 
   // preview
-  clearActors();
-  const a = makeActor(build, 0);
-  a.preview = true;
-  a.trail.mesh.visible = false;
+  const [a] = showPreview([{ build: b }]);
   // a 4D mode change: the frame lifts off the core, turns round or over, and drops back on
   if (modeFrom && a.mesh.frame) a.modeAnim = { from: modeFrom, k: 0 };
   modeFrom = null;
-  actors = [a];
-}
-function modeBlurb(m) {
-  return m.blurb;
+  paintFocus();
 }
 
-function goGarage() {
-  screen = 'garage'; paused = false; demo = false;
-  setStadium(byId(STADIUMS, opts.stadium));
-  world = null;
-  show('garage');
-  playMusic('menu');
-  refreshGarage();
+// the saved-builds library
+const MAX_SAVED = 30;
+function refreshSaved() {
+  const cur = editing();
+  $('savedList').innerHTML = library.length
+    ? library.map((s) => {
+      const st = resolveBuild(s.build);
+      return `<div class="saved${sameBuild(s.build, cur) ? ' on' : ''}" data-nav data-id="${s.id}"><span class="nm">${swatch(st.parts.paint.ring ?? st.parts.ring.color)}${esc(s.name)}<small>${buildLabel(s.build)} · ${st.type}</small></span><button class="del" aria-label="Delete ${esc(s.name)}">✕</button></div>`;
+    }).join('')
+    : '<div class="empty">No saved builds yet. Name this one and save it.</div>';
+  $('savedList').querySelectorAll('.saved').forEach((el) => {
+    el.onclick = () => {
+      const s = library.find((x) => x.id === el.dataset.id);
+      if (!s) return;
+      const was = resolveBuild(editing());
+      setEditing(cleanBuild(s.build));
+      if (was.parts.wheel.id === s.build.wheel && was.parts.mode && was.parts.mode.id !== s.build.mode) modeFrom = was.rim;
+      $('buildName').value = s.name;
+      $('savedNote').textContent = `Loaded ${s.name}.`;
+      sound.lock();
+      persist();
+      refreshGarage();
+    };
+    el.querySelector('.del').onclick = (e) => {
+      e.stopPropagation();
+      if (!armed('del' + el.dataset.id, e.currentTarget, 'Delete?')) return;
+      const i = library.findIndex((x) => x.id === el.dataset.id);
+      if (i < 0) return;
+      const [gone] = library.splice(i, 1);
+      $('savedNote').textContent = `Deleted ${gone.name}.`;
+      persist();
+      refreshSaved();
+      paintFocus();
+    };
+  });
 }
-$('btnGarageBack').onclick = () => (match ? goTitle() : goTitle());
-$('btnStart').onclick = () => {
-  if (match) { match.playerBuild = { ...build }; if (match.stadium !== opts.stadium) match.stadium = opts.stadium; startRound(); }
-  else startMatch();
+function saveBuild() {
+  const b = editing();
+  const name = ($('buildName').value.trim() || buildName(b)).slice(0, 24);
+  const same = library.find((s) => s.name.toLowerCase() === name.toLowerCase());
+  if (same) { same.build = cleanBuild(b); same.name = name; $('savedNote').textContent = `Updated ${name}.`; }
+  else if (library.length >= MAX_SAVED) { $('savedNote').textContent = `You can keep ${MAX_SAVED} builds: delete one to save another.`; return; }
+  else {
+    library.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, build: cleanBuild(b) });
+    $('savedNote').textContent = `Saved ${name}. Pick it for battles, practice and your campaign setups.`;
+  }
+  $('buildName').value = name;
+  $('buildName').blur();
+  persist();
+  sound.perfect();
+  toast('BUILD SAVED');
+  refreshSaved();
+  paintFocus();
+}
+$('btnSaveBuild').onclick = saveBuild;
+$('buildName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); saveBuild(); }
+  if (e.key === 'Escape') $('buildName').blur();
+});
+
+// ---------- campaign ----------
+// Fight every rival in order, each in their home stadium at their skill. You bring up to
+// two setups, picked from your top and your saved builds, and can switch before any round.
+let campPick = null; // the rival picked on the ladder (any beaten one, or the next)
+defRow('deckA', 'Setup A', (d) => { camp.deck.a = cycle(youChoices(), camp.deck.a, d); });
+defRow('deckB', 'Setup B', (d) => { camp.deck.b = cycle([{ id: null }, ...youChoices()], camp.deck.b, d); });
+fillRows('deckRows', ['deckA', 'deckB']);
+function deckSetups() {
+  const a = pickYou(camp.deck.a);
+  const out = [{ name: a.name, build: cleanBuild(a.build), slot: 'A' }];
+  const b = camp.deck.b && youChoices().find((c) => c.id === camp.deck.b);
+  if (b) out.push({ name: b.name, build: cleanBuild(b.build), slot: 'B' });
+  return out;
+}
+function goCampaign() {
+  match = null; paused = false; demo = false; world = null;
+  screen = 'campaign';
+  if (campPick == null || campPick > camp.beaten || campPick >= RIVALS.length) campPick = Math.min(camp.beaten, RIVALS.length - 1);
+  setStadium(byId(STADIUMS, RIVALS[campPick].home));
+  show('campaign');
+  playMusic('menu');
+  refreshCampaign();
+}
+function refreshCampaign() {
+  const champ = camp.beaten >= RIVALS.length;
+  $('ladder').innerHTML = (champ ? '<div class="champ">CHAMPION: you beat every blader</div>' : '') + RIVALS.map((r, i) => {
+    const s = resolveBuild(r.build);
+    const state = i < camp.beaten ? 'done' : i === camp.beaten ? 'next' : 'locked';
+    const open = i <= camp.beaten;
+    return `<div class="rung ${state}${i === campPick ? ' pick' : ''}"${open ? ` data-nav data-i="${i}"` : ''}><span class="n">${i + 1}</span><span class="who"><b>${r.name}</b> ${r.title}<small>${s.type} · ${byId(STADIUMS, r.home).name} · ${DIFFICULTY[r.skill].name}</small></span><span class="st">${{ done: 'BEATEN', next: 'NEXT', locked: 'LOCKED' }[state]}</span></div>`;
+  }).join('');
+  // keep the picked rival in view when the ladder has to scroll (short screens)
+  const L = $('ladder'), pk = L.querySelector('.pick');
+  if (pk && L.scrollHeight > L.clientHeight + 2) L.scrollTop += pk.getBoundingClientRect().top - L.getBoundingClientRect().top - (L.clientHeight - pk.offsetHeight) / 2;
+  $('ladder').querySelectorAll('.rung[data-i]').forEach((el) => (el.onclick = () => {
+    campPick = +el.dataset.i; sound.move();
+    setStadium(byId(STADIUMS, RIVALS[campPick].home));
+    refreshCampaign();
+  }));
+  const setups = deckSetups();
+  const a = pickYou(camp.deck.a);
+  $('v_deckA').innerHTML = `${esc(a.name)}<small>${buildName(a.build)}</small>`;
+  const b = setups[1];
+  $('v_deckB').innerHTML = b ? `${esc(b.name)}<small>${buildName(b.build)}</small>` : 'None';
+  const r = RIVALS[campPick];
+  const rs = resolveBuild(r.build);
+  $('deckDesc').innerHTML =
+    `<b>${r.name} ${r.title}</b>: ${rs.type}, ${buildLabel(r.build)}, in the ${byId(STADIUMS, r.home).name}. First to 3.` +
+    `<span class="tip"><br>${library.length ? 'Pick your two setups from your top and your saved builds.' : 'Save builds in the garage to bring two different setups.'}` +
+    ' Switch setup (and 4D mode) before each launch.</span>';
+  $('btnCampFight').textContent = `Fight ${r.name}`;
+  showPreview([{ build: setups[0].build, at: [-0.85, 0] }, { build: r.build, at: [0.85, 0] }]);
+  paintFocus();
+}
+$('btnCampFight').onclick = () => startMatch({ kind: 'campaign', rivalIdx: campPick });
+$('btnCampGarage').onclick = () => goGarage({ target: 'me', done: goCampaign, label: 'Back to campaign' });
+$('btnCampReset').onclick = (e) => {
+  if (!armed('reset', e.currentTarget, 'Press again to start over')) return;
+  camp.beaten = 0; campPick = 0; persist();
+  setStadium(byId(STADIUMS, RIVALS[0].home));
+  toast('CAMPAIGN RESET'); refreshCampaign();
 };
+$('btnCampBack').onclick = () => goTitle();
+$('btnCampBack').dataset.back = '';
+
+// ---------- custom battle ----------
+defRow('c_you', 'You', (d) => { opts.you = cycle(youChoices(), opts.you, d); });
+defRow('c_opp', 'Opponent', (d) => { opts.opp = cycle(oppChoices(false), opts.opp, d); });
+defRow('c_diff', 'Skill', (d) => { opts.diff = cycleKey(DIFFICULTY, opts.diff, d); });
+defRow('c_stadium', 'Stadium', (d) => { opts.stadium = cycle(STADIUMS, opts.stadium, d); setStadium(byId(STADIUMS, opts.stadium)); });
+const TARGETS = [1, 2, 3, 5, 7];
+defRow('c_target', 'First to', (d) => { opts.target = TARGETS[(TARGETS.indexOf(opts.target) + d + TARGETS.length) % TARGETS.length]; });
+fillRows('customRows', ['c_you', 'c_opp', 'c_diff', 'c_stadium', 'c_target']);
+
+function oppDesc(c) {
+  if (c.none) return 'Your top spins alone, so you can watch exactly how each launch plays out.';
+  if (c.random) return 'A different rival each match.';
+  const s = resolveBuild(c.build);
+  return `<b>${esc(c.name)}</b> ${esc(c.title ?? '')}: ${s.type}, ${buildLabel(c.build)}.`;
+}
+function goCustom() {
+  match = null; paused = false; demo = false; world = null;
+  screen = 'custom';
+  setStadium(byId(STADIUMS, opts.stadium));
+  show('custom');
+  playMusic('menu');
+  refreshCustom();
+}
+function refreshCustom() {
+  const you = pickYou(opts.you), opp = pickOpp(oppChoices(false), opts.opp);
+  opts.you = you.id; opts.opp = opp.id;
+  $('v_c_you').innerHTML = `${esc(you.name)}<small>${buildName(you.build)}</small>`;
+  $('v_c_opp').textContent = opp.name;
+  $('v_c_diff').textContent = DIFFICULTY[opts.diff].name;
+  $('v_c_stadium').textContent = byId(STADIUMS, opts.stadium).name;
+  $('v_c_target').textContent = `${opts.target} point${opts.target > 1 ? 's' : ''}`;
+  $('customDesc').innerHTML = `${oppDesc(opp)}<span class="tip"><br>${byId(STADIUMS, opts.stadium).desc}<br>Ring out: 2 points. Outspin: 1.</span>`;
+  $('btnCustomEditOpp').hidden = !opp.custom;
+  showPreview([{ build: you.build, at: [-0.85, 0] }, ...(opp.build ? [{ build: opp.build, at: [0.85, 0] }] : [])]);
+  paintFocus();
+}
+$('btnCustomGo').onclick = () => startMatch({ kind: 'custom' });
+$('btnCustomEditMe').onclick = () => { opts.you = 'garage'; goGarage({ target: 'me', done: goCustom, label: 'Back to battle setup' }); };
+$('btnCustomEditOpp').onclick = () => goGarage({ target: 'opp', done: goCustom, label: 'Back to battle setup' });
+$('btnCustomBack').onclick = () => goTitle();
+$('btnCustomBack').dataset.back = '';
+
+// ---------- practice ----------
+defRow('p_you', 'You', (d) => { opts.pYou = cycle(youChoices(), opts.pYou, d); });
+defRow('p_opp', 'Opponent', (d) => { opts.pOpp = cycle(oppChoices(true), opts.pOpp, d); });
+defRow('p_diff', 'Skill', (d) => { opts.pDiff = cycleKey(DIFFICULTY, opts.pDiff, d); });
+defRow('p_stadium', 'Stadium', (d) => { opts.pStadium = cycle(STADIUMS, opts.pStadium, d); setStadium(byId(STADIUMS, opts.pStadium)); });
+fillRows('practiceRows', ['p_you', 'p_opp', 'p_diff', 'p_stadium']);
+
+function goPractice() {
+  match = null; paused = false; demo = false; world = null;
+  screen = 'practice';
+  setStadium(byId(STADIUMS, opts.pStadium));
+  show('practice');
+  playMusic('menu');
+  refreshPractice();
+}
+function refreshPractice() {
+  const you = pickYou(opts.pYou), opp = pickOpp(oppChoices(true), opts.pOpp);
+  opts.pYou = you.id; opts.pOpp = opp.id;
+  $('v_p_you').innerHTML = `${esc(you.name)}<small>${buildName(you.build)}</small>`;
+  $('v_p_opp').textContent = opp.name;
+  $('v_p_diff').textContent = DIFFICULTY[opts.pDiff].name;
+  dim('p_diff', !opp.none);
+  $('v_p_stadium').textContent = byId(STADIUMS, opts.pStadium).name;
+  $('practiceDesc').innerHTML = `${oppDesc(opp)}<span class="tip"><br>${byId(STADIUMS, opts.pStadium).desc}</span>`;
+  $('btnPracticeEditOpp').hidden = !opp.custom;
+  showPreview([{ build: you.build, at: opp.build ? [-0.85, 0] : [0, 0] }, ...(opp.build ? [{ build: opp.build, at: [0.85, 0] }] : [])]);
+  paintFocus();
+}
+$('btnPracticeGo').onclick = () => startMatch({ kind: 'practice' });
+$('btnPracticeEditMe').onclick = () => { opts.pYou = 'garage'; goGarage({ target: 'me', done: goPractice, label: 'Back to practice' }); };
+$('btnPracticeEditOpp').onclick = () => goGarage({ target: 'opp', done: goPractice, label: 'Back to practice' });
+$('btnPracticeBack').onclick = () => goTitle();
+$('btnPracticeBack').dataset.back = '';
 
 // ---------- match flow ----------
-function startMatch(keepRival) {
-  const rival = keepRival ?? (opts.rival === 'random' ? RIVALS[Math.floor(Math.random() * RIVALS.length)] : byId(RIVALS, opts.rival));
-  match = { rival, score: [0, 0], round: 0, target: 3, playerBuild: { ...build }, stadium: opts.stadium, diff: DIFFICULTY[opts.diff] };
+// match.kind: campaign, custom or practice. opp: who you fight (null: practice alone).
+// setups: the builds you can switch between before a launch (two at most, in the campaign).
+function startMatch(cfg) {
+  let opp = null, setups, stadiumId, diff, target = 3;
+  if (cfg.kind === 'campaign') {
+    const r = RIVALS[cfg.rivalIdx];
+    opp = rivalOpp(r);
+    setups = deckSetups(); stadiumId = r.home; diff = DIFFICULTY[r.skill];
+  } else {
+    const prac = cfg.kind === 'practice';
+    const you = pickYou(prac ? opts.pYou : opts.you);
+    setups = [{ name: you.name, build: cleanBuild(you.build), slot: '' }];
+    const c = pickOpp(oppChoices(prac), prac ? opts.pOpp : opts.opp);
+    if (cfg.opp !== undefined) opp = cfg.opp;
+    else if (c.random) opp = rivalOpp(RIVALS[Math.floor(Math.random() * RIVALS.length)]);
+    else if (!c.none) opp = { name: c.name, title: c.title ?? '', build: cleanBuild(c.build), style: c.style ?? styleFor(resolveBuild(c.build)) };
+    stadiumId = prac ? opts.pStadium : opts.stadium;
+    diff = DIFFICULTY[prac ? opts.pDiff : opts.diff];
+    target = prac ? 0 : opts.target;
+  }
+  match = {
+    kind: cfg.kind, cfg, rivalIdx: cfg.rivalIdx, opp, setups, active: 0,
+    score: [0, 0], round: 0, target, stadium: stadiumId, diff, runs: [], runNo: 0,
+    get playerBuild() { return this.setups[this.active].build; },
+  };
   startRound();
 }
+const practice = () => match?.kind === 'practice';
+const solo = () => !!match && !match.opp;
 
 let lstep = 'place';
 let lockedAt = 0;
@@ -283,25 +611,31 @@ const pl = { x: 0, z: 2.5, aim: -Math.PI / 2, bank: 0.4, power: 0.8, perfect: fa
 let meterT = 0, countdownT = 0, aiPlan = null;
 let pathKey = '', powerPreview = 0.5;
 let markerP = null, markerO = null;
+const trailN = () => (practice() ? 140 : 48);
 
-function startRound() {
+// relaunch: practice's "the same launch again", straight to the countdown
+function startRound({ relaunch = false } = {}) {
   match.round++;
-  demo = false; paused = false;
+  demo = false; paused = false; fast = false;
   setStadium(byId(STADIUMS, match.stadium));
   clearActors();
-  actors = [makeActor(match.playerBuild, 0), makeActor(match.rival.build, 1)];
+  actors = [makeActor(match.playerBuild, 0, trailN()), match.opp ? makeActor(match.opp.build, 1) : makeDummy(match.playerBuild)];
   world = null; roundResult = null; roundOverT = 0; timeScale = 1;
-  for (const a of actors) { a.mesh.root.visible = false; }
-  screen = 'launch'; lstep = 'place';
+  for (const a of actors) a.mesh.root.visible = false;
+  screen = 'launch';
   const R = stadium.R;
-  pl.x = 0; pl.z = R * 0.45; pl.aim = Math.PI; pl.perfect = false;
+  if (match.round === 1 && !relaunch) { pl.x = 0; pl.z = R * 0.45; pl.aim = Math.PI; }
+  if (!relaunch) pl.perfect = false;
+  clampLaunch();
   if (!markerP) { markerP = buildMarker('#36e0ff'); markerO = buildMarker('#ff4d6d'); scene.add(markerP.group, markerO.group); }
   markerP.group.visible = true; markerO.group.visible = false;
+  $('hud').classList.toggle('solo', solo());
   show('hud', 'launch');
   updateHudStatic();
-  setLaunchStep('place');
   playMusic('battle');
   input.flush();
+  if (relaunch) beginCountdown();
+  else setLaunchStep('place');
 }
 
 function setLaunchStep(s) {
@@ -323,12 +657,55 @@ function setLaunchStep(s) {
   }[s];
   if (txt) $('launchText').innerHTML = txt;
   refreshTouchButtons();
+  refreshPrelaunch();
 }
 function refreshTouchButtons() {
   const t = touch();
   $('btnLock').hidden = !(t && (lstep === 'place' || lstep === 'aim'));
   $('btnLBack').hidden = !(t && ['aim', 'angle', 'power'].includes(lstep));
 }
+// before you pick your spot: switch setup (campaign) and 4D mode
+function refreshPrelaunch() {
+  if (!match) return;
+  const p = resolveBuild(match.playerBuild).parts;
+  const canSetup = match.setups.length > 1, canMode = !!p.mode;
+  $('prelaunch').hidden = lstep !== 'place' || (!canSetup && !canMode);
+  const key = (k, b) => (touch() ? '' : `<small>${pad() ? b : k}</small>`);
+  const su = match.setups[match.active];
+  $('btnSetupSwap').hidden = !canSetup;
+  $('btnSetupSwap').innerHTML = `Setup ${su.slot}: <b>${esc(su.name)}</b>${key('C', 'X')}`;
+  $('btnModeSwap').hidden = !canMode;
+  if (canMode) $('btnModeSwap').innerHTML = `4D mode: <b>${modeShort(p.mode)}</b>${key('M', 'Y')}`;
+}
+function replacePlayerActor(from) {
+  disposeActor(actors[0]);
+  const a = makeActor(match.playerBuild, 0, trailN());
+  if (from && a.mesh.frame) a.modeAnim = { from, k: 0 };
+  actors[0] = a;
+  pathKey = '';
+  updateHudStatic();
+  refreshPrelaunch();
+}
+function swapMode() {
+  if (!match || lstep !== 'place') return;
+  const b = match.playerBuild, w = byId(WHEELS, b.wheel);
+  if (!w.is4D) return;
+  const from = resolveBuild(b).rim;
+  b.mode = cycle(w.modes, b.mode, 1);
+  replacePlayerActor(from);
+  sound.flip();
+  toast(byId(w.modes, b.mode).name.toUpperCase());
+}
+function swapSetup() {
+  if (!match || lstep !== 'place' || match.setups.length < 2) return;
+  match.active = 1 - match.active;
+  replacePlayerActor(null);
+  sound.lock();
+  const su = match.setups[match.active];
+  toast(`SETUP ${su.slot}: ${su.name.toUpperCase()}`);
+}
+$('btnModeSwap').addEventListener('click', (e) => { e.stopPropagation(); swapMode(); });
+$('btnSetupSwap').addEventListener('click', (e) => { e.stopPropagation(); swapSetup(); });
 let lockReq = false;
 $('btnLock').addEventListener('click', (e) => { e.stopPropagation(); lockReq = true; });
 $('btnLBack').addEventListener('click', (e) => { e.stopPropagation(); backReq = true; });
@@ -353,7 +730,6 @@ function clampLaunch() {
 
 function updateLaunch(dt) {
   const st = stadium;
-  const R = st.R;
   const clicked = input.takeClick();
   const isTouch = touch();
   // touch: taps and drags move the marker, the Lock button confirms
@@ -372,6 +748,8 @@ function updateLaunch(dt) {
 
   const ghost = actors[0];
   if (lstep === 'place') {
+    if (input.pressed('mode')) swapMode();
+    if (input.pressed('setup')) swapSetup();
     if (mouseMoved) { const p = surfacePointFromMouse(); if (p) { pl.x = p.x; pl.z = p.z; } }
     const mv = 4 * dt;
     pl.x += (stick.x + (input.held('right') ? 1 : 0) - (input.held('left') ? 1 : 0)) * mv;
@@ -434,7 +812,7 @@ function updateLaunch(dt) {
   markerP.mat.opacity = 0.65 + 0.25 * Math.sin(performance.now() / 150);
   ghost.mesh.root.visible = true;
   hoverTop(ghost, sx, sz, pl.aim, lstep === 'place' || lstep === 'aim' ? 0.15 : pl.bank, dt);
-  if (lstep === 'countdown') {
+  if (lstep === 'countdown' && aiPlan) {
     const o = aiPlan;
     markerO.group.visible = true;
     markerO.group.position.set(o.x, st.h(Math.hypot(o.x, o.z)) + 0.03, o.z);
@@ -455,22 +833,42 @@ function hoverTop(a, x, z, aim, bank, dt) {
   a.mesh.tilt.quaternion.setFromUnitVectors(_up, _axis);
   a.mesh.spinner.rotation.y -= dt * 1.5 * a.top.stats.spin;
   a.mesh.blur.material.opacity = 0;
+  animateMode(a, dt);
+}
+
+// a 4D mode change: the frame lifts off the core, turns round and/or over, drops back on
+function animateMode(a, dt) {
+  const m = a.mesh;
+  if (!a.modeAnim || !m.frame) return;
+  const an = a.modeAnim, to = a.top.stats.rim, from = an.from;
+  an.k = Math.min(1, an.k + dt / 0.8);
+  const k = an.k, u = Math.min(1, Math.max(0, (k - 0.22) / 0.56));
+  const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+  const f0 = from.flip ? Math.PI : 0, f1 = to.flip ? Math.PI : 0;
+  // high enough to turn over clear of the core
+  const lift = Math.min(1, k / 0.22, (1 - k) / 0.22) * (f0 !== f1 ? 0.66 : 0.32);
+  m.frame.userData.pose(from.rot + (to.rot - from.rot) * e, f0 + (f1 - f0) * e, lift);
+  if (k >= 1) a.modeAnim = null;
 }
 
 function beginCountdown() {
-  const rs = actors[1].top.stats;
-  aiPlan = aiLaunch(rs, stadium, match.rival.style ?? styleFor(rs), match.diff);
-  // don't stand on the player's spot
-  for (let i = 0; i < 20 && Math.hypot(aiPlan.x - pl.x, aiPlan.z - pl.z) < 1.4; i++) aiPlan = aiLaunch(rs, stadium, match.rival.style, match.diff);
+  if (match.opp) {
+    const rs = actors[1].top.stats;
+    const style = match.opp.style ?? styleFor(rs);
+    aiPlan = aiLaunch(rs, stadium, style, match.diff);
+    // don't stand on the player's spot
+    for (let i = 0; i < 20 && Math.hypot(aiPlan.x - pl.x, aiPlan.z - pl.z) < 1.4; i++) aiPlan = aiLaunch(rs, stadium, style, match.diff);
+  } else aiPlan = null;
   setLaunchStep('countdown');
   countdownT = 0;
 }
 
 function doLaunch() {
   launch(actors[0].top, { ...pl });
-  launch(actors[1].top, aiPlan);
+  if (aiPlan) launch(actors[1].top, aiPlan);
   world = createWorld(stadium, actors[0].top, actors[1].top);
   for (const a of actors) {
+    if (a.dummy) continue;
     a.drop = 1; a.mesh.root.visible = true; a.hum = audioReady ? createHum() : null;
     a.trail.reset();
     // the rip: a ring of air and sparks thrown out along the launch direction
@@ -486,6 +884,11 @@ function doLaunch() {
   input.rumble(0.8, 0.4, 200);
   screen = 'battle';
   $('launch').hidden = true;
+  if (practice()) {
+    runStats = { top: 0, sumR: 0, n: 0, maxR: 0, pts: [], nextPt: 0, traceT: 0 };
+    $('tele').hidden = false;
+    $('btnFast').classList.toggle('on', fast);
+  }
 }
 
 function drawAngleMeter(v) {
@@ -510,34 +913,59 @@ function drawAngleMeter(v) {
 const DT = 1 / 240;
 let acc = 0;
 
+// practice: track what the run does, a sample per physics step
+function sampleRun() {
+  const t = actors[0].top, rs = runStats;
+  if (!rs || t.state !== 'spinning') return;
+  const sp = Math.hypot(t.vx, t.vz), r = Math.hypot(t.x, t.z);
+  rs.top = Math.max(rs.top, sp); rs.sumR += r; rs.n++; rs.maxR = Math.max(rs.maxR, r);
+  if (world.t >= rs.nextPt) { rs.nextPt = world.t + 0.06; rs.pts.push([t.x - t.ax * t.l, t.z - t.az * t.l, null]); if (rs.pts.length > 1400) rs.pts.splice(0, 2); }
+}
+// practice: alone, the run ends when your top stops or leaves; against someone, as a battle
+function practiceJudge() {
+  if (!solo()) return judge(world);
+  const t = actors[0].top;
+  if (t.state === 'out' && world.t - t.endT > 0.9) return { finish: 'ringout', solo: true };
+  if (t.state === 'asleep' && world.t - t.endT > 0.6) return { finish: 'outspin', solo: true };
+  if (world.t > 240) return { finish: 'time', solo: true };
+  return null;
+}
+
 function updateBattle(dt) {
   if (!world) return;
   if (slowT > 0) { slowT -= dt; timeScale = 0.3; } else timeScale = 1;
-  acc += dt * timeScale;
+  const ff = practice() && fast && !roundResult ? 4 : 1;
+  acc += dt * timeScale * ff;
   let n = 0;
-  while (acc >= DT && n < 40) { step(world, DT); acc -= DT; n++; }
-  if (n >= 40) acc = 0;
+  while (acc >= DT && n < 40 * ff) { step(world, DT); if (practice()) sampleRun(); acc -= DT; n++; }
+  if (n >= 40 * ff) acc = 0;
   for (const e of world.events) handleEvent(e);
   world.events.length = 0;
 
   if (!roundResult) {
-    const res = judge(world);
+    const res = practice() ? practiceJudge() : judge(world);
     if (res) {
       if (demo) { roundResult = res; roundOverT = 0; }
+      else if (practice()) endRun(res);
       else endRound(res);
     }
   } else {
     roundOverT += dt;
     if (demo && roundOverT > 2.5) startDemo();
   }
+  if (practice() && runStats && screen === 'battle') {
+    runStats.traceT -= dt;
+    if (runStats.traceT <= 0) { runStats.traceT = 0.2; runTrace.set(runStats.pts, stadium.h, false, stadium.R); }
+  }
 
   // camera follows the action
-  const live = actors.filter((a) => a.top.state !== 'out');
+  const live = actors.filter((a) => !a.dummy && a.top.state !== 'out');
   let mx = 0, mz = 0;
   for (const a of live) { mx += a.top.x; mz += a.top.z; }
   if (live.length) { mx /= live.length; mz /= live.length; }
   const tdemo = performance.now() / 9000;
   if (demo) camTo(Math.sin(tdemo) * 11, 6.5, Math.cos(tdemo) * 11, 0, 0, 0, 1 - Math.exp(-dt * 2));
+  else if (screen === 'practiceEnd') camTo(0, 12.5, 6.5, 0, 0, 0.6, 1 - Math.exp(-dt * 3));
   else camTo(mx * 0.4, 7.0, 7.4 + mz * 0.35, mx * 0.55, 0.2, mz * 0.5, 1 - Math.exp(-dt * 3));
 }
 
@@ -554,7 +982,7 @@ function handleEvent(e) {
       sound.smash(e.strength, e.stole);
       camState.shake = Math.min(0.45, camState.shake + e.strength * 0.035);
       if (!demo) input.rumble(Math.min(1, e.strength / 7), 0.5, 130);
-      if (e.strength > 7 && !demo) slowT = 0.22;
+      if (e.strength > 7 && !demo && !fast) slowT = 0.22;
       if (!demo && e.strength > 6 && performance.now() - lastCallout > 1400) { lastCallout = performance.now(); toast('SMASH!', 600); }
     } else if (e.kind === 'barrage') {
       // many protrusions: quick little chips
@@ -575,71 +1003,169 @@ function handleEvent(e) {
   } else if (e.type === 'out') {
     sound.out();
     sparks.emit(e.top.x, e.top.y + 0.3, e.top.z, 40, '#ffffff', 4, 3);
-    if (!demo) { slowT = 0.7; bannerShow(e.how === 'over' ? 'OVER THE WALL!' : 'RING OUT!', 900); input.rumble(1, 0.8, 300); }
+    if (!demo) { if (!fast) slowT = 0.7; bannerShow(e.how === 'over' ? 'OVER THE WALL!' : 'RING OUT!', 900); input.rumble(1, 0.8, 300); }
   } else if (e.type === 'sleep') {
     sound.sleep();
   } else if (e.type === 'shift') {
     sound.shift();
-    if (!demo) toast(`${e.top.side === 0 ? 'YOUR' : match.rival.name.toUpperCase() + "'S"} TIP SHIFTS: 4D SHARP MODE`, 1500);
+    const who = e.top.side === 0 ? 'YOUR' : (match?.opp?.name ?? 'RIVAL').toUpperCase() + "'S";
+    if (!demo) toast(`${who} TIP SHIFTS: 4D ${e.top.stats.tip.after?.label ?? ''} MODE`, 1500);
   }
 }
 
+const FINISH = { ringout: 'RING OUT', outspin: 'OUTSPIN', decision: 'DECISION', draw: 'DRAW' };
 function endRound(res) {
   roundResult = res;
   const pw = res.winner ? res.winner.side : -1;
   if (pw >= 0) match.score[pw] += res.points;
   updateHudStatic();
-  const names = ['You', match.rival.name];
-  const finishName = { ringout: 'RING OUT', outspin: 'OUTSPIN', decision: 'DECISION', draw: 'DRAW' }[res.finish];
+  const oname = match.opp.name;
+  const names = ['You', oname];
   setTimeout(() => {
-    bannerShow(`${finishName}<small>${pw < 0 ? 'NO POINTS' : `${names[pw].toUpperCase()} +${res.points}`}</small>`, 1800);
+    bannerShow(`${FINISH[res.finish]}<small>${pw < 0 ? 'NO POINTS' : `${esc(names[pw]).toUpperCase()} +${res.points}`}</small>`, 1800);
     if (pw === 0) sound.point(); else if (pw === 1) sound.lose();
   }, res.finish === 'ringout' ? 500 : 250);
   setTimeout(() => {
     if (screen !== 'battle' || !match) return;
     for (const a of actors) a.hum?.stop(), (a.hum = null);
     const [p, o] = match.score;
-    if (p >= match.target || o >= match.target) {
-      screen = 'matchEnd';
-      const won = p > o;
-      $('meTitle').textContent = won ? 'VICTORY' : 'DEFEAT';
-      $('meTitle').style.color = won ? 'var(--c0)' : 'var(--c1)';
-      $('meText').innerHTML = `${p} - ${o} against <b>${match.rival.name} ${match.rival.title}</b>.<br>${won ? 'Your top held the arena.' : 'Rebuild, re-aim, and rip again.'}`;
-      won ? sound.win() : sound.lose();
-      show('hud', 'matchEnd');
-      playMusic('menu');
-    } else {
+    if (p >= match.target || o >= match.target) showMatchEnd(p > o);
+    else {
       screen = 'roundEnd';
       $('reTitle').textContent = `Round ${match.round}`;
       const why = {
-        ringout: pw === 0 ? `You knocked ${match.rival.name} out of the stadium.` : 'Your top was knocked out of the stadium.',
-        outspin: pw === 0 ? `${match.rival.name}'s top stopped spinning first.` : 'Your top stopped spinning first.',
+        ringout: pw === 0 ? `You knocked ${esc(oname)} out of the stadium.` : 'Your top was knocked out of the stadium.',
+        outspin: pw === 0 ? `${esc(oname)}'s top stopped spinning first.` : 'Your top stopped spinning first.',
         decision: pw === 0 ? 'Time ran out; you had more spin left.' : 'Time ran out; your rival had more spin left.',
         draw: 'Both stopped together. No points.',
       }[res.finish];
-      $('reText').innerHTML = `${why}<br><br>Score: <b style="color:var(--c0)">${p}</b> - <b style="color:var(--c1)">${o}</b> &nbsp;(first to ${match.target})`;
+      const swapHint = match.kind === 'campaign' && match.setups.length > 1 ? '<br>Switch setup before your next launch.' : '';
+      $('reText').innerHTML = `${why}<br><br>Score: <b style="color:var(--c0)">${p}</b> - <b style="color:var(--c1)">${o}</b> &nbsp;(first to ${match.target})${swapHint}`;
+      // the campaign: you fight with the setups you brought
+      $('btnSwap').hidden = match.kind === 'campaign';
       show('hud', 'roundEnd');
     }
     input.flush();
   }, 2800);
 }
+function showMatchEnd(won) {
+  screen = 'matchEnd';
+  const [p, o] = match.score;
+  const opp = match.opp;
+  let title = won ? 'VICTORY' : 'DEFEAT';
+  let text = `${p} - ${o} against <b>${esc(opp.name)} ${esc(opp.title)}</b>.<br>`;
+  if (match.kind === 'campaign') {
+    const i = match.rivalIdx, next = RIVALS[i + 1];
+    if (won) {
+      if (i >= camp.beaten) { camp.beaten = i + 1; persist(); }
+      campPick = null;
+      if (!next) { title = 'CHAMPION'; text += 'You beat every blader in the campaign.'; }
+      else text += `Next up: <b>${next.name} ${next.title}</b> in the ${byId(STADIUMS, next.home).name}.`;
+      $('btnRematch').textContent = next ? `Next: ${next.name}` : 'Fight again';
+      $('btnRematch').onclick = () => startMatch({ kind: 'campaign', rivalIdx: next ? i + 1 : i });
+    } else {
+      text += 'Change setups or try another launch.';
+      $('btnRematch').textContent = 'Try again';
+      $('btnRematch').onclick = () => startMatch({ kind: 'campaign', rivalIdx: i });
+    }
+    $('btnToGarage').textContent = 'Campaign';
+    $('btnToGarage').onclick = () => goCampaign();
+  } else {
+    text += won ? 'Your top held the arena.' : 'Rebuild, re-aim, and rip again.';
+    $('btnRematch').textContent = 'Rematch';
+    $('btnRematch').onclick = () => startMatch({ ...match.cfg, opp: match.opp });
+    $('btnToGarage').textContent = 'Battle setup';
+    $('btnToGarage').onclick = () => goCustom();
+  }
+  $('meTitle').textContent = title;
+  $('meTitle').style.color = won ? 'var(--c0)' : 'var(--c1)';
+  $('meText').innerHTML = text;
+  won ? sound.win() : sound.lose();
+  show('hud', 'matchEnd');
+  playMusic('menu');
+}
 $('btnNext').onclick = () => startRound();
-$('btnSwap').onclick = () => { build = { ...match.playerBuild }; goGarage(); };
-$('btnRematch').onclick = () => startMatch(match.rival);
-$('btnToGarage').onclick = () => { match = null; goGarage(); };
+$('btnSwap').onclick = () => {
+  build = cleanBuild(match.playerBuild);
+  goGarage({ target: 'me', done: continueWithGarageBuild, label: 'Continue match' });
+};
+// back from the garage mid-match: fight on with the top you just built
+function continueWithGarageBuild() {
+  match.setups = [{ name: 'Your top', build: cleanBuild(build), slot: '' }];
+  match.active = 0;
+  startRound();
+}
 $('btnToTitle').onclick = () => goTitle();
+
+// ---------- practice runs ----------
+function endRun(res, early = false) {
+  if (roundResult || !world) return;
+  roundResult = res ?? { finish: 'stopped' };
+  fast = false;
+  const t = actors[0].top, rs = runStats ?? { top: 0, sumR: 0, n: 0, maxR: 0, pts: [] };
+  const life = t.state === 'spinning' ? world.t : t.endT;
+  let finish;
+  if (roundResult.solo || roundResult.finish === 'stopped') {
+    finish = { ringout: t.how === 'over' ? 'Over the wall' : 'Ring out', outspin: 'Spun down', time: 'Still spinning', stopped: 'Stopped early' }[roundResult.finish];
+  } else {
+    const w = roundResult.winner;
+    finish = !w ? 'Draw' : `${w.side === 0 ? 'Won' : 'Lost'}: ${FINISH[roundResult.finish].toLowerCase()}`;
+  }
+  const run = {
+    n: ++match.runNo, bank: Math.round(pl.bank * MAX_BANK * 180 / Math.PI), power: Math.round(pl.power * 100), perfect: pl.perfect,
+    life, top: rs.top, avgR: rs.n ? rs.sumR / rs.n / stadium.R : 0, maxR: rs.maxR / stadium.R, finish, build: buildLabel(match.playerBuild),
+  };
+  match.runs.unshift(run);
+  if (match.runs.length > 8) match.runs.length = 8;
+  runTrace.set(rs.pts, stadium.h, false, stadium.R);
+  setTimeout(() => {
+    if (!match || screen !== 'battle') return;
+    for (const a of actors) a.hum?.stop(), (a.hum = null);
+    showPracticeEnd(run);
+  }, early ? 0 : 700);
+}
+function showPracticeEnd(run) {
+  screen = 'practiceEnd';
+  $('peTitle').textContent = `Run ${run.n}: ${run.finish}`;
+  $('peText').innerHTML =
+    `Lasted <b>${run.life.toFixed(1)} s</b>. Banked <b>${run.bank}°</b> at <b>${run.power}%</b> power${run.perfect ? ' (a perfect rip)' : ''}.<br>` +
+    `Top speed <b>${run.top.toFixed(1)}</b>. On average it ran <b>${Math.round(run.avgR * 100)}%</b> of the way out to the wall, and at most <b>${Math.round(run.maxR * 100)}%</b>.<br>` +
+    `<span class="tip" style="color:#7cf0c8">The green dots trace its whole path.</span>`;
+  const best = Math.max(...match.runs.map((r) => r.life));
+  $('runLog').innerHTML = `<table><tr><th>#</th><th>Bank</th><th>Power</th><th>Lasted</th><th>Top spd</th><th>Avg out</th><th>Finish</th></tr>` +
+    match.runs.map((r, i) => `<tr class="${i === 0 ? 'last' : ''}${r.life === best && match.runs.length > 1 ? ' best' : ''}" title="${esc(r.build)}"><td>${r.n}</td><td>${r.bank}°</td><td>${r.power}%${r.perfect ? '★' : ''}</td><td>${r.life.toFixed(1)}s</td><td>${r.top.toFixed(1)}</td><td>${Math.round(r.avgR * 100)}%</td><td>${r.finish}</td></tr>`).join('') +
+    `</table>`;
+  show('hud', 'practiceEnd');
+  input.flush();
+}
+$('btnRelaunch').onclick = () => startRound({ relaunch: true });
+$('btnNewLaunch').onclick = () => startRound();
+$('btnPracticeGarage').onclick = () => {
+  build = cleanBuild(match.playerBuild);
+  goGarage({ target: 'me', done: continueWithGarageBuild, label: 'Back to practice' });
+};
+$('btnPracticeLeave').onclick = () => goPractice();
+$('btnPracticeLeave').dataset.back = '';
+$('btnFast').addEventListener('click', (e) => { e.stopPropagation(); toggleFast(); });
+$('btnEndRun').addEventListener('click', (e) => { e.stopPropagation(); if (screen === 'battle' && practice()) endRun(null, true); });
+function toggleFast() {
+  if (!practice() || screen !== 'battle') return;
+  fast = !fast;
+  $('btnFast').classList.toggle('on', fast);
+  toast(fast ? 'FAST FORWARD ×4' : 'NORMAL SPEED', 700);
+}
 
 function updateHudStatic() {
   if (!match) return;
-  const ps = resolveBuild(match.playerBuild), rs = resolveBuild(match.rival.build);
-  $('n0').innerHTML = `YOU <small>${ps.parts.wheel.name} ${ps.parts.track.name}${ps.parts.tip.short}</small>`;
-  $('n1').innerHTML = `<small>${rs.parts.wheel.name} ${rs.parts.track.name}${rs.parts.tip.short}</small> ${match.rival.name.toUpperCase()}`;
+  const su = match.setups[match.active];
+  $('n0').innerHTML = `YOU <small>${match.setups.length > 1 ? su.slot + ': ' : ''}${buildLabel(su.build)}</small>`;
+  if (match.opp) $('n1').innerHTML = `<small>${buildLabel(match.opp.build)}</small> ${esc(match.opp.name).toUpperCase()}`;
   for (const i of [0, 1]) $('pp' + i).innerHTML = Array.from({ length: match.target }, (_, k) => `<b class="${k < match.score[i] ? 'on' : ''}"></b>`).join('');
-  $('round').textContent = `ROUND ${match.round}`;
+  $('round').textContent = practice() ? `PRACTICE ${match.runNo + 1}` : `ROUND ${match.round}`;
 }
 function updateHud() {
   if (!match || !actors.length) return;
-  for (const i of [0, 1]) {
+  for (const i of solo() ? [0] : [0, 1]) {
     const t = actors[i].top;
     const el = $('s' + i);
     // the bar empties where the top can no longer hold itself up, not at zero spin
@@ -647,7 +1173,17 @@ function updateHud() {
     el.style.width = Math.max(0, Math.min(100, k * 100)).toFixed(1) + '%';
     el.classList.toggle('low', k < 0.2 && t.state === 'spinning');
   }
-  $('timer').textContent = world ? Math.max(0, Math.ceil(90 - world.t)) : '90';
+  const wt = world ? world.t : 0;
+  $('timer').textContent = solo() ? wt.toFixed(0) : Math.max(0, Math.ceil(90 - wt));
+  if (practice() && world && runStats && !$('tele').hidden) {
+    const t = actors[0].top, on = t.state === 'spinning';
+    $('tTime').textContent = (on ? wt : t.endT).toFixed(1) + ' s';
+    $('tSpin').textContent = on ? Math.round(Math.min(1, t.s / 1.05) * 100) + '%' : '—';
+    $('tSpeed').textContent = on ? Math.hypot(t.vx, t.vz).toFixed(1) : '—';
+    $('tTop').textContent = runStats.top.toFixed(1);
+    $('tDist').textContent = on ? Math.round(Math.hypot(t.x, t.z) / stadium.R * 100) + '%' : '—';
+    $('tLean').textContent = on ? Math.round(t.tilt * 180 / Math.PI) + '°' : '—';
+  }
 }
 
 // ---------- pause ----------
@@ -656,13 +1192,21 @@ function setPaused(p) {
   paused = p;
   $('pause').hidden = !p;
   $('pauseHint').textContent = K('Esc resumes. Arrows and Enter work here too.', 'Start resumes. Left and right change a slider.', '');
+  $('btnPauseEndRun').hidden = !(practice() && screen === 'battle');
+  $('btnRestart').textContent = practice() ? 'New launch' : 'Restart round';
+  $('btnQuit').textContent = match ? { campaign: 'Quit to campaign', custom: 'Quit to battle setup', practice: 'Leave practice' }[match.kind] : 'Quit to title';
   if (p) { $('volMaster').value = audioSettings().master; $('volMusic').value = audioSettings().music; for (const a of actors) a.hum?.set(0, 0); }
   refocus();
   input.flush();
 }
 $('btnResume').onclick = () => setPaused(false);
 $('btnRestart').onclick = () => { setPaused(false); match.round--; startRound(); };
-$('btnQuit').onclick = () => { setPaused(false); goTitle(); };
+$('btnPauseEndRun').onclick = () => { setPaused(false); if (screen === 'battle' && practice()) endRun(null, true); };
+$('btnQuit').onclick = () => {
+  setPaused(false);
+  const kind = match?.kind;
+  if (kind === 'campaign') goCampaign(); else if (kind === 'custom') goCustom(); else if (kind === 'practice') goPractice(); else goTitle();
+};
 $('volMaster').oninput = (e) => setVolume('master', +e.target.value);
 $('volMusic').oninput = (e) => setVolume('music', +e.target.value);
 addEventListener('blur', () => { if (screen === 'battle' || screen === 'launch') setPaused(true); });
@@ -672,27 +1216,17 @@ const _axis = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function updateActors(dt) {
   for (const a of actors) {
     const t = a.top, m = a.mesh;
+    if (a.dummy) continue;
     if (a.preview) {
-      m.root.position.set(0, stadium.h(0) + 0.02, 0);
+      const [x, z] = previewSpot(a);
+      m.root.position.set(x, stadium.h(Math.hypot(x, z)) + 0.02, z);
       m.root.rotation.y += dt * 0.4;
       m.spinner.rotation.y -= dt * 2 * t.stats.spin;
       m.tilt.quaternion.identity();
       m.blur.material.opacity = 0;
-      if (a.modeAnim && m.frame) {
-        // lift off, turn round and/or over to the new setting, drop back on
-        const an = a.modeAnim, to = t.stats.rim, from = an.from;
-        an.k = Math.min(1, an.k + dt / 0.8);
-        const k = an.k, u = Math.min(1, Math.max(0, (k - 0.22) / 0.56));
-        const e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
-        const f0 = from.flip ? Math.PI : 0, f1 = to.flip ? Math.PI : 0;
-        // high enough to turn over clear of the core
-        const lift = Math.min(1, k / 0.22, (1 - k) / 0.22) * (f0 !== f1 ? 0.66 : 0.32);
-        m.frame.userData.pose(from.rot + (to.rot - from.rot) * e, f0 + (f1 - f0) * e, lift);
-        if (k >= 1) a.modeAnim = null;
-      }
+      animateMode(a, dt);
       continue;
     }
-    if (screen === 'launch' && !world) continue;
     if (!world) continue;
     a.drop = Math.max(0, a.drop - dt * 6);
     // straight from the rigid body: the tip's base, the axis, the spin angle
@@ -712,6 +1246,35 @@ function updateActors(dt) {
     a.hum?.set(t.state === 'spinning' ? t.s : 0, Math.min(1, t.tilt * 2 + (t.onRim ? 0.6 : 0)));
   }
 }
+// menu previews: two tops side by side, or one behind the other on a tall, narrow screen
+function previewSpot(a) {
+  const [x, z] = a.at;
+  if (camera.aspect >= 0.8 || x === 0) return [x, z];
+  return [x * 0.55, x > 0 ? -0.7 : 0.45];
+}
+
+// The 3D view sits beside the menu panels: aim the camera so the tops are centred in the
+// part of the screen the panels leave free.
+function menuCamera(dt) {
+  const k = 1 - Math.exp(-dt * 3);
+  const portrait = camera.aspect < 0.8;
+  if (screen === 'garage') {
+    // portrait: the parts panel covers the bottom, so frame the top in the upper third
+    if (portrait) camTo(0, 2.6, 5.0, 0, -0.9, 0, k);
+    else camTo(0, 1.55, 2.6, 0, 0.32, 0, k);
+    return;
+  }
+  if (portrait) { camTo(0, 3.2, 6.0, 0, -1.1, 0, k); return; }
+  const two = actors.length > 1;
+  const d = two ? 4.3 : 3.0, h = two ? 2.3 : 1.6;
+  // shift sideways so x = 0 lands in the middle of the free space left of the panel
+  const panel = document.querySelector(`#${screen} .panel`);
+  const left = panel ? panel.getBoundingClientRect().left : innerWidth;
+  const ndc = left / innerWidth - 1;
+  const half = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * Math.hypot(d, h - 0.3);
+  const sx = -ndc * half;
+  camTo(sx, h, d, sx, 0.3, 0, k);
+}
 
 // ---------- main loop ----------
 let last = performance.now();
@@ -729,17 +1292,11 @@ function frame(now) {
 
   if (paused) { menuNav(); }
   else {
-    if (screen === 'title' || screen === 'garage' || screen === 'roundEnd' || screen === 'matchEnd' || screen === 'how') {
-      menuNav();
-      if (screen === 'title' && input.pressed('confirm') && !navItems()[focusIdx]) goGarage();
-    }
+    if (MENU_SCREENS.includes(screen)) menuNav();
     if (screen === 'launch') updateLaunch(dt);
-    if (screen === 'battle' || screen === 'roundEnd' || screen === 'matchEnd' || (screen === 'title' && demo)) updateBattle(dt);
-    if (screen === 'garage') {
-      // portrait: the parts panel covers the bottom, so frame the top in the upper third
-      if (camera.aspect < 0.8) camTo(0, 2.6, 5.0, 0, -0.9, 0, 1 - Math.exp(-dt * 3));
-      else camTo(0, 1.55, 2.6, 0, 0.32, 0, 1 - Math.exp(-dt * 3));
-    }
+    if (screen === 'battle' && input.pressed('fast')) toggleFast();
+    if (screen === 'battle' || screen === 'roundEnd' || screen === 'matchEnd' || screen === 'practiceEnd' || (screen === 'title' && demo)) updateBattle(dt);
+    if (PREVIEW_SCREENS.includes(screen)) menuCamera(dt);
     if (screen === 'how') camTo(0, 10, 11, 0, 0, 0, 1 - Math.exp(-dt * 2));
     updateActors(dt);
     sparks.update(dt);
@@ -751,7 +1308,7 @@ function frame(now) {
   camState.shake *= Math.exp(-dt * 7);
   const sh = camState.shake;
   // narrow (portrait phone) screens: pull back so the whole stadium fits across
-  const fit = screen === 'garage' ? 1 : Math.max(1, Math.pow(1.3 / camera.aspect, 0.85));
+  const fit = PREVIEW_SCREENS.includes(screen) ? 1 : Math.max(1, Math.pow(1.3 / camera.aspect, 0.85));
   _fitPos.copy(camState.pos).sub(camState.look).multiplyScalar(fit).add(camState.look);
   camera.position.copy(_fitPos).add(new THREE.Vector3((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh));
   camera.lookAt(camState.look);
@@ -766,12 +1323,15 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 if (new URLSearchParams(location.search).has('patch-shot')) document.body.classList.add('shot');
 
 // boot: compile shaders with everything visible once before showing the title
-$('titleHint').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap Battle to start' : 'Press any key, click, or press a controller button';
+$('titleHint').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap a mode to start' : 'Arrows or a controller choose, Enter or the bottom button picks';
 goTitle();
 renderer.compile(scene, camera);
 requestAnimationFrame(frame);
 window.__game = {
-  get screen() { return screen; }, get world() { return world; }, get match() { return match; }, pl,
+  get screen() { return screen; }, get world() { return world; }, get match() { return match; }, get actors() { return actors; },
+  get lstep() { return lstep; }, pl, camp, library,
+  go: { campaign: goCampaign, custom: goCustom, practice: goPractice, title: goTitle },
+  startMatch, endRun: () => endRun(null, true),
   // test hook: run the battle forward by `sec` seconds of game time
-  advance(sec) { if (!world) return; for (let i = 0; i < sec * 240; i++) { step(world, 1 / 240); for (const e of world.events) if (e.type === 'sleep' || e.type === 'out') this.lastEnd = world.t; world.events.length = 0; } },
+  advance(sec) { if (!world) return; for (let i = 0; i < sec * 240; i++) { step(world, 1 / 240); if (practice()) sampleRun(); for (const e of world.events) if (e.type === 'sleep' || e.type === 'out') this.lastEnd = world.t; world.events.length = 0; } },
 };

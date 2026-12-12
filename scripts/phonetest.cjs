@@ -13,12 +13,14 @@ const tag = which.includes('landscape') ? 'land' : 'port';
   await page.waitForTimeout(3000);
   const vp = page.viewportSize(); const W = vp.width, H = vp.height;
   await page.screenshot({ path: `shots/${tag}-1-title.png` });
-  await page.tap('#btnPlay'); await page.waitForTimeout(1500);
+  await page.tap('#btnGarage'); await page.waitForTimeout(1500);
   await page.screenshot({ path: `shots/${tag}-2-garage.png` });
   // change the wheel with its arrow, to check the touch targets work
   await page.tap('[data-row="wheel"] button[data-d="1"]'); await page.waitForTimeout(400);
   console.log('wheel now', await page.textContent('#v_wheel'));
-  await page.tap('#btnStart'); await page.waitForTimeout(1500);
+  await page.tap('#btnGarageDone'); await page.waitForTimeout(800);
+  await page.tap('#btnCustom'); await page.waitForTimeout(1200);
+  await page.tap('#btnCustomGo'); await page.waitForTimeout(1500);
   console.log('screen', await page.evaluate(() => __game.screen), 'lock visible', await page.isVisible('#btnLock'));
   await page.touchscreen.tap(W * 0.65, H * 0.42); await page.waitForTimeout(500);
   await page.screenshot({ path: `shots/${tag}-3-place.png` });

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { profile } from './shapes.js';
+import { TIP_H } from './content/tips.js';
 
 export function createView(canvas) {
   const quality = window.patch?.quality ?? 'high';
@@ -142,11 +143,11 @@ export function buildStadium(st) {
     group.add(edge);
   }
 
-  if (st.ridge) {
-    const rr = st.ridge.r;
-    const ridge = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.03, 8, 128), accent);
-    ridge.rotation.x = Math.PI / 2; ridge.position.y = st.h(rr) + 0.02;
-    group.add(ridge);
+  // rails: glowing rings on the floor that mark a ridge or trough
+  for (const rr of st.rails ?? []) {
+    const rail = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.03, 8, 128), accent);
+    rail.rotation.x = Math.PI / 2; rail.position.y = st.h(rr) + 0.02;
+    group.add(rail);
   }
 
   // centre mark
@@ -180,7 +181,6 @@ function shade(hex, k) {
 
 // ---------- tops ----------
 
-const TIP_H = 0.12;
 const trackH = (mm) => mm * 0.0028;
 
 // The rim outline from shapes.js, so what you see is exactly what the physics hits with.
@@ -254,9 +254,10 @@ function ringGeometry(lobes, R) {
   return g;
 }
 
+// The face bolt's badge: a dark disc with a ring, and the bolt's own glyph drawn on it
 const glyphCache = new Map();
-export function emblemTexture(glyph, color) {
-  const key = glyph + color;
+export function emblemTexture(bolt, color = bolt.color) {
+  const key = bolt.id + color;
   if (glyphCache.has(key)) return glyphCache.get(key);
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -264,28 +265,7 @@ export function emblemTexture(glyph, color) {
   g.strokeStyle = color; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.stroke();
   g.fillStyle = color; g.strokeStyle = color; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round';
   g.translate(64, 64);
-  switch (glyph) {
-    case 'comet':
-      g.beginPath(); g.arc(14, -10, 16, 0, Math.PI * 2); g.fill();
-      for (const o of [-10, 0, 10]) { g.beginPath(); g.moveTo(2 + o * 0.3, -4 + o); g.lineTo(-34, 22 + o * 0.6); g.stroke(); }
-      break;
-    case 'fang':
-      g.beginPath(); g.moveTo(-30, -26); g.lineTo(-10, 30); g.lineTo(0, -10); g.lineTo(10, 30); g.lineTo(30, -26); g.closePath(); g.fill();
-      break;
-    case 'crown':
-      g.beginPath(); g.moveTo(-32, 24); g.lineTo(-32, -18); g.lineTo(-16, 2); g.lineTo(0, -28); g.lineTo(16, 2); g.lineTo(32, -18); g.lineTo(32, 24); g.closePath(); g.fill();
-      break;
-    case 'eye':
-      g.beginPath(); g.moveTo(-36, 0); g.quadraticCurveTo(0, -34, 36, 0); g.quadraticCurveTo(0, 34, -36, 0); g.stroke();
-      g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill();
-      break;
-    case 'flame':
-      g.beginPath(); g.moveTo(0, 34); g.bezierCurveTo(-34, 20, -20, -10, -4, -36); g.bezierCurveTo(-2, -14, 14, -18, 12, -30); g.bezierCurveTo(34, -6, 30, 22, 0, 34); g.fill();
-      break;
-    case 'wave':
-      for (const y of [-14, 4, 22]) { g.beginPath(); g.moveTo(-34, y); g.bezierCurveTo(-18, y - 18, -6, y + 12, 6, y - 6); g.bezierCurveTo(16, y - 20, 26, y - 6, 34, y - 12); g.stroke(); }
-      break;
-  }
+  try { bolt.glyph?.(g); } catch (e) { console.error(`bolt ${bolt.id}: glyph failed`, e); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   glyphCache.set(key, t);
   return t;
@@ -302,6 +282,67 @@ function blurTexture() {
 }
 let BLUR_TEX;
 
+// A tip from its look: parts drawn from the floor up (see content/tips.js)
+function buildTip(look, mats) {
+  const g = new THREE.Group();
+  for (const p of look.parts) {
+    const mat = mats[p.mat ?? 'tip'] ?? mats.tip;
+    let m;
+    if (p.cyl) { const [rt, rb, h] = p.cyl; m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24, 1, !!p.open), mat); m.position.y = p.y ?? h / 2; }
+    else if (p.cone) { const [r, h] = p.cone; m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), mat); m.rotation.x = Math.PI; m.position.y = h / 2; }
+    else if (p.ball != null) { m = new THREE.Mesh(new THREE.SphereGeometry(p.ball, 22, 14), mat); m.scale.y = p.sy ?? 1; m.position.y = p.y ?? p.ball; }
+    else if (p.disc) { m = new THREE.Mesh(new THREE.RingGeometry(p.disc[0], p.disc[1], 24).rotateX(Math.PI / 2), mat); m.position.y = p.y ?? 0; }
+    else continue;
+    if (p.name) m.name = p.name;
+    g.add(m);
+  }
+  return g;
+}
+
+// How each kind of track extra is drawn (see content/tracks.js). Each gets the spinning
+// group to add to, the extra's entry, and the track height and materials.
+export const TRACK_EXTRAS = {
+  wings(spinner, ex, { th, plastic }) {
+    for (let i = 0; i < ex.n; i++) {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.1), plastic);
+      const a = (i / ex.n) * Math.PI * 2;
+      w.position.set(Math.cos(a) * 0.2, TIP_H + th * 0.55, Math.sin(a) * 0.2);
+      w.rotation.y = -a; w.rotation.x = 0.4;
+      spinner.add(w);
+    }
+  },
+  disc(spinner, ex, { th, plastic }) {
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(ex.r, ex.r, ex.h ?? 0.04, 32), plastic);
+    disc.position.y = TIP_H + th * (ex.at ?? 0.35);
+    spinner.add(disc);
+  },
+  boost(spinner, ex, { th, plastic, darkMetal }) {
+    // a thick disc with weights set round its edge
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(ex.r, ex.r * 0.91, 0.07, 36), plastic);
+    disc.position.y = TIP_H + th * (ex.at ?? 0.3);
+    spinner.add(disc);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.075, 0.07), darkMetal);
+      w.position.set(Math.cos(a) * ex.r * 0.88, disc.position.y, Math.sin(a) * ex.r * 0.88); w.rotation.y = -a;
+      spinner.add(w);
+    }
+  },
+  claws(spinner, ex, { th, plastic }) {
+    // claws hang under the wheel's edge, reaching down and out
+    for (let i = 0; i < ex.n; i++) {
+      const a = (i / ex.n) * Math.PI * 2 + 0.5;
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.08), plastic);
+      c.position.set(Math.cos(a) * 0.25, TIP_H + th - 0.1, Math.sin(a) * 0.25);
+      c.rotation.y = -a; c.rotation.z = -0.55;
+      spinner.add(c);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.07), plastic);
+      arm.position.set(Math.cos(a) * 0.17, TIP_H + th - 0.03, Math.sin(a) * 0.17); arm.rotation.y = -a;
+      spinner.add(arm);
+    }
+  },
+};
+
 // Builds a top from resolved stats. root sits at the tip's contact point; tilt then spin.
 export function buildTop(stats) {
   const { parts } = stats;
@@ -310,109 +351,38 @@ export function buildTop(stats) {
   const spinner = new THREE.Group();
   root.add(tilt); tilt.add(spinner);
 
-  const metal = new THREE.MeshStandardMaterial({ color: '#d8dde6', metalness: 1, roughness: 0.22 });
-  const darkMetal = new THREE.MeshStandardMaterial({ color: '#8a93a3', metalness: 1, roughness: 0.3 });
-  const plastic = new THREE.MeshStandardMaterial({ color: '#2a2f3a', roughness: 0.5, metalness: 0.1 });
-  const ringColor = new THREE.Color(parts.ring.color);
+  // colours: the part's own, unless the build's paint scheme says otherwise
+  const paint = parts.paint ?? {};
+  const metal = new THREE.MeshStandardMaterial({ color: paint.metal ?? '#d8dde6', metalness: 1, roughness: 0.22 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: shade(paint.metal ?? '#d8dde6', 0.64), metalness: 1, roughness: 0.3 });
+  const plastic = new THREE.MeshStandardMaterial({ color: paint.plastic ?? '#2a2f3a', roughness: 0.5, metalness: 0.1 });
+  const ringColor = new THREE.Color(paint.ring ?? parts.ring.color);
   const ringMat = new THREE.MeshStandardMaterial({ color: ringColor, roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.85, emissive: ringColor, emissiveIntensity: 0.25 });
-  const tipColor = parts.tip.shape === 'rflat' ? '#d23b3b' : parts.tip.is4D ? '#ffb000' : '#dfe3ea';
-  const tipMat = new THREE.MeshStandardMaterial({ color: tipColor, roughness: parts.tip.shape === 'rflat' ? 0.9 : 0.35, metalness: 0.2 });
+  const look = parts.tip.look;
+  const tipMat = new THREE.MeshStandardMaterial({ color: paint.tip ?? look.color ?? '#dfe3ea', roughness: look.rough ?? 0.35, metalness: 0.2 });
 
-  // tip
-  let tipMesh;
-  const cyl = (rt, rb, h, mat, y, open = false) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24, 1, open), mat); m.position.y = y; return m; };
-  const cone = (r, h, mat) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), mat); m.rotation.x = Math.PI; m.position.y = h / 2; return m; };
-  switch (parts.tip.shape) {
-    case 'sharp': tipMesh = cone(0.09, TIP_H, tipMat); break;
-    case 'ball': tipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), tipMat); tipMesh.position.y = 0.09; break;
-    case 'wball': tipMesh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 14), tipMat); tipMesh.scale.y = 0.62; tipMesh.position.y = 0.08; break;
-    case 'gyro': {
-      tipMesh = new THREE.Group();
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.075, 20, 14), metal); ball.position.y = 0.075; tipMesh.add(ball);
-      tipMesh.add(cyl(0.12, 0.1, 0.07, tipMat, 0.12));
-      break;
-    }
-    case 'shift': {
-      tipMesh = new THREE.Group();
-      const ring = cyl(0.1, 0.08, 0.06, tipMat, 0.06, true); tipMesh.add(ring);
-      tipMesh.add(cone(0.07, TIP_H, metal));
-      tipMesh.userData.onShift = (shifted) => { ring.visible = !shifted; };
-      break;
-    }
-    case 'drop': {
-      // a metal point inside a flat ring that's held up until spin drops, then falls to the floor
-      tipMesh = new THREE.Group();
-      tipMesh.add(cone(0.06, TIP_H, metal));
-      const ring = new THREE.Group();
-      ring.add(cyl(0.095, 0.075, 0.05, tipMat, 0, true));
-      const face = new THREE.Mesh(new THREE.RingGeometry(0.03, 0.075, 24).rotateX(Math.PI / 2), tipMat);
-      face.position.y = -0.025; ring.add(face);
-      ring.position.y = 0.085; tipMesh.add(ring);
-      tipMesh.add(cyl(0.1, 0.1, 0.03, tipMat, TIP_H - 0.015));
-      tipMesh.userData.onShift = (shifted) => { ring.position.y = shifted ? 0.025 : 0.085; };
-      break;
-    }
-    case 'freesharp': {
-      // a metal point in a casing it spins freely inside
-      tipMesh = new THREE.Group();
-      tipMesh.add(cone(0.06, TIP_H, metal));
-      tipMesh.add(cyl(0.1, 0.075, 0.07, tipMat, TIP_H - 0.035));
-      break;
-    }
-    case 'defense': case 'wdefense': {
-      // a wide cone ending in a small rounded end
-      tipMesh = new THREE.Group();
-      const end = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 10), tipMat); end.position.y = 0.05; tipMesh.add(end);
-      tipMesh.add(cyl(0.11, 0.05, TIP_H - 0.05, tipMat, 0.05 + (TIP_H - 0.05) / 2));
-      if (parts.tip.shape === 'wdefense') tipMesh.add(cyl(0.17, 0.15, 0.025, tipMat, 0.075));
-      break;
-    }
-    case 'semiflat': tipMesh = cyl(0.085, 0.045, TIP_H, tipMat, TIP_H / 2); break;
-    case 'rflat': tipMesh = cyl(0.1, 0.09, TIP_H, tipMat, TIP_H / 2); break;
-    case 'xflat': tipMesh = cyl(0.12, 0.105, TIP_H, tipMat, TIP_H / 2); break;
-    default: tipMesh = cyl(0.09, 0.075, TIP_H, tipMat, TIP_H / 2);
+  // tip, built from its look in content/tips.js
+  const tipMesh = buildTip(look, { tip: tipMat, metal, dark: darkMetal });
+  const after = parts.tip.after?.look;
+  if (after) {
+    const named = (n) => tipMesh.children.filter((o) => o.name === n);
+    const home = new Map(tipMesh.children.map((o) => [o, o.position.y]));
+    tipMesh.userData.onShift = (shifted) => {
+      for (const n of after.hide ?? []) for (const o of named(n)) o.visible = !shifted;
+      for (const [n, dy] of Object.entries(after.move ?? {})) for (const o of named(n)) o.position.y = home.get(o) + (shifted ? dy : 0);
+    };
   }
   spinner.add(tipMesh);
 
-  // spin track
+  // spin track and whatever is mounted on it
   const th = trackH(parts.track.height);
   const track = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, th, 20), plastic);
   track.position.y = TIP_H + th / 2;
   spinner.add(track);
-  for (let i = 0; i < parts.track.wings; i++) {
-    const w = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.1), plastic);
-    const a = (i / parts.track.wings) * Math.PI * 2;
-    w.position.set(Math.cos(a) * 0.2, TIP_H + th * 0.55, Math.sin(a) * 0.2);
-    w.rotation.y = -a; w.rotation.x = 0.4;
-    spinner.add(w);
-  }
-  if (parts.track.disc === 'defense') {
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.04, 32), plastic);
-    disc.position.y = TIP_H + th * 0.35;
-    spinner.add(disc);
-  }
-  if (parts.track.disc === 'boost') {
-    // a thick disc with weights set round its edge
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.3, 0.07, 36), plastic);
-    disc.position.y = TIP_H + th * 0.3;
-    spinner.add(disc);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const w = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.075, 0.07), darkMetal);
-      w.position.set(Math.cos(a) * 0.29, disc.position.y, Math.sin(a) * 0.29); w.rotation.y = -a;
-      spinner.add(w);
-    }
-  }
-  for (let i = 0; i < (parts.track.claws ?? 0); i++) {
-    // claws hang under the wheel's edge, reaching down and out
-    const a = (i / parts.track.claws) * Math.PI * 2 + 0.5;
-    const c = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.08), plastic);
-    c.position.set(Math.cos(a) * 0.25, TIP_H + th - 0.1, Math.sin(a) * 0.25);
-    c.rotation.y = -a; c.rotation.z = -0.55;
-    spinner.add(c);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.07), plastic);
-    arm.position.set(Math.cos(a) * 0.17, TIP_H + th - 0.03, Math.sin(a) * 0.17); arm.rotation.y = -a;
-    spinner.add(arm);
+  for (const ex of parts.track.extras ?? []) {
+    const make = TRACK_EXTRAS[ex.kind];
+    if (make) make(spinner, ex, { th, plastic, darkMetal, metal });
+    else console.warn(`track ${parts.track.id}: no drawing for extra "${ex.kind}"`);
   }
 
   // fusion wheel. A 4D wheel is a core with its own protrusions and a metal frame that sits
@@ -427,7 +397,7 @@ export function buildTop(stats) {
     core.position.y = y0; core.castShadow = true;
     spinner.add(core);
     // the coloured centre, and a small inner casting
-    const pc = new THREE.Mesh(wheelGeometry('round', R * 0.57, 6, stats.spin, 0.07, 0), new THREE.MeshStandardMaterial({ color: w.hub ?? '#1f6fe0', roughness: 0.4, metalness: 0.3 }));
+    const pc = new THREE.Mesh(wheelGeometry('round', R * 0.57, 6, stats.spin, 0.07, 0), new THREE.MeshStandardMaterial({ color: paint.hub ?? w.hub ?? '#1f6fe0', roughness: 0.4, metalness: 0.3 }));
     pc.position.y = y0 + 0.07;
     spinner.add(pc);
     const inner = new THREE.Mesh(wheelGeometry('teeth', R * 0.48, w.core.n, stats.spin, 0.04, 0), darkMetal);
@@ -438,7 +408,8 @@ export function buildTop(stats) {
     frame = new THREE.Group();
     const flipper = new THREE.Group();
     frame.add(flipper);
-    const frameMat = new THREE.MeshStandardMaterial({ color: '#e9dcc4', metalness: 1, roughness: 0.18 });
+    const frameColor = paint.frame ?? '#e9dcc4';
+    const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 1, roughness: 0.18 });
     if (w.frame.rubber) {
       // rubber pads moulded onto a thin metal ring
       const rubber = new THREE.MeshStandardMaterial({ color: '#25222b', roughness: 0.95, metalness: 0 });
@@ -452,7 +423,7 @@ export function buildTop(stats) {
     }
     // a raised stud on top of each of the frame's protrusions: which way up the frame sits
     // is plain to see, since turned over the studs are underneath
-    const studMat = new THREE.MeshStandardMaterial({ color: '#b8a27a', metalness: 1, roughness: 0.3 });
+    const studMat = new THREE.MeshStandardMaterial({ color: shade(frameColor, 0.8), metalness: 1, roughness: 0.3 });
     const studGeo = new THREE.CylinderGeometry(0.028, 0.036, 0.03, 12);
     const tu = topU(w.frame.shape);
     for (let k = 0; k < w.frame.n; k++) {
@@ -485,7 +456,7 @@ export function buildTop(stats) {
   const ring = new THREE.Mesh(ringGeometry(parts.ring.lobes, 0.42), ringMat);
   ring.position.y = ringY;
   spinner.add(ring);
-  const boltTex = emblemTexture(parts.bolt.glyph, parts.bolt.color);
+  const boltTex = emblemTexture(parts.bolt);
   const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.08, 32), [darkMetal, new THREE.MeshStandardMaterial({ map: boltTex, roughness: 0.3, metalness: 0.4 }), darkMetal]);
   bolt.position.y = ringY + 0.09;
   bolt.castShadow = true;
@@ -497,7 +468,7 @@ export function buildTop(stats) {
   blur.rotation.x = -Math.PI / 2; blur.position.y = y0 + 0.1;
   tilt.add(blur);
 
-  tipMesh.traverse?.((o) => { if (o.isMesh) o.castShadow = true; });
+  tipMesh.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return { root, tilt, spinner, blur, tipMesh, frame, height: ringY + 0.13, y0 };
 }
 
@@ -645,26 +616,28 @@ function dotTexture() {
   g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
   return new THREE.CanvasTexture(c);
 }
-export function createPathLine(scene, max = 160) {
+// Dotted path on the floor. opts: color, size, stride (draw every nth point), fade (older
+// points dimmer: 'start' dims toward the end, as for a forecast; 'end' dims the start)
+export function createPathLine(scene, max = 160, { color = '#36e0ff', size = 0.3, stride = 2, fade = 'start' } = {}) {
   const pos = new Float32Array(max * 3), col = new Float32Array(max * 3);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.3, map: dotTexture(), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: true }));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size, map: dotTexture(), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, sizeAttenuation: true }));
   pts.frustumCulled = false; pts.renderOrder = 4; pts.visible = false;
   scene.add(pts);
-  const cOk = new THREE.Color('#36e0ff'), cOut = new THREE.Color('#ff4d4d');
+  const cOk = new THREE.Color(color), cOut = new THREE.Color('#ff4d4d');
   return {
     obj: pts,
     // path: [[x, z, yIfFlying]], floorH: h(r), out: whether it leaves the stadium
     set(path, floorH, out, R) {
       let n = 0;
-      for (let i = 1; i < path.length && n < max; i += 2) {
+      for (let i = stride - 1; i < path.length && n < max; i += stride) {
         const [x, z, yo] = path[i];
         const r = Math.hypot(x, z);
         const y = yo ?? floorH(Math.min(r, R));
         pos[n * 3] = x; pos[n * 3 + 1] = y + 0.06; pos[n * 3 + 2] = z;
-        const f = 1 - 0.6 * (i / path.length);
+        const f = fade === 'end' ? 0.35 + 0.65 * (i / path.length) : 1 - 0.6 * (i / path.length);
         const c = (yo != null || r > R) ? cOut : cOk;
         col[n * 3] = c.r * f; col[n * 3 + 1] = c.g * f; col[n * 3 + 2] = c.b * f;
         n++;

@@ -14,7 +14,7 @@ const wheel = process.argv[4] || 'tempest4d';
   await page.evaluate((wheel) => localStorage.setItem('spinforge.save', JSON.stringify({ build: { bolt: 'flame', ring: 'ember', wheel, mode: null, track: 't100', tip: 'shift4d' } })), wheel);
   await page.reload();
   await page.waitForTimeout(2500);
-  await page.keyboard.press('Space');
+  await page.click('#btnGarage');
   await page.waitForTimeout(2500);
   await page.screenshot({ path: `${out}/${wheel}-1.png` });
   await page.click('[data-row="mode"] button[data-d="1"]');

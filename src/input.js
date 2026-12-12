@@ -6,8 +6,11 @@ const KEYMAP = {
   up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
   rotL: ['KeyQ'], rotR: ['KeyE'],
+  mode: ['KeyM'], setup: ['KeyC'], fast: ['KeyF'],
 };
-const PADMAP = { confirm: [0], back: [1], pause: [9], up: [12], down: [13], left: [14], right: [15], rotL: [4], rotR: [5] };
+const PADMAP = { confirm: [0], back: [1], pause: [9], up: [12], down: [13], left: [14], right: [15], rotL: [4], rotR: [5], mode: [3], setup: [2], fast: [7] };
+// typing in a text box (a build's name) is not a game action
+const typing = (e) => e.target instanceof HTMLElement && ((e.target.tagName === 'INPUT' && e.target.type !== 'range') || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
 
 export function createInput(canvas, onFirstInput) {
   const keys = new Set();
@@ -18,6 +21,7 @@ export function createInput(canvas, onFirstInput) {
   let lastPadButtons = [];
 
   addEventListener('keydown', (e) => {
+    if (typing(e)) return;
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Backspace'].includes(e.code)) e.preventDefault();
     keys.add(e.code); state.device = 'keyboard'; onFirstInput();
   });

@@ -1,4 +1,4 @@
-// Plays one round headlessly: title -> garage -> launch (place, aim, bank, rip) -> battle -> result.
+// Plays one round headlessly: title -> custom battle -> launch (place, aim, bank, rip) -> battle -> result.
 const { chromium } = require('playwright');
 const url = process.argv[2] || 'http://127.0.0.1:8080/';
 const out = process.argv[3] || 'shots';
@@ -16,11 +16,11 @@ const out = process.argv[3] || 'shots';
   const fps = await page.evaluate(() => new Promise((res) => { let n = 0; const s = performance.now(); const f = () => { n++; if (performance.now() - s < 2000) requestAnimationFrame(f); else res(n / 2); }; requestAnimationFrame(f); }));
   console.log('fps (software GL)', fps);
   await page.screenshot({ path: `${out}/01-title.png` });
-  await page.keyboard.press('Space');
+  await page.click('#btnCustom');
   await page.waitForTimeout(1200);
   console.log('screen', await page.evaluate(() => __game.screen));
-  await page.screenshot({ path: `${out}/02-garage.png` });
-  await page.click('#btnStart');
+  await page.screenshot({ path: `${out}/02-custom.png` });
+  await page.click('#btnCustomGo');
   await page.waitForTimeout(1500);
   await page.mouse.move(800, 420); await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/03-place.png` });

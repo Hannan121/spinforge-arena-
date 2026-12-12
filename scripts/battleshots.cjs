@@ -5,8 +5,8 @@ const { chromium } = require('playwright');
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   await page.goto('http://127.0.0.1:8080/');
   await page.waitForTimeout(2500);
-  await page.keyboard.press('Space'); await page.waitForTimeout(800);
-  await page.click('#btnStart'); await page.waitForTimeout(1200);
+  await page.click('#btnCustom'); await page.waitForTimeout(800);
+  await page.click('#btnCustomGo'); await page.waitForTimeout(1200);
   // stand near the rim, aim tangentially, bank hard, rip
   await page.mouse.click(860, 470); await page.waitForTimeout(300);
   await page.mouse.move(880, 250); await page.waitForTimeout(300);
