@@ -327,11 +327,18 @@ function goGarage(ctx) {
   $('buildName').value = '';
   $('savedNote').textContent = '';
   lastRow = 'wheel';
+  garageTab('parts');
   show('garage');
   playMusic('menu');
   refreshGarage();
 }
 $('btnGarageDone').onclick = () => { persist(); gctx.done(); };
+// the garage's tabs (shown on portrait phones): parts, stats, saved builds
+function garageTab(tab) {
+  $('garage').dataset.tab = tab;
+  document.querySelectorAll('#garage .gTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+}
+document.querySelectorAll('#garage .gTabs button').forEach((b) => (b.onclick = () => garageTab(b.dataset.tab)));
 $('btnGarageDone').dataset.back = '';
 
 function refreshGarage() {
@@ -1295,9 +1302,28 @@ function menuCamera(dt) {
   const k = 1 - Math.exp(-dt * 3);
   const portrait = camera.aspect < 0.8;
   if (screen === 'garage') {
-    // portrait: the parts panel covers the bottom, so frame the top in the upper third
-    if (portrait) camTo(0, 2.6, 5.0, 0, -0.9, 0, k);
-    else camTo(0, 1.55, 2.6, 0, 0.32, 0, k);
+    // portrait: the parts sheet covers the bottom, so frame the top in the space above it
+    if (portrait) {
+      const sheet = document.querySelector('#garage .gTabs');
+      const free = sheet && sheet.offsetParent ? sheet.getBoundingClientRect().top / innerHeight : 0.36;
+      // aim so the top (at about y 0.3) sits in the middle of the free space
+      // and stand further back when there's less room above the sheet
+      const back = Math.min(1.5, Math.max(1, 0.36 / Math.max(0.2, free)));
+      const ndc = 1 - free * 0.88, cy = 2.6 * back, cz = 5.0 * back;
+      const look = Math.atan2(cy - 0.3, cz) + Math.atan(ndc * Math.tan((camera.fov * Math.PI) / 360));
+      camTo(0, cy, cz, 0, cy - cz * Math.tan(look), 0, k);
+    }
+    else {
+      // landscape: centre it in the gap between the two panels, further back if that's narrow
+      const l = document.querySelector('#garage .panel.left')?.getBoundingClientRect();
+      const r = document.querySelector('#garage .panel.right')?.getBoundingClientRect();
+      const a = l ? l.right : 0, b = r ? r.left : innerWidth;
+      const back = Math.min(1.6, Math.max(1, 0.34 / Math.max(0.12, (b - a) / innerWidth)));
+      const ndc = (a + b) / innerWidth - 1;
+      const half = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * Math.hypot(2.6, 1.23) * back;
+      const sx = -ndc * half;
+      camTo(sx, 0.32 + 1.23 * back, 2.6 * back, sx, 0.32, 0, k);
+    }
     return;
   }
   if (portrait) { camTo(0, 3.2, 6.0, 0, -1.1, 0, k); return; }

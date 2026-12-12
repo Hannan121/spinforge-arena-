@@ -33,6 +33,9 @@ const device = process.argv[4];
   // garage: colours and saved builds
   await tap('#btnGarage'); await wait(800);
   await rowNext('paint', 2); await wait(300);
+  // (on a portrait phone the saved builds are on their own tab)
+  const tab = (t) => page.evaluate((t) => document.querySelector(`#garage .gTabs [data-tab="${t}"]`).click(), t);
+  await tab('saved'); await wait(200);
   await page.fill('#buildName', 'Storm Diver'); await tap('#btnSaveBuild'); await wait(300);
   await rowNext('tip', 1); await rowNext('paint', 3); await wait(200);
   await page.fill('#buildName', 'Storm Wall'); await page.press('#buildName', 'Enter'); await wait(300);
