@@ -248,7 +248,7 @@ function refreshGarage() {
   actors = [a];
 }
 function modeBlurb(m) {
-  return m.atk > 0.7 ? 'contact points out, hits hard' : m.def > 0.85 ? 'a smooth wall that shrugs off hits' : m.steal > 0.5 ? 'rubber faces drain opposite spin' : m.sta > 0.7 ? 'a smooth ring that spins longer' : 'balanced';
+  return m.blurb;
 }
 
 function goGarage() {
@@ -415,7 +415,7 @@ function updateLaunch(dt) {
     const key = [pl.x, pl.z, pl.aim, pl.bank, power].map((v) => v.toFixed(3)).join();
     if (key !== pathKey) {
       pathKey = key;
-      const res = predictPath(match.playerBuild, st, { x: pl.x, z: pl.z, aim: pl.aim, bank: pl.bank, power }, 2.2);
+      const res = predictPath(match.playerBuild, st, { x: pl.x, z: pl.z, aim: pl.aim, bank: pl.bank, power }, 1.5);
       pathLine.set(res.pts, st.h, res.out, st.R);
       $('launchWarn').hidden = !res.out;
     }
@@ -677,7 +677,7 @@ function updateActors(dt) {
         // the frame lifts off the core, turns over and drops back on
         a.flipT = Math.min(1, a.flipT + dt / 0.55);
         const k = a.flipT, e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-        m.frame.rotation.x = -Math.PI * (1 - e);
+        m.frame.rotation.x = (t.stats.flip ? Math.PI : 0) - Math.PI * (1 - e);
         m.frame.position.y = m.y0 + 0.045 + Math.sin(Math.PI * k) * 0.35;
         if (k >= 1) a.flipT = null;
       }

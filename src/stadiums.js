@@ -6,7 +6,7 @@ const deg = Math.PI / 180;
 
 export const STADIUMS = [
   {
-    id: 'classic', name: 'Classic Bowl', R: 6, wallH: 0.75, hop: 2.6,
+    id: 'classic', name: 'Classic Bowl', R: 6, wallH: 0.75, hop: 3.2,
     pockets: [90, 210, 330].map((a) => ({ a: a * deg, w: 22 * deg })),
     h: (r) => 0.03 * r * r,
     dh: (r) => 0.06 * r,

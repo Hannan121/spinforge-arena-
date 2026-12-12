@@ -184,15 +184,24 @@ const TIP_H = 0.12;
 const trackH = (mm) => mm * 0.0028;
 
 // The rim outline from shapes.js, so what you see is exactly what the physics hits with.
+// u runs the way the rim turns (right spin turns clockwise seen from above), so each
+// protrusion's leading face is the one at the end of its segment.
 function outline(path, shape, R, n, spin) {
   const steps = 360;
   for (let i = 0; i <= steps; i++) {
     const th = (i / steps) * Math.PI * 2;
     const u = ((th / (Math.PI * 2)) * n) % 1;
     const r = R * profile(shape, u);
-    const a = spin > 0 ? th : -th;
+    const a = spin > 0 ? -th : th;
     if (i === 0) path.moveTo(Math.cos(a) * r, Math.sin(a) * r); else path.lineTo(Math.cos(a) * r, Math.sin(a) * r);
   }
+}
+
+// where in its segment a protrusion peaks
+function peakU(shape) {
+  let best = 0, bu = 0;
+  for (let i = 0; i < 100; i++) { const p = profile(shape, i / 100); if (p > best) { best = p; bu = i / 100; } }
+  return bu;
 }
 
 const EXTRUDE = { depth: 0.07, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 2, curveSegments: 6 };
@@ -213,7 +222,8 @@ function wheelGeometry(shape, R, n, spin) {
 }
 
 // A 4D wheel's metal frame: a band whose inside always fits the same core, and whose
-// outside is the mode's outline. Flipping the frame is all that changes between modes.
+// outside is the wheel's outline. Modes don't swap it for another part: the same frame is
+// turned over, which mirrors it, so the other face of every protrusion leads.
 export const FRAME_IN = 0.6; // inside every outline's deepest valley (blade: 0.68)
 function frameGeometry(shape, R, n, spin) {
   const s = new THREE.Shape();
@@ -335,14 +345,14 @@ export function buildTop(stats) {
     }
     case 'shift': {
       tipMesh = new THREE.Group();
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.06, 24, 1, true), tipMat); ring.position.y = 0.06; tipMesh.add(ring);
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.06, 24, 1, true), tipMat); ring.position.y = 0.06; tipMesh.add(ring);
       const cone = new THREE.Mesh(new THREE.ConeGeometry(0.07, TIP_H, 16), metal); cone.rotation.x = Math.PI; cone.position.y = TIP_H / 2; tipMesh.add(cone);
       tipMesh.userData.ring = ring;
       break;
     }
-    case 'semiflat': tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.065, TIP_H, 20), tipMat); tipMesh.position.y = TIP_H / 2; break;
-    case 'rflat': tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, TIP_H, 24), tipMat); tipMesh.position.y = TIP_H / 2; break;
-    default: tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, TIP_H, 24), tipMat); tipMesh.position.y = TIP_H / 2;
+    case 'semiflat': tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.045, TIP_H, 20), tipMat); tipMesh.position.y = TIP_H / 2; break;
+    case 'rflat': tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, TIP_H, 24), tipMat); tipMesh.position.y = TIP_H / 2; break;
+    default: tipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, TIP_H, 24), tipMat); tipMesh.position.y = TIP_H / 2;
   }
   spinner.add(tipMesh);
 
@@ -385,17 +395,36 @@ export function buildTop(stats) {
     const band = new THREE.Mesh(frameGeometry(stats.shape, stats.radius, stats.contacts, stats.spin), frameMat);
     band.castShadow = true;
     frame.add(band);
+    // the frame's top face carries a raised stud behind each protrusion's striking face, so
+    // which way up it sits is plain to see: turned over, the studs are underneath
+    const studMat = new THREE.MeshStandardMaterial({ color: '#b8a27a', metalness: 1, roughness: 0.3 });
+    const studGeo = new THREE.CylinderGeometry(0.035, 0.045, 0.035, 12);
+    const n = stats.contacts, step = n > 6 ? 2 : 1;
+    for (let k = 0; k < n; k += step) {
+      // just behind the peak of protrusion k (peaks sit late in each segment)
+      const u = (k + peakU(stats.shape) - 0.12) / n;
+      const a = (stats.spin > 0 ? -1 : 1) * u * Math.PI * 2;
+      const rr = stats.radius * (FRAME_IN + 0.12);
+      const stud = new THREE.Mesh(studGeo, studMat);
+      stud.position.set(Math.cos(a) * rr, 0.025 + 0.018 + 0.017, -Math.sin(a) * rr);
+      frame.add(stud);
+    }
     frame.position.y = y0 + 0.045;
+    frame.rotation.x = stats.flip ? Math.PI : 0;
     spinner.add(frame);
   } else {
     const wheel = new THREE.Mesh(wheelGeometry(stats.shape, stats.radius, stats.contacts, stats.spin), metal);
     wheel.position.y = y0;
     wheel.castShadow = true;
     spinner.add(wheel);
+    // a raised inner tier in darker metal: the wheel reads as a thick, stepped casting
+    const tier = new THREE.Mesh(wheelGeometry(stats.shape, stats.radius * 0.74, stats.contacts, stats.spin), darkMetal);
+    tier.position.y = y0 + 0.045;
+    spinner.add(tier);
   }
 
   // energy ring + face bolt
-  const ringY = y0 + (parts.wheel.is4D ? 0.15 : 0.07);
+  const ringY = y0 + (parts.wheel.is4D ? 0.15 : 0.12);
   const ring = new THREE.Mesh(ringGeometry(parts.ring.lobes, 0.42), ringMat);
   ring.position.y = ringY;
   spinner.add(ring);

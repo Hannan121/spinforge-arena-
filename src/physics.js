@@ -22,6 +22,11 @@ export const G = 18;
 export const W0 = 60; // rad/s of a full-power rip; s (0..~1.1) is spin as a fraction of this
 const SUB = 1 / 480; // physics substep
 export const MAX_BANK = 0.45; // radians of lean at a fully banked launch (about 26 degrees)
+// The stadium is drawn far bigger than a real one, so real gravity would read as slow motion:
+// the physics runs this much faster than the clock (a lap of the bowl takes about as long as a
+// real one). Spin losses that run per second are divided by it, so rounds last as long.
+export const TIME_SCALE = 2;
+const SPIN_LOSS = 1 / TIME_SCALE;
 
 // Where each tip touches the floor. flat: the face's radius (it rides the face's edge when
 // leaning). ball: the sphere's radius (contact slides round the ball as it leans).
@@ -29,17 +34,22 @@ export const MAX_BANK = 0.45; // radians of lean at a fully banked launch (about
 // couple: how much of the tip's sliding friction acts on the spin itself (the rest of the
 // tip's grip still drives and steers the top in full). Grippier faces lose more.
 const TIP_GEO = {
-  rflat: { kind: 'flat', r: 0.056, spinDrag: 0.0032, couple: 0.13 },
-  flat: { kind: 'flat', r: 0.046, spinDrag: 0.003, couple: 0.13 },
-  semiflat: { kind: 'flat', r: 0.028, spinDrag: 0.0022, couple: 0.12 },
-  sharp: { kind: 'ball', r: 0.012, spinDrag: 0.0024, couple: 0.3 },
-  ball: { kind: 'ball', r: 0.09, spinDrag: 0.0026, couple: 0.12 },
-  wball: { kind: 'ball', r: 0.13, spinDrag: 0.002, couple: 0.12 },
-  gyro: { kind: 'ball', r: 0.075, spinDrag: 0.0021, couple: 0.06 },
-  shift: { kind: 'flat', r: 0.052, spinDrag: 0.0035, couple: 0.15 },
+  // r: the face's radius, as render.js draws it. a: radius of the patch that touches when the face sits
+  // flat (flat tips) or of the squashed contact under a round tip. edge: the patch while a
+  // flat face rides its edge.
+  rflat: { kind: 'flat', rise: 0.3, th: 0.22, r: 0.08, a: 0.06, edge: 0.024, spinDrag: 0.0032, couple: 0.13 },
+  flat: { kind: 'flat', rise: 0.3, th: 0.26, r: 0.07, a: 0.05, edge: 0.02, spinDrag: 0.003, couple: 0.13 },
+  semiflat: { kind: 'flat', rise: 0.3, th: 0.32, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0022, couple: 0.12 },
+  sharp: { kind: 'ball', r: 0.012, a: 0.004, spinDrag: 0.0034, couple: 0.3 },
+  ball: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.003, couple: 0.12 },
+  wball: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.0027, couple: 0.12 },
+  gyro: { kind: 'ball', rise: 0.5, r: 0.075, a: 0.04, spinDrag: 0.0026, couple: 0.06 },
+  shift: { kind: 'flat', rise: 0.3, th: 0.26, r: 0.07, a: 0.046, edge: 0.02, spinDrag: 0.0035, couple: 0.15 },
 };
-const SHIFTED = { kind: 'ball', r: 0.014, spinDrag: 0.001, couple: 0.3 };
+const SHIFTED = { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0027, couple: 0.3 };
 const RIM_MU = 0.32;
+const HIT_CAP = 8.5; // most speed one hit can add to a top
+const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the rest is the floor's give)
 
 // Body geometry from the build, matched to how render.js draws the top.
 const TIP_H = 0.12;
@@ -116,7 +126,7 @@ export function launch(top, { x, z, aim, bank, power, perfect }) {
   const ex = sig > 0 ? -dz : dz, ez = sig > 0 ? dx : -dx;
   const th = bank * MAX_BANK;
   top.ax = Math.sin(th) * ex; top.ay = Math.cos(th); top.az = Math.sin(th) * ez;
-  const speed = power * (0.8 + 2.4 * bank) * (perfect ? 1.06 : 1);
+  const speed = power * (0.6 + 1.5 * bank) * (perfect ? 1.06 : 1);
   top.vx = dx * speed; top.vz = dz * speed; top.vy = 0;
   const s = (0.62 + 0.38 * power) * (1 - 0.1 * bank) * (perfect ? 1.08 : 1);
   const Lmag = -sig * top.I3 * W0 * s;
@@ -156,10 +166,10 @@ const live = (t) => t.state === 'spinning';
 
 export function step(world, dt) {
   const { st, tops } = world;
-  const n = Math.max(1, Math.round(dt / SUB));
-  const h = dt / n;
+  const n = Math.max(1, Math.round(dt * TIME_SCALE / SUB));
+  const h = dt * TIME_SCALE / n; // physics time
   for (let i = 0; i < n; i++) {
-    world.t += h;
+    world.t += h / TIME_SCALE; // the clock
     for (const t of tops) {
       if (t.parked || Math.abs(t.x) > 50) continue; // a stand-in parked far away
       if (t.state === 'out') { flyOut(t, st, h); continue; }
@@ -181,6 +191,7 @@ function invI(t, x, y, z, out) {
   return out;
 }
 const _w = [0, 0, 0], _q = [0, 0, 0];
+let lastSlip = 0; // how fast the last contact was sliding across the floor
 
 // Apply an impulse (jx, jy, jz) at offset r from the centre of mass.
 function impulse(t, rx, ry, rz, jx, jy, jz) {
@@ -192,7 +203,12 @@ function omega(t, out) { return invI(t, t.Lx, t.Ly, t.Lz, out); }
 
 // One contact point: r from the centre of mass, floor normal n, depth (>0 = into the floor).
 // Returns the normal impulse it took.
-function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1) {
+// u: how fast the contact patch itself is spinning against the floor (spin about the normal
+// times the patch radius). Every bit of a spinning patch is already sliding, so friction
+// points mostly round the spin and cancels out; only the share v / sqrt(v^2 + u^2) of the
+// full Coulomb force opposes sliding across it (the Contensou effect). That is why a wide,
+// fast-spinning flat glides and orbits the bowl, and a sharp point (tiny patch) grips.
+function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0) {
   omega(t, _w);
   // velocity of the contact point
   let px = t.vx + _w[1] * rz - _w[2] * ry;
@@ -217,12 +233,13 @@ function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1) {
   const vn2 = px * nx + py * ny + pz * nz;
   let tx = px - vn2 * nx, ty = py - vn2 * ny, tz = pz - vn2 * nz;
   const vt = Math.hypot(tx, ty, tz);
+  lastSlip = vt;
   if (vt > 1e-7) {
     tx /= vt; ty /= vt; tz /= vt;
     const ex = ry * tz - rz * ty, ey = rz * tx - rx * tz, ez = rx * ty - ry * tx;
     invI(t, ex, ey, ez, _q);
     const kt = 1 / t.m + tx * (_q[1] * rz - _q[2] * ry) + ty * (_q[2] * rx - _q[0] * rz) + tz * (_q[0] * ry - _q[1] * rx);
-    const jt = Math.min(vt / kt, mu * jn);
+    const jt = Math.min(vt / kt, mu * jn * vt / Math.sqrt(vt * vt + u * u));
     const jx = -tx * jt, jy = -ty * jt, jz = -tz * jt;
     t.vx += jx / t.m; t.vy += jy / t.m; t.vz += jz / t.m;
     // r x J, with only `couple` of its part along the axis (the spin) applied
@@ -257,6 +274,7 @@ function moveTop(world, t, dt) {
   const bx = t.x - t.ax * t.l, by = t.y - t.ay * t.l, bz = t.z - t.az * t.l; // base of the axis
   let f = floorAt(st, bx, bz);
   let cx, cy, cz; // contact point
+  let patch = g.a; // radius of the spinning contact patch
   if (g.kind === 'ball') {
     // ball centre sits r up the axis; it touches the floor straight down its normal
     const ox = bx + t.ax * g.r, oy = by + t.ay * g.r, oz = bz + t.az * g.r;
@@ -267,7 +285,11 @@ function moveTop(world, t, dt) {
     const d = f.nx * t.ax + f.ny * t.ay + f.nz * t.az;
     let px = f.nx - d * t.ax, py = f.ny - d * t.ay, pz = f.nz - d * t.az;
     const pl = Math.hypot(px, py, pz);
-    const k = g.r / Math.max(pl, 0.02); // upright: the face sits flat, contact at its centre
+    // the face's rim is rounded, so the contact rolls out from the centre to the edge as the
+    // top leans (fully on the edge at a lean of g.th): leaning harder drives it faster
+    const q = Math.min(1, pl / g.th);
+    const k = g.r * q / Math.max(pl, 1e-4);
+    patch = g.a * (1 - q) + g.edge * q; // flat on its face: a wide patch; on its edge: a sliver
     cx = bx - px * k; cy = by - py * k; cz = bz - pz * k;
   }
   let fc = floorAt(st, cx, cz);
@@ -275,26 +297,37 @@ function moveTop(world, t, dt) {
   let jTip = 0;
   t.grounded = depth > -0.01;
   if (depth > -0.002) {
-    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC, dt, g.couple);
+    const wn = spinRate(t) * Math.abs(t.ax * fc.nx + t.ay * fc.ny + t.az * fc.nz);
+    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC, dt, g.couple, Math.abs(wn) * patch);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
       // Rising: a spinning tip slipping on the floor gets a friction torque that stands the
-      // top up (L swings toward the floor's normal). Round, fine tips do it best; it fades
-      // as the spin dies, which is when a top starts to lean and wobble.
+      // top up. Round, fine tips do it best; it fades as the spin dies, which is when a top
+      // starts to lean and wobble. A flat face squares up to the floor under it; a round tip
+      // rights itself toward plumb, so on a slope it still leans against the floor a little
+      // and rolls slowly round the bowl, spiralling in.
       const Ll = Math.hypot(t.Lx, t.Ly, t.Lz);
       if (Ll > 1e-6) {
-        const sg = (t.Lx * fc.nx + t.Ly * fc.ny + t.Lz * fc.nz) < 0 ? -1 : 1;
+        let ux = fc.nx, uy = fc.ny, uz = fc.nz;
+        if (g.kind === 'ball') { ux = 0; uy = 1; uz = 0; }
+        const sg = (t.Lx * ux + t.Ly * uy + t.Lz * uz) < 0 ? -1 : 1;
         const lx = t.Lx / Ll, ly = t.Ly / Ll, lz = t.Lz / Ll;
-        const d = sg * (fc.nx * lx + fc.ny * ly + fc.nz * lz);
-        const ex = sg * fc.nx - d * lx, ey = sg * fc.ny - d * ly, ez = sg * fc.nz - d * lz;
+        const d = sg * (ux * lx + uy * ly + uz * lz);
+        const ex = sg * ux - d * lx, ey = sg * uy - d * ly, ez = sg * uz - d * lz;
         const el = Math.hypot(ex, ey, ez);
         if (el > 1e-6) {
-          const k = Math.min(el * Ll * 0.5, 0.13 * t.stab ** 3 * (g.kind === 'flat' ? 0.3 : 1) * jTip * t.l * Math.min(1, t.s / 0.35)) / el;
+          const k = Math.min(el * Ll * 0.5, 0.13 * t.stab ** 3 * (g.rise ?? 1) * jTip * t.l * Math.min(1, t.s / 0.35)) / el;
           t.Lx += ex * k; t.Ly += ey * k; t.Lz += ez * k;
         }
       }
+      // The spinning patch scrubs the floor: a torque of mu N (2/3) a on the spin (a disc of
+      // radius a). A wide rubber face burns spin, a fine point hardly any. While the patch is
+      // also sliding across the floor, friction lines up with that slide instead, so a top
+      // racing round the bowl scrubs less (the other half of the Contensou effect).
       const w = spinRate(t);
-      const dL = Math.min(Math.abs(w) * t.I3, jTip * g.spinDrag * (1 + 2 * t.tilt));
+      const u = Math.abs(wn) * patch;
+      const scrub = t.muC * 0.667 * patch * PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
+      const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * SPIN_LOSS * (1 + 2 * t.tilt));
       addSpin(t, -Math.sign(w) * dL / (t.I3 * W0));
     }
   }
@@ -316,7 +349,7 @@ function moveTop(world, t, dt) {
         t.onRim = true;
         const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, RIM_MU, dt, 0.5);
         // scraping metal on the floor eats spin fast
-        if (j > 0) { const w = spinRate(t); addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * 0.03) / (t.I3 * W0)); }
+        if (j > 0) { const w = spinRate(t); addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * 0.03 * SPIN_LOSS) / (t.I3 * W0)); }
       }
     }
   }
@@ -334,12 +367,12 @@ function moveTop(world, t, dt) {
   {
     const w = spinRate(t);
     const air = S.air * (1 - 0.08 * S.wings) * 4;
-    const dw = (air * w + 0.012) * dt;
+    const dw = (air * w + 0.012) * dt * SPIN_LOSS;
     addSpin(t, -Math.min(Math.abs(w), dw) * Math.sign(w) / W0);
   }
   if (!spinning) {
     // stopped tops settle: lots of damping so they come to rest
-    const k = Math.exp(-3 * dt);
+    const k = Math.exp(-1.6 * dt);
     t.vx *= k; t.vz *= k; t.Lx *= k; t.Ly *= k; t.Lz *= k;
   }
 
@@ -368,8 +401,8 @@ function moveTop(world, t, dt) {
   if (spinning) {
     t.rimT = t.onRim ? t.rimT + dt : Math.max(0, t.rimT - dt * 2);
     // a fast top scraping its rim recovers; a slow one lying on its rim is finished
-    if (t.s < 0.035 || (t.rimT > 0.5 && t.s < 0.3) || t.tilt > 1.3) {
-      t.state = 'asleep'; t.endT = world.t;
+    if (t.s < 0.035 || (t.rimT > 1.6 && t.s < 0.3) || t.tilt > 1.3) {
+      t.state = 'asleep'; t.endT = world.t; t.endS = t.s;
       world.events.push({ type: 'sleep', top: t });
     }
   }
@@ -461,15 +494,20 @@ function collide(world, a, b) {
 
   // momentum: the heavier top shoves the lighter one more
   const mRed = ma * mb / (ma + mb);
-  const jBase = 1.4 * Math.max(0, -vn) * mRed;
+  const jBase = 1.3 * Math.max(0, -vn) * mRed;
   const g = grind * eff;
   const hA = strike(A, B, g);
   const hB = bLive ? strike(B, A, g) : NO_HIT;
+  // a top that arrives fast lands its strike harder than one rubbing past
+  const arrive = 0.55 + 0.45 * Math.min(2.4, Math.max(0, -vn) / 2);
+  hA.power *= arrive; hA.recoil *= arrive; hB.power *= arrive; hB.recoil *= arrive;
 
   const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
   // each top's strike lands on the other, divided by that top's weight below
-  const jB = (jBase + hA.power) * (1 - defB * 0.45) * (1 - b.kb);
-  const jA = (jBase + hB.power + hA.recoil) * (1 - defA * 0.45) * (1 - a.kb);
+  let jB = (jBase + hA.power) * (1 - defB * 0.45) * (1 - b.kb);
+  let jA = (jBase + hB.power + hA.recoil) * (1 - defA * 0.45) * (1 - a.kb);
+  // no single hit throws a top faster than HIT_CAP: rims can only push so hard in one touch
+  jA = Math.min(jA, HIT_CAP * ma); jB = Math.min(jB, HIT_CAP * mb);
   a.vx -= nx * jA / ma; a.vz -= nz * jA / ma;
   b.vx += nx * jB / mb; b.vz += nz * jB / mb;
   const T = 0.25 * (hA.power + hB.power) * Math.sign(slide);
@@ -503,14 +541,14 @@ function collide(world, a, b) {
   const ra = hitY - a.y + (upB - 1) * 0.05 + (Math.random() - 0.5) * 0.1 * (1 + 2 * (hB.caught ? hB.smash : 0));
   const rb = hitY - b.y - (upA - 1) * 0.05 + (Math.random() - 0.5) * 0.1 * (1 + 2 * (hA.caught ? hA.smash : 0));
   // angular impulse of a push (-n) on a, applied ra above its centre: r x J
-  const TK = 1.6;
+  const TK = 1.0;
   a.Lx += -TK * ra * nz * jA; a.Lz += TK * ra * nx * jA;
   if (bLive) { b.Lx += TK * rb * nz * jB; b.Lz += -TK * rb * nx * jB; }
   setSpin(a, a.s); if (bLive) setSpin(b, b.s);
 
   const strength = jA + jB;
   // barrage wheels land hits in quick succession while grinding
-  world.pairCd = world.t + 0.11 - 0.075 * Math.max(A.barrage, bLive ? B.barrage : 0);
+  world.pairCd = world.t + (0.11 - 0.075 * Math.max(A.barrage, bLive ? B.barrage : 0)) / TIME_SCALE;
   if (strength > 0.05) {
     a.flash = 1; if (bLive) b.flash = 1;
     const big = hA.power > hB.power ? hA : hB;
@@ -545,8 +583,14 @@ export function judge(world, timeLimit = 90) {
   const done = (t) => t.state === 'asleep' || t.state === 'out';
   const pts = (t) => (t.state === 'out' ? 2 : 1);
   if (done(a) && done(b)) {
-    if (Math.abs(a.endT - b.endT) < 0.25) return { winner: null, finish: 'draw', points: 0 };
-    const first = a.endT < b.endT ? a : b;
+    let first = a.endT < b.endT ? a : b;
+    if (Math.abs(a.endT - b.endT) < 0.1) {
+      // they went down together: a top that left the stadium loses to one that stayed in;
+      // two that fell together are split by the spin each had left
+      if (a.state !== b.state) first = a.state === 'out' ? a : b;
+      else if (a.state === 'out' ? Math.abs(a.endT - b.endT) < 0.05 : Math.abs(a.endS - b.endS) < 0.01) return { winner: null, finish: 'draw', points: 0 };
+      else if (a.state === 'asleep') first = a.endS < b.endS ? a : b;
+    }
     const winner = first === a ? b : a;
     return { winner, loser: first, finish: first.state === 'out' ? 'ringout' : 'outspin', points: pts(first) };
   }
