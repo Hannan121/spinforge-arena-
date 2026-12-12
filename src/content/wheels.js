@@ -11,6 +11,11 @@
 // (turned over). Modes also carry their own atk/def/sta/air/steal. Add a mode to the list
 // and the garage, the launch panel and the 3D model pick it up.
 //
+// A wheel with `pop` has frame pieces that spring in and out with spin: tucked in (the
+// frame drawn and measured at pop.tucked of its size) while it spins fast, sprung out
+// once the spin gauge falls to pop.at, when pop.stats replace the mode's own. A mode can
+// also set `spin` (1 right, -1 left), so one wheel can be used either way round.
+//
 // atk/def/sta: 0..1. weight: grams. radius: world units. rEff: how far out the weight sits
 // (spin inertia). air: air drag. steal: spin stolen from opposite-spin tops on contact.
 // hub: the colour of a 4D wheel's centre.
@@ -57,5 +62,15 @@ export const WHEELS = [
     modes: [
       { id: 'defense', name: 'Defense Mode', blurb: 'fanged blocks fill the gaps between the core\'s teeth, ramps forward, making a near-round wall that smash attacks slide off', turn: 0.25, flip: true, atk: 0.34, def: 0.9, sta: 0.53, air: 0.003, steal: 0 },
       { id: 'counter', name: 'Counter Mode', blurb: 'frame turned over, so its blocks sit on the teeth with sheer fangs forward and gaps to strike back from', turn: 0.25, flip: false, atk: 0.62, def: 0.7, sta: 0.46, air: 0.0034, steal: 0 },
+    ] },
+  // Four claws on the core; four curved shields on the frame, held in by counterweights
+  // while it spins fast and sprung out by their springs as the spin drops.
+  { id: 'phalanx4d', name: 'Phalanx 4D', type: '4D', spin: 1, weight: 45, radius: 0.6, is4D: true, rEff: 1.03,
+    core: { shape: 'clawCore', n: 4 }, frame: { shape: 'shieldFrame', n: 4 }, hub: '#c8322b',
+    desc: 'Four sheer claws, with four curved shields tucked in behind them. Spinning fast it attacks with the bare claws; as its spin drops to 40% the shields spring out into a wide, smooth wall. Runs left or right spin.',
+    pop: { at: 0.4, tucked: 0.7, stats: { atk: 0.5, def: 0.72, sta: 0.6, air: 0.0031 } },
+    modes: [
+      { id: 'right', name: 'Right Spin', blurb: 'spins right (clockwise), the usual way: it trades blows with other right-spinners', spin: 1, turn: 0, flip: false, atk: 0.84, def: 0.4, sta: 0.42, air: 0.0036, steal: 0 },
+      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners its claws meet theirs head-on and siphon off spin', spin: -1, turn: 0, flip: false, atk: 0.8, def: 0.4, sta: 0.44, air: 0.0036, steal: 0.35 },
     ] },
 ];

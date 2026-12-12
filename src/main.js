@@ -49,13 +49,13 @@ const persist = () => {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ build, oppBuild, opts, camp, builds: library })); } catch {}
 };
 
-const PART_KEYS = ['bolt', 'ring', 'wheel', 'mode', 'track', 'tip', 'paint'];
+const PART_KEYS = ['bolt', 'ring', 'wheel', 'mode', 'track', 'tip', 'tipSet', 'paint'];
 const sameBuild = (a, b) => PART_KEYS.every((k) => (a[k] ?? null) === (b[k] ?? null));
 const modeShort = (m) => m.name.replace(/ Mode$/, '');
-// "Talon T85RF", plus the 4D mode if it has one
+// "Talon T85RF", plus the 4D mode and the tip's setting if it has them
 function buildLabel(b) {
   const s = resolveBuild(b);
-  return buildName(b) + (s.parts.mode ? ' ' + modeShort(s.parts.mode) : '');
+  return buildName(b) + (s.parts.mode ? ' ' + modeShort(s.parts.mode) : '') + (s.parts.setting ? ' ' + s.parts.setting.name : '');
 }
 
 // your top, or one of your saved builds
@@ -284,7 +284,7 @@ function startDemo() {
 // The garage edits one build: your top, or the custom opponent (gctx.target). Done goes
 // back to wherever it was opened from.
 const PART_LISTS = { bolt: BOLTS, ring: RINGS, wheel: WHEELS, track: TRACKS, tip: TIPS, paint: PAINTS };
-const PART_LABELS = { bolt: 'Face Bolt', ring: 'Energy Ring', wheel: 'Fusion Wheel', mode: '4D Mode', track: 'Spin Track', tip: 'Tip', paint: 'Colours' };
+const PART_LABELS = { bolt: 'Face Bolt', ring: 'Energy Ring', wheel: 'Fusion Wheel', mode: '4D Mode', track: 'Spin Track', tip: 'Tip', tipSet: 'Tip Setting', paint: 'Colours' };
 let gctx = { target: 'me', done: goTitle, label: 'Done' };
 const editing = () => (gctx.target === 'opp' ? oppBuild : build);
 function setEditing(b) { if (gctx.target === 'opp') oppBuild = b; else build = b; }
@@ -302,8 +302,16 @@ for (const key of PART_KEYS) {
       sound.flip();
       return;
     }
+    if (key === 'tipSet') {
+      const t = byId(TIPS, b.tip);
+      if (!t.settings) return;
+      b.tipSet = cycle(t.settings, b.tipSet ?? t.settings[0].id, d);
+      sound.flip();
+      return;
+    }
     b[key] = cycle(PART_LISTS[key], b[key], d);
     if (key === 'wheel') { const w = byId(WHEELS, b.wheel); b.mode = w.is4D ? w.modes[0].id : null; }
+    if (key === 'tip') { const t = byId(TIPS, b.tip); b.tipSet = t.settings ? t.settings[0].id : null; }
   });
 }
 fillRows('partRows', PART_KEYS);
@@ -332,16 +340,19 @@ function refreshGarage() {
   const p = s.parts;
   $('v_bolt').textContent = p.bolt.name;
   $('v_ring').textContent = p.ring.name;
-  $('v_wheel').innerHTML = `${p.wheel.name}${p.wheel.spin < 0 ? '<small>LEFT</small>' : ''}`;
+  $('v_wheel').innerHTML = `${p.wheel.name}${s.spin < 0 ? '<small>LEFT</small>' : ''}`;
   $('v_mode').textContent = p.mode ? p.mode.name : '—';
   dim('mode', !!p.mode);
   $('v_track').textContent = p.track.name;
   $('v_tip').innerHTML = `${p.tip.name}${p.tip.is4D ? '<small>4D</small>' : ''}`;
+  $('v_tipSet').textContent = p.setting ? p.setting.name : '—';
+  dim('tipSet', !!p.setting);
   $('v_paint').innerHTML = swatch(p.paint.ring ?? p.ring.color) + p.paint.name;
   const descs = {
     bolt: 'Your emblem. Purely for style.', ring: p.ring.desc, wheel: p.wheel.desc,
     mode: p.mode ? `${p.mode.name}: ${p.mode.blurb} You can also switch modes before each launch.` : 'Only 4D wheels have modes.',
     track: p.track.desc, tip: p.tip.desc,
+    tipSet: p.setting ? `${p.setting.name}: ${p.setting.blurb}. You can also turn the dial before each launch.` : 'Only dial tips have settings.',
     paint: `${p.paint.name}: a colour scheme for the whole top. Looks only; it changes nothing in battle.`,
   };
   $('partDesc').textContent = descs[lastRow] ?? p.wheel.desc;
@@ -668,14 +679,16 @@ function refreshTouchButtons() {
 function refreshPrelaunch() {
   if (!match) return;
   const p = resolveBuild(match.playerBuild).parts;
-  const canSetup = match.setups.length > 1, canMode = !!p.mode;
-  $('prelaunch').hidden = lstep !== 'place' || (!canSetup && !canMode);
+  const canSetup = match.setups.length > 1, canMode = !!p.mode, canTip = !!p.setting;
+  $('prelaunch').hidden = lstep !== 'place' || (!canSetup && !canMode && !canTip);
   const key = (k, b) => (touch() ? '' : `<small>${pad() ? b : k}</small>`);
   const su = match.setups[match.active];
   $('btnSetupSwap').hidden = !canSetup;
   $('btnSetupSwap').innerHTML = `Setup ${su.slot}: <b>${esc(su.name)}</b>${key('C', 'X')}`;
   $('btnModeSwap').hidden = !canMode;
   if (canMode) $('btnModeSwap').innerHTML = `4D mode: <b>${modeShort(p.mode)}</b>${key('M', 'Y')}`;
+  $('btnTipSwap').hidden = !canTip;
+  if (canTip) $('btnTipSwap').innerHTML = `Tip: <b>${p.setting.name}</b>${key('T', 'LT')}`;
 }
 function replacePlayerActor(from) {
   disposeActor(actors[0]);
@@ -696,6 +709,16 @@ function swapMode() {
   sound.flip();
   toast(byId(w.modes, b.mode).name.toUpperCase());
 }
+// turn a dial tip to its next setting
+function swapTip() {
+  if (!match || lstep !== 'place') return;
+  const b = match.playerBuild, t = byId(TIPS, b.tip);
+  if (!t.settings) return;
+  b.tipSet = cycle(t.settings, b.tipSet ?? t.settings[0].id, 1);
+  replacePlayerActor(null);
+  sound.flip();
+  toast(`TIP: ${byId(t.settings, b.tipSet).name.toUpperCase()}`);
+}
 function swapSetup() {
   if (!match || lstep !== 'place' || match.setups.length < 2) return;
   match.active = 1 - match.active;
@@ -705,6 +728,7 @@ function swapSetup() {
   toast(`SETUP ${su.slot}: ${su.name.toUpperCase()}`);
 }
 $('btnModeSwap').addEventListener('click', (e) => { e.stopPropagation(); swapMode(); });
+$('btnTipSwap').addEventListener('click', (e) => { e.stopPropagation(); swapTip(); });
 $('btnSetupSwap').addEventListener('click', (e) => { e.stopPropagation(); swapSetup(); });
 let lockReq = false;
 $('btnLock').addEventListener('click', (e) => { e.stopPropagation(); lockReq = true; });
@@ -749,6 +773,7 @@ function updateLaunch(dt) {
   const ghost = actors[0];
   if (lstep === 'place') {
     if (input.pressed('mode')) swapMode();
+    if (input.pressed('tipSet')) swapTip();
     if (input.pressed('setup')) swapSetup();
     if (mouseMoved) { const p = surfacePointFromMouse(); if (p) { pl.x = p.x; pl.z = p.z; } }
     const mv = 4 * dt;
@@ -1006,6 +1031,11 @@ function handleEvent(e) {
     if (!demo) { if (!fast) slowT = 0.7; bannerShow(e.how === 'over' ? 'OVER THE WALL!' : 'RING OUT!', 900); input.rumble(1, 0.8, 300); }
   } else if (e.type === 'sleep') {
     sound.sleep();
+  } else if (e.type === 'pop') {
+    sound.shift();
+    sparks.emit(e.top.x, e.top.y + 0.1, e.top.z, 18, '#ffd27a', 2.2, 1);
+    const who = e.top.side === 0 ? 'YOUR' : (match?.opp?.name ?? 'RIVAL').toUpperCase() + "'S";
+    if (!demo) toast(`${who} SHIELDS SPRING OUT`, 1500);
   } else if (e.type === 'shift') {
     sound.shift();
     const who = e.top.side === 0 ? 'YOUR' : (match?.opp?.name ?? 'RIVAL').toUpperCase() + "'S";
@@ -1243,6 +1273,12 @@ function updateActors(dt) {
     else a.trail.push(bx, y + 0.03, bz, 0);
     a.trail.update();
     m.tipMesh.userData.onShift?.(t.shifted);
+    // spring-out pieces: they shoot out, overshoot a little and settle
+    if (m.frame?.userData.setOut) {
+      a.popT = t.popped ? (a.popT ?? 0) + dt : 0;
+      const p = a.popT;
+      m.frame.userData.setOut(p <= 0 ? 0 : p < 0.12 ? p / 0.12 : 1 + 0.09 * Math.sin((p - 0.12) * 32) * Math.exp(-(p - 0.12) * 9));
+    }
     a.hum?.set(t.state === 'spinning' ? t.s : 0, Math.min(1, t.tilt * 2 + (t.onRim ? 0.6 : 0)));
   }
 }

@@ -48,7 +48,13 @@ export function validateContent(c) {
           if (ids.has(m.id)) bad(`${at} mode ${m.id}`, 'id used twice'); ids.add(m.id);
           str(`${at} mode ${m.id}`, m, 'id', 'name');
           num(`${at} mode ${m.id}`, m, 'turn', 'atk', 'def', 'sta', 'air', 'steal');
+          if (m.spin != null && m.spin !== 1 && m.spin !== -1) bad(`${at} mode ${m.id}`, 'spin must be 1 (right) or -1 (left)');
         }
+      }
+      if (w.pop) {
+        num(at + ' pop', w.pop, 'at', 'tucked');
+        if (!(w.pop.at > 0 && w.pop.at < 1)) bad(at, 'pop.at is a reading of the spin gauge, between 0 and 1');
+        num(at + ' pop stats', w.pop.stats ?? {}, 'atk', 'def', 'sta', 'air');
       }
     } else {
       num(at, w, 'atk', 'def', 'sta', 'air', 'steal', 'contacts');
@@ -67,6 +73,11 @@ export function validateContent(c) {
     contact(at, t.contact);
     if (!t.look?.parts?.length) bad(at, 'needs look.parts to draw it');
     colour(at, t.look?.color);
+    if (t.settings) {
+      if (!t.settings.length) bad(at, 'settings needs at least one setting');
+      for (const x of t.settings) { num(`${at} setting ${x.id}`, x, 'mu', 'drag', 'stab', 'kb', 'def'); str(`${at} setting ${x.id}`, x, 'short'); contact(`${at} setting ${x.id}`, x.contact); }
+      for (const part of t.look?.parts ?? []) if (part.setting && !t.settings.some((x) => x.id === part.setting)) bad(at, `look part for setting "${part.setting}", which it doesn't have`);
+    }
     if (t.shiftAt != null) {
       if (!(t.shiftAt > 0 && t.shiftAt < 1)) bad(at, 'shiftAt is a reading of the spin gauge, between 0 and 1');
       if (!t.after) bad(at, 'shiftAt needs an after state');

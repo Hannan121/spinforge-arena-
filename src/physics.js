@@ -32,6 +32,7 @@ const SPIN_LOSS = 1 / TIME_SCALE;
 // How each tip touches the floor is in its entry in content/tips.js (contact).
 const RIM_MU = 0.32;
 const HIT_CAP = 8.5; // most speed one hit can add to a top
+const RESTITUTION = 0.3; // how bouncy the rims are when they meet
 // Knocked off balance (see knock()): how long a lever every hit has on a top's tilt, as a
 // fraction of the wheel's radius, and how much more a caught smash has.
 const KNOCK = 0.5, KNOCK_SMASH = 1.0;
@@ -47,6 +48,10 @@ const SAG = 3.7, SAG_S = 0.5;
 // lying on its rim: finished after 1.6 s below RIM_OUT_S of spin, or, while staggered,
 // after RIM_T_STG s below RIM_S_STG
 const RIM_OUT_S = 0.3, RIM_T_STG = 0.8, RIM_S_STG = 0.45;
+// how long after a hit (any contact with the other top) a flat tip's edge drives it back up
+// to speed (clock seconds)
+const RECOVER_T = 1.2;
+const CRUISE = 1.3; // ...back up to this speed (less if its spin can't drive it that fast)
 // the longest a Wide Defense dash after a hit lasts (physics seconds)
 const DASH_T = 3;
 const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the rest is the floor's give)
@@ -79,7 +84,7 @@ export function createTop(build, side) {
     mu: tip.mu, drag: tip.drag, stab: tip.stab, kb: tip.kb, tipDef: tip.def,
     shifted: false,
     state: 'ready', // ready | spinning | asleep | out
-    endT: 0, flash: 0, wallCd: 0, rimT: 0, onRim: false, grounded: true, stagger: 0, dash: 0,
+    endT: 0, flash: 0, wallCd: 0, rimT: 0, onRim: false, grounded: true, stagger: 0, dash: 0, hitT: -99,
     inertia: stats.mass * stats.rEff * stats.rEff,
   };
 }
@@ -324,6 +329,13 @@ function moveTop(world, t, dt) {
     world.events.push({ type: 'shift', top: t });
   }
 
+  // a wheel's spring-out pieces: held in while it spins fast, out once the spin drops
+  if (spinning && S.pop && !t.popped && gauge(t) < S.pop.at) {
+    t.popped = true;
+    Object.assign(S, S.pop.stats);
+    world.events.push({ type: 'pop', top: t });
+  }
+
   // gravity
   t.vy -= G * dt;
 
@@ -333,6 +345,7 @@ function moveTop(world, t, dt) {
   let f = floorAt(st, bx, bz);
   let cx, cy, cz; // contact point
   let patch = g.a; // radius of the spinning contact patch
+  let edgeQ = 0; // a flat face: how far onto its edge it rides
   if (g.kind === 'ball') {
     // ball centre sits r up the axis; it touches the floor straight down its normal
     const ox = bx + t.ax * g.r, oy = by + t.ay * g.r, oz = bz + t.az * g.r;
@@ -349,6 +362,7 @@ function moveTop(world, t, dt) {
     const k = g.r * q / Math.max(pl, 1e-4);
     patch = g.a * (1 - q) + g.edge * q; // flat on its face: a wide patch; on its edge: a sliver
     cx = bx - px * k; cy = by - py * k; cz = bz - pz * k;
+    edgeQ = q;
   }
   let fc = floorAt(st, cx, cz);
   let depth = (fc.h - cy) * fc.ny;
@@ -377,6 +391,26 @@ function moveTop(world, t, dt) {
       const scrub = t.muC * 0.667 * patch * PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
       const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * SPIN_LOSS * (1 + 2 * t.tilt));
       addSpin(t, -Math.sign(w) * dL / (t.I3 * W0));
+      // A flat face riding its edge is a wheel on the floor: the spinning edge grips and
+      // turns spin into speed. Racing round the bowl, a flat swaps speed for height and back;
+      // a hit takes its speed away, and for a moment after it the edge bites and drives it
+      // on along its path (from a standstill: square to its lean, the way the edge rolls),
+      // back up to cruising speed. It pushes, never brakes.
+      const h = Math.hypot(t.ax, t.az);
+      if (g.kind === 'flat' && g.drive && h > 0.02 && world.t - t.hitT < RECOVER_T) {
+        const v = Math.hypot(t.vx, t.vz), sig = S.spin;
+        const dx = v > 0.2 ? t.vx / v : sig * t.az / h, dz = v > 0.2 ? t.vz / v : -sig * t.ax / h;
+        const eng = Math.max(edgeQ, Math.min(1, h / g.th));
+        // back up to cruising speed, as far as its spin can drive it
+        const vMax = Math.min(CRUISE, Math.abs(spinRate(t)) * g.r * eng * (g.driveTo ?? 1));
+        const want = Math.max(0, Math.min(1, (vMax - v) / 0.5));
+        if (want > 0) {
+          const dv = g.drive * t.muC * eng * grip * (jTip / t.m) * want;
+          t.vx += dx * dv; t.vz += dz * dv;
+          // paid for in spin: as much of the edge's friction as reaches it (couple)
+          addSpin(t, -Math.min(t.s, dv * t.m * g.r * eng * g.couple * SPIN_LOSS / (t.I3 * W0)));
+        }
+      }
     }
   }
 
@@ -585,23 +619,26 @@ function collide(world, a, b) {
   const upB = hd > 15 && !A.claws ? 1 + hd / 70 : 1;
   const effA = A.claws && hd > 15 ? 1 : eff, effB = B.claws && hd < -15 ? 1 : eff;
 
-  // momentum: the heavier top shoves the lighter one more
-  const mRed = ma * mb / (ma + mb);
-  const jBase = 1.3 * Math.max(0, -vn) * mRed;
+  // momentum: a real exchange between two weights, so the heavier top shoves the lighter
+  // one more. Defense (wheel, ring, tip) anchors a top as if it were heavier: it barely
+  // moves and whatever hits it bounces off, instead of the exchange being lost.
+  const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
+  const holdA = (1 - defA * 0.45) * (1 - a.kb), holdB = (1 - defB * 0.45) * (1 - b.kb);
+  const mA = ma / Math.max(0.3, holdA), mB = mb / Math.max(0.3, holdB);
+  const jBase = (1 + RESTITUTION) * Math.max(0, -vn) * (mA * mB / (mA + mB));
   const hA = strike(A, B, grind * effA);
   const hB = bLive ? strike(B, A, grind * effB) : NO_HIT;
   // a top that arrives fast lands its strike harder than one rubbing past
   const arrive = 0.55 + 0.45 * Math.min(2.4, Math.max(0, -vn) / 2);
   hA.power *= arrive; hA.recoil *= arrive; hB.power *= arrive; hB.recoil *= arrive;
 
-  const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
-  // each top's strike lands on the other, divided by that top's weight below
-  let jB = (jBase + hA.power) * (1 - defB * 0.45) * (1 - b.kb);
-  let jA = (jBase + hB.power + hA.recoil) * (1 - defA * 0.45) * (1 - a.kb);
-  // no single hit throws a top faster than HIT_CAP: rims can only push so hard in one touch
-  jA = Math.min(jA, HIT_CAP * ma); jB = Math.min(jB, HIT_CAP * mb);
-  a.vx -= nx * jA / ma; a.vz -= nz * jA / ma;
-  b.vx += nx * jB / mb; b.vz += nz * jB / mb;
+  // each top's strike lands on the other, soaked up by that top's defense and weight; no
+  // single hit throws a top faster than HIT_CAP: rims can only push so hard in one touch
+  const dvA = Math.min(HIT_CAP, jBase / mA + (hB.power + hA.recoil) * holdA / ma);
+  const dvB = Math.min(HIT_CAP, jBase / mB + hA.power * holdB / mb);
+  const jA = dvA * ma, jB = dvB * mb;
+  a.vx -= nx * dvA; a.vz -= nz * dvA;
+  b.vx += nx * dvB; b.vz += nz * dvB;
   const T = 0.25 * (hA.power + hB.power) * Math.sign(slide);
   a.vx -= px * T / ma; a.vz -= pz * T / ma;
   b.vx += px * T / mb; b.vz += pz * T / mb;
@@ -646,6 +683,8 @@ function collide(world, a, b) {
   if (bLive) knock(b, rb * nz * jB, -rb * nx * jB);
   setSpin(a, a.s); if (bLive) setSpin(b, b.s);
 
+  // a hit: for a moment after it, a flat's edge drives it back up to speed (moveTop)
+  a.hitT = world.t; if (bLive) b.hitT = world.t;
   const strength = jA + jB;
   // barrage wheels land hits in quick succession while grinding
   world.pairCd = world.t + (0.11 - 0.075 * Math.max(A.barrage, bLive ? B.barrage : 0)) / TIME_SCALE;

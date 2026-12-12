@@ -1,4 +1,4 @@
-import { rimStats } from './shapes.js';
+import { rimStats, rimR } from './shapes.js';
 import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS } from './content/index.js';
 
 // Every top is five layers, top to bottom: face bolt -> energy ring -> fusion wheel
@@ -9,13 +9,16 @@ export { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS };
 
 export const byId = (list, id) => list.find((p) => p.id === id) ?? list[0];
 
-// Resolve a build ({bolt, ring, wheel, mode, track, tip, paint}) into the numbers physics uses.
+// Resolve a build ({bolt, ring, wheel, mode, track, tip, tipSet, paint}) into the numbers physics uses.
 export function resolveBuild(build) {
   const bolt = byId(BOLTS, build.bolt);
   const ring = byId(RINGS, build.ring);
   const wheel = byId(WHEELS, build.wheel);
   const track = byId(TRACKS, build.track);
-  const tip = byId(TIPS, build.tip);
+  // a tip with settings: the chosen one's stats and contact over the tip's own
+  const tipPart = byId(TIPS, build.tip);
+  const setting = tipPart.settings ? (tipPart.settings.find((x) => x.id === build.tipSet) ?? tipPart.settings[0]) : null;
+  const tip = setting ? { ...tipPart, ...setting, id: tipPart.id, name: tipPart.name, short: tipPart.short, setting: setting.id } : tipPart;
   const paint = byId(PAINTS, build.paint);
   const mode = wheel.is4D ? (wheel.modes.find((m) => m.id === build.mode) ?? wheel.modes[0]) : null;
   const w = mode ? { ...wheel, ...mode } : wheel;
@@ -23,19 +26,34 @@ export function resolveBuild(build) {
     ? { core: wheel.core, frame: wheel.frame, rot: (mode.turn * Math.PI * 2) / wheel.frame.n, flip: !!mode.flip }
     : { shape: wheel.shape, n: wheel.contacts };
   const weight = bolt.weight + ring.weight + wheel.weight + track.weight + 1.5;
-  const atk = clamp01(w.atk + ring.atk + track.atk + tip.mu * 0.12);
-  const def = clamp01(w.def + ring.def + track.def + tip.def + tip.kb * 0.5 + (weight - 40) * 0.006);
-  const sta = clamp01(w.sta + ring.sta + track.sta + (0.02 - tip.drag) * 6 - w.air * 20 + 0.06);
+  // what the wheel's own numbers come to with the rest of the top
+  const rated = (w) => ({
+    atk: clamp01(w.atk + ring.atk + track.atk + tip.mu * 0.12),
+    def: clamp01(w.def + ring.def + track.def + tip.def + tip.kb * 0.5 + (weight - 40) * 0.006),
+    sta: clamp01(w.sta + ring.sta + track.sta + (0.02 - tip.drag) * 6 - w.air * 20 + 0.06),
+    air: w.air,
+  });
+  const { atk, def, sta } = rated(w);
+  const key = `${wheel.id}:${mode?.id ?? ''}`;
+  // spring-out pieces: tucked in to start with; `pop` is what the top becomes once they're out
+  let pop = null;
+  if (wheel.pop) {
+    rim.frameScale = wheel.pop.tucked;
+    const out = { ...rim, frameScale: 1 };
+    pop = { at: wheel.pop.at, stats: { ...rated({ ...w, ...wheel.pop.stats }), rim: out, radius: wheel.radius, ...rimStats(out, key + ':out') } };
+  }
   return {
-    parts: { bolt, ring, wheel, track, tip, mode, paint },
-    spin: wheel.spin,
+    parts: { bolt, ring, wheel, track, tip, mode, paint, setting },
+    spin: w.spin,
     weight,
     mass: weight / 42,
-    radius: wheel.radius,
+    // tucked in, the pieces don't reach the rim
+    radius: wheel.radius * (pop ? rimReach(rim) : 1),
     rEff: w.rEff,
     air: w.air,
     rim,
-    ...rimStats(rim, `${wheel.id}:${mode?.id ?? ''}`),
+    ...rimStats(rim, key + (pop ? ':in' : '')),
+    pop,
     steal: w.steal,
     atk, def, sta,
     height: track.height,
@@ -47,6 +65,13 @@ export function resolveBuild(build) {
   };
 }
 
+// how far out a rim reaches, as a share of the wheel's radius
+function rimReach(rim) {
+  let m = 0;
+  for (let i = 0; i < 720; i++) m = Math.max(m, rimR(rim, (i / 720) * Math.PI * 2));
+  return m;
+}
+
 const extraCount = (track, kind) => (track.extras ?? []).filter((e) => e.kind === kind).reduce((n, e) => n + (e.n ?? 1), 0);
 
 // A short name for a build, e.g. "Talon T85RF"
@@ -55,7 +80,8 @@ export function buildName(build) {
   return `${wheel.name} ${track.name}${tip.short}`;
 }
 
-// A build with every part present and a 4D mode its wheel has (fills gaps in old saves)
+// A build with every part present, a 4D mode its wheel has and a setting its tip has (fills
+// gaps in old saves)
 export function cleanBuild(b = {}) {
   const pick = (list, id) => (list.some((p) => p.id === id) ? id : list[0].id);
   const out = {
@@ -64,6 +90,8 @@ export function cleanBuild(b = {}) {
   };
   const w = byId(WHEELS, out.wheel);
   out.mode = w.is4D ? (w.modes.find((m) => m.id === b.mode) ?? w.modes[0]).id : null;
+  const t = byId(TIPS, out.tip);
+  out.tipSet = t.settings ? (t.settings.find((x) => x.id === b.tipSet) ?? t.settings[0]).id : null;
   return out;
 }
 

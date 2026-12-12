@@ -283,9 +283,10 @@ function blurTexture() {
 let BLUR_TEX;
 
 // A tip from its look: parts drawn from the floor up (see content/tips.js)
-function buildTip(look, mats) {
+function buildTip(look, mats, setting = null) {
   const g = new THREE.Group();
   for (const p of look.parts) {
+    if (p.setting && p.setting !== setting) continue; // a dial tip: only the setting in use
     const mat = mats[p.mat ?? 'tip'] ?? mats.tip;
     let m;
     if (p.cyl) { const [rt, rb, h] = p.cyl; m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 24, 1, !!p.open), mat); m.position.y = p.y ?? h / 2; }
@@ -374,7 +375,7 @@ export function buildTop(stats) {
   const tipMat = new THREE.MeshStandardMaterial({ color: paint.tip ?? look.color ?? '#dfe3ea', roughness: look.rough ?? 0.35, metalness: 0.2 });
 
   // tip, built from its look in content/tips.js
-  const tipMesh = buildTip(look, { tip: tipMat, metal, dark: darkMetal });
+  const tipMesh = buildTip(look, { tip: tipMat, metal, dark: darkMetal }, parts.tip.setting);
   const after = parts.tip.after?.look;
   if (after) {
     const named = (n) => tipMesh.children.filter((o) => o.name === n);
@@ -451,6 +452,11 @@ export function buildTop(stats) {
       frame.position.y = frameY + lift;
     };
     frame.userData.pose(rim.rot, rim.flip ? Math.PI : 0);
+    if (w.pop) {
+      // spring-out pieces: drawn at their tucked-in size until they spring out (k 0..1)
+      frame.userData.setOut = (k) => { const sc = w.pop.tucked + (1 - w.pop.tucked) * k; flipper.scale.set(sc, 1, sc); };
+      frame.userData.setOut(0);
+    }
     spinner.add(frame);
   } else {
     const wheel = new THREE.Mesh(wheelGeometry(rim.shape, R, rim.n, stats.spin), metal);

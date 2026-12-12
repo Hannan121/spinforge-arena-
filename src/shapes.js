@@ -41,6 +41,14 @@ export const PROFILES = {
   hookCore: (u) => Math.max(0.72, u < 0.3 ? 0 : u < 0.8 ? 0.72 + 0.28 * Math.sin(((u - 0.3) / 0.5) * Math.PI / 2) : 1 - 0.28 * ss(0.8, 0.86, u)),
   // a frame with rounded rubber pads
   padFrame: (u) => 0.74 + 0.22 * (u > 0.29 && u < 0.71 ? 0.5 - 0.5 * Math.cos(((u - 0.29) / 0.42) * Math.PI * 2) : 0),
+  // a core with four claws: a long ramp, then a sheer face
+  clawCore: (u) => Math.max(0.7, u < 0.38 ? 0 : u < 0.86 ? 0.7 + 0.24 * ((u - 0.38) / 0.48) ** 1.4 : 0.94 - 0.24 * ss(0.86, 0.91, u)),
+  // spring-out shields: four wide curved plates that close round the core, covering the
+  // claws' sheer faces and leaving only their tips showing in narrow notches
+  shieldFrame: (u) => {
+    const v = (u + 0.2) % 1;
+    return 0.7 + 0.29 * ss(0, 0.08, v) * (1 - ss(0.9, 0.98, v));
+  },
 };
 
 export function profile(shape, u) {
@@ -62,7 +70,8 @@ export function pieceR(piece, theta, rot = 0, flip = false) {
 }
 export function rimR(w, theta) {
   if (!w.core) return pieceR(w, theta);
-  return Math.max(pieceR(w.core, theta), pieceR(w.frame, theta, w.rot ?? 0, !!w.flip));
+  // frameScale: a frame whose pieces slide in and out (spring-out shields)
+  return Math.max(pieceR(w.core, theta), pieceR(w.frame, theta, w.rot ?? 0, !!w.flip) * (w.frameScale ?? 1));
 }
 
 // What a rim means in a fight, measured from the rim itself:

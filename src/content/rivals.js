@@ -9,7 +9,7 @@ export const RIVALS = [
   { id: 'umbra', name: 'Umbra', title: 'the Thief', style: 'stamina', home: 'well', skill: 'rookie',
     build: { bolt: 'eye', ring: 'frost', wheel: 'eclipse4d', mode: 'absorb', track: 'h145', tip: 'gyro4d', paint: 'midnight' } },
   { id: 'riptide', name: 'Riptide', title: 'the Current', style: 'attack', home: 'cyclone', skill: 'pro',
-    build: { bolt: 'bolt', ring: 'gale', wheel: 'hornet', track: 'c145', tip: 'xf', paint: 'venom' } },
+    build: { bolt: 'bolt', ring: 'gale', wheel: 'hornet', track: 'c145', tip: 'rf', paint: 'venom' } },
   { id: 'drift', name: 'Drift', title: 'the Patient', style: 'stamina', home: 'classic', skill: 'pro',
     build: { bolt: 'wave', ring: 'halo', wheel: 'orbit', track: 'h145', tip: 's', paint: 'glacier' } },
   { id: 'anvil', name: 'Anvil', title: 'the Wall', style: 'defense', home: 'crater', skill: 'pro',

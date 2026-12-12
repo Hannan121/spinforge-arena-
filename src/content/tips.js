@@ -18,6 +18,8 @@
 //     that catches the floor when it leans; skirtMu, skirtCouple, skirtDrag: its grip, how
 //     much of that reaches the spin and the spin it scrapes off; skirtDrive: how hard its
 //     spinning edge throws the top along; skirtRise: how fast it props the top back up.
+//   drive, driveTo (flat faces): after a hit, how hard the gripping edge drives the top
+//     back up to speed, and to what share of the edge's own rolling speed.
 //
 // look: color (and rough for its finish), then parts, drawn from the floor up (the tip
 // is TIP_H tall; y is each part's centre):
@@ -26,6 +28,10 @@
 //   { ribs: [r, height, n], y }   (n upright ribs round a band: a grooved grip)
 // mat: 'tip' (default, the tip's colour), 'metal' or 'dark'. name: a part that changes
 // when a 4D tip shifts.
+//
+// A tip with `settings` is turned to one of them before a battle (in the garage, or before
+// any launch): each setting has its own stats and contact, and parts of its look marked
+// `setting: id` are drawn only on that setting.
 //
 // 4D tips: shiftAt (the reading of the spin gauge it shifts at, 0..1) and after: the stats,
 // contact and look it changes to. after.look can hide named parts or move them (dy) and
@@ -36,19 +42,19 @@ export const TIP_H = 0.12;
 
 export const TIPS = [
   { id: 'f', name: 'Flat', short: 'F', mu: 0.62, drag: 0.016, stab: 0.55, kb: 0, def: 0,
-    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.016, spinDrag: 0.0031, couple: 0.13 },
+    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.016, spinDrag: 0.0031, couple: 0.13, drive: 0.22, driveTo: 0.7 },
     look: { parts: [{ cyl: [0.09, 0.075, TIP_H], y: TIP_H / 2 }] },
     desc: 'Flat and grippy: races around in aggressive flower patterns. Wobbles when hit.' },
   { id: 'rf', name: 'Rubber Flat', short: 'RF', mu: 0.95, drag: 0.019, stab: 0.48, kb: 0.08, def: 0,
-    contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.08, a: 0.06, edge: 0.018, spinDrag: 0.0029, couple: 0.13 },
+    contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.08, a: 0.06, edge: 0.018, spinDrag: 0.0029, couple: 0.13, drive: 0.22, driveTo: 0.7 },
     look: { color: '#d23b3b', rough: 0.9, parts: [{ cyl: [0.1, 0.09, TIP_H], y: TIP_H / 2 }] },
     desc: 'Widest and grippiest: the most aggressive and fastest tip. Burns stamina, least stable.' },
   { id: 'xf', name: 'Extreme Flat', short: 'XF', mu: 0.6, drag: 0.017, stab: 0.45, kb: 0.02, def: -0.02,
-    contact: { kind: 'flat', rise: 0.08, th: 0.16, r: 0.085, a: 0.065, edge: 0.024, spinDrag: 0.003, couple: 0.12 },
+    contact: { kind: 'flat', rise: 0.08, th: 0.16, r: 0.085, a: 0.065, edge: 0.024, spinDrag: 0.003, couple: 0.12, drive: 0.22, driveTo: 0.7 },
     look: { parts: [{ cyl: [0.12, 0.105, TIP_H], y: TIP_H / 2 }] },
     desc: 'The widest flat, in hard plastic: sweeps round in big loops. Less grip than rubber, so it skids when hit.' },
   { id: 'sf', name: 'Semi-Flat', short: 'SF', mu: 0.36, drag: 0.014, stab: 0.72, kb: 0.02, def: 0.02,
-    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0034, couple: 0.12 },
+    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0034, couple: 0.12, drive: 0.15, driveTo: 0.6 },
     look: { parts: [{ cyl: [0.085, 0.045, TIP_H], y: TIP_H / 2 }] },
     desc: 'Half flat, half point: moves, then settles. A middle ground.' },
   { id: 's', name: 'Sharp', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02,
@@ -88,13 +94,36 @@ export const TIPS = [
     ] },
     desc: 'A wide drum on a shallow, sloping underside with a small rounded point. Spins on its point; knocked into a lean, the wide underside bites the floor and it dashes off until it stands up again.' },
   { id: 'shift4d', name: 'Shift 4D', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.52, kb: 0.04, def: 0,
-    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.046, edge: 0.018, spinDrag: 0.0026, couple: 0.15 },
+    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.046, edge: 0.018, spinDrag: 0.0026, couple: 0.15, drive: 0.22, driveTo: 0.7 },
     look: { color: '#ffb000', parts: [{ cyl: [0.1, 0.08, 0.06], y: 0.06, open: true, name: 'ring' }, { cone: [0.07, TIP_H], mat: 'metal' }] },
     shiftAt: 0.4,
     after: { mu: 0.05, drag: 0.01, stab: 0.95, kb: -0.02, def: 0,
       contact: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0027, couple: 0.3 },
       look: { hide: ['ring'] }, label: 'SHARP' },
     desc: '4D: attacks as a flat, then snaps to a sharp when its spin gauge falls to 40%.' },
+  { id: 'dial', name: 'Tri-Dial', short: 'TD', mu: 0.3, drag: 0.012, stab: 0.8, kb: 0.02, def: 0.02,
+    contact: { kind: 'ball', rise: 0.35, r: 0.045, a: 0.03, spinDrag: 0.003, couple: 0.12 },
+    // a drum with a three-tab dial; turning it brings a flat, a ball or a point to the floor
+    look: { color: '#ff9a3c', parts: [
+      { cyl: [0.07, 0.066, 0.034], y: 0.017, setting: 'flat' },
+      { ball: 0.044, y: 0.044, setting: 'ball' },
+      { cone: [0.055, 0.05], mat: 'metal', setting: 'sharp' },
+      { cyl: [0.09, 0.07, 0.04], y: 0.052, mat: 'dark' },
+      { cyl: [0.118, 0.1, 0.048], y: TIP_H - 0.024 },
+      { ribs: [0.115, 0.03, 3], y: TIP_H - 0.026, mat: 'metal' },
+    ] },
+    settings: [
+      { id: 'flat', name: 'Flat', short: 'F', mu: 0.56, drag: 0.016, stab: 0.55, kb: 0, def: 0,
+        contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.066, a: 0.046, edge: 0.016, spinDrag: 0.0031, couple: 0.13, drive: 0.2, driveTo: 0.65 },
+        blurb: 'a flat face: races round in flower patterns and attacks' },
+      { id: 'ball', name: 'Ball', short: 'B', mu: 0.2, drag: 0.013, stab: 0.85, kb: 0.08, def: 0.08,
+        contact: { kind: 'ball', rise: 0.35, r: 0.044, a: 0.03, spinDrag: 0.003, couple: 0.12 },
+        blurb: 'a rounded end: rolls in slow orbits and soaks up hits' },
+      { id: 'sharp', name: 'Sharp', short: 'S', mu: 0.06, drag: 0.008, stab: 0.98, kb: -0.05, def: -0.02,
+        contact: { kind: 'ball', r: 0.012, a: 0.004, spinDrag: 0.0026, couple: 0.3 },
+        blurb: 'a fine point: stands still in the centre and spins longest' },
+    ],
+    desc: 'A dial you turn before each battle: Flat to attack, Ball to defend, Sharp for stamina. Not quite as good as the real thing at any of them.' },
   { id: 'gyro4d', name: 'Gyro Ball 4D', short: 'GB', is4D: true, mu: 0.14, drag: 0.013, stab: 0.9, kb: 0.05, def: 0.04,
     contact: { kind: 'ball', rise: 0.5, r: 0.075, a: 0.04, spinDrag: 0.0026, couple: 0.06 },
     look: { color: '#ffb000', parts: [{ ball: 0.075, y: 0.075, mat: 'metal' }, { cyl: [0.12, 0.1, 0.07], y: 0.12 }] },
@@ -109,7 +138,7 @@ export const TIPS = [
     ] },
     shiftAt: 0.48,
     after: { mu: 0.7, drag: 0.016, stab: 0.45, kb: 0.02, def: 0, kick: 0.14, burst: 1.5,
-      contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.075, a: 0.05, edge: 0.018, spinDrag: 0.0024, couple: 0.13 },
+      contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.075, a: 0.05, edge: 0.018, spinDrag: 0.0024, couple: 0.13, drive: 0.22, driveTo: 0.7 },
       look: { move: { drop: -0.06 } }, label: 'FLAT' },
     desc: '4D: a sharp point while it spins fast. At half spin a flat ring drops to the floor and launches it off at speed, and it races round as a flat.' },
 ];
