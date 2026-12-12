@@ -292,6 +292,18 @@ function buildTip(look, mats) {
     else if (p.cone) { const [r, h] = p.cone; m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 18), mat); m.rotation.x = Math.PI; m.position.y = h / 2; }
     else if (p.ball != null) { m = new THREE.Mesh(new THREE.SphereGeometry(p.ball, 22, 14), mat); m.scale.y = p.sy ?? 1; m.position.y = p.y ?? p.ball; }
     else if (p.disc) { m = new THREE.Mesh(new THREE.RingGeometry(p.disc[0], p.disc[1], 24).rotateX(Math.PI / 2), mat); m.position.y = p.y ?? 0; }
+    else if (p.ribs) {
+      // n upright ribs round a band of radius r: a grooved grip
+      const [r, h, n] = p.ribs;
+      m = new THREE.Group();
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.014, h, (2 * Math.PI * r / n) * 0.45), mat);
+        rib.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); rib.rotation.y = -a;
+        m.add(rib);
+      }
+      m.position.y = p.y ?? h / 2;
+    }
     else continue;
     if (p.name) m.name = p.name;
     g.add(m);

@@ -68,6 +68,7 @@ export function validateContent(c) {
     if (!t.look?.parts?.length) bad(at, 'needs look.parts to draw it');
     colour(at, t.look?.color);
     if (t.shiftAt != null) {
+      if (!(t.shiftAt > 0 && t.shiftAt < 1)) bad(at, 'shiftAt is a reading of the spin gauge, between 0 and 1');
       if (!t.after) bad(at, 'shiftAt needs an after state');
       else { num(at + ' after', t.after, 'mu', 'stab', 'kb', 'def'); contact(at + ' after', t.after.contact); }
     }

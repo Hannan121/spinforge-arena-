@@ -32,6 +32,23 @@ const SPIN_LOSS = 1 / TIME_SCALE;
 // How each tip touches the floor is in its entry in content/tips.js (contact).
 const RIM_MU = 0.32;
 const HIT_CAP = 8.5; // most speed one hit can add to a top
+// Knocked off balance (see knock()): how long a lever every hit has on a top's tilt, as a
+// fraction of the wheel's radius, and how much more a caught smash has.
+const KNOCK = 0.5, KNOCK_SMASH = 1.0;
+// the most one hit can throw the spin axis over (radians): KICK_MAX at full spin, plus
+// KICK_LOW more as the gauge empties
+const KICK_MAX = 0.12, KICK_LOW = 0.25;
+// a kick past STAGGER_MIN staggers the top for (kick - STAGGER_MIN) * STAGGER_K seconds
+// (physics time, at most STAGGER_MAX): its tip keeps STAGGER_GRIP of its grip and
+// STAGGER_RISE of its rising, and the wobble costs STAGGER_DRAIN of spin a second
+const STAGGER_MIN = 0.05, STAGGER_K = 8, STAGGER_MAX = 2.4, STAGGER_GRIP = 0.75, STAGGER_RISE = 0.1, STAGGER_DRAIN = 0.02;
+// while staggered below SAG_S of spin, it sags lower, at up to SAG * sin(lean) radians a second
+const SAG = 3.7, SAG_S = 0.5;
+// lying on its rim: finished after 1.6 s below RIM_OUT_S of spin, or, while staggered,
+// after RIM_T_STG s below RIM_S_STG
+const RIM_OUT_S = 0.3, RIM_T_STG = 0.8, RIM_S_STG = 0.45;
+// the longest a Wide Defense dash after a hit lasts (physics seconds)
+const DASH_T = 3;
 const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the rest is the floor's give)
 
 // Body geometry from the build, matched to how render.js draws the top.
@@ -62,10 +79,14 @@ export function createTop(build, side) {
     mu: tip.mu, drag: tip.drag, stab: tip.stab, kb: tip.kb, tipDef: tip.def,
     shifted: false,
     state: 'ready', // ready | spinning | asleep | out
-    endT: 0, flash: 0, wallCd: 0, rimT: 0, onRim: false, grounded: true,
+    endT: 0, flash: 0, wallCd: 0, rimT: 0, onRim: false, grounded: true, stagger: 0, dash: 0,
     inertia: stats.mass * stats.rEff * stats.rEff,
   };
 }
+
+// The spin gauge the player sees, 0..1: full at a full launch, empty where the top can no
+// longer hold itself up (not at zero spin). 4D tips shift at a reading of this gauge.
+export const gauge = (t) => Math.max(0, Math.min(1, (t.s - t.sCrit) / (1.05 - t.sCrit)));
 
 // Spin about the axis in rad/s, positive in the top's own spin direction.
 function spinRate(t) {
@@ -243,19 +264,61 @@ function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0) {
   return jn;
 }
 
+// Turn the spin axis toward u (a unit vector) by a friction torque of the given strength
+// (a contact's rise factor times its normal impulse). Stable tips do it best, and it fades
+// as the spin dies.
+function rise(t, ux, uy, uz, strength) {
+  const Ll = Math.hypot(t.Lx, t.Ly, t.Lz);
+  if (Ll < 1e-6) return;
+  const sg = (t.Lx * ux + t.Ly * uy + t.Lz * uz) < 0 ? -1 : 1;
+  const lx = t.Lx / Ll, ly = t.Ly / Ll, lz = t.Lz / Ll;
+  const d = sg * (ux * lx + uy * ly + uz * lz);
+  const ex = sg * ux - d * lx, ey = sg * uy - d * ly, ez = sg * uz - d * lz;
+  const el = Math.hypot(ex, ey, ez);
+  if (el < 1e-6) return;
+  const k = Math.min(el * Ll * 0.5, 0.13 * t.stab ** 3 * strength * t.l * Math.min(1, t.s / 0.35)) / el;
+  t.Lx += ex * k; t.Ly += ey * k; t.Lz += ez * k;
+}
+
 function moveTop(world, t, dt) {
   const { st } = world;
   const S = t.stats;
   const spinning = live(t);
   t.flash = Math.max(0, t.flash - dt * 4);
+  if (t.stagger > 0) {
+    t.stagger = Math.max(0, t.stagger - dt);
+    if (spinning) {
+      // wobbling off balance costs spin
+      addSpin(t, -Math.min(t.s, STAGGER_DRAIN * dt * SPIN_LOSS));
+      // and with its tip skipping, friction drags against the wobble instead of the spin,
+      // which pulls the top lower (the rising effect in reverse): too little spin left and
+      // it sags onto its rim
+      const h = Math.hypot(t.ax, t.az);
+      const sag = SAG * h * Math.max(0, SAG_S - t.s) / SAG_S;
+      if (h > 0.02 && sag > 0) tiltBy(t, sag * dt / TIME_SCALE, Math.atan2(-t.ax / h, t.az / h));
+    }
+  }
   t.wallCd = Math.max(0, t.wallCd - dt);
 
   // 4D tip mode change
-  if (spinning && S.tip.shiftAt && !t.shifted && t.s < S.tip.shiftAt) {
+  if (spinning && S.tip.shiftAt && !t.shifted && gauge(t) < S.tip.shiftAt) {
     t.shifted = true;
     t.geo = S.tip.after.contact;
-    // a part that drops lands a little off-centre and jolts the top into a lean
-    if (S.tip.after.kick) tiltBy(t, S.tip.after.kick, Math.random() * Math.PI * 2);
+    const A = S.tip.after;
+    if (A.burst) {
+      // a flat face slamming down onto the floor at speed: its edge bites and throws the
+      // top off along the way it's moving (or any way, from a standstill), leaning it so
+      // the spinning edge keeps driving it that way
+      const v = Math.hypot(t.vx, t.vz);
+      let dx, dz;
+      if (v > 0.3) { dx = t.vx / v; dz = t.vz / v; } else { const r = Math.random() * Math.PI * 2; dx = Math.cos(r); dz = Math.sin(r); }
+      const sig = S.spin, ex = sig > 0 ? -dz : dz, ez = sig > 0 ? dx : -dx;
+      tiltBy(t, A.kick || 0, Math.atan2(-ex, ez));
+      t.vx += dx * A.burst; t.vz += dz * A.burst;
+    } else if (A.kick) {
+      // a part that drops lands a little off-centre and jolts the top into a lean
+      tiltBy(t, A.kick, Math.random() * Math.PI * 2);
+    }
     Object.assign(t, { mu: S.tip.after.mu, drag: S.tip.after.drag, stab: S.tip.after.stab, kb: S.tip.after.kb, tipDef: S.tip.after.def });
     t.muC = 0.15 + 0.8 * t.mu;
     world.events.push({ type: 'shift', top: t });
@@ -293,7 +356,9 @@ function moveTop(world, t, dt) {
   t.grounded = depth > -0.01;
   if (depth > -0.002) {
     const wn = spinRate(t) * Math.abs(t.ax * fc.nx + t.ay * fc.ny + t.az * fc.nz);
-    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC, dt, g.couple, Math.abs(wn) * patch);
+    // knocked off balance, the tip skips and chatters instead of gripping
+    const grip = t.stagger > 0 ? STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? STAGGER_RISE : 1;
+    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip, dt, g.couple, Math.abs(wn) * patch);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
       // Rising: a spinning tip slipping on the floor gets a friction torque that stands the
@@ -301,20 +366,8 @@ function moveTop(world, t, dt) {
       // starts to lean and wobble. A flat face squares up to the floor under it; a round tip
       // rights itself toward plumb, so on a slope it still leans against the floor a little
       // and rolls slowly round the bowl, spiralling in.
-      const Ll = Math.hypot(t.Lx, t.Ly, t.Lz);
-      if (Ll > 1e-6) {
-        let ux = fc.nx, uy = fc.ny, uz = fc.nz;
-        if (g.kind === 'ball') { ux = 0; uy = 1; uz = 0; }
-        const sg = (t.Lx * ux + t.Ly * uy + t.Lz * uz) < 0 ? -1 : 1;
-        const lx = t.Lx / Ll, ly = t.Ly / Ll, lz = t.Lz / Ll;
-        const d = sg * (ux * lx + uy * ly + uz * lz);
-        const ex = sg * ux - d * lx, ey = sg * uy - d * ly, ez = sg * uz - d * lz;
-        const el = Math.hypot(ex, ey, ez);
-        if (el > 1e-6) {
-          const k = Math.min(el * Ll * 0.5, 0.13 * t.stab ** 3 * (g.rise ?? 1) * jTip * t.l * Math.min(1, t.s / 0.35)) / el;
-          t.Lx += ex * k; t.Ly += ey * k; t.Lz += ez * k;
-        }
-      }
+      if (g.kind === 'ball') rise(t, 0, 1, 0, (g.rise ?? 1) * holdUp * jTip);
+      else rise(t, fc.nx, fc.ny, fc.nz, (g.rise ?? 1) * holdUp * jTip);
       // The spinning patch scrubs the floor: a torque of mu N (2/3) a on the spin (a disc of
       // radius a). A wide rubber face burns spin, a fine point hardly any. While the patch is
       // also sliding across the floor, friction lines up with that slide instead, so a top
@@ -328,7 +381,8 @@ function moveTop(world, t, dt) {
   }
 
   // --- a wide skirt above the tip (Wide Defense): once the top leans far enough, the
-  // skirt's low edge touches down and props it back up ---
+  // skirt's low edge touches down and props it back up. Knocked over by a hit, the wide
+  // underside bites the floor instead and dashes the top off until it stands up again ---
   t.onSkirt = false;
   if (g.skirt) {
     const f2 = floorAt(st, t.x, t.z);
@@ -341,10 +395,29 @@ function moveTop(world, t, dt) {
       const fq = floorAt(st, t.x + rx, t.z + rz);
       const dq = (fq.h - (t.y + ry)) * fq.ny;
       if (dq > -0.002) {
-        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, 0.2, dt, 0.4);
-        // the skirt scrapes: it saves the top from falling, at a cost in spin
-        if (j > 0) { t.onSkirt = true; const w = spinRate(t); addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * 0.022 * SPIN_LOSS) / (t.I3 * W0)); }
+        // spinning fast at that radius, a biting skirt throws the top off at speed
+        const bite = t.dash > 0;
+        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, bite ? g.skirtMu ?? 0.2 : 0.2, dt, g.skirtCouple ?? 0.4);
+        if (j > 0) {
+          t.onSkirt = true;
+          const w = spinRate(t);
+          addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * (g.skirtDrag ?? 0.022) * SPIN_LOSS) / (t.I3 * W0));
+          const h = Math.hypot(t.ax, t.az);
+          if (h > 0.02) {
+            // the spinning edge drives it sideways, the way a leaning flat tip's edge does
+            const ex = t.ax / h, ez = t.az / h, sig = S.spin;
+            const dv = bite ? (g.skirtDrive ?? 0) * Math.min(j / t.m, G * dt) : 0;
+            t.vx += (sig > 0 ? ez : -ez) * dv; t.vz += (sig > 0 ? -ex : ex) * dv;
+            if (g.skirtRise) tiltBy(t, -Math.min(Math.asin(Math.min(1, h)), g.skirtRise * Math.min(1, (t.s / 0.4) ** 2) * dt), Math.atan2(-ex, ez));
+          }
+        }
       }
+    }
+    // the dash lasts until the top stands up off its skirt again (or DASH_T at most)
+    if (t.dash > 0) {
+      t.dash = Math.max(0, t.dash - dt);
+      if (t.onSkirt) { t.dashOn = true; t.dashOff = 0; }
+      else if ((t.dashOff += dt) > (t.dashOn ? 0.4 : 0.8)) t.dash = 0;
     }
   }
 
@@ -418,7 +491,7 @@ function moveTop(world, t, dt) {
     // lying on the skirt of a wide tip counts too, more slowly
     t.rimT = t.onRim ? t.rimT + dt : t.onSkirt ? t.rimT + dt * 0.5 : Math.max(0, t.rimT - dt * 2);
     // a fast top scraping its rim recovers; a slow one lying on its rim is finished
-    if (t.s < 0.035 || (t.rimT > 1.6 && t.s < 0.3) || t.tilt > 1.3) {
+    if (t.s < 0.035 || (t.rimT > 1.6 && t.s < RIM_OUT_S) || (t.stagger > 0 && t.onRim && t.rimT > RIM_T_STG && t.s < RIM_S_STG) || t.tilt > 1.3) {
       t.state = 'asleep'; t.endT = world.t; t.endS = t.s;
       world.events.push({ type: 'sleep', top: t });
     }
@@ -556,13 +629,21 @@ function collide(world, a, b) {
   // the hits land at the wheels' rims: where that is above or below each top's centre of
   // mass, the hit tips it over (a spinning top resists that, gyroscopically). Low tops hit
   // upward into taller ones; a caught smash wrenches the rim.
+  //
+  // Knocking it off balance: the protrusions' slopes turn part of every hit into a shove up
+  // or down at the rim, a lever as long as the wheel is wide. A fast top wobbles and rights
+  // itself; one with less spin left is thrown into a lean that can put its rim on the floor
+  // and finish it. A caught smash wrenches hardest; a smooth rim lets it slide off.
   const hitY = 0.5 * (a.y + b.y);
-  const ra = hitY - a.y + (upB - 1) * 0.05 + (Math.random() - 0.5) * 0.1 * (1 + 2 * (hB.caught ? hB.smash : 0));
-  const rb = hitY - b.y - (upA - 1) * 0.05 + (Math.random() - 0.5) * 0.1 * (1 + 2 * (hA.caught ? hA.smash : 0));
+  const wrench = (h, R, smooth) => {
+    const k = (KNOCK + KNOCK_SMASH * (h.caught ? h.smash : 0.2 * h.smash)) * (1 - 0.5 * smooth);
+    return R * k * (Math.random() < 0.5 ? -1 : 1) * (0.4 + 0.6 * Math.random());
+  };
+  const ra = hitY - a.y + (upB - 1) * 0.05 + (Math.random() - 0.5) * 0.1 + wrench(hB, A.radius, A.smooth);
+  const rb = hitY - b.y - (upA - 1) * 0.05 + (Math.random() - 0.5) * 0.1 + wrench(hA, B.radius, B.smooth);
   // angular impulse of a push (-n) on a, applied ra above its centre: r x J
-  const TK = 1.0;
-  a.Lx += -TK * ra * nz * jA; a.Lz += TK * ra * nx * jA;
-  if (bLive) { b.Lx += TK * rb * nz * jB; b.Lz += -TK * rb * nx * jB; }
+  knock(a, -ra * nz * jA, ra * nx * jA);
+  if (bLive) knock(b, rb * nz * jB, -rb * nx * jB);
   setSpin(a, a.s); if (bLive) setSpin(b, b.s);
 
   const strength = jA + jB;
@@ -576,6 +657,24 @@ function collide(world, a, b) {
       kind: big.caught && big.smash > 0.5 ? 'smash' : big.barrage > 0.5 ? 'barrage' : 'glance',
       x: a.x + nx * A.radius, z: a.z + nz * A.radius, nx, nz,
     });
+  }
+}
+
+// A hit's angular impulse (dLx, dLz), about level axes. How far it throws the spin axis over
+// (the kick, in radians) staggers the top: for a moment its tip skips and chatters on the
+// floor instead of gripping, so it can't right itself, and it bleeds spin while it wobbles.
+// A fast top barely notices; one with less spin is knocked well off balance, and if that
+// puts its rim on the floor it may never get up.
+export function knock(t, dLx, dLz) {
+  let kick = Math.hypot(dLx, dLz) / (t.I3 * W0 * Math.max(t.s, 0.05));
+  // no one hit flips a top that still has plenty of spin
+  const most = KICK_MAX + KICK_LOW * (1 - gauge(t));
+  if (kick > most) { dLx *= most / kick; dLz *= most / kick; kick = most; }
+  t.Lx += dLx; t.Lz += dLz;
+  if (kick > STAGGER_MIN) {
+    t.stagger = Math.max(t.stagger || 0, Math.min(STAGGER_MAX, (kick - STAGGER_MIN) * STAGGER_K));
+    // a wide skirt (Wide Defense) bites the floor as it goes over: a dash
+    if (t.geo.skirt) { t.dash = DASH_T; t.dashOn = false; t.dashOff = 0; }
   }
 }
 

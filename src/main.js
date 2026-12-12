@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS, DEFAULT_BUILD, resolveBuild, byId, cleanBuild, buildName } from './parts.js';
 import { STADIUMS } from './stadiums.js';
 import { CONTENT_PROBLEMS } from './content/index.js';
-import { createTop, createWorld, launch, step, judge, predictPath, MAX_BANK } from './physics.js';
+import { createTop, createWorld, launch, step, judge, predictPath, gauge, MAX_BANK } from './physics.js';
 import { aiLaunch, DIFFICULTY, styleFor } from './ai.js';
 import { createView, buildStadium, buildTop, buildMarker, createSparks, createTrail, createShockwaves, createPathLine } from './render.js';
 import { sound, unlockAudio, createHum, playMusic, setVolume, audioSettings } from './audio.js';
@@ -1169,7 +1169,7 @@ function updateHud() {
     const t = actors[i].top;
     const el = $('s' + i);
     // the bar empties where the top can no longer hold itself up, not at zero spin
-    const k = t.state === 'spinning' ? (t.s - t.sCrit) / (1.05 - t.sCrit) : 0;
+    const k = t.state === 'spinning' ? gauge(t) : 0;
     el.style.width = Math.max(0, Math.min(100, k * 100)).toFixed(1) + '%';
     el.classList.toggle('low', k < 0.2 && t.state === 'spinning');
   }
@@ -1178,7 +1178,7 @@ function updateHud() {
   if (practice() && world && runStats && !$('tele').hidden) {
     const t = actors[0].top, on = t.state === 'spinning';
     $('tTime').textContent = (on ? wt : t.endT).toFixed(1) + ' s';
-    $('tSpin').textContent = on ? Math.round(Math.min(1, t.s / 1.05) * 100) + '%' : '—';
+    $('tSpin').textContent = on ? Math.round(gauge(t) * 100) + '%' : '—';
     $('tSpeed').textContent = on ? Math.hypot(t.vx, t.vz).toFixed(1) : '—';
     $('tTop').textContent = runStats.top.toFixed(1);
     $('tDist').textContent = on ? Math.round(Math.hypot(t.x, t.z) / stadium.R * 100) + '%' : '—';
