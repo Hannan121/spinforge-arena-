@@ -20,8 +20,9 @@ export function aiLaunch(stats, stadium, style, diff = DIFFICULTY.pro) {
   switch (style) {
     case 'attack':
       r = rnd(0.5, 0.72) * R;
-      aim = tangent + rnd(0.15, 0.6) * (toCentre - tangent > 0 ? 1 : -1);
-      bank = rnd(0.6, 1);
+      // dive in toward the middle, where stamina tops sit, leaning enough to loop back
+      aim = toCentre + rnd(0.2, 0.75) * stats.spin * -1;
+      bank = rnd(0.3, 0.65);
       power = rnd(0.82, 1);
       break;
     case 'defense':

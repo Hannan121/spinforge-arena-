@@ -6,7 +6,7 @@ const deg = Math.PI / 180;
 
 export const STADIUMS = [
   {
-    id: 'classic', name: 'Classic Bowl', R: 6, wallH: 0.75, hop: 3.1,
+    id: 'classic', name: 'Classic Bowl', R: 6, wallH: 0.75, hop: 2.6,
     pockets: [90, 210, 330].map((a) => ({ a: a * deg, w: 22 * deg })),
     h: (r) => 0.03 * r * r,
     dh: (r) => 0.06 * r,
@@ -14,7 +14,7 @@ export const STADIUMS = [
     desc: 'A smooth bowl with three exit pockets. Fair for every type.',
   },
   {
-    id: 'cyclone', name: 'Cyclone Ridge', R: 6, wallH: 0.8, hop: 3.3,
+    id: 'cyclone', name: 'Cyclone Ridge', R: 6, wallH: 0.8, hop: 2.8,
     pockets: [30, 150, 270].map((a) => ({ a: a * deg, w: 16 * deg })),
     ridge: { r: 4.2, w: 0.5, boost: 6 },
     h: (r) => 0.035 * r * r + 0.3 * Math.exp(-(((r - 4.2) / 0.45) ** 2)),

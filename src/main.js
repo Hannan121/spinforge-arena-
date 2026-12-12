@@ -2,7 +2,7 @@ import './style.css';
 import * as THREE from 'three';
 import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, RIVALS, DEFAULT_BUILD, resolveBuild, byId } from './parts.js';
 import { STADIUMS } from './stadiums.js';
-import { createTop, createWorld, launch, step, judge, predictPath } from './physics.js';
+import { createTop, createWorld, launch, step, judge, predictPath, MAX_BANK } from './physics.js';
 import { aiLaunch, DIFFICULTY, styleFor } from './ai.js';
 import { createView, buildStadium, buildTop, buildMarker, createSparks, createTrail, createShockwaves, createPathLine } from './render.js';
 import { sound, unlockAudio, createHum, playMusic, setVolume, audioSettings } from './audio.js';
@@ -442,9 +442,12 @@ function updateLaunch(dt) {
 function hoverTop(a, x, z, aim, bank, dt) {
   const y = stadium.h(Math.hypot(x, z)) + 0.9 + Math.sin(performance.now() / 300) * 0.05;
   a.mesh.root.position.set(x, y, z);
-  // bank: tilt the top toward the aim direction
-  const axis = new THREE.Vector3(-Math.sin(aim), 0, Math.cos(aim));
-  a.mesh.tilt.quaternion.setFromAxisAngle(axis, -bank * Math.PI / 4);
+  // bank: the launcher leans the top sideways, so its spinning edge drives it along the aim
+  // (the same lean the physics launches it with)
+  const sig = a.top.stats.spin, dx = Math.cos(aim), dz = Math.sin(aim);
+  const ex = sig > 0 ? -dz : dz, ez = sig > 0 ? dx : -dx, th = bank * MAX_BANK;
+  _axis.set(Math.sin(th) * ex, Math.cos(th), Math.sin(th) * ez);
+  a.mesh.tilt.quaternion.setFromUnitVectors(_up, _axis);
   a.mesh.spinner.rotation.y -= dt * 1.5 * a.top.stats.spin;
   a.mesh.blur.material.opacity = 0;
 }
@@ -495,7 +498,7 @@ function drawAngleMeter(v) {
   g.strokeStyle = '#fff'; g.lineWidth = 4;
   g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); g.stroke();
   g.fillStyle = '#fff'; g.font = '700 22px Rajdhani, sans-serif'; g.textAlign = 'center';
-  g.fillText(Math.round(v * 45) + '°', cx + 20, cy - 30);
+  g.fillText(Math.round(v * MAX_BANK * 180 / Math.PI) + '°', cx + 20, cy - 30);
 }
 
 // ---------- battle ----------
@@ -634,8 +637,10 @@ function updateHud() {
   for (const i of [0, 1]) {
     const t = actors[i].top;
     const el = $('s' + i);
-    el.style.width = Math.max(0, Math.min(100, (t.s / 1.08) * 100)).toFixed(1) + '%';
-    el.classList.toggle('low', t.s < 0.25 && t.state === 'spinning');
+    // the bar empties where the top can no longer hold itself up, not at zero spin
+    const k = t.state === 'spinning' ? (t.s - t.sCrit) / (1.05 - t.sCrit) : 0;
+    el.style.width = Math.max(0, Math.min(100, k * 100)).toFixed(1) + '%';
+    el.classList.toggle('low', k < 0.2 && t.state === 'spinning');
   }
   $('timer').textContent = world ? Math.max(0, Math.ceil(90 - world.t)) : '90';
 }
@@ -658,7 +663,7 @@ $('volMusic').oninput = (e) => setVolume('music', +e.target.value);
 addEventListener('blur', () => { if (screen === 'battle' || screen === 'launch') setPaused(true); });
 
 // ---------- per-frame visuals for tops ----------
-const _axis = new THREE.Vector3();
+const _axis = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 function updateActors(dt) {
   for (const a of actors) {
     const t = a.top, m = a.mesh;
@@ -681,23 +686,21 @@ function updateActors(dt) {
     if (screen === 'launch' && !world) continue;
     if (!world) continue;
     a.drop = Math.max(0, a.drop - dt * 6);
-    const y = (t.state === 'out' ? t.y : stadium.h(Math.min(Math.hypot(t.x, t.z), stadium.R))) + a.drop * a.drop * 0.9;
-    m.root.position.set(t.x, y, t.z);
-    // visual wobble: precessing lean; a stopped top falls over
-    a.vphi += (0.95 + 3 * t.tilt) / Math.max(t.s, 0.12) * dt * t.stats.spin;
-    const target = t.state === 'asleep' ? 1.2 : Math.min(1.2, t.tilt * 0.9 + (t.flash > 0 ? 0.08 * t.flash : 0));
-    a.visTilt += (target - a.visTilt) * (1 - Math.exp(-dt * (t.state === 'asleep' ? 5 : 12)));
-    _axis.set(-Math.sin(a.vphi), 0, Math.cos(a.vphi));
-    m.tilt.quaternion.setFromAxisAngle(_axis, a.visTilt);
-    m.spinner.rotation.y = -t.spinAngle;
+    // straight from the rigid body: the tip's base, the axis, the spin angle
+    m.root.position.set(t.x - t.ax * t.l, t.y - t.ay * t.l + a.drop * a.drop * 0.9, t.z - t.az * t.l);
+    _axis.set(t.ax, t.ay, t.az);
+    m.tilt.quaternion.setFromUnitVectors(_up, _axis);
+    m.spinner.rotation.y = t.spinAngle;
+    const y = t.y - t.l;
     m.blur.material.opacity = Math.max(0, Math.min(0.7, (t.s - 0.12) * 0.85));
     // the trail: brighter and wider the faster it's moving
     const sp = Math.hypot(t.vx, t.vz);
-    if (t.state === 'spinning') a.trail.push(t.x, stadium.h(Math.min(Math.hypot(t.x, t.z), stadium.R)) + 0.03, t.z, Math.min(0.26, 0.03 + sp * 0.04));
-    else a.trail.push(t.x, y + 0.03, t.z, 0);
+    const bx = t.x - t.ax * t.l, bz = t.z - t.az * t.l;
+    if (t.state === 'spinning') a.trail.push(bx, stadium.h(Math.min(Math.hypot(bx, bz), stadium.R)) + 0.03, bz, Math.min(0.26, 0.03 + sp * 0.04));
+    else a.trail.push(bx, y + 0.03, bz, 0);
     a.trail.update();
     if (m.tipMesh.userData.ring) m.tipMesh.userData.ring.visible = !t.shifted;
-    a.hum?.set(t.state === 'spinning' ? t.s : 0, t.tilt);
+    a.hum?.set(t.state === 'spinning' ? t.s : 0, Math.min(1, t.tilt * 2 + (t.onRim ? 0.6 : 0)));
   }
 }
 
@@ -756,4 +759,8 @@ $('titleHint').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap Batt
 goTitle();
 renderer.compile(scene, camera);
 requestAnimationFrame(frame);
-window.__game = { get screen() { return screen; }, get world() { return world; }, get match() { return match; }, pl };
+window.__game = {
+  get screen() { return screen; }, get world() { return world; }, get match() { return match; }, pl,
+  // test hook: run the battle forward by `sec` seconds of game time
+  advance(sec) { if (!world) return; for (let i = 0; i < sec * 240; i++) { step(world, 1 / 240); for (const e of world.events) if (e.type === 'sleep' || e.type === 'out') this.lastEnd = world.t; world.events.length = 0; } },
+};

@@ -8,6 +8,7 @@ A 3D spinning-top battler for the browser. Build a top from five parts, choose w
 
 - **Five-part tops:** Face Bolt, Energy Ring, metal Fusion Wheel, Spin Track and Performance Tip. 4D wheels flip their metal frame over the same core to change mode; 4D tips change mid-fight. Left-spin wheels steal spin from right-spinners.
 - **Shape decides the hit:** a wheel's outline (shared by the renderer and the physics) sets its Smash (deep, sheer protrusions), Barrage (many protrusions) and Deflect (smooth rim) ratings. Weight matters: heavy tops get knocked back less and hit harder. Flat tips are fast and aggressive, sharp tips stable and long-lived.
+- **Rigid-body spin physics:** each top is simulated as a real gyroscope (mass, spin and tilt inertia, angular momentum, tip contact friction). Flat tips roll their contact edge into flower, star, ellipse and spiral patterns that depend on bank and power; sharp tips precess upright and settle in the centre. As spin fades, tops wobble, precess wider, scrape their rim and roll to a stop instead of stopping dead.
 - **Skill launch:** pick your spot, aim, stop the bank needle and time the power bar. Banked launches rip off fast and curve; flat ones drop in calmly. A dotted line predicts the path and warns when it flies out.
 - **Four stadiums:** Classic Bowl, Cyclone Ridge, Gravity Well and Open Mesa.
 - **Six rivals** at Rookie, Pro or Champion skill. Ring out for 2 points, outspin for 1, first to 3 wins.
@@ -28,7 +29,7 @@ npm run sim      # headless balance check: every rival against every other
 | --- | --- |
 | `src/parts.js` | Every part and its stats, rival builds, and how a build turns into physics numbers |
 | `src/shapes.js` | Wheel outlines, and the Smash / Barrage / Deflect ratings measured from them |
-| `src/physics.js` | Launch arcs and path prediction, movement, flower patterns, shape- and weight-based hits, spin steal, ring-outs and judging a round (no rendering, runs headless) |
+| `src/physics.js` | Rigid-body top simulation (gyroscopic precession, tip and rim contacts, friction), launch and path prediction, shape- and weight-based hits, spin steal, ring-outs and judging a round (no rendering, runs headless) |
 | `src/stadiums.js` | Stadium shapes, walls, exit pockets |
 | `src/ai.js` | How rivals choose their launch |
 | `src/render.js` | three.js stadiums, procedural tops (4D core and flipping frame), sparks, trails and the launch path |

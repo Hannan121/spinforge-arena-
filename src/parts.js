@@ -147,9 +147,9 @@ export const RIVALS = [
   { id: 'drift', name: 'Drift', title: 'the Patient', style: 'stamina',
     build: { bolt: 'wave', ring: 'halo', wheel: 'orbit', track: 'h145', tip: 's' } },
   { id: 'umbra', name: 'Umbra', title: 'the Thief', style: 'stamina',
-    build: { bolt: 'eye', ring: 'frost', wheel: 'eclipse4d', mode: 'absorb', track: 'w105', tip: 'gyro4d' } },
+    build: { bolt: 'eye', ring: 'frost', wheel: 'eclipse4d', mode: 'absorb', track: 'h145', tip: 'gyro4d' } },
   { id: 'vortex', name: 'Vortex', title: 'the Storm', style: 'attack',
     build: { bolt: 'flame', ring: 'ember', wheel: 'tempest4d', mode: 'attack', track: 't100', tip: 'shift4d' } },
   { id: 'anvil', name: 'Anvil', title: 'the Wall', style: 'defense',
-    build: { bolt: 'comet', ring: 'bastion', wheel: 'bulwark4d', mode: 'guard', track: 'w105', tip: 'b' } },
+    build: { bolt: 'comet', ring: 'bastion', wheel: 'bulwark4d', mode: 'guard', track: 'd125', tip: 'b' } },
 ];
