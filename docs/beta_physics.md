@@ -102,3 +102,19 @@ These checks used the physics only (a short script, `orbit.mjs`, kept in the ses
 3. **The fixed-energy launch (2).** The thread now backs it directly. It is the biggest balance shift, so put it behind a toggle.
 
 Check every step with `npm run sim` and `scripts/quickbal.mjs` against `main`'s numbers.
+
+## Step 1 results (spin inertia from the parts, air drag as a torque)
+
+`npm run sim 8`: every rival against every other, 8 rounds a pair, in all five stadiums, 2,240 rounds per run. That is 56 rounds per rival per stadium, so a win rate moves by about ±7 points from chance alone.
+
+| Rival (build) | Win % main → beta, by stadium (classic, cyclone, well, mesa, crater) | Solo life main → beta (classic) |
+| --- | --- | --- |
+| kestrel (Talon W105 F, 47 g) | 45→35, 34→20, 35→25, 36→44, 47→42 | 45 s → 34 s |
+| riptide (Hornet C145 RF, 47 g) | 44→49, 44→44, 32→36, 29→25, 25→21 | 25 s → 25 s |
+| drift (Orbit H145 S, 43 g, rim-weighted) | 44→41, 54→51, 42→42, 63→67, 60→62 | 89 s → 86 s |
+| citadel (Bulwark BD145 WD, 55 g) | 78→84, 91→87, 92→94, 77→75, 83→78 | 78 s → 78 s |
+| others | within chance | within ±5 s |
+
+Median round 28.0 s → 25.9 s. Ring-outs and outspins come out in the same proportions.
+
+**The one real change is Kestrel.** It loses about a quarter of its solo spin and about 10 points of win rate in three stadiums. Its wings no longer cut air drag, and at 47 g it is one of the lightest tops, so the air now costs it more. That is the physics the sources describe: wings are only weight, and light tops lose more to the air. But it leaves an already middling campaign rival weaker. To decide: accept it, or give Kestrel a build that suits the new physics (a heavier ring or a different track).
