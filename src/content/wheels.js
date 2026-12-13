@@ -48,24 +48,24 @@ export const WHEELS = [
   // (`flip`). The rim, and so how it hits, is wherever either piece reaches further out.
   { id: 'tempest4d', name: 'Tempest 4D', type: '4D', spin: 1, weight: 44, radius: 0.58, is4D: true, rEff: 1.05,
     core: { shape: 'spikeCore', n: 6 }, frame: { shape: 'spikeFrame', n: 3 }, hub: '#1f6fe0',
-    desc: 'A six-spike core under a three-spike metal frame. Set each frame spike across a gap for three giant wings, or turn the frame back to ride on the spikes for six blades.',
+    desc: 'A six-spike core under a three-spike metal frame. Set each frame spike across a gap for three giant wings, or turn the frame 40 degrees to ride on the spikes for six blades.',
     modes: [
       { id: 'assault', name: 'Assault Mode', blurb: 'each frame spike bridges two core spikes into one giant wing: three wings and three wide gaps for big smash hits', turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0 },
-      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame turned back 40 degrees to ride on every other spike: three double blades and three single ones land more, smaller hits', turn: -1 / 3, flip: false, atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0 },
+      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame turned 40 degrees to ride on every other spike: three double blades and three single ones land more, smaller hits', turn: -1 / 3, flip: false, atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0 },
     ] },
   { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: 43, radius: 0.58, is4D: true, rEff: 1.02,
     core: { shape: 'hookCore', n: 3 }, frame: { shape: 'padFrame', n: 3, rubber: true }, hub: '#6b2bd9',
-    desc: 'LEFT SPIN. Three hooks on the core, three rubber pads on the frame. Pads behind the hooks to smash; turn the frame a third and the pads meet the other top first, gripping its spin away.',
+    desc: 'LEFT SPIN. Three hooks on the core, three rubber pads on the frame. Pads tucked on the hooks\' curved backs to smash; turn the frame a third and the pads cover the hook tips and meet the other top first, gripping its spin away.',
     modes: [
-      { id: 'smash', name: 'Smash Mode', blurb: 'rubber pads ride on the hooks\' backs, so the sheer hooks lead and smash', turn: -0.05, flip: false, atk: 0.84, def: 0.44, sta: 0.45, air: 0.0037, steal: 0.3 },
-      { id: 'absorb', name: 'Absorb Mode', blurb: 'frame turned a third, so the rubber pads lead, soaking up hits and gripping spin away', turn: 0.33, flip: false, atk: 0.48, def: 0.54, sta: 0.52, air: 0.0029, steal: 0.5 },
+      { id: 'smash', name: 'Smash Mode', blurb: 'rubber pads ride on the hooks\' curved backs, leaving the hooked tips bare to catch and smash', turn: -0.05, flip: false, atk: 0.84, def: 0.44, sta: 0.45, air: 0.0037, steal: 0.3 },
+      { id: 'absorb', name: 'Absorb Mode', blurb: 'frame turned a third, so the rubber pads cover the hook tips and meet the other top first, soaking up hits and gripping spin away', turn: 0.33, flip: false, atk: 0.48, def: 0.54, sta: 0.52, air: 0.0029, steal: 0.5 },
     ] },
   { id: 'bulwark4d', name: 'Bulwark 4D', type: '4D', spin: 1, weight: 46, radius: 0.58, is4D: true, rEff: 1.04,
     core: { shape: 'teethCore', n: 3 }, frame: { shape: 'fangFrame', n: 3 }, hub: '#d98a1f',
-    desc: 'Three square teeth on the core, three fanged blocks on the frame. One way up the blocks fill the gaps for a near-round wall; turn the frame over and they sit on the teeth with their fangs forward.',
+    desc: 'Three square teeth on the core, three fanged blocks on the frame. One way up the blocks fill the gaps for a near-round wall; turn the frame over and they sit on the teeth with their sheer fangs bared.',
     modes: [
       { id: 'defense', name: 'Defense Mode', blurb: 'fanged blocks fill the gaps between the core\'s teeth, ramps forward, making a near-round wall that smash attacks slide off', turn: 0.25, flip: true, atk: 0.34, def: 0.9, sta: 0.53, air: 0.003, steal: 0 },
-      { id: 'counter', name: 'Counter Mode', blurb: 'frame turned over, so its blocks sit on the teeth with sheer fangs forward and gaps to strike back from', turn: 0.25, flip: false, atk: 0.62, def: 0.7, sta: 0.46, air: 0.0034, steal: 0 },
+      { id: 'counter', name: 'Counter Mode', blurb: 'frame turned over, so its blocks sit on the teeth with sheer fangs bared and gaps to strike back from', turn: 0.25, flip: false, atk: 0.62, def: 0.7, sta: 0.46, air: 0.0034, steal: 0 },
     ] },
   // Three heavy heads and symmetric wings on the core; three curved blades that slide out of
   // slots between the heads. Symmetric all round, so it fights the same in either spin.

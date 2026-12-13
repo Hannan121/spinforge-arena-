@@ -25,7 +25,7 @@ export function resolveBuild(build) {
   const mode = wheel.is4D ? (wheel.modes.find((m) => m.id === build.mode) ?? wheel.modes[0]) : null;
   const w = mode ? { ...wheel, ...mode } : wheel;
   const rim = mode
-    ? { core: wheel.core, frame: wheel.frame, rot: (mode.turn * Math.PI * 2) / wheel.frame.n, flip: !!mode.flip }
+    ? { core: wheel.core, frame: wheel.frame, rot: -(mode.turn * Math.PI * 2) / wheel.frame.n, /* mirrored with the outlines (shapes.js) */ flip: !!mode.flip }
     : { shape: wheel.shape, n: wheel.contacts };
   const weight = bolt.weight + ring.weight + wheel.weight + track.weight + 1.5;
   // what the wheel's own numbers come to with the rest of the top

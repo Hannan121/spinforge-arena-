@@ -405,7 +405,8 @@ function ringLobe(lobes) {
   // u runs round one lobe: a long ramp out to the tip, then a short fall
   const r = (u) => 1 - d + d * (u < 0.72 ? Math.sin((u / 0.72) * Math.PI / 2) ** 1.3 : 1 - sm(0.72, 0.92, u));
   // how far round its lobe an angle is, and how far out that lobe stands there (0..1)
-  return { r, d, u: (a, spin) => ((((spin > 0 ? -a : a) / (Math.PI * 2)) * lobes) % 1 + 1) % 1 };
+  // (mirrored, as the wheels' outlines are: the long sweep leads into the spin, the tip trails)
+  return { r, d, u: (a, spin) => 1 - ((((spin > 0 ? -a : a) / (Math.PI * 2)) * lobes) % 1 + 1) % 1 };
 }
 function sculptRing(lobes, R, spin = 1) {
   const L = ringLobe(lobes);

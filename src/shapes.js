@@ -3,8 +3,11 @@
 //
 // profile(shape, u) is a piece's radius (as a fraction of the wheel's radius) at u, the
 // position within one segment (0..1). A piece with n segments repeats it n times.
-// u runs the way the rim moves as the wheel spins, so the end of each segment (u -> 1) is
-// the face that leads into a hit.
+// u runs the way the rim moves as the wheel spins. The outlines below are written with
+// each protrusion's long curved ramp first and its sheer hooked tip at the end of its
+// segment (u -> 1); profile() mirrors them as it reads them, so on the wheel the curved
+// back sweeps into the spin first and the hooked tip trails, as on a real metal wheel.
+// (rimStats measures the outline as written, its hooked tip forward: see there.)
 
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -75,15 +78,15 @@ export const PROFILES = {
 };
 
 export function profile(shape, u) {
-  return (typeof shape === 'function' ? shape : PROFILES[shape])?.(u) ?? 1;
+  return (typeof shape === 'function' ? shape : PROFILES[shape])?.(1 - u) ?? 1;
 }
 
 const cache = new Map();
 
 // ---- the whole rim ----
 // A wheel is one piece ({shape, n}) or, for a 4D wheel, a core and a frame. A mode moves the
-// frame on the core: turns it (rot, in radians, along the way the rim moves) and/or turns
-// it over (flip, which mirrors it). Wherever either piece reaches further out, that's the rim.
+// frame on the core: turns it (rot, in radians, along the way the rim moves; parts.js
+// mirrors a mode's turn along with the outlines) and/or turns it over (flip, which mirrors it). Wherever either piece reaches further out, that's the rim.
 // theta runs the way the rim moves, so a face where the radius drops as theta grows leads.
 export function pieceR(piece, theta, rot = 0, flip = false) {
   let t = theta - rot;
@@ -108,7 +111,10 @@ export function rimStats(w, key = null) {
   if (key && cache.has(key)) return cache.get(key);
   const N = 1440, d = (Math.PI * 2) / N;
   const r = [];
-  for (let i = 0; i < N; i++) r.push(rimR(w, i * d));
+  // measured on the outline as written, the mirror image of the wheel as it spins: its
+  // hooked tips forward. What catches the other rim is the hook at the end of each sweep,
+  // and its sheer face is what this calls the lead, wherever it sits along the spin
+  for (let i = 0; i < N; i++) r.push(rimR(w, -i * d));
   // lead: the steepest leading face, as its average slope over a few degrees, so a small
   // step between two pieces doesn't count as a sheer face
   const W = 14; // samples: 3.5 degrees
