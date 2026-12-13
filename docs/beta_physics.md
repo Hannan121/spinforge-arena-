@@ -157,3 +157,28 @@ Median round 28.0 s → 25.9 s. Ring-outs and outspins come out in the same prop
 | Median round | 25.9 s | 20.6 s |
 
 Defense and stamina tops now travel, so attackers find them, and they get knocked out more. Either the defense rivals need retuning, or `TIP_SURF` should come down (3–4) for a middle ground.
+
+### Fix: Wide Ball spiralled outward (commit 900c087)
+
+In this bowl, a round tip's rolling push is a fixed share of the speed a circle needs, the same at every radius. Above 1 the top climbs outward; below 1 it spirals in. At `TIP_SURF = 6`, Wide Ball's share was about 2.4, so it climbed.
+
+The factor is now split in two:
+- `TIP_SURF = 3.5` for the push, which keeps even Wide Ball just under 1.
+- `TIP_PATCH_SURF = 8` for the patch's softening of sliding friction.
+
+Every round tip now spirals in after a normal launch. Wide Ball goes 0.19 → 0.16 → 0.11 → 0.03 of the radius over 30 s, Ball loops at about 0.2 for 15 s, and points take 10–20 s. A hard, fully banked launch still swings a ball tip out for its first few seconds while it leans. A quicker rise would stop that but more than halves its spin, so I left it.
+
+Ball and Wide Ball now lean 8–15° late in their spin, against about 1° on `main`, and lose spin faster as a result. Lower spin drag (Ball 0.0022, Wide Ball 0.002) makes up part of it. Solo spin times: Ball 52–59 s (`main` 55–65 s), Wide Ball 45–50 s (`main` 56–67 s).
+
+**Balance** (`npm run sim 8`):
+
+| Rival | step 1 | round tips (6x) | split factors |
+| --- | --- | --- | --- |
+| Monolith (Rampart T100 WB) | 38–50% | 8–25% | 29–44% |
+| Drift (Orbit H145 S) | 41–67% | 16–60% | **10–48%** |
+| Anvil (Bulwark D125 B) | 37–54% | 46–66% | 56–72% |
+| Ring-outs, Classic / Cyclone | 85 / 46 | 114 / 154 | 116 / 91 |
+
+Median round: 25.9 s at step 1, 20.6 s in both later versions.
+
+Monolith mostly recovers. **Drift is now the weak one.** Its Sharp tip skates (`skate: 0.3`), so hits shove it further, and its solo spin is 77 s against 86 s at step 1. The next knob to try is less skate for the Sharp family (0.5–0.6).
