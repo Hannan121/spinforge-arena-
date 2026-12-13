@@ -443,11 +443,28 @@ function buildTip(look, mats, setting = null) {
       m = new THREE.Group();
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2;
-        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.014, h, (2 * Math.PI * r / n) * 0.45), mat);
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(p.w ?? 0.014, h, (2 * Math.PI * r / n) * 0.45), mat);
         rib.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); rib.rotation.y = -a;
         m.add(rib);
       }
       m.position.y = p.y ?? h / 2;
+    }
+    else if (p.slots) {
+      // n kidney-shaped cut-outs in a flat deck: an arc with rounded ends, facing up
+      const [ri, ro, n, arc] = p.slots;
+      const rm = (ri + ro) / 2, rw = (ro - ri) / 2, len = arc * Math.PI * 2 - (2 * rw) / rm;
+      m = new THREE.Group();
+      for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * Math.PI * 2 + Math.PI / 2;
+        const ring = new THREE.Mesh(new THREE.RingGeometry(ri, ro, 20, 1, a0 - len / 2, len).rotateX(-Math.PI / 2), mat);
+        m.add(ring);
+        for (const a of [a0 - len / 2, a0 + len / 2]) {
+          const cap = new THREE.Mesh(new THREE.CircleGeometry(rw, 12).rotateX(-Math.PI / 2), mat);
+          cap.position.set(Math.cos(a) * rm, 0, -Math.sin(a) * rm);
+          m.add(cap);
+        }
+      }
+      m.position.y = p.y ?? 0;
     }
     else continue;
     if (p.name) m.name = p.name;

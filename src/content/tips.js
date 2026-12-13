@@ -25,7 +25,10 @@
 // is TIP_H tall; y is each part's centre):
 //   { cyl: [rTop, rBottom, height], y, open }   { cone: [r, height] } (point down, at the floor)
 //   { ball: r, y, sy }   (sy squashes it)        { disc: [rInner, rOuter], y } (a flat face)
-//   { ribs: [r, height, n], y }   (n upright ribs round a band: a grooved grip)
+//   { ribs: [r, height, n], y, w }   (n upright ribs round a band: a grooved grip; w is
+//     how far each stands out)
+//   { slots: [rInner, rOuter, n, arc], y }   (n round-ended arc cut-outs in a flat deck,
+//     each arc of a turn long: balance holes)
 // mat: 'tip' (default, the tip's colour), 'metal' or 'dark'. name: a part that changes
 // when a 4D tip shifts.
 //
@@ -75,24 +78,41 @@ export const TIPS = [
     contact: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.0027, couple: 0.12 },
     look: { parts: [{ ball: 0.13, y: 0.08, sy: 0.62 }] },
     desc: 'A wide dome: very hard to topple or push.' },
-  { id: 'd', name: 'Defense', short: 'D', mu: 0.16, drag: 0.011, stab: 0.92, kb: 0.12, def: 0.12,
-    contact: { kind: 'ball', rise: 0.5, r: 0.05, a: 0.026, spinDrag: 0.0031, couple: 0.14 },
-    look: { parts: [{ ball: 0.05, y: 0.05 }, { cyl: [0.11, 0.05, TIP_H - 0.05], y: 0.05 + (TIP_H - 0.05) / 2 }] },
-    desc: 'A wide cone with a small rounded end: settles in the centre fast and stays there, upright and hard to push.' },
-  { id: 'wd', name: 'Wide Defense', short: 'WD', mu: 0.18, drag: 0.012, stab: 0.96, kb: 0.06, def: 0.05,
-    // the skirt rides low: knocked into a lean, its wide edge bites the floor and the top
-    // dashes off, then the skirt props it back up
-    contact: { kind: 'ball', rise: 0.5, r: 0.055, a: 0.028, spinDrag: 0.0046, couple: 0.14,
-      skirt: 0.165, skirtH: 0.022, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.004, skirtDrive: 0.3, skirtRise: 0.8 },
-    // a wide drum with a grooved band, on a shallow sloping underside that ends in a small
-    // rounded point
+  { id: 'd', name: 'Defense', short: 'D', mu: 0.12, drag: 0.009, stab: 0.95, kb: 0.12, def: 0.12,
+    // a needle point: it settles in the centre like a sharp, but the stout cone above it and
+    // the heavy ribbed body make it far harder to push off its spot
+    contact: { kind: 'ball', rise: 0.8, r: 0.02, a: 0.007, spinDrag: 0.0029, couple: 0.2 },
+    // from the floor up: a 45° cone to a needle point, a chamfer out to a compact body with
+    // upright grip ribs, then the boss that seats in the track, with its three lugs
     look: { parts: [
-      { ball: 0.042, y: 0.042 },
-      { cyl: [0.165, 0.045, 0.02], y: 0.016 },
-      { cyl: [0.165, 0.165, 0.094], y: 0.073 },
-      { ribs: [0.163, 0.046, 30], y: 0.094 },
+      { cone: [0.08, 0.08] },
+      { cyl: [0.13, 0.082, 0.01], y: 0.083 },
+      { cyl: [0.13, 0.13, 0.018], y: 0.097 },
+      { ribs: [0.13, 0.016, 20], y: 0.097, w: 0.012 },
+      { cyl: [0.118, 0.124, 0.008], y: 0.11 },
+      { cyl: [0.09, 0.094, 0.006], y: 0.117 },
+      { ribs: [0.096, 0.006, 3], y: 0.117, w: 0.014 },
     ] },
-    desc: 'A wide drum on a shallow, sloping underside with a small rounded point. Spins on its point; knocked into a lean, the wide underside bites the floor and it dashes off until it stands up again.' },
+    desc: 'A stout 45° cone on a needle point under a compact ribbed body: settles in the centre fast and stays there, upright and hard to push.' },
+  { id: 'wd', name: 'Wide Defense', short: 'WD', mu: 0.16, drag: 0.012, stab: 0.96, kb: 0.06, def: 0.05,
+    // spins on its needle point; the wide saucer's shallow underside rides just off the
+    // floor. Knocked into a lean, the saucer's edge bites the floor and the top dashes off,
+    // then the saucer props it back up
+    contact: { kind: 'ball', rise: 0.7, r: 0.018, a: 0.006, spinDrag: 0.004, couple: 0.18,
+      skirt: 0.2, skirtH: 0.034, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.004, skirtDrive: 0.3, skirtRise: 0.8 },
+    // from the floor up: a shallow cone from the point out to a broad saucer with a
+    // scalloped rim, two kidney-shaped balance cut-outs in its deck, and the boss that
+    // seats in the track, with its three lugs
+    look: { parts: [
+      { cone: [0.2, 0.034] },
+      { cyl: [0.2, 0.2, 0.024], y: 0.046 },
+      { ribs: [0.2, 0.022, 28], y: 0.046, w: 0.012 },
+      { slots: [0.122, 0.17, 2, 0.32], y: 0.0585, mat: 'dark' },
+      { cyl: [0.102, 0.11, 0.014], y: 0.065 },
+      { cyl: [0.074, 0.08, 0.048], y: 0.096 },
+      { ribs: [0.084, 0.014, 3], y: 0.1, w: 0.014 },
+    ] },
+    desc: 'A broad saucer with a scalloped rim on a shallow cone to a needle point. Spins on its point; knocked into a lean, the saucer\'s edge bites the floor and it dashes off until it stands up again.' },
   { id: 'shift4d', name: 'Shift 4D', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.52, kb: 0.04, def: 0,
     contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.046, edge: 0.018, spinDrag: 0.0026, couple: 0.15, drive: 0.22, driveTo: 0.7 },
     look: { color: '#ffb000', parts: [{ cyl: [0.1, 0.08, 0.06], y: 0.06, open: true, name: 'ring' }, { cone: [0.07, TIP_H], mat: 'metal' }] },

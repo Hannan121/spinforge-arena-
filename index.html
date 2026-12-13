@@ -31,7 +31,7 @@
         <div>
           <h3>Your top</h3>
           <p><b>Face Bolt</b> and <b>Energy Ring</b> sit on top. The metal <b>Fusion Wheel</b> sets weight and spin direction, and its shape decides how it hits: <b>deep, sheer blades smash</b> tops flying, <b>many small spikes barrage</b> spin away, and a <b>smooth rim deflects</b> smashes. Heavier tops are harder to knock away and hit harder. <b>4D wheels</b> are a core and a metal frame, each with its own blades: a mode sets the frame on the core another way (lined up, turned between, or turned over) to change how the rim hits. <b>Phalanx 4D</b> smashes with three heavy heads while it spins fast, then springs three blades out between them as its spin drops; it is symmetric, so it runs left or right spin.</p>
-          <p>The <b>Spin Track</b> sets height: low tracks hit upward into tall tops, tall tracks let low attacks pass under. The <b>Performance Tip</b> decides how it moves: <b>flat and rubber tips</b> race around aggressively for most of the battle, <b>sharp tips</b> stand straight and settle in the centre, balls and defense tips absorb. Knock <b>Wide Defense</b> into a lean and its skirt bites the floor and it dashes off. <b>4D tips</b> change mid-battle when the spin gauge reaches their mark: Drop 4D drops its flat at 48% and bursts off at speed. Turn the <b>Tri-Dial</b> tip to Flat, Ball or Sharp before any launch.</p>
+          <p>The <b>Spin Track</b> sets height: low tracks hit upward into tall tops, tall tracks let low attacks pass under. The <b>Performance Tip</b> decides how it moves: <b>flat and rubber tips</b> race around aggressively for most of the battle, <b>sharp tips</b> stand straight and settle in the centre, balls absorb, and <b>Defense</b> and <b>Wide Defense</b> sit on needle points under wide bodies that are hard to push. Knock <b>Wide Defense</b> into a lean and its broad saucer bites the floor and it dashes off. <b>4D tips</b> change mid-battle when the spin gauge reaches their mark: Drop 4D drops its flat at 48% and bursts off at speed. Turn the <b>Tri-Dial</b> tip to Flat, Ball or Sharp before any launch.</p>
           <p>Hard hits <b>knock tops off balance</b>. A top with plenty of spin wobbles and rights itself; one low on spin can be knocked onto its rim and lose.</p>
           <p>Attack beats Stamina. Stamina beats Defense. Defense beats Attack. Left-spin tops steal spin from right-spinners.</p>
           <h3>Modes</h3>
@@ -39,6 +39,7 @@
           <p><b>Custom Battle</b>: your top or a saved build against any rival, a saved build, or a custom opponent you build in the garage. Pick the skill, stadium and points.</p>
           <p><b>Practice</b>: launch alone or against an opponent with no score. See how long it lasts, its speed and its whole path, and relaunch the same throw to compare.</p>
           <p><b>Garage</b>: build your top, give it a colour scheme, and save builds to use anywhere. Drag your top to turn it and scroll or pinch to zoom in (or use the + and − buttons); changing a part brings the camera to that part. On a phone, <b>Inspect</b> clears the screen to look closer.</p>
+          <p><b>Workshop</b> (from the garage): design your own fusion wheel or tip. Set a wheel's protrusions, how deep and wide they are, how sheer their faces are, its weight and how much of it sits at the rim, and its spin; set a tip's shape, width and grip. Its smash, barrage and deflect ratings are measured from the shape as you go, and the physics fights it the way it looks. Save it and it joins your parts everywhere.</p>
         </div>
         <div>
           <h3>The launch</h3>
@@ -61,8 +62,9 @@
       <div class="menu row"><button data-nav id="btnHowBack">Back</button></div>
     </section>
 
-    <section id="garage" class="screen" data-tab="parts" hidden>
-      <div id="inspectBar"><button id="btnZoomOut" aria-label="Zoom out">−</button><button id="btnZoomIn" aria-label="Zoom in">+</button><button id="btnViewReset" aria-label="Reset the view">⟲</button><button id="btnInspect">Inspect</button><span id="inspectHint">Drag to turn · scroll to zoom</span></div>
+    <!-- the view controls of the garage and the workshop -->
+    <div id="inspectBar" hidden><button id="btnZoomOut" aria-label="Zoom out">−</button><button id="btnZoomIn" aria-label="Zoom in">+</button><button id="btnViewReset" aria-label="Reset the view">⟲</button><button id="btnInspect">Inspect</button><span id="inspectHint">Drag to turn · scroll to zoom</span></div>
+    <section id="garage" class="screen bench" data-tab="parts" hidden>
       <div class="gTabs" role="tablist"><button data-nav data-tab="parts">Parts</button><button data-nav data-tab="stats">Stats</button><button data-nav data-tab="saved">Saved builds</button></div>
       <div class="panel left">
         <h2>Your top</h2>
@@ -75,8 +77,32 @@
         <div class="saveRow"><input id="buildName" maxlength="24" placeholder="Name this build" autocomplete="off" spellcheck="false" /><button data-nav id="btnSaveBuild">Save</button></div>
         <div id="savedList"></div>
         <div id="savedNote" class="desc"></div>
-        <div class="menu col">
+        <div class="menu gEnd">
+          <button data-nav id="btnWorkshop" title="Design your own fusion wheels and tips">Workshop</button>
           <button data-nav id="btnGarageDone" class="big">Done</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="workshop" class="screen bench" data-tab="design" hidden>
+      <div class="gTabs" role="tablist"><button data-nav data-tab="design">Design</button><button data-nav data-tab="stats">Ratings</button><button data-nav data-tab="mine">My parts</button></div>
+      <div class="panel left">
+        <h2>Workshop</h2>
+        <div id="wsRows"></div>
+        <div class="wsDraw"><canvas id="wsCanvas" width="240" height="240"></canvas><div id="wsDesc" class="desc"></div></div>
+        <div id="wsSliders"></div>
+      </div>
+      <div class="panel right">
+        <div id="wsRate"><h2>How it rates</h2><div class="stats" id="wsStats"></div></div>
+        <div id="wsMine">
+          <h3>My parts</h3>
+          <div class="saveRow"><input id="wsName" maxlength="20" placeholder="Name your part" autocomplete="off" spellcheck="false" /><button data-nav id="btnWsSave">Save</button></div>
+          <div id="wsList"></div>
+          <div id="wsNote" class="desc"></div>
+        </div>
+        <div class="menu col">
+          <button data-nav id="btnWsUse" class="big">Put on my top</button>
+          <div class="menu three"><button data-nav id="btnWsNew">New</button><button data-nav id="btnWsTest">Test it</button><button data-nav id="btnWsBack">Back</button></div>
         </div>
       </div>
     </section>

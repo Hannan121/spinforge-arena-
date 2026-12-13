@@ -48,9 +48,9 @@ button.big { font-size: 22px; padding: 14px 26px; background: linear-gradient(18
 .menu.modes button.big { font-size: 20px; padding: 10px 26px; }
 
 /* garage and the mode screens: panels at the sides, the 3D scene between */
-#garage, .screen.split { flex-direction: row; justify-content: space-between; align-items: stretch; padding: 22px; pointer-events: none; }
+.bench, .screen.split { flex-direction: row; justify-content: space-between; align-items: stretch; padding: 22px; pointer-events: none; }
 .screen.split { justify-content: flex-end; }
-#ui section.split:not([hidden]), #ui section#garage:not([hidden]) { pointer-events: none; }
+#ui section.split:not([hidden]), #ui section.bench:not([hidden]) { pointer-events: none; }
 .panel { pointer-events: auto; width: 360px; background: var(--panel); border: 1px solid var(--edge); border-radius: 12px; padding: 18px 18px; backdrop-filter: blur(6px); overflow-y: auto; }
 .split .panel { width: 380px; }
 .panel .desc b { color: #fff; }
@@ -70,6 +70,24 @@ button.big { font-size: 22px; padding: 14px 26px; background: linear-gradient(18
 .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 .saved .del { padding: 4px 10px; font-size: 13px; background: rgba(80, 20, 30, 0.8); }
 .empty { color: #8ea2d6; font-size: 14px; padding: 4px 2px; }
+
+/* the garage's last buttons: the workshop and done */
+.menu.gEnd { flex-direction: row; align-items: stretch; }
+.menu.gEnd button { flex: 1; font-size: 15px; padding: 8px 10px; }
+.menu.gEnd button.big { flex: 1.6; font-size: 22px; }
+
+/* the workshop */
+.wsDraw { display: grid; grid-template-columns: 132px 1fr; gap: 10px; align-items: center; margin: 4px 0 6px; }
+#wsCanvas { width: 132px; height: 132px; background: radial-gradient(circle, rgba(54, 224, 255, 0.08), rgba(0, 0, 0, 0.25) 70%); border: 1px solid var(--edge); border-radius: 10px; }
+.wsDraw .desc { margin: 0; min-height: 0; font-size: 14px; }
+.wsl { display: grid; grid-template-columns: 104px 1fr 54px; align-items: center; gap: 8px; padding: 3px 6px; border: 1px solid transparent; border-radius: 6px; margin-bottom: 2px; }
+.wsl .lbl { font-size: 13px; color: #8ea2d6; text-transform: uppercase; letter-spacing: 0.06em; }
+.wsl input { width: 100%; accent-color: var(--c0); margin: 0; }
+.wsl .v { font-family: var(--head); font-size: 13px; text-align: right; color: #e8eeff; white-space: nowrap; }
+.wsl:hover, .wsl.focus { border-color: var(--c0); }
+#wsStats .note { font-size: 13px; color: #9fb0d8; margin: 6px 0 0; line-height: 1.3; }
+#wsList .saved .nm small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.saved.editing { background: rgba(255, 204, 51, 0.14); border-color: rgba(255, 204, 51, 0.5); }
 
 /* campaign: the ladder scrolls, so the setups and Fight stay in view */
 #campaign .panel { display: flex; flex-direction: column; }
@@ -170,9 +188,9 @@ button.big { font-size: 22px; padding: 14px 26px; background: linear-gradient(18
 #toast.show { opacity: 1; }
 
 @media (max-width: 860px) {
-  #garage, .screen.split { flex-direction: column; overflow-y: auto; pointer-events: auto; }
+  .bench, .screen.split { flex-direction: column; overflow-y: auto; pointer-events: auto; }
   .screen.split { justify-content: flex-start; }
-  #garage .panel, .split .panel { width: 100%; margin-bottom: 12px; flex-shrink: 0; overflow: visible; }
+  .bench .panel, .split .panel { width: 100%; margin-bottom: 12px; flex-shrink: 0; overflow: visible; }
   .card .cols { grid-template-columns: 1fr; }
   #powerMeter .track { width: 300px; }
 }
@@ -184,7 +202,7 @@ body.shot #title { background: radial-gradient(ellipse at center, rgba(7, 9, 15,
 html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; }
 #c { touch-action: none; }
 #ui { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#garage, .screen.split, .card { touch-action: pan-y; }
+.bench, .screen.split, .card { touch-action: pan-y; }
 .touchBtns { display: flex; gap: 10px; pointer-events: auto; }
 .touchBtns button { font-size: 18px; padding: 12px 26px; }
 .touchBtns button[hidden] { display: none; }
@@ -218,14 +236,14 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   .logo .l2 { letter-spacing: 0.4em; }
   .tag { font-size: 16px; padding: 0 18px; }
   #title .menu { flex-direction: column; width: 70vw; }
-  #garage, .screen.split { padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px); }
-  #garage .panel, .split .panel { padding: 12px; }
-  #garage .panel.left, .split .panel { margin-top: 34vh; }
+  .bench, .screen.split { padding: calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 10px); }
+  .bench .panel, .split .panel { padding: 12px; }
+  .bench .panel.left, .split .panel { margin-top: 34vh; }
   #practiceEnd .panel { margin-top: auto; }
   /* the main buttons stay at the bottom of the screen while the panel scrolls */
   .split .panel { margin-bottom: 0; }
   .split .panel > .menu.col { position: sticky; bottom: calc(-10px - env(safe-area-inset-bottom)); margin: 8px -12px -12px; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); background: rgba(10, 14, 26, 0.97); border-radius: 0 0 12px 12px; gap: 6px; }
-  #garage h2, .split h2 { font-size: 18px; margin-bottom: 8px; }
+  .bench h2, .split h2 { font-size: 18px; margin-bottom: 8px; }
   #tele { top: auto; bottom: calc(env(safe-area-inset-bottom) + 10px); right: 8px; width: 150px; padding: 6px 8px; }
   #tele .tl { font-size: 11px; margin: 1px 0; }
   #prelaunch button { font-size: 13px; padding: 7px 10px; }
@@ -238,7 +256,7 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
 #inspectBar button { min-width: 40px; height: 38px; padding: 0 12px; font-size: 18px; line-height: 1; }
 #inspectBar #btnInspect { font-size: 15px; display: none; }
 #inspectHint { font-size: 13px; color: #9fb0d8; text-shadow: 0 1px 4px #000; margin-left: 6px; white-space: nowrap; }
-#garage.inspecting .panel, #garage.inspecting .gTabs { display: none !important; }
+.bench.inspecting .panel, .bench.inspecting .gTabs { display: none !important; }
 
 /* portrait phones: the garage is a sheet along the bottom, its parts, stats and saved builds
    on tabs, so the top stays in full view above it and Done is always on screen */
@@ -247,14 +265,14 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   #inspectBar { top: calc(env(safe-area-inset-top) + 8px); }
   #inspectBar #btnInspect { display: block; }
   #inspectHint { display: none; }
-  #garage.inspecting #inspectHint { display: inline; }
-  #garage { flex-direction: column; justify-content: flex-end; overflow: hidden; pointer-events: none; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); }
-  #garage .gTabs { display: flex; gap: 4px; pointer-events: auto; flex-shrink: 0; padding: 4px; background: rgba(10, 14, 26, 0.92); border: 1px solid var(--edge); border-bottom: none; border-radius: 12px 12px 0 0; }
-  #garage .gTabs button { flex: 1; font-size: 14px; padding: 7px 4px; background: transparent; border-color: transparent; }
-  #garage .gTabs button.on { background: linear-gradient(180deg, #2c4f9e, #1a2e66); border-color: var(--c0); }
-  #garage .panel { width: 100%; margin: 0; flex-shrink: 1; min-height: 0; overflow-y: auto; padding: 10px; }
-  #garage .panel.left { margin-top: 0; border-radius: 0 0 12px 12px; max-height: 60vh; }
-  #garage h2 { display: none; }
+  #inspectBar.inspecting #inspectHint { display: inline; }
+  .bench { flex-direction: column; justify-content: flex-end; overflow: hidden; pointer-events: none; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); }
+  .bench .gTabs { display: flex; gap: 4px; pointer-events: auto; flex-shrink: 0; padding: 4px; background: rgba(10, 14, 26, 0.92); border: 1px solid var(--edge); border-bottom: none; border-radius: 12px 12px 0 0; }
+  .bench .gTabs button { flex: 1; font-size: 14px; padding: 7px 4px; background: transparent; border-color: transparent; }
+  .bench .gTabs button.on { background: linear-gradient(180deg, #2c4f9e, #1a2e66); border-color: var(--c0); }
+  .bench .panel { width: 100%; margin: 0; flex-shrink: 1; min-height: 0; overflow-y: auto; padding: 10px; }
+  .bench .panel.left { margin-top: 0; border-radius: 0 0 12px 12px; max-height: 60vh; }
+  .bench h2 { display: none; }
   #garage[data-tab="parts"] #stats, #garage[data-tab="stats"] #partRows, #garage[data-tab="stats"] #partDesc { display: none; }
   #garage[data-tab="saved"] .panel.left { display: none; }
   #garage[data-tab="saved"] .panel.right { border-radius: 0 0 12px 12px; max-height: 64vh; display: flex; flex-direction: column; }
@@ -262,22 +280,35 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   /* on the other tabs only Done shows, under the sheet */
   #garage:not([data-tab="saved"]) .panel.right > :not(.menu) { display: none; }
   #garage:not([data-tab="saved"]) .panel.right { background: none; border: none; padding: 8px 0 0; backdrop-filter: none; overflow: visible; flex-shrink: 0; }
-  #garage .panel.right .menu { margin-top: 8px; }
-  #garage .panel.right button.big { font-size: 20px; padding: 10px 16px; }
+  .bench .panel.right .menu { margin-top: 8px; }
+  .bench .panel.right button.big { font-size: 20px; padding: 10px 16px; }
+  /* the workshop: design, ratings and my parts on tabs, the buttons always under the sheet */
+  #workshop[data-tab="stats"] .panel.left, #workshop[data-tab="mine"] .panel.left { display: none; }
+  #workshop[data-tab="stats"] #wsMine, #workshop[data-tab="mine"] #wsRate { display: none; }
+  #workshop:not([data-tab="design"]) .panel.right { border-radius: 0 0 12px 12px; max-height: 64vh; display: flex; flex-direction: column; }
+  #workshop[data-tab="mine"] #wsList { overflow-y: auto; min-height: 0; flex-shrink: 1; }
+  #workshop[data-tab="design"] .panel.right > :not(.menu) { display: none; }
+  #workshop[data-tab="design"] .panel.right { background: none; border: none; padding: 8px 0 0; backdrop-filter: none; overflow: visible; flex-shrink: 0; }
+  #workshop .panel.right > .menu.col { flex-direction: row; gap: 6px; }
+  #workshop .panel.right > .menu.col > button.big { flex: 1.3; font-size: 16px; padding: 8px 6px; }
+  #workshop .panel.right > .menu.col > .menu.three { flex: 2; margin: 0; }
+  .wsDraw { grid-template-columns: 96px 1fr; }
+  #wsCanvas { width: 96px; height: 96px; }
+  .wsl { padding: 2px 6px; margin-bottom: 1px; }
   /* compact rows: all eight fit without scrolling */
-  #garage .row { grid-template-columns: 92px 40px 1fr 40px; padding: 1px 2px; margin-bottom: 2px; }
-  #garage .row .lbl { font-size: 11px; }
-  #garage .row button { padding: 6px 0; }
-  #garage .desc { min-height: 0; font-size: 13px; margin: 6px 2px 0; }
-  #garage .stats .st { margin: 4px 0; font-size: 13px; }
+  .bench .row { grid-template-columns: 92px 40px 1fr 40px; padding: 1px 2px; margin-bottom: 2px; }
+  .bench .row .lbl { font-size: 11px; }
+  .bench .row button { padding: 6px 0; }
+  .bench .desc { min-height: 0; font-size: 13px; margin: 6px 2px 0; }
+  .bench .stats .st { margin: 4px 0; font-size: 13px; }
 }
 
 @media (max-width: 600px) and (min-height: 501px) and (max-height: 620px) {
-  #garage .row { margin-bottom: 1px; }
-  #garage .row button { padding: 3px 0; }
-  #garage .gTabs button { padding: 5px 4px; }
-  #garage .panel.left { max-height: 64vh; }
-  #garage .panel.right button.big { font-size: 18px; padding: 7px 16px; }
+  .bench .row { margin-bottom: 1px; }
+  .bench .row button { padding: 3px 0; }
+  .bench .gTabs button { padding: 5px 4px; }
+  .bench .panel.left { max-height: 64vh; }
+  .bench .panel.right button.big { font-size: 18px; padding: 7px 16px; }
 }
 
 /* landscape phones: short screens */
@@ -292,16 +323,16 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   #launchText { font-size: 14px; padding: 5px 12px; }
   #angleCanvas { width: 170px; height: 98px; }
   #angleMeter, #powerMeter { padding: 6px 10px 4px; }
-  #garage, .screen.split { flex-direction: row; padding: 8px calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 8px); overflow: hidden; pointer-events: none; }
-  #garage .panel, .split .panel { width: 300px; margin: 0; padding: 10px; overflow-y: auto; }
-  #garage .panel.left, .split .panel { margin-top: 0; }
+  .bench, .screen.split { flex-direction: row; padding: 8px calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 8px); overflow: hidden; pointer-events: none; }
+  .bench .panel, .split .panel { width: 300px; margin: 0; padding: 10px; overflow-y: auto; }
+  .bench .panel.left, .split .panel { margin-top: 0; }
   #inspectBar { top: 8px; }
   #inspectHint { display: none; }
   .split .panel { width: 340px; }
   .split h2 { font-size: 17px; margin-bottom: 4px; }
   .split .tip, .split .intro { display: none; }
   /* the main buttons stay pinned to the bottom of the panel while the rest scrolls */
-  .split .panel > .menu.col { position: sticky; bottom: -10px; margin: 6px -10px -10px; padding: 6px 10px 10px; background: rgba(10, 14, 26, 0.97); border-radius: 0 0 12px 12px; gap: 6px; }
+  .split .panel > .menu.col, #workshop .panel.right > .menu.col { position: sticky; bottom: -10px; margin: 6px -10px -10px; padding: 6px 10px 10px; background: rgba(10, 14, 26, 0.97); border-radius: 0 0 12px 12px; gap: 6px; }
   .split .panel button.big { font-size: 18px; padding: 8px 16px; }
   #campaign #ladder { min-height: 64px; }
   #campaign h3 { display: none; }
@@ -311,9 +342,9 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   .teleBtns { margin-top: 4px; }
   #prelaunch button { font-size: 13px; padding: 6px 10px; }
   .row { margin-bottom: 1px; padding: 2px 4px; }
-  #garage .panel.left { width: 340px; }
-  #garage .row { grid-template-columns: 84px 36px 1fr 36px; }
-  #garage .row .lbl { font-size: 11px; }
+  .bench .panel.left { width: 340px; }
+  .bench .row { grid-template-columns: 84px 36px 1fr 36px; }
+  .bench .row .lbl { font-size: 11px; }
   .stats .st { margin: 2px 0; }
   .stats .sub { margin: 4px 0 0; }
   .stats .grid2 .st { margin: 1px 0; }

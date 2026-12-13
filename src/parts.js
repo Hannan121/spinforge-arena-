@@ -7,7 +7,9 @@ import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS } from './content/in
 
 export { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS };
 
-export const byId = (list, id) => list.find((p) => p.id === id) ?? list[0];
+// parts being designed in the workshop, by id: not in any list until they're saved
+export const DRAFTS = new Map();
+export const byId = (list, id) => list.find((p) => p.id === id) ?? DRAFTS.get(id) ?? list[0];
 
 // Resolve a build ({bolt, ring, wheel, mode, track, tip, tipSet, paint}) into the numbers physics uses.
 export function resolveBuild(build) {
@@ -34,7 +36,8 @@ export function resolveBuild(build) {
     air: w.air,
   });
   const { atk, def, sta } = rated(w);
-  const key = `${wheel.id}:${mode?.id ?? ''}`;
+  // (a workshop wheel's rev changes whenever its outline does)
+  const key = `${wheel.id}${wheel.rev != null ? '~' + wheel.rev : ''}:${mode?.id ?? ''}`;
   // spring-out pieces: tucked in to start with; `pop` is what the top becomes once they're out
   let pop = null;
   if (wheel.pop) {

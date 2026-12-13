@@ -1,6 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
-import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS, DEFAULT_BUILD, resolveBuild, byId, cleanBuild, buildName } from './parts.js';
+import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS, DEFAULT_BUILD, DRAFTS, resolveBuild, byId, cleanBuild, buildName } from './parts.js';
+import { WHEEL_SLIDERS, WHEEL_DEFAULTS, TIP_SLIDERS, TIP_DEFAULTS, TIP_KINDS, makeWheel, makeTip, registerCustom, customSave, cleanWheelParams, cleanTipParams, cleanName, newId, rEffRange } from './workshop.js';
 import { STADIUMS } from './stadiums.js';
 import { CONTENT_PROBLEMS } from './content/index.js';
 import { createTop, createWorld, launch, step, judge, predictPath, gauge, MAX_BANK } from './physics.js';
@@ -35,6 +36,8 @@ const raycaster = new THREE.Raycaster();
 const SAVE_KEY = 'spinforge.save';
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}') || {}; } catch {}
+// parts made in the workshop join the part lists before any build is read
+registerCustom(saved.custom, WHEELS, TIPS);
 let build = cleanBuild({ ...DEFAULT_BUILD, ...(saved.build || {}) });
 let oppBuild = cleanBuild(saved.oppBuild ?? RIVALS[0].build);
 const library = (Array.isArray(saved.builds) ? saved.builds : [])
@@ -48,7 +51,7 @@ const camp = { beaten: 0, ...(saved.camp || {}) };
 camp.deck = { a: 'garage', b: null, ...(saved.camp?.deck || {}) };
 camp.beaten = Math.max(0, Math.min(RIVALS.length, camp.beaten | 0));
 const persist = () => {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ build, oppBuild, opts, camp, builds: library })); } catch {}
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ build, oppBuild, opts, camp, builds: library, custom: customSave(WHEELS, TIPS) })); } catch {}
 };
 
 const PART_KEYS = ['bolt', 'ring', 'wheel', 'mode', 'track', 'tip', 'tipSet', 'paint'];
@@ -150,10 +153,17 @@ function showPreview(list) {
 }
 
 // ---------- UI helpers ----------
-const screens = ['title', 'how', 'garage', 'campaign', 'custom', 'practice', 'hud', 'launch', 'tele', 'roundEnd', 'matchEnd', 'practiceEnd', 'pause'];
-const MENU_SCREENS = ['title', 'how', 'garage', 'campaign', 'custom', 'practice', 'roundEnd', 'matchEnd', 'practiceEnd'];
-const PREVIEW_SCREENS = ['garage', 'campaign', 'custom', 'practice'];
-function show(...ids) { for (const s of screens) $(s).hidden = !ids.includes(s); refocus(); }
+const screens = ['title', 'how', 'garage', 'workshop', 'campaign', 'custom', 'practice', 'hud', 'launch', 'tele', 'roundEnd', 'matchEnd', 'practiceEnd', 'pause'];
+const MENU_SCREENS = ['title', 'how', 'garage', 'workshop', 'campaign', 'custom', 'practice', 'roundEnd', 'matchEnd', 'practiceEnd'];
+const PREVIEW_SCREENS = ['garage', 'workshop', 'campaign', 'custom', 'practice'];
+// the screens with one top up close, to turn round and zoom into
+const BENCH = ['garage', 'workshop'];
+const onBench = () => BENCH.includes(screen);
+function show(...ids) {
+  for (const s of screens) $(s).hidden = !ids.includes(s);
+  $('inspectBar').hidden = !ids.some((s) => BENCH.includes(s));
+  refocus();
+}
 let focusIdx = 0;
 function navItems() {
   const top = !$('pause').hidden ? $('pause') : [...document.querySelectorAll('#ui section:not([hidden])')].filter((s) => s.querySelector('[data-nav]')).pop();
@@ -210,7 +220,11 @@ function menuNav() {
   if (input.pressed('left') || input.pressed('right')) {
     const d = input.pressed('left') ? -1 : 1;
     if (it.dataset.row) { cycleRow(it.dataset.row, d); }
-    else if (it.dataset.slider) { const r = it.querySelector('input'); r.value = Math.max(0, Math.min(1, +r.value + d * 0.1)); r.dispatchEvent(new Event('input')); sound.move(); }
+    else if (it.dataset.slider) {
+      const r = it.querySelector('input'), lo = +r.min || 0, hi = r.max === '' ? 1 : +r.max;
+      r.value = Math.max(lo, Math.min(hi, +r.value + d * Math.max(+r.step || 0, (hi - lo) / 20)));
+      r.dispatchEvent(new Event('input')); sound.move();
+    }
   }
   if (input.pressed('confirm') && !it.dataset.row && !it.dataset.slider) { it.click(); }
 }
@@ -246,6 +260,7 @@ function cycleRow(key, d) {
 }
 function refreshScreen() {
   if (screen === 'garage') refreshGarage();
+  else if (screen === 'workshop') refreshWorkshop();
   else if (screen === 'campaign') refreshCampaign();
   else if (screen === 'custom') refreshCustom();
   else if (screen === 'practice') refreshPractice();
@@ -320,7 +335,7 @@ fillRows('partRows', PART_KEYS);
 const TYPE_COLOR = { Attack: '#ff5d5d', Defense: '#ffb000', Stamina: '#36e0ff', Balance: '#a46bff' };
 const swatch = (c) => `<span class="sw" style="background:${c}"></span>`;
 
-function goGarage(ctx) {
+function goGarage(ctx, row = 'wheel') {
   gctx = ctx;
   screen = 'garage'; paused = false; demo = false;
   world = null;
@@ -328,7 +343,7 @@ function goGarage(ctx) {
   $('btnGarageDone').textContent = ctx.label;
   $('buildName').value = '';
   $('savedNote').textContent = '';
-  lastRow = 'wheel';
+  lastRow = row;
   garageTab('parts');
   resetView(); setInspect(false);
   show('garage');
@@ -350,11 +365,11 @@ function refreshGarage() {
   const p = s.parts;
   $('v_bolt').textContent = p.bolt.name;
   $('v_ring').textContent = p.ring.name;
-  $('v_wheel').innerHTML = `${p.wheel.name}${s.spin < 0 ? '<small>LEFT</small>' : ''}`;
+  $('v_wheel').innerHTML = `${esc(p.wheel.name)}${s.spin < 0 ? '<small>LEFT</small>' : ''}${p.wheel.custom ? '<small>MINE</small>' : ''}`;
   $('v_mode').textContent = p.mode ? p.mode.name : '—';
   dim('mode', !!p.mode);
   $('v_track').textContent = p.track.name;
-  $('v_tip').innerHTML = `${p.tip.name}${p.tip.is4D ? '<small>4D</small>' : ''}`;
+  $('v_tip').innerHTML = `${esc(p.tip.name)}${p.tip.is4D ? '<small>4D</small>' : ''}${p.tip.custom ? '<small>MINE</small>' : ''}`;
   $('v_tipSet').textContent = p.setting ? p.setting.name : '—';
   dim('tipSet', !!p.setting);
   $('v_paint').innerHTML = swatch(p.paint.ring ?? p.ring.color) + p.paint.name;
@@ -453,6 +468,319 @@ $('buildName').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); saveBuild(); }
   if (e.key === 'Escape') $('buildName').blur();
 });
+
+// ---------- workshop: design your own fusion wheels and tips ----------
+// A design is a handful of settings (workshop.js turns them into a part). While you work on
+// it the part is a draft, shown on your top; saving puts it in the part lists for good.
+const WS_IDS = { wheel: '__wsWheel', tip: '__wsTip' };
+// starting points for a wheel: the outlines of the stock wheels, roughly
+const WHEEL_PRESETS = [
+  { id: 'blade', name: 'Blades', p: { n: 3, depth: 0.3, width: 0.62, front: 0.04, back: 0.85 } },
+  { id: 'hook', name: 'Hooks', p: { n: 3, depth: 0.24, width: 0.6, front: 0.4, back: 0.55 } },
+  { id: 'heads', name: 'Heads', p: { n: 3, depth: 0.22, width: 0.3, front: 0.04, back: 0.04 } },
+  { id: 'teeth', name: 'Teeth', p: { n: 6, depth: 0.16, width: 0.48, front: 0.04, back: 0.04 } },
+  { id: 'spikes', name: 'Spikes', p: { n: 12, depth: 0.1, width: 0.85, front: 0.5, back: 0.5 } },
+  { id: 'scallops', name: 'Scallops', p: { n: 8, depth: 0.06, width: 0.9, front: 1, back: 1 } },
+  { id: 'wall', name: 'Wall', p: { n: 12, depth: 0.04, width: 0.9, front: 1, back: 1 } },
+];
+const ws = {
+  kind: 'wheel', // or 'tip'
+  editId: { wheel: null, tip: null }, // the saved part being changed (null: a new one)
+  wheel: { ...WHEEL_DEFAULTS }, tip: { ...TIP_DEFAULTS }, preset: 'blade', rev: 0, ctx: null,
+};
+const wsList = () => (ws.kind === 'wheel' ? WHEELS : TIPS);
+const wsParams = () => ws[ws.kind];
+const wsDefaultName = () => `My ${ws.kind} ${wsList().filter((p) => p.custom).length + 1}`;
+const wsName = () => cleanName($('wsName').value, ws.editId[ws.kind] ? byId(wsList(), ws.editId[ws.kind]).name : wsDefaultName());
+
+defRow('wsKind', 'Make a', (d) => { ws.kind = ws.kind === 'wheel' ? 'tip' : 'wheel'; wsSyncName(); wsBuildControls(); });
+defRow('wsBase', 'Start from', (d) => {
+  ws.preset = cycle(WHEEL_PRESETS, ws.preset, d);
+  Object.assign(ws.wheel, WHEEL_PRESETS.find((x) => x.id === ws.preset).p);
+});
+defRow('wsSpin', 'Spin', () => { ws.wheel.spin = -ws.wheel.spin; });
+defRow('wsTipKind', 'Shape', (d) => { ws.tip.kind = cycle(TIP_KINDS, ws.tip.kind, d); });
+
+// the controls for what's being made: rows, then a slider for each setting
+function wsBuildControls() {
+  fillRows('wsRows', ws.kind === 'wheel' ? ['wsKind', 'wsBase', 'wsSpin'] : ['wsKind', 'wsTipKind']);
+  const sliders = ws.kind === 'wheel' ? WHEEL_SLIDERS : TIP_SLIDERS, p = wsParams();
+  $('wsSliders').innerHTML = sliders.map((x) => `<label class="wsl" data-nav data-slider="${x.key}"><span class="lbl">${x.label}</span><input type="range" min="${x.min}" max="${x.max}" step="${x.step}" value="${p[x.key]}" aria-label="${x.label}" /><span class="v"></span></label>`).join('');
+  $('wsSliders').querySelectorAll('input').forEach((r) => {
+    r.oninput = () => { wsParams()[r.parentNode.dataset.slider] = +r.value; refreshWorkshop(); };
+    // (arrow keys go to the menu, which steps the slider itself)
+    r.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) e.preventDefault(); });
+  });
+  refreshWorkshop();
+}
+
+function wsSyncName() {
+  const id = ws.editId[ws.kind];
+  $('wsName').value = id ? byId(wsList(), id).name : '';
+  $('wsName').placeholder = `Name it (${wsDefaultName()})`;
+}
+
+// the draft part for the current settings, and your top with it on
+function wsDraft() {
+  const id = WS_IDS[ws.kind], name = wsName();
+  const part = ws.kind === 'wheel' ? makeWheel(cleanWheelParams(ws.wheel), { id, name, rev: ++ws.rev }) : makeTip(cleanTipParams(ws.tip), { id, name, rev: ++ws.rev });
+  DRAFTS.set(id, part);
+  return part;
+}
+function wsPreviewBuild() {
+  const b = { ...editing() };
+  if (ws.kind === 'wheel') { b.wheel = WS_IDS.wheel; b.mode = null; } else { b.tip = WS_IDS.tip; b.tipSet = null; }
+  return b;
+}
+
+// rebuilding the 3D top is the slow part: at most a few times a second while a slider moves
+let wsPrevAt = 0, wsPrevTimer = 0;
+function wsPreview() {
+  const now = performance.now(), wait = 140 - (now - wsPrevAt);
+  if (wait > 0) { if (!wsPrevTimer) wsPrevTimer = setTimeout(() => { wsPrevTimer = 0; wsPreview(); }, wait); return; }
+  wsPrevAt = now;
+  if (screen === 'workshop') showPreview([{ build: wsPreviewBuild() }]);
+}
+
+function refreshWorkshop() {
+  const part = wsDraft(), p = wsParams();
+  const s = resolveBuild(wsPreviewBuild());
+  // rows
+  $('v_wsKind').textContent = ws.kind === 'wheel' ? 'Fusion wheel' : 'Tip';
+  if (ws.kind === 'wheel') {
+    $('v_wsBase').textContent = WHEEL_PRESETS.find((x) => x.id === ws.preset)?.name ?? '';
+    $('v_wsSpin').textContent = p.spin < 0 ? 'Left' : 'Right';
+  } else $('v_wsTipKind').textContent = TIP_KINDS.find((k) => k.id === p.kind).name;
+  // slider readouts (weight at the rim: how far out that actually puts it)
+  const sliders = ws.kind === 'wheel' ? WHEEL_SLIDERS : TIP_SLIDERS;
+  $('wsSliders').querySelectorAll('.wsl').forEach((el) => {
+    const x = sliders.find((q) => q.key === el.dataset.slider);
+    const r = el.querySelector('input');
+    if (+r.value !== p[x.key]) r.value = p[x.key];
+    el.querySelector('.v').textContent = x.key === 'rim' ? `×${part.rEff.toFixed(2)}` : x.fmt(p[x.key]);
+  });
+  $('wsDesc').textContent = ws.kind === 'wheel'
+    ? `${part.type}. ${wsWheelWords(s)} Its weight at the rim can reach ×${rEffRange(p.weight)[1].toFixed(2)} at ${p.weight}g: lighter wheels can push more of theirs out.`
+    : wsTipWords(part);
+  wsDrawCanvas(part);
+  // ratings: the part, then the whole top with it on
+  const bar = (label, v, color, txt, tip = '') => `<div class="st" title="${tip}"><span>${label}</span><span class="b"><i style="width:${Math.round(Math.max(0.03, Math.min(1, v)) * 100)}%;background:${color}"></i></span><span class="v">${txt}</span></div>`;
+  const pct = (v) => Math.round(v * 100);
+  const partBars = ws.kind === 'wheel'
+    ? bar('Smash', s.smash, '#ff7a45', pct(s.smash), 'Deep, sheer protrusions with room in front: big hits that send tops flying') +
+      bar('Barrage', s.barrage, '#ffd23f', pct(s.barrage), 'Many protrusions: rapid small hits that grind spin away') +
+      bar('Deflect', s.smooth, '#7cf0c8', pct(s.smooth), 'A smooth rim: smash attacks slide off it') +
+      bar('Weight', (p.weight - 34) / 14, '#c9d4f2', p.weight.toFixed(1) + 'g', 'Heavier: knocked back less, and more weight behind every hit') +
+      bar('At rim', (part.rEff - 0.88) / 0.32, '#36e0ff', '×' + part.rEff.toFixed(2), 'Weight out at the rim: more spin, so more stamina')
+    : bar('Grip', part.mu, '#ff5d5d', pct(part.mu), 'Grippy tips race around and attack') +
+      bar('Balance', part.stab, '#36e0ff', pct(part.stab), 'Stands straight and shrugs off wobble') +
+      bar('Spin cost', part.contact.spinDrag / 0.0045, '#ffb000', (part.contact.spinDrag * 1000).toFixed(1), 'How fast the floor eats its spin: lower spins longer') +
+      bar('Hold', (part.kb + part.def + 0.1) / 0.4, '#c9d4f2', pct(Math.max(0, (part.kb + part.def + 0.1) / 0.4)), 'How hard it is to push off its spot');
+  $('wsStats').innerHTML =
+    `<div class="sub">The ${ws.kind === 'wheel' ? 'wheel' : 'tip'}</div><div class="grid2">${partBars}</div>` +
+    `<div class="sub">On ${gctx.target === 'opp' ? 'the opponent' : 'your top'}</div>` +
+    `<div><span class="badge" style="background:${TYPE_COLOR[s.type]};color:#081018">${s.type.toUpperCase()}</span><span class="badge" style="border:1px solid var(--edge)">${s.spin > 0 ? 'RIGHT SPIN' : 'LEFT SPIN'}</span></div>` +
+    bar('Attack', s.atk, '#ff5d5d', pct(s.atk)) + bar('Defense', s.def, '#ffb000', pct(s.def)) + bar('Stamina', s.sta, '#36e0ff', pct(s.sta)) +
+    `<p class="note">${esc(buildName(wsPreviewBuild()))}. Ratings are measured from the shape, so it fights the way it looks.</p>`;
+  $('btnWsUse').textContent = gctx.target === 'opp' ? 'Put on opponent' : 'Put on my top';
+  $('btnWsTest').hidden = gctx.target === 'opp';
+  wsRefreshList();
+  wsPreview();
+  paintFocus();
+}
+
+function wsWheelWords(s) {
+  if (s.smash > 0.6) return 'Deep, sheer faces: big smash hits.';
+  if (s.barrage > 0.45) return 'Lots of protrusions: a barrage of rapid hits.';
+  if (s.smooth > 0.75) return 'A smooth rim: smash attacks slide off it.';
+  if (s.smash > 0.3) return 'Some bite, and some room to catch the other top.';
+  return 'Ramped faces glance off rather than catch.';
+}
+function wsTipWords(t) {
+  const k = t.params.kind;
+  return k === 'flat' ? `Races round in flower patterns${t.params.grip > 0.6 ? ', rubber-fast but it burns spin' : ''}. Wider: bigger loops, less balance.`
+    : k === 'ball' ? 'Rolls with hits in slow orbits and stays upright. Wider: harder to push, more grip.'
+      : 'Stands still in the centre and spins long. Wider: a stout cone that is harder to push, for a little spin.';
+}
+
+// the outline from above (a wheel), or the tip from the side
+function wsDrawCanvas(part) {
+  const c = $('wsCanvas'), g = c.getContext('2d'), W = c.width, H = c.height;
+  g.clearRect(0, 0, W, H);
+  if (ws.kind === 'wheel') {
+    const cx = W / 2, cy = H / 2, R = W * 0.44, n = part.contacts, spin = part.spin;
+    const at = (a) => { const u = ((((spin > 0 ? -a : a) / (Math.PI * 2)) * n) % 1 + 1) % 1; return part.shape(u); };
+    g.beginPath();
+    for (let i = 0; i <= 720; i++) { const a = (i / 720) * Math.PI * 2, r = R * at(a); g.lineTo(cx + Math.cos(a) * r, cy - Math.sin(a) * r); }
+    const gr = g.createRadialGradient(cx, cy, R * 0.2, cx, cy, R);
+    gr.addColorStop(0, '#5d6b8c'); gr.addColorStop(1, '#c9d4f2');
+    g.fillStyle = gr; g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#e8eeff'; g.stroke();
+    // leading faces in orange: where the rim drops away the way it spins
+    g.lineWidth = 4; g.strokeStyle = '#ff7a45'; g.lineCap = 'round';
+    const N = 720;
+    for (let i = 0; i < N; i++) {
+      const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+      const r0 = at(a0), r1 = at(a1);
+      const leading = spin > 0 ? r1 - r0 > 0.004 : r0 - r1 > 0.004; // the face the rim meets the other top with
+      if (!leading) continue;
+      g.beginPath(); g.moveTo(cx + Math.cos(a0) * R * r0, cy - Math.sin(a0) * R * r0); g.lineTo(cx + Math.cos(a1) * R * r1, cy - Math.sin(a1) * R * r1); g.stroke();
+    }
+    // hub, and an arrow for the spin
+    g.fillStyle = '#1a2340'; g.beginPath(); g.arc(cx, cy, R * 0.3, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#36e0ff'; g.lineWidth = 3;
+    const a0 = Math.PI * 0.25, a1 = Math.PI * 1.15, rr = R * 0.18;
+    g.beginPath(); g.arc(cx, cy, rr, -a1, -a0, spin < 0); g.stroke();
+    const tip = spin > 0 ? -a0 : -a1, dir = spin > 0 ? 1 : -1;
+    const tx = cx + Math.cos(tip) * rr, ty = cy + Math.sin(tip) * rr;
+    const tg = tip + dir * Math.PI / 2;
+    g.fillStyle = '#36e0ff'; g.beginPath();
+    g.moveTo(tx + Math.cos(tg) * 9, ty + Math.sin(tg) * 9);
+    g.lineTo(tx + Math.cos(tg + 2.4) * 8, ty + Math.sin(tg + 2.4) * 8);
+    g.lineTo(tx + Math.cos(tg - 2.4) * 8, ty + Math.sin(tg - 2.4) * 8);
+    g.fill();
+    return;
+  }
+  // a tip from the side: its look's parts, floor at the bottom
+  const S = Math.min((H * 0.7) / 0.16, (W * 0.44) / 0.15), fy = H * 0.84, cx = W / 2;
+  const col = part.look.color ?? '#e8eeff';
+  g.fillStyle = 'rgba(54,224,255,0.35)'; g.fillRect(8, fy, W - 16, 2);
+  g.fillStyle = col; g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 1.5;
+  const Y = (y) => fy - y * S;
+  for (const q of part.look.parts) {
+    g.beginPath();
+    if (q.cone) { const [r, h] = q.cone; g.moveTo(cx, Y(0)); g.lineTo(cx + r * S, Y(h)); g.lineTo(cx - r * S, Y(h)); }
+    else if (q.cyl) { const [rt, rb, h] = q.cyl, y = q.y ?? h / 2; g.moveTo(cx - rb * S, Y(y - h / 2)); g.lineTo(cx + rb * S, Y(y - h / 2)); g.lineTo(cx + rt * S, Y(y + h / 2)); g.lineTo(cx - rt * S, Y(y + h / 2)); }
+    else if (q.ball != null) { g.ellipse(cx, Y(q.y ?? q.ball), q.ball * S, q.ball * (q.sy ?? 1) * S, 0, 0, Math.PI * 2); }
+    else if (q.ribs) {
+      const [r, h, k] = q.ribs, y = q.y ?? h / 2;
+      g.fillStyle = 'rgba(0,0,0,0.25)';
+      for (let i = 0; i < k; i++) { const x = Math.cos((i / k) * Math.PI * 2) * r; if (Math.sin((i / k) * Math.PI * 2) > 0) g.fillRect(cx + x * S - 1, Y(y + h / 2), 2, h * S); }
+      g.fillStyle = col; continue;
+    } else continue;
+    g.closePath(); g.fill(); g.stroke();
+  }
+  // the track it sits under, coming down from above
+  const tg = g.createLinearGradient(0, 0, 0, Y(0.12));
+  tg.addColorStop(0, 'rgba(58,68,102,0)'); tg.addColorStop(1, 'rgba(58,68,102,1)');
+  g.fillStyle = tg; g.fillRect(cx - 0.14 * S, 0, 0.28 * S, Y(0.12));
+}
+
+// the parts you've made: tap one to change it
+function wsRefreshList() {
+  const mine = [...WHEELS.filter((w) => w.custom), ...TIPS.filter((t) => t.custom)];
+  $('wsList').innerHTML = mine.length
+    ? mine.map((p) => {
+      const kind = WHEELS.includes(p) ? 'wheel' : 'tip';
+      const what = kind === 'wheel' ? `Wheel · ${p.type}${p.spin < 0 ? ' · left spin' : ''} · ${p.weight}g` : `Tip · ${TIP_KINDS.find((k) => k.id === p.params.kind).name}`;
+      return `<div class="saved${ws.editId[kind] === p.id && ws.kind === kind ? ' editing' : ''}" data-nav data-id="${p.id}" data-kind="${kind}"><span class="nm">${esc(p.name)}<small>${what}</small></span><button class="del" aria-label="Delete ${esc(p.name)}">✕</button></div>`;
+    }).join('')
+    : '<div class="empty">Nothing yet. Name your design and save it: it joins your parts in the garage.</div>';
+  $('wsList').querySelectorAll('.saved').forEach((el) => {
+    el.onclick = () => {
+      const kind = el.dataset.kind, part = byId(kind === 'wheel' ? WHEELS : TIPS, el.dataset.id);
+      if (!part.custom) return;
+      ws.kind = kind; ws.editId[kind] = part.id; ws[kind] = { ...part.params };
+      wsSyncName();
+      $('wsNote').textContent = `Changing ${part.name}. Save to keep the changes.`;
+      sound.lock();
+      wsBuildControls();
+    };
+    el.querySelector('.del').onclick = (e) => {
+      e.stopPropagation();
+      if (!armed('wsdel' + el.dataset.id, e.currentTarget, 'Delete?')) return;
+      const list = el.dataset.kind === 'wheel' ? WHEELS : TIPS;
+      const i = list.findIndex((p) => p.id === el.dataset.id && p.custom);
+      if (i < 0) return;
+      const [gone] = list.splice(i, 1);
+      if (ws.editId[el.dataset.kind] === gone.id) { ws.editId[el.dataset.kind] = null; wsSyncName(); }
+      // tops that used it go back to a stock part
+      build = cleanBuild(build); oppBuild = cleanBuild(oppBuild);
+      $('wsNote').textContent = `Deleted ${gone.name}. Builds that used it have the first stock ${el.dataset.kind} instead.`;
+      persist();
+      refreshWorkshop();
+    };
+  });
+}
+
+// keep the design as a part: a new one, or the one being changed
+function wsSave() {
+  const kind = ws.kind, list = wsList(), name = wsName();
+  const same = list.find((p) => p.custom && p.name.toLowerCase() === name.toLowerCase() && p.id !== ws.editId[kind]);
+  if (same) { $('wsNote').textContent = `You already have a ${kind} called ${same.name}: pick another name, or tap it in the list to change it.`; return null; }
+  const old = ws.editId[kind] ? list.find((p) => p.id === ws.editId[kind]) : null;
+  if (!old && list.filter((p) => p.custom).length >= 20) { $('wsNote').textContent = `You can keep 20 of your own ${kind}s: delete one to save another.`; return null; }
+  const id = old ? old.id : newId(kind), rev = old ? old.rev + 1 : 0;
+  const part = kind === 'wheel' ? makeWheel(cleanWheelParams(ws.wheel), { id, name, rev }) : makeTip(cleanTipParams(ws.tip), { id, name, rev });
+  if (old) list[list.indexOf(old)] = part; else list.push(part);
+  ws.editId[kind] = id;
+  $('wsName').value = name;
+  $('wsName').blur();
+  $('wsNote').textContent = old ? `Updated ${name}.` : `Saved ${name}. It's in the garage's ${kind === 'wheel' ? 'Fusion Wheel' : 'Tip'} list now.`;
+  persist();
+  sound.perfect();
+  toast(old ? 'PART UPDATED' : 'PART SAVED');
+  refreshWorkshop();
+  return part;
+}
+// save it and put it on the top being built in the garage
+function wsUse() {
+  const part = wsSave();
+  if (!part) return null;
+  const b = { ...editing() };
+  if (ws.kind === 'wheel') { b.wheel = part.id; b.mode = null; } else { b.tip = part.id; b.tipSet = null; }
+  setEditing(cleanBuild(b));
+  lastRow = ws.kind;
+  persist();
+  return part;
+}
+function wsLeave() { DRAFTS.clear(); clearTimeout(wsPrevTimer); wsPrevTimer = 0; }
+
+function goWorkshop() {
+  ws.ctx = gctx;
+  // start on what the garage was looking at: a part you made is opened to change
+  ws.kind = lastRow === 'tip' || lastRow === 'tipSet' ? 'tip' : 'wheel';
+  const p = resolveBuild(editing()).parts, cur = ws.kind === 'wheel' ? p.wheel : p.tip;
+  if (cur.custom) { ws.editId[ws.kind] = cur.id; ws[ws.kind] = { ...cur.params }; }
+  screen = 'workshop'; paused = false; demo = false; world = null;
+  $('workshop').dataset.tab = 'design';
+  wsTab('design');
+  $('wsNote').textContent = cur.custom ? `Changing ${cur.name}. Save to keep the changes.` : '';
+  Object.assign(insp, { yaw: 0, zoom: 1, touched: false }); focusRow = null;
+  setInspect(false);
+  show('workshop');
+  wsSyncName();
+  wsBuildControls();
+}
+function wsTab(tab) {
+  $('workshop').dataset.tab = tab;
+  document.querySelectorAll('#workshop .gTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+}
+document.querySelectorAll('#workshop .gTabs button').forEach((b) => (b.onclick = () => wsTab(b.dataset.tab)));
+$('btnWorkshop').onclick = () => { persist(); goWorkshop(); };
+$('btnWsSave').onclick = () => wsSave();
+$('wsName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); wsSave(); }
+  if (e.key === 'Escape') $('wsName').blur();
+});
+$('wsName').addEventListener('input', () => { if (ws.kind === 'tip') refreshWorkshop(); }); // (a tip's short name comes from its name)
+$('btnWsNew').onclick = () => {
+  ws.editId[ws.kind] = null;
+  ws[ws.kind] = ws.kind === 'wheel' ? { ...WHEEL_DEFAULTS } : { ...TIP_DEFAULTS };
+  ws.preset = 'blade';
+  wsSyncName();
+  $('wsNote').textContent = `A new ${ws.kind}.`;
+  wsBuildControls();
+};
+$('btnWsUse').onclick = () => { if (wsUse()) { wsLeave(); goGarage(ws.ctx, ws.kind); } };
+$('btnWsTest').onclick = () => {
+  if (!wsUse()) return;
+  wsLeave();
+  opts.pYou = 'garage'; persist();
+  startMatch({ kind: 'practice' });
+};
+$('btnWsBack').onclick = () => { wsLeave(); goGarage(ws.ctx, ws.kind); };
+$('btnWsBack').dataset.back = '';
 
 // ---------- campaign ----------
 // Fight every rival in order, each in their home stadium at their skill. You bring up to
@@ -1263,7 +1591,7 @@ function updateActors(dt) {
       const [x, z] = previewSpot(a);
       m.root.position.set(x, stadium.h(Math.hypot(x, z)) + 0.02, z);
       // (in the garage, once you're turning it round yourself, it holds still)
-      if (!(screen === 'garage' && insp.touched)) {
+      if (!(onBench() && insp.touched)) {
         m.root.rotation.y += dt * 0.4;
         m.spinner.rotation.y -= dt * 2 * t.stats.spin;
       }
@@ -1318,13 +1646,16 @@ const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 const FOCUS = {
   bolt: [0.98, 0.42, 0.5], ring: [0.84, 0.48, 0.5], wheel: [0.62, 0.56, 0.42], mode: [0.62, 0.56, 0.42],
   track: [0.34, 0.38, 0.12], tip: [0.12, 0.3, 0.05], tipSet: [0.12, 0.3, 0.05], paint: [0.55, 0.85, 0.44],
+  // the workshop: the whole wheel from above, so its outline shows, or the whole tip
+  wsWheel: [0.62, 0.86, 0.9], wsTip: [0.16, 0.46, 0.14],
 };
 let focusRow = null;
 function resetView() { Object.assign(insp, { yaw: 0, pitch: (FOCUS[lastRow] ?? FOCUS.wheel)[2], zoom: 1, touched: false }); focusRow = lastRow; }
 function setInspect(on) {
   $('inspectHint').textContent = touch() ? 'Drag to turn · pinch to zoom' : 'Drag to turn · scroll to zoom';
   insp.on = on;
-  $('garage').classList.toggle('inspecting', on);
+  for (const id of BENCH) $(id).classList.toggle('inspecting', on);
+  $('inspectBar').classList.toggle('inspecting', on);
   $('btnInspect').textContent = on ? 'Parts' : 'Inspect';
   refocus();
 }
@@ -1337,13 +1668,13 @@ $('btnInspect').onclick = () => setInspect(!insp.on);
   let pinch0 = 0, zoom0 = 1;
   const spread = () => { const [a, b] = [...pts.values()]; return Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)); };
   cv.addEventListener('pointerdown', (e) => {
-    if (screen !== 'garage') return;
+    if (!onBench()) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2) { pinch0 = spread(); zoom0 = insp.zoom; }
   });
   cv.addEventListener('pointermove', (e) => {
     const p = pts.get(e.pointerId);
-    if (screen !== 'garage' || !p) return;
+    if (!onBench() || !p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
     if (pts.size === 1) { insp.yaw -= dx * 0.009; insp.pitch = clampN(insp.pitch + dy * 0.007, -0.35, 1.4); }
@@ -1353,14 +1684,14 @@ $('btnInspect').onclick = () => setInspect(!insp.on);
   const end = (e) => pts.delete(e.pointerId);
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', end);
   cv.addEventListener('wheel', (e) => {
-    if (screen !== 'garage') return;
+    if (!onBench()) return;
     e.preventDefault();
     insp.zoom = clampN(insp.zoom * Math.exp(e.deltaY * 0.0015), ZOOM_MIN, ZOOM_MAX);
     insp.touched = true;
   }, { passive: false });
-  cv.addEventListener('dblclick', () => { if (screen === 'garage') resetView(); });
+  cv.addEventListener('dblclick', () => { if (onBench()) resetView(); });
   addEventListener('keydown', (e) => {
-    if (screen !== 'garage' || e.target instanceof HTMLInputElement) return;
+    if (!onBench() || e.target instanceof HTMLInputElement) return;
     if (e.key === '+' || e.key === '=') $('btnZoomIn').click();
     if (e.key === '-' || e.key === '_') $('btnZoomOut').click();
   });
@@ -1376,14 +1707,14 @@ function garageCamera(dt, k, portrait) {
   // the free space: above the sheet on a portrait phone, between the panels otherwise
   let cx = innerWidth / 2, cy = innerHeight / 2, room = 1;
   if (!insp.on) {
-    const sheet = document.querySelector('#garage .gTabs');
+    const sheet = document.querySelector(`#${screen} .gTabs`);
     if (portrait && sheet && sheet.offsetParent) {
       // between the view buttons and the parts sheet
       const top = sheet.getBoundingClientRect().top, above = $('inspectBar').getBoundingClientRect().bottom + 4;
       cy = (above + Math.max(above + 60, top)) / 2; room = Math.max(0.16, (top - above) / innerHeight);
     } else if (!portrait) {
-      const l = document.querySelector('#garage .panel.left')?.getBoundingClientRect();
-      const r = document.querySelector('#garage .panel.right')?.getBoundingClientRect();
+      const l = document.querySelector(`#${screen} .panel.left`)?.getBoundingClientRect();
+      const r = document.querySelector(`#${screen} .panel.right`)?.getBoundingClientRect();
       const a = l ? l.right : 0, b = r ? r.left : innerWidth;
       cx = (a + b) / 2; room = Math.max(0.12, (b - a) / innerWidth) * camera.aspect;
     }
@@ -1391,9 +1722,11 @@ function garageCamera(dt, k, portrait) {
   viewShift = { x: innerWidth / 2 - cx, y: innerHeight / 2 - cy };
   // what to look at: the part on the row last changed, from that far back
   const a = actors[0], m = a?.mesh;
-  const [part, near, pitch] = FOCUS[lastRow] ?? FOCUS.wheel;
+  // (the workshop looks at the part being designed)
+  const row = screen === 'workshop' ? (ws.kind === 'wheel' ? 'wsWheel' : 'wsTip') : lastRow;
+  const [part, near, pitch] = FOCUS[row] ?? FOCUS.wheel;
   // a new row: swing round to look at that part afresh
-  if (focusRow !== lastRow) { focusRow = lastRow; insp.pitch = pitch; insp.zoom = 1; }
+  if (focusRow !== row) { focusRow = row; insp.pitch = pitch; insp.zoom = 1; }
   const base = m ? m.root.position.y : 0, height = m ? m.height : 0.6;
   _gTarget.set(m ? m.root.position.x : 0, base + height * part, m ? m.root.position.z : 0);
   const back = Math.min(2, Math.max(1, 0.5 / room));
@@ -1408,7 +1741,7 @@ function garageCamera(dt, k, portrait) {
 function menuCamera(dt) {
   const k = 1 - Math.exp(-dt * 3);
   const portrait = camera.aspect < 0.8;
-  if (screen === 'garage') { garageCamera(dt, k, portrait); return; }
+  if (onBench()) { garageCamera(dt, k, portrait); return; }
   if (portrait) { camTo(0, 3.2, 6.0, 0, -1.1, 0, k); return; }
   const two = actors.length > 1;
   const d = two ? 4.3 : 3.0, h = two ? 2.3 : 1.6;
@@ -1460,10 +1793,10 @@ function frame(now) {
   const fix = window.__game?.fixCam; // test hook: hold the camera at a set place
   if (fix) { camera.position.set(...fix.pos); camera.lookAt(...fix.look); }
   // the garage centres its top in the space its panels leave
-  if (screen === 'garage' && viewShift && !fix) camera.setViewOffset(innerWidth, innerHeight, viewShift.x, viewShift.y, innerWidth, innerHeight);
+  if (onBench() && viewShift && !fix) camera.setViewOffset(innerWidth, innerHeight, viewShift.x, viewShift.y, innerWidth, innerHeight);
   else if (camera.view?.enabled) camera.clearViewOffset();
   // close-ups in the garage need a nearer near plane
-  const near = screen === 'garage' ? 0.02 : 0.1;
+  const near = onBench() ? 0.02 : 0.1;
   if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
   renderer.render(scene, camera);
 }
