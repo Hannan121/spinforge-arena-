@@ -522,10 +522,11 @@ function moveTop(world, t, dt) {
 
   // --- the end of the spin: it falls onto its rim and stops ---
   if (spinning) {
-    // lying on the skirt of a wide tip counts too, more slowly
-    t.rimT = t.onRim ? t.rimT + dt : t.onSkirt ? t.rimT + dt * 0.5 : Math.max(0, t.rimT - dt * 2);
+    // lying on the skirt of a wide tip counts too, more slowly, unless the skirt is one it
+    // can rest on and keep spinning (skirtLow): that only ends when the spin is all but gone
+    t.rimT = t.onRim ? t.rimT + dt : t.onSkirt && !g.skirtLow ? t.rimT + dt * 0.5 : Math.max(0, t.rimT - dt * 2);
     // a fast top scraping its rim recovers; a slow one lying on its rim is finished
-    if (t.s < 0.035 || (t.rimT > 1.6 && t.s < RIM_OUT_S) || (t.stagger > 0 && t.onRim && t.rimT > RIM_T_STG && t.s < RIM_S_STG) || t.tilt > 1.3) {
+    if (t.s < (g.skirtLow ?? 0.035) || (t.rimT > 1.6 && t.s < RIM_OUT_S) || (t.stagger > 0 && t.onRim && t.rimT > RIM_T_STG && t.s < RIM_S_STG) || t.tilt > 1.3) {
       t.state = 'asleep'; t.endT = world.t; t.endS = t.s;
       world.events.push({ type: 'sleep', top: t });
     }

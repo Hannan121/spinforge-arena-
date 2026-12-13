@@ -17,7 +17,8 @@
 //     friction reaches the spin. skirt, skirtH: a wide skirt (radius, height above the tip)
 //     that catches the floor when it leans; skirtMu, skirtCouple, skirtDrag: its grip, how
 //     much of that reaches the spin and the spin it scrapes off; skirtDrive: how hard its
-//     spinning edge throws the top along; skirtRise: how fast it props the top back up.
+//     spinning edge throws the top along; skirtRise: how fast it props the top back up;
+//     skirtLow: the lowest spin it stays up at while it leans on the skirt.
 //   drive, driveTo (flat faces): after a hit, how hard the gripping edge drives the top
 //     back up to speed, and to what share of the edge's own rolling speed.
 //
@@ -94,12 +95,17 @@ export const TIPS = [
       { ribs: [0.096, 0.006, 3], y: 0.117, w: 0.014 },
     ] },
     desc: 'A stout 45° cone on a needle point under a compact ribbed body: settles in the centre fast and stays there, upright and hard to push.' },
-  { id: 'wd', name: 'Wide Defense', short: 'WD', mu: 0.16, drag: 0.012, stab: 0.96, kb: 0.06, def: 0.05,
+  { id: 'wd', name: 'Wide Defense', short: 'WD', mu: 0.16, drag: 0.0075, stab: 0.86, kb: 0.06, def: 0.05,
     // spins on its needle point; the wide saucer's shallow underside rides just off the
-    // floor. Knocked into a lean, the saucer's edge bites the floor and the top dashes off,
-    // then the saucer props it back up
-    contact: { kind: 'ball', rise: 0.7, r: 0.018, a: 0.006, spinDrag: 0.004, couple: 0.18,
-      skirt: 0.2, skirtH: 0.034, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.004, skirtDrive: 0.3, skirtRise: 0.8 },
+    // floor. It outlasts Defense: as its spin fades it leans onto the smooth saucer and
+    // keeps turning on point and saucer at a spin that would drop Defense, and the saucer
+    // stops it leaning far, even on a tall track. But the wide shape is slow to right
+    // itself once it is leaning, slower than Defense's stout cone. Knocked into a lean, the
+    // saucer's edge bites the floor and the top dashes off. Its fine point grips little, so
+    // it is easier to push around than Wide Ball, but it finds the centre again fast
+    contact: { kind: 'ball', rise: 0.45, r: 0.018, a: 0.006, spinDrag: 0.0028, couple: 0.18,
+      skirt: 0.2, skirtH: 0.034, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.0015, skirtDrive: 0.3, skirtRise: 0.25,
+      skirtLow: 0.018 },
     // from the floor up: a shallow cone from the point out to a broad saucer with a
     // scalloped rim, two kidney-shaped balance cut-outs in its deck, and the boss that
     // seats in the track, with its three lugs
