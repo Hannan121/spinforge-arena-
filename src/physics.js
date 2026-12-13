@@ -174,20 +174,25 @@ function seat(t, st, x, z) {
   t.y = f.h + t.ay * t.l + 0.002;
 }
 
-// bank 0..1 (0 = flat launch, 1 = fully banked), power 0..1.
-// A banked launcher leans the top sideways, so it lands riding the edge of its tip: the
-// spinning edge drives it off along the aim, and gravity then swings that lean round.
+// bank -1..1 (0 = flat launch, +-1 = fully banked), power 0..1.
+// A banked launcher leans the top sideways, so it lands riding the edge of its tip. Banked
+// one way (positive), the spinning edge drives it off along the aim, and gravity then swings
+// that lean round. Banked the other way (negative), it lands leaning to the other side: the
+// edge drives against the throw, so the top checks, curls back and swings off the other way.
 // A flat launch sets it down upright, where the floor's slope alone decides where it goes.
+// How hard it is thrown and the spin it keeps depend on how far it is banked, not which way.
 export function launch(top, { x, z, aim, bank, power, perfect }) {
   const sig = top.stats.spin;
   const dx = Math.cos(aim), dz = Math.sin(aim);
-  // lean toward the side whose spinning edge drives it along the aim
+  // positive bank leans it toward the side whose spinning edge drives it along the aim (to the
+  // right of the aim for a right-spinner, the left for a left-spinner); negative, the other side
   const ex = sig > 0 ? -dz : dz, ez = sig > 0 ? dx : -dx;
   const th = bank * MAX_BANK;
   top.ax = Math.sin(th) * ex; top.ay = Math.cos(th); top.az = Math.sin(th) * ez;
-  const speed = power * (0.6 + 1.5 * bank) * (perfect ? 1.06 : 1);
+  const tilt = Math.abs(bank);
+  const speed = power * (0.6 + 1.5 * tilt) * (perfect ? 1.06 : 1);
   top.vx = dx * speed; top.vz = dz * speed; top.vy = 0;
-  const s = (0.62 + 0.38 * power) * (1 - 0.1 * bank) * (perfect ? 1.08 : 1);
+  const s = (0.62 + 0.38 * power) * (1 - 0.1 * tilt) * (perfect ? 1.08 : 1);
   const Lmag = -sig * top.I3 * W0 * s;
   top.Lx = top.ax * Lmag; top.Ly = top.ay * Lmag; top.Lz = top.az * Lmag;
   top.s = s;

@@ -1001,7 +1001,7 @@ function setLaunchStep(s) {
   const txt = {
     place: K('<b>Click</b> a spot in the stadium to stand there. (Or move with the arrow keys and press <b>Space</b>.)', 'Move with the <b>left stick</b>, press the <b>bottom button</b> to stand there.', '<b>Drag</b> to where you stand, then tap <b>Lock</b>.'),
     aim: K(`Point where it heads off, <b>click</b> to lock. (Q/E or arrows turn, Space locks.) ${back} goes back.`, `Aim with the <b>left stick</b>, <b>bottom button</b> to lock. Right button goes back.`, '<b>Drag</b> toward where it heads off, then tap <b>Lock</b>.'),
-    angle: K('Stop the needle: <b>flat</b> keeps spin and stays calm, <b>banked</b> races off aggressively. <b>Click</b> or <b>Space</b>.', 'Stop the needle with the <b>bottom button</b>: flat keeps spin, banked attacks.', '<b>Tap</b> to stop the needle: <b>flat</b> keeps spin, <b>banked</b> attacks.'),
+    angle: K('Stop the needle: <b>flat</b> keeps spin and stays calm; <b>banked</b> left or right races off, one way along your aim, the other curling back (the dotted line shows it). <b>Click</b> or <b>Space</b>.', 'Stop the needle with the <b>bottom button</b>: flat in the middle keeps spin, banked left or right races off and curls a different way.', '<b>Tap</b> to stop the needle: <b>flat</b> keeps spin, <b>banked</b> left or right races off and curls a different way.'),
     power: K('Rip it! Stop in the <b>gold</b> for a perfect launch. Red means your grip slips. <b>Click</b> or <b>Space</b>.', 'Rip it! Stop in the <b>gold</b> with the <b>bottom button</b>. Red means your grip slips.', '<b>Tap</b> to rip! Stop in the <b>gold</b> for a perfect launch.'),
   }[s];
   if (txt) $('launchText').innerHTML = txt;
@@ -1128,9 +1128,17 @@ function updateLaunch(dt) {
     if (confirm) { sound.lock(); setLaunchStep('angle'); }
   } else if (lstep === 'angle') {
     meterT += dt;
-    pl.bank = 0.5 - 0.5 * Math.cos(meterT * Math.PI * 2 / 1.5);
-    drawAngleMeter(pl.bank);
-    if (confirm) { sound.lock(); setLaunchStep('power'); toast(pl.bank < 0.25 ? 'FLAT' : pl.bank > 0.7 ? 'BANKED' : 'TILTED'); }
+    // the needle swings from flat out to one side, back through flat and out to the other
+    pl.bank = Math.sin(meterT * Math.PI * 2 / 3);
+    // which side the top leans, seen from behind the launch: + right, - left (a positive bank
+    // leans a right-spinner right, a left-spinner left; see launch() in physics.js)
+    const side = pl.bank * ghost.top.stats.spin;
+    drawAngleMeter(side);
+    if (confirm) {
+      sound.lock(); setLaunchStep('power');
+      const m = Math.abs(pl.bank), dir = side > 0 ? ' RIGHT' : ' LEFT';
+      toast(m < 0.25 ? 'FLAT' : (m > 0.7 ? 'BANKED' : 'TILTED') + dir);
+    }
   } else if (lstep === 'power') {
     meterT += dt;
     const ph = (meterT / 0.95) % 2;
@@ -1256,22 +1264,31 @@ function doLaunch() {
   }
 }
 
+// a bank in degrees, + right of the aim, - left: '12° R'
+const bankTxt = (d) => (d === 0 ? '0°' : `${Math.abs(d)}° ${d > 0 ? 'R' : 'L'}`);
+
+// v: the lean, -1 (fully banked left) .. 0 (flat) .. 1 (fully banked right)
 function drawAngleMeter(v) {
   const c = $('angleCanvas'); const g = c.getContext('2d');
   g.clearRect(0, 0, c.width, c.height);
   const cx = 130, cy = 138, r = 118;
-  // arc from flat (left, 180deg) to banked (top-right, 45deg tilt shown as 90deg sweep)
-  const a0 = Math.PI, a1 = Math.PI * 1.75;
+  // an arc over the top: flat straight up in the middle, banked left and right to each side
+  const mid = Math.PI * 1.5, half = Math.PI * 0.36;
   g.lineWidth = 18; g.lineCap = 'round';
-  const grad = g.createLinearGradient(cx - r, cy, cx + r * 0.7, cy - r);
+  g.strokeStyle = 'rgba(255,255,255,0.08)'; g.beginPath(); g.arc(cx, cy, r, mid - half, mid + half); g.stroke();
+  const a = mid + half * v;
+  const grad = g.createLinearGradient(cx, cy - r, cx + Math.sign(v || 1) * r, cy - r * 0.4);
   grad.addColorStop(0, '#36e0ff'); grad.addColorStop(1, '#ff4d6d');
-  g.strokeStyle = 'rgba(255,255,255,0.08)'; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
-  g.strokeStyle = grad; g.beginPath(); g.arc(cx, cy, r, a0, a0 + (a1 - a0) * v); g.stroke();
-  const a = a0 + (a1 - a0) * v;
+  g.strokeStyle = grad; g.beginPath(); g.arc(cx, cy, r, Math.min(mid, a), Math.max(mid, a)); g.stroke();
+  // a tick at flat
+  g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(cx, cy - r + 12); g.lineTo(cx, cy - r - 12); g.stroke();
   g.strokeStyle = '#fff'; g.lineWidth = 4;
   g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); g.stroke();
   g.fillStyle = '#fff'; g.font = '700 22px Rajdhani, sans-serif'; g.textAlign = 'center';
-  g.fillText(Math.round(v * MAX_BANK * 180 / Math.PI) + '°', cx + 20, cy - 30);
+  const deg = Math.round(Math.abs(v) * MAX_BANK * 180 / Math.PI);
+  // on the side away from the needle, so it never crosses the number
+  g.fillText(deg === 0 ? '0°' : deg + '° ' + (v > 0 ? 'R' : 'L'), cx - (v > 0 ? 1 : -1) * 52, cy - 22);
 }
 
 // ---------- battle ----------
@@ -1482,7 +1499,7 @@ function endRun(res, early = false) {
     finish = !w ? 'Draw' : `${w.side === 0 ? 'Won' : 'Lost'}: ${FINISH[roundResult.finish].toLowerCase()}`;
   }
   const run = {
-    n: ++match.runNo, bank: Math.round(pl.bank * MAX_BANK * 180 / Math.PI), power: Math.round(pl.power * 100), perfect: pl.perfect,
+    n: ++match.runNo, bank: Math.round(pl.bank * t.stats.spin * MAX_BANK * 180 / Math.PI), power: Math.round(pl.power * 100), perfect: pl.perfect,
     life, top: rs.top, avgR: rs.n ? rs.sumR / rs.n / stadium.R : 0, maxR: rs.maxR / stadium.R, finish, build: buildLabel(match.playerBuild),
   };
   match.runs.unshift(run);
@@ -1498,12 +1515,12 @@ function showPracticeEnd(run) {
   screen = 'practiceEnd';
   $('peTitle').textContent = `Run ${run.n}: ${run.finish}`;
   $('peText').innerHTML =
-    `Lasted <b>${run.life.toFixed(1)} s</b>. Banked <b>${run.bank}°</b> at <b>${run.power}%</b> power${run.perfect ? ' (a perfect rip)' : ''}.<br>` +
+    `Lasted <b>${run.life.toFixed(1)} s</b>. Banked <b>${bankTxt(run.bank)}</b> at <b>${run.power}%</b> power${run.perfect ? ' (a perfect rip)' : ''}.<br>` +
     `Top speed <b>${run.top.toFixed(1)}</b>. On average it ran <b>${Math.round(run.avgR * 100)}%</b> of the way out to the wall, and at most <b>${Math.round(run.maxR * 100)}%</b>.<br>` +
     `<span class="tip" style="color:#7cf0c8">The green dots trace its whole path.</span>`;
   const best = Math.max(...match.runs.map((r) => r.life));
   $('runLog').innerHTML = `<table><tr><th>#</th><th>Bank</th><th>Power</th><th>Lasted</th><th>Top spd</th><th>Avg out</th><th>Finish</th></tr>` +
-    match.runs.map((r, i) => `<tr class="${i === 0 ? 'last' : ''}${r.life === best && match.runs.length > 1 ? ' best' : ''}" title="${esc(r.build)}"><td>${r.n}</td><td>${r.bank}°</td><td>${r.power}%${r.perfect ? '★' : ''}</td><td>${r.life.toFixed(1)}s</td><td>${r.top.toFixed(1)}</td><td>${Math.round(r.avgR * 100)}%</td><td>${r.finish}</td></tr>`).join('') +
+    match.runs.map((r, i) => `<tr class="${i === 0 ? 'last' : ''}${r.life === best && match.runs.length > 1 ? ' best' : ''}" title="${esc(r.build)}"><td>${r.n}</td><td>${bankTxt(r.bank)}</td><td>${r.power}%${r.perfect ? '★' : ''}</td><td>${r.life.toFixed(1)}s</td><td>${r.top.toFixed(1)}</td><td>${Math.round(r.avgR * 100)}%</td><td>${r.finish}</td></tr>`).join('') +
     `</table>`;
   show('hud', 'practiceEnd');
   input.flush();
