@@ -50,4 +50,17 @@ export const STADIUMS = [
     floor: '#2b2416', line: '#8a7a3d', wall: '#4e4424', accent: '#ffe066',
     desc: 'A trough rings the centre. Tops settle into it and circle, so they keep meeting.',
   },
+  {
+    // laid out like a standard tournament stadium: a near-flat dish in the middle, a slope
+    // that steepens toward the rim (so it is not a parabola: a top's orbit turns a little
+    // each lap and traces petals, as in a real stadium), a raised ridge near the rim that
+    // holds tops racing round inside it, a short ledge outside the ridge, and a wall with
+    // three exit pockets a third of a turn apart
+    id: 'regulation', name: 'Regulation Dish', R: 6, wallH: 0.8, hop: 3.0,
+    pockets: [90, 210, 330].map((a) => ({ a: a * deg, w: 20 * deg })),
+    h: (r) => 0.006 * r * r + 0.0035 * r * r * r + 0.16 * Math.exp(-(((r - 4.7) / 0.32) ** 2)),
+    rails: [4.7],
+    floor: '#262b36', line: '#66738c', wall: '#363d4d', accent: '#e8eefc',
+    desc: 'Built like a tournament stadium: a flat centre, a slope that steepens to a ridge near the rim, three pockets. Tops trace petals here.',
+  },
 ];
