@@ -27,7 +27,7 @@ export function resolveBuild(build) {
   const rim = mode
     ? { core: wheel.core, frame: wheel.frame, rot: (mode.turn * Math.PI * 2) / wheel.frame.n, flip: !!mode.flip }
     : { shape: wheel.shape, n: wheel.contacts };
-  const weight = bolt.weight + ring.weight + wheel.weight + track.weight + 1.5;
+  const weight = bolt.weight + ring.weight + wheel.weight + track.weight + TIP_G;
   // what the wheel's own numbers come to with the rest of the top
   const rated = (w) => ({
     atk: clamp01(w.atk + ring.atk + track.atk + tip.mu * 0.12),
@@ -53,6 +53,7 @@ export function resolveBuild(build) {
     // tucked in, the pieces don't reach the rim
     radius: wheel.radius * (pop ? rimReach(rim) : 1),
     rEff: w.rEff,
+    spinI: spinInertia(bolt, ring, wheel, track, w.rEff),
     air: w.air,
     rim,
     ...rimStats(rim, key + (pop ? ':in' : '')),
@@ -66,6 +67,28 @@ export function resolveBuild(build) {
     tip,
     type: classify(atk, def, sta),
   };
+}
+
+// Spin inertia, part by part: I = sum of each part's mass times the square of how far out
+// it sits (its radius of gyration k). The wheel's weight sits out toward its rim (rEff),
+// the energy ring round the middle, the face bolt, track shaft and tip close to the axis,
+// and a track's extras at their own radius. So weight at the rim makes a flywheel, while
+// weight on the axis (a heavy track, a tall shaft) adds mass but hardly any inertia.
+// Grams x world units squared; physics.js scales it to its own units.
+const TIP_G = 1.5; // the tip and its core
+const SHAFT_G = 1.3; // a plain track's own weight: the rest of a heavier one is its extras
+const EXTRA_K = { wings: () => 0.22, disc: (e) => e.r / Math.SQRT2, boost: (e) => 0.8 * e.r, claws: () => 0.25 };
+export function spinInertia(bolt, ring, wheel, track, rEff) {
+  const kWheel = 0.72 * wheel.radius * Math.sqrt(rEff);
+  let I = wheel.weight * kWheel ** 2 + ring.weight * 0.3 ** 2 + bolt.weight * 0.1 ** 2 + TIP_G * 0.04 ** 2;
+  const shaft = Math.min(track.weight, SHAFT_G);
+  I += shaft * 0.06 ** 2;
+  // the rest of the track's weight: shared between its extras, or along a longer shaft
+  const extras = (track.extras ?? []).filter((e) => EXTRA_K[e.kind]);
+  const rest = track.weight - shaft;
+  for (const e of extras) I += (rest / extras.length) * EXTRA_K[e.kind](e) ** 2;
+  if (!extras.length) I += rest * 0.06 ** 2;
+  return I;
 }
 
 // how far out a rim reaches, as a share of the wheel's radius

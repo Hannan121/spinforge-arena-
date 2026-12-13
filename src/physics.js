@@ -15,7 +15,7 @@
 //    floor and the top wobbles round on its rim before it settles flat.
 // Top-on-top hits use the shape-based strike model below, applied as real impulses.
 // No rendering in here, so it runs headless for balancing.
-import { resolveBuild } from './parts.js';
+import { resolveBuild, DEFAULT_BUILD } from './parts.js';
 import { inPocket } from './stadiums.js';
 import { TIP_H } from './content/tips.js';
 
@@ -69,13 +69,28 @@ const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the 
 // Body geometry from the build, matched to how render.js draws the top.
 const trackH = (mm) => mm * 0.0028;
 
+// Spin inertia comes from the parts (resolveBuild's spinI: each part's mass times the
+// square of how far out it sits). This scale puts it in the physics' units, set so the
+// default top keeps the inertia it had when the whole top's mass was taken to sit like
+// its wheel's: what changes is the difference between tops, not the overall feel.
+let I3_SCALE = 0, REF_I3 = 0;
+// air drag is a torque: a top with this spin inertia (a typical ~50 g battle top) loses
+// what every top used to; lighter or more inward-weighted ones lose more, heavier less
+const AIR_I3 = 0.21;
+function inertiaScale() {
+  if (!I3_SCALE) {
+    const d = resolveBuild(DEFAULT_BUILD);
+    REF_I3 = d.mass * (0.72 * d.radius) ** 2 * d.rEff;
+    I3_SCALE = REF_I3 / (d.spinI / 42);
+  }
+  return I3_SCALE;
+}
+
 export function createTop(build, side) {
   const stats = resolveBuild(build);
   const tip = stats.tip;
   const m = stats.mass;
-  // spin inertia: wheels carry their weight out toward the rim (rEff)
-  const k3 = 0.72 * stats.radius * Math.sqrt(stats.rEff);
-  const I3 = m * k3 * k3;
+  const I3 = (stats.spinI / 42) * inertiaScale();
   const l = TIP_H + trackH(stats.height) + 0.04; // tip to centre of mass
   const I1 = 0.5 * I3 + m * 0.012; // a flat, disc-like body
   const geo = tip.contact;
@@ -95,7 +110,8 @@ export function createTop(build, side) {
     shifted: false,
     state: 'ready', // ready | spinning | asleep | out
     endT: 0, flash: 0, wallCd: 0, rimT: 0, onRim: false, grounded: true, stagger: 0, dash: 0, hitT: -99,
-    inertia: stats.mass * stats.rEff * stats.rEff,
+    // how hard its spin is to change, for the hits in collide(): the default top's is ~0.94
+    inertia: I3 / REF_I3 * 0.94,
   };
 }
 
@@ -498,10 +514,13 @@ function moveTop(world, t, dt) {
   }
 
   // --- air drag on the spin ---
+  // A torque, so it slows a top by torque / I3: the same air costs a heavy, rim-weighted
+  // top less spin than a light one. Track wings add weight out from the shaft (inertia),
+  // not any real smoothing of the air.
   {
     const w = spinRate(t);
-    const air = S.air * (1 - 0.08 * S.wings) * 4;
-    const dw = (air * w + 0.012) * dt * SPIN_LOSS;
+    const air = S.air * 4;
+    const dw = (air * w + 0.012) * dt * SPIN_LOSS * (AIR_I3 / t.I3);
     addSpin(t, -Math.min(Math.abs(w), dw) * Math.sign(w) / W0);
   }
   if (!spinning) {
