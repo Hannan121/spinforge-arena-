@@ -182,3 +182,27 @@ Ball and Wide Ball now lean 8–15° late in their spin, against about 1° on `m
 Median round: 25.9 s at step 1, 20.6 s in both later versions.
 
 Monolith mostly recovers. **Drift is now the weak one.** Its Sharp tip skates (`skate: 0.3`), so hits shove it further, and its solo spin is 77 s against 86 s at step 1. The next knob to try is less skate for the Sharp family (0.5–0.6).
+
+## Step 2 (in progress): rim contacts as real impulses
+
+`collideImpulse` in `src/physics.js`, switched with `COLLIDE` (`setCollide('impulse')`, or the `COLLIDE=impulse` environment variable for the sims). The game still defaults to the old `'stat'` model while this is tuned.
+
+**What it does:**
+- **Real outlines.** Each wheel's outline (`rimR`) turns at the top's true spin (`rimPhase`). Two tops touch where the outlines overlap along the line between them. When the tracks differ in height by more than 30 mm, the lower wheel meets the taller top's track instead: a small radius, or a disc, boost disc, claws or wings at their own radius.
+- **Face angles.** The contact normal is tilted by the slopes of the faces that meet (capped at 1.1 rad, read over 0.03 rad). A sheer leading face turns the rims racing past each other into a shove; a trailing ramp lets the other top slide.
+- **One impulse.** A single equal-and-opposite impulse with restitution `RIM_E` (0.35, lower with rubber), plus Coulomb friction `RIM_FRICTION` (0.25, higher with rubber) between the rim surfaces. It's applied in 3D at the height the rims meet: speed, spin, and the tilt through `knock()`. So the striker pays spin for its hits, same-spin rims both lose spin, and opposite-spin rims trade it, with no separate steal formula.
+- **`RIM_SURF = 6`.** The rims' surfaces move at a real top's speed, and the spin a touch gives or takes is measured against that real spin. Without it, one hard hit cost about half a top's spin.
+- **`RIM_STRIKE = 0.03`.** Only this share of that surface speed along the normal becomes a shove: real rims flex, and faces only clip each other. 0.15 gave speed changes of 9–17 and the attacker flew out on its first touch. At 0.03 the hard hits match the old model: 36 per 6 rounds at 1.6–4.7, against the old 38 at 1.6–4.8, Kestrel against Monolith.
+
+**Results** (Classic Bowl, every pairing, 4 rounds each):
+
+| | Old model | Impulses |
+| --- | --- | --- |
+| Ring-outs | 58 | 1–10 |
+| Average round | 21 s | 31–35 s |
+| Attackers (Kestrel, Riptide, Vortex) | 46%, 48%, 82% | 11–20%, 11–20%, 27–38% |
+| Citadel | 66% | 95–100% |
+
+Weakening the defender's floor grip (`RIM_HOLD` 0.45 → 0.1) and raising `RIM_STRIKE` to 0.06 changed little.
+
+**Why.** In the old model, hit power comes from the striker: attack rating, weight, smash and spin. With impulses, it comes only from closing speed and face angles. That makes the attack ratings on wheels, rings and tracks do nothing, and takes most of the attackers' punch away. Pure physics alone doesn't keep the game's attack/defense/stamina identity, so this needs a design decision before more tuning.
