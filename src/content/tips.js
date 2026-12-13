@@ -32,8 +32,9 @@
 //     how far each stands out)
 //   { slots: [rInner, rOuter, n, arc], y }   (n round-ended arc cut-outs in a flat deck,
 //     each arc of a turn long: balance holes)
-// mat: 'tip' (default, the tip's colour), 'metal' or 'dark'. name: a part that changes
-// when a 4D tip shifts.
+// mat: 'tip' (default, the tip's colour), 'metal', 'dark' or 'accent' (the look's accent
+// colour, with accentRough for its finish: an insert in another material, such as rubber).
+// name: a part that changes when a 4D tip shifts. BODY is the moulded body most tips share.
 //
 // A tip with `settings` is turned to one of them before a battle (in the garage, or before
 // any launch): each setting has its own stats and contact, and parts of its look marked
@@ -46,26 +47,36 @@
 
 export const TIP_H = 0.12;
 
+// The moulded body most tips share, just under the track: a ribbed grip band, then a
+// chamfer down to the part that touches the floor (which starts below y = 0.074)
+const BODY = [
+  { cyl: [0.118, 0.118, 0.026], y: 0.107 },
+  { ribs: [0.118, 0.022, 18], y: 0.107, w: 0.01 },
+  { cyl: [0.118, 0.094, 0.02], y: 0.084 },
+  { cyl: [0.096, 0.096, 0.004], y: 0.073, mat: 'dark' },  // the seam where the body meets the tip
+];
+
 export const TIPS = [
   { id: 'f', name: 'Flat', short: 'F', mu: 0.62, drag: 0.016, stab: 0.55, kb: 0, def: 0,
     contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.016, spinDrag: 0.0031, couple: 0.13, drive: 0.22, driveTo: 0.7 },
-    look: { parts: [{ cyl: [0.09, 0.075, TIP_H], y: TIP_H / 2 }] },
+    look: { parts: [...BODY, { cyl: [0.09, 0.08, 0.06], y: 0.041 }, { cyl: [0.08, 0.075, 0.011], y: 0.0055 }] },
     desc: 'Flat and grippy: races around in aggressive flower patterns. Wobbles when hit.' },
   { id: 'rf', name: 'Rubber Flat', short: 'RF', mu: 0.95, drag: 0.024, stab: 0.48, kb: 0.08, def: 0,
     contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.08, a: 0.06, edge: 0.018, spinDrag: 0.0042, couple: 0.13, drive: 0.22, driveTo: 0.7 },
-    look: { color: '#d23b3b', rough: 0.9, parts: [{ cyl: [0.1, 0.09, TIP_H], y: TIP_H / 2 }] },
+    look: { color: '#e8e9ee', accent: '#d23b3b', accentRough: 0.9, parts: [...BODY, { cyl: [0.094, 0.094, 0.022], y: 0.06 },
+      { cyl: [0.1, 0.09, 0.05], y: 0.025, mat: 'accent' }] },
     desc: 'Widest and grippiest: the most aggressive and fastest tip, but its rubber burns through its spin fast. Least stable.' },
   { id: 'xf', name: 'Extreme Flat', short: 'XF', mu: 0.6, drag: 0.017, stab: 0.45, kb: 0.02, def: -0.02,
     contact: { kind: 'flat', rise: 0.08, th: 0.16, r: 0.085, a: 0.065, edge: 0.024, spinDrag: 0.003, couple: 0.12, drive: 0.22, driveTo: 0.7 },
-    look: { parts: [{ cyl: [0.12, 0.105, TIP_H], y: TIP_H / 2 }] },
+    look: { parts: [...BODY, { cyl: [0.1, 0.118, 0.034], y: 0.055 }, { cyl: [0.118, 0.105, 0.038], y: 0.019 }, { disc: [0.06, 0.1], y: 0.0005 }] },
     desc: 'The widest flat, in hard plastic: sweeps round in big loops. Less grip than rubber, so it skids when hit.' },
   { id: 'sf', name: 'Semi-Flat', short: 'SF', mu: 0.36, drag: 0.014, stab: 0.72, kb: 0.02, def: 0.02,
     contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0034, couple: 0.12, drive: 0.15, driveTo: 0.6 },
-    look: { parts: [{ cyl: [0.085, 0.045, TIP_H], y: TIP_H / 2 }] },
+    look: { parts: [...BODY, { cyl: [0.088, 0.045, 0.072], y: 0.036 }] },
     desc: 'Half flat, half point: moves, then settles. A middle ground.' },
   { id: 's', name: 'Sharp', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02,
     contact: { kind: 'ball', r: 0.012, a: 0.004, spinDrag: 0.0024, couple: 0.3 },
-    look: { parts: [{ cone: [0.09, TIP_H] }] },
+    look: { parts: [...BODY, { cone: [0.09, 0.074] }] },
     desc: 'A fine point: the most stable tip. Settles in the centre and spins forever, but slides when pushed.' },
   { id: 'fs', name: 'Free Sharp', short: 'FS', mu: 0.04, drag: 0.006, stab: 0.95, kb: -0.06, def: -0.02,
     // a point that spins in its casing: the floor barely drags on the spin, and since it
@@ -75,7 +86,7 @@ export const TIPS = [
     desc: 'A sharp point that spins freely in its casing: barely any friction, so it spins the longest. Easily pushed.' },
   { id: 'b', name: 'Ball', short: 'B', mu: 0.2, drag: 0.013, stab: 0.85, kb: 0.1, def: 0.1,
     contact: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.003, couple: 0.12 },
-    look: { parts: [{ ball: 0.09, y: 0.09 }] },
+    look: { parts: [...BODY, { ball: 0.082, y: 0.082 }] },
     desc: 'Rounded: rolls with hits and stays upright. A steady defender.' },
   { id: 'wb', name: 'Wide Ball', short: 'WB', mu: 0.26, drag: 0.0135, stab: 0.95, kb: 0.16, def: 0.16,
     contact: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.0027, couple: 0.12 },

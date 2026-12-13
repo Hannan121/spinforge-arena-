@@ -238,9 +238,11 @@ function wheelGeometry(shape, R, n, spin, depth = 0.07, holeCount, bevel = 0.018
 
 // A wheel sculpted like the real thing (sculptWheel), from the same outline the physics uses,
 // with a slotted screw at the root of each protrusion.
+// a sculpted part's copy of a material, with its baked shading switched on
+const toned = (m) => (m.userData.toned ??= Object.assign(m.clone(), { vertexColors: true }));
 function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = true) {
   const add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; group.add(m); return m; };
-  add(sculptWheel(shape, R, n, spin, h + 0.012, R * 0.3, windows), metal, y0 - 0.006);
+  add(sculptWheel(shape, R, n, spin, h + 0.012, R * 0.3, windows), toned(metal), y0 - 0.006);
   // a slotted screw sunk into the top at the root of each protrusion
   const tu = topU(shape), screw = new THREE.CylinderGeometry(0.016, 0.018, 0.012, 14), slot = new THREE.BoxGeometry(0.026, 0.004, 0.005);
   const { q } = outlineFn(shape, R, n, spin);
@@ -280,14 +282,20 @@ function frameGeometry(shape, R, n, spin, depth = 0.05, holeR = R * FRAME_IN) {
 // stay crisp while each surface is smoothly shaded.
 const RHO_TOP = [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.45, 0.55, 0.65, 0.74, 0.82, 0.9, 1];
 const RHO_BOTTOM = [0, 0.5, 0.88, 1];
-function sculptGeometry({ N = 240, rIn, ro, top, bottom, rhoTop = RHO_TOP, rhoBottom = RHO_BOTTOM, crease = 0.44 }) {
+//   tone(rho, a): how bright the top is there (1 bare, less in grooves, pockets and windows,
+//   where little light reaches): baked into vertex colours, so the material needs vertexColors
+function sculptGeometry({ N = 240, rIn, ro, top, bottom, rhoTop = RHO_TOP, rhoBottom = RHO_BOTTOM, crease = 0.44, tone = null }) {
   const A = Array.from({ length: N }, (_, i) => (i / N) * Math.PI * 2);
   const R = A.map(ro);
   const at = (i, rho, y) => { const a = A[i], r = rIn + rho * (R[i] - rIn); return [r * Math.cos(a), y, -r * Math.sin(a)]; };
   // a grid over angle x rows, closed round the angle; flip turns its faces the other way
-  const grid = (rows, point, flip) => {
-    const pos = [], idx = [], J = rows.length;
-    for (let i = 0; i < N; i++) for (let j = 0; j < J; j++) pos.push(...point(i, rows[j], j));
+  const grid = (rows, point, flip, shade = null) => {
+    const pos = [], col = [], idx = [], J = rows.length;
+    for (let i = 0; i < N; i++) for (let j = 0; j < J; j++) {
+      pos.push(...point(i, rows[j], j));
+      const t = shade ? shade(rows[j], A[i]) : 1;
+      col.push(t, t, t);
+    }
     for (let i = 0; i < N; i++) {
       const i2 = (i + 1) % N;
       for (let j = 0; j < J - 1; j++) {
@@ -297,11 +305,12 @@ function sculptGeometry({ N = 240, rIn, ro, top, bottom, rhoTop = RHO_TOP, rhoBo
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.setIndex(idx);
     g.computeVertexNormals();
     return g;
   };
-  const topG = grid(rhoTop, (i, rho) => at(i, rho, top(rho, A[i])), false);
+  const topG = grid(rhoTop, (i, rho) => at(i, rho, top(rho, A[i])), false, tone);
   const botG = grid(rhoBottom, (i, rho) => at(i, rho, bottom(rho, A[i])), true);
   const outer = grid([0, 1], (i, k) => at(i, 1, k ? bottom(1, A[i]) : top(1, A[i])), false);
   const inner = grid([0, 1], (i, k) => at(i, 0, k ? bottom(0, A[i]) : top(0, A[i])), true);
@@ -346,8 +355,10 @@ function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true)
     const u = (((((spin > 0 ? -a : a) / (Math.PI * 2)) * W - off) % 1) + 1) % 1;
     return (1 - lin(hw - 0.025, hw, Math.abs(u - 0.5))) * lin(0.41, 0.44, rho) * (1 - lin(0.74, 0.77, rho)) * (deep ? 1 - lin(0.3, 0.45, q(a)) : 1);
   };
+  // a panel line engraved round each protrusion, following its outline in from the edge
+  const line = (rho, a) => lin(0.2, 0.32, Math.min(1, q(a))) * bump(rho, 0.8, 0.86);
   return sculptGeometry({
-    rIn, ro, rhoTop: [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.41, 0.44, 0.5, 0.6, 0.68, 0.74, 0.77, 0.82, 0.9, 1],
+    rIn, ro, rhoTop: [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.41, 0.44, 0.5, 0.6, 0.68, 0.74, 0.77, 0.8, 0.83, 0.86, 0.9, 1],
     top: (rho, a) => {
       const k = Math.min(1, q(a));
       const surface = h * 0.68
@@ -355,10 +366,12 @@ function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true)
         - h * 0.1 * bump(rho, 0.26, 0.32)               // an engraved groove
         + h * 0.34 * k * lin(0.36, 0.84, rho)           // a ramp up to each heavy tip
         + h * 0.1 * k ** 2 * bump(rho, 0.5, 0.92)       // a ridge along each protrusion
+        - h * 0.12 * line(rho, a)                       // the panel line
         - h * 0.28 * lin(0.9, 1, rho);                  // the upper bevel: one flat facet
       const w = windows ? window(a, rho) : 0;
       return surface * (1 - w) + h * 0.16 * w;          // a window's floor
     },
+    tone: (rho, a) => 1 - 0.5 * (windows ? window(a, rho) : 0) - 0.45 * line(rho, a) - 0.35 * bump(rho, 0.26, 0.32),
     bottom: (rho) => h * 0.22 * lin(0.88, 1, rho),      // the lower bevel
   });
 }
@@ -378,6 +391,7 @@ function sculptFrame(shape, R, n, spin, h = 0.05, rIn = R * FRAME_IN) {
       const pocket = lin(0.3, 0.38, k) * (1 - lin(0.62, 0.7, k)) * lin(0.3, 0.36, rho) * (1 - lin(0.66, 0.72, rho));
       return surface * (1 - pocket) + h * 0.12 * pocket;
     },
+    tone: (rho, a) => { const k = Math.min(1, q(a)); return 1 - 0.45 * lin(0.3, 0.38, k) * (1 - lin(0.62, 0.7, k)) * lin(0.3, 0.36, rho) * (1 - lin(0.66, 0.72, rho)); },
     bottom: (rho) => -h * (0.5 - 0.22 * lin(0.86, 1, rho)),
     rhoTop: [0, 0.1, 0.13, 0.2, 0.3, 0.36, 0.45, 0.5, 0.58, 0.66, 0.72, 0.8, 0.86, 0.92, 0.96, 1], rhoBottom: [0, 0.5, 0.86, 1],
   });
@@ -689,7 +703,9 @@ export function buildTop(stats) {
   const tipMat = new THREE.MeshStandardMaterial({ color: paint.tip ?? look.color ?? '#dfe3ea', roughness: look.rough ?? 0.35, metalness: 0.2 });
 
   // tip, built from its look in content/tips.js
-  const tipMesh = buildTip(look, { tip: tipMat, metal, dark: darkMetal }, parts.tip.setting);
+  // a second colour, for a part set into the tip in another material (a rubber insert)
+  const accent = look.accent ? new THREE.MeshStandardMaterial({ color: look.accent, roughness: look.accentRough ?? 0.85, metalness: 0 }) : tipMat;
+  const tipMesh = buildTip(look, { tip: tipMat, metal, dark: darkMetal, accent }, parts.tip.setting);
   const after = parts.tip.after?.look;
   if (after) {
     const named = (n) => tipMesh.children.filter((o) => o.name === n);
@@ -761,16 +777,16 @@ export function buildTop(stats) {
     } else if (w.frame.rubber) {
       // rubber pads moulded onto a thin metal ring
       const rubber = new THREE.MeshStandardMaterial({ color: '#25222b', roughness: 0.95, metalness: 0 });
-      const pads = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.05), rubber);
+      const pads = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.05), toned(rubber));
       pads.castShadow = true; flipper.add(pads);
       const band = new THREE.Mesh(frameGeometry('ring', R * 0.78, 12, stats.spin, 0.072, R * FRAME_IN), frameMat);
       flipper.add(band);
     } else if (w.frame.slide) {
       // blades that slide out of slots in the core's sides: as thick as the core's middle
-      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.034, R * 0.5), frameMat);
+      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.034, R * 0.5), toned(frameMat));
       band.castShadow = true; flipper.add(band);
     } else {
-      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin), frameMat);
+      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin), toned(frameMat));
       band.castShadow = true; flipper.add(band);
     }
     // a raised stud on top of each of the frame's protrusions: which way up the frame sits
@@ -821,7 +837,7 @@ export function buildTop(stats) {
 
   // energy ring + face bolt
   const ringY = y0 + (parts.wheel.is4D ? 0.16 : 0.12);
-  const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, 0.42, stats.spin), ringMat);
+  const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, 0.42, stats.spin), toned(ringMat));
   ring.position.y = ringY;
   spinner.add(ring);
   const boltTex = emblemTexture(parts.bolt);
