@@ -33,6 +33,14 @@ const SPIN_LOSS = 1 / TIME_SCALE;
 const RIM_MU = 0.32;
 const HIT_CAP = 8.5; // most speed one hit can add to a top
 const RESTITUTION = 0.3; // how bouncy the rims are when they meet
+// Two spinning rims that touch don't rest against each other: their surfaces race past at
+// the contact and throw the tops apart, however gently they meet. This is how hard (the
+// parting speed at full spin of both, per unit of rim radius). It grows with the square of
+// the spin, like the energy in the rims: fresh tops spring well apart, tired ones barely,
+// and nearly spent ones lean together. It adds to nothing a real hit gives.
+const REBOUND = 9;
+const REBOUND_V = 2; // ...faded out as they move faster past each other, to nothing at this speed
+const REBOUND_GRIND = 2.5; // how much more spin such a touch takes, for the grinding it replaces
 // Knocked off balance (see knock()): how long a lever every hit has on a top's tilt, as a
 // fraction of the wheel's radius, and how much more a caught smash has.
 const KNOCK = 0.5, KNOCK_SMASH = 1.0;
@@ -54,6 +62,8 @@ const RECOVER_T = 1.2;
 const CRUISE = 1.3; // ...back up to this speed (less if its spin can't drive it that fast)
 // the longest a Wide Defense dash after a hit lasts (physics seconds)
 const DASH_T = 3;
+// how long after any touch from the other top a wide skirt that lands on the floor bites
+const SKIRT_BITE_T = 0.35;
 const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the rest is the floor's give)
 
 // Body geometry from the build, matched to how render.js draws the top.
@@ -76,7 +86,7 @@ export function createTop(build, side) {
     sCrit,
     side, build, stats,
     m, I1, I3, l, geo,
-    muC: 0.15 + 0.8 * tip.mu, // Coulomb friction of the tip on the floor
+    muC: tip.contact?.slide ?? 0.15 + 0.8 * tip.mu, // Coulomb friction of the tip on the floor
     x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
     ax: 0, ay: 1, az: 0, // axis (unit), pointing up out of the face bolt
     Lx: 0, Ly: 0, Lz: 0, // angular momentum
@@ -325,7 +335,7 @@ function moveTop(world, t, dt) {
       tiltBy(t, A.kick, Math.random() * Math.PI * 2);
     }
     Object.assign(t, { mu: S.tip.after.mu, drag: S.tip.after.drag, stab: S.tip.after.stab, kb: S.tip.after.kb, tipDef: S.tip.after.def });
-    t.muC = 0.15 + 0.8 * t.mu;
+    t.muC = S.tip.after.contact?.slide ?? 0.15 + 0.8 * t.mu;
     world.events.push({ type: 'shift', top: t });
   }
 
@@ -429,8 +439,9 @@ function moveTop(world, t, dt) {
       const fq = floorAt(st, t.x + rx, t.z + rz);
       const dq = (fq.h - (t.y + ry)) * fq.ny;
       if (dq > -0.002) {
-        // spinning fast at that radius, a biting skirt throws the top off at speed
-        const bite = t.dash > 0;
+        // spinning fast at that radius, a biting skirt throws the top off at speed: after a
+        // knock that staggers it, or when a bump from the other top tips it onto the skirt
+        const bite = t.dash > 0 || (world.t - t.hitT < SKIRT_BITE_T && t.s > 0.3);
         const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, bite ? g.skirtMu ?? 0.2 : 0.2, dt, g.skirtCouple ?? 0.4);
         if (j > 0) {
           t.onSkirt = true;
@@ -626,7 +637,12 @@ function collide(world, a, b) {
   const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
   const holdA = (1 - defA * 0.45) * (1 - a.kb), holdB = (1 - defB * 0.45) * (1 - b.kb);
   const mA = ma / Math.max(0.3, holdA), mB = mb / Math.max(0.3, holdB);
-  const jBase = (1 + RESTITUTION) * Math.max(0, -vn) * (mA * mB / (mA + mB));
+  // parting speed: a bounce off the approach, or, for tops that meet gently, the spinning
+  // rims throwing them apart. A fast strike is a hit and lands as one, and an attacker
+  // racing past is grinding, not resting against it: neither is thrown off this way
+  const soft = Math.max(0, 1 - Math.hypot(b.vx - a.vx, b.vz - a.vz) / REBOUND_V);
+  const part = Math.max((1 + RESTITUTION) * Math.max(0, -vn), bLive ? soft * REBOUND * (a.s * A.radius + b.s * B.radius) * (a.s + b.s) / 2 - Math.max(0, vn) : 0);
+  const jBase = Math.max(0, part) * (mA * mB / (mA + mB));
   const hA = strike(A, B, grind * effA);
   const hB = bLive ? strike(B, A, grind * effB) : NO_HIT;
   // a top that arrives fast lands its strike harder than one rubbing past
@@ -649,16 +665,19 @@ function collide(world, a, b) {
   const vHit = Math.max(0, -vn) * 0.004;
   // a slow rub between two settled tops is not a hit: drain scales with how hard they meet
   const impact = Math.min(1, 0.2 + Math.max(0, -vn) / 2.5);
-  hA.drain *= impact; hB.drain *= impact;
+  // ...but tops that spring apart rub for one touch where they used to grind through many:
+  // that touch takes the spin the grinding did
+  const rub = 1 + REBOUND_GRIND * soft;
+  hA.drain *= impact * rub; hB.drain *= impact * rub;
   a.s = Math.max(0, a.s - (hB.drain + vHit) * (1 - defA * 0.55) * (1 - 0.45 * A.sta * (1 - 0.7 * hB.barrage)) / a.inertia);
   if (bLive) b.s = Math.max(0, b.s - (hA.drain + vHit) * (1 - defB * 0.55) * (1 - 0.45 * B.sta * (1 - 0.7 * hA.barrage)) / b.inertia);
 
   // opposite spins: spin steal and equalization
   let stole = false;
   if (bLive && A.spin !== B.spin) {
-    const sa = A.steal * 0.0012 * b.s * eff, sbb = B.steal * 0.0012 * a.s * eff;
+    const sa = A.steal * 0.0012 * b.s * eff * rub, sbb = B.steal * 0.0012 * a.s * eff * rub;
     a.s += sa - sbb * 1.2; b.s += sbb - sa * 1.2;
-    const eq = 0.004 * (a.s - b.s);
+    const eq = 0.004 * (a.s - b.s) * rub;
     a.s -= eq; b.s += eq;
     a.s = Math.max(0, Math.min(1.15, a.s)); b.s = Math.max(0, Math.min(1.15, b.s));
     stole = sa > 0.001 || sbb > 0.001;
