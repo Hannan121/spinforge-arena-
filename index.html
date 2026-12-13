@@ -45,8 +45,8 @@
           <h3>The launch</h3>
           <ol>
             <li><b>Stand</b>: pick where in the stadium you launch.</li>
-            <li><b>Aim</b>: pick the direction it heads off in.</li>
-            <li><b>Bank</b>: stop the needle. Flat, in the middle, drops it in calmly and keeps spin; banked, to the left or right, rips it off fast in a wide, curving sweep. Lean it one way and its spinning tip drives it on along your aim; lean it the other way and the tip checks it and curls it back, so it swings off the other way. Bank hard with full power and a flat tip rides the outer bowl, then spirals into the centre as it slows. Flat tips race in flowers and spirals, ball tips roll round in slow flower loops, sharp tips skate in small loops into the centre.</li>
+            <li><b>Aim</b>: pick the way your launcher moves as you rip, and so the way the top heads off. The ripcord flies out the other way.</li>
+            <li><b>Bank</b>: stop the needle. Flat, in the middle, drops it in calmly and keeps spin; banked, to the left or right, rips it off fast in a wide, curving sweep. Lean it one way and its spinning tip drives it on along your aim; lean it the other way and the tip checks it and curls it back, so it swings off the other way. Switch the lean to forward/back (X, or the button over the needle) and the tip curves it off to one side of your aim instead. Bank hard with full power and a flat tip rides the outer bowl, then spirals into the centre as it slows. Flat tips race in flowers and spirals, ball tips roll round in slow flower loops, sharp tips skate in small loops into the centre.</li>
             <li><b>Rip</b>: stop the power bar. More power, more speed. Hit the gold zone for a perfect rip. Past it, your grip slips.</li>
           </ol>
           <p>The dotted line shows where your launch will carry it. Red means it flies out.</p>
@@ -169,7 +169,7 @@
       <div id="prelaunch"><button id="btnSetupSwap"></button><button id="btnModeSwap"></button><button id="btnTipSwap"></button></div>
       <div id="launchWarn" hidden>This line leaves the stadium: ease off or aim inward</div>
       <div id="launchText"></div>
-      <div id="angleMeter" hidden><canvas id="angleCanvas" width="260" height="150"></canvas><div class="lbls"><span>◀ LEFT</span><span>FLAT</span><span>RIGHT ▶</span></div></div>
+      <div id="angleMeter" hidden><button id="btnAxis"></button><canvas id="angleCanvas" width="260" height="150"></canvas><div class="lbls"><span id="lblNeg">◀ LEFT</span><span>FLAT</span><span id="lblPos">RIGHT ▶</span></div></div>
       <div class="touchBtns"><button id="btnLBack">Back</button><button id="btnLock">Lock</button></div>
       <div id="powerMeter" hidden><div class="track"><div class="sweet"></div><div class="slip"></div><i id="powerFill"></i></div><div class="lbls"><span>SOFT</span><span>PERFECT</span></div></div>
     </section>

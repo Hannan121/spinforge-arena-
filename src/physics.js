@@ -174,19 +174,29 @@ function seat(t, st, x, z) {
   t.y = f.h + t.ay * t.l + 0.002;
 }
 
-// bank -1..1 (0 = flat launch, +-1 = fully banked), power 0..1.
-// A banked launcher leans the top sideways, so it lands riding the edge of its tip. Banked
-// one way (positive), the spinning edge drives it off along the aim, and gravity then swings
-// that lean round. Banked the other way (negative), it lands leaning to the other side: the
-// edge drives against the throw, so the top checks, curls back and swings off the other way.
+// bank -1..1 (0 = flat launch, +-1 = fully banked), power 0..1. aim: the way the launcher
+// moves as the ripcord is pulled out the other way: the way the top is thrown.
+// A banked launcher leans the top, so it lands riding the edge of its tip, and the spinning
+// edge drives it square to the lean. axis says which way it leans:
+//  - 'side' (the default): tilted about the launch line, to one side of it. Positive, the
+//    edge drives it on along the aim, and gravity then swings that lean round; negative, it
+//    leans to the other side, the edge drives against the throw, and it checks, curls back
+//    and swings off the other way.
+//  - 'pitch': tilted square to the launch line, nose forward (positive) or back (negative).
+//    The edge then drives it across its throw, so it curves off to one side or the other.
 // A flat launch sets it down upright, where the floor's slope alone decides where it goes.
 // How hard it is thrown and the spin it keeps depend on how far it is banked, not which way.
-export function launch(top, { x, z, aim, bank, power, perfect }) {
+export function leanDir(spin, aim, axis = 'side') {
+  const dx = Math.cos(aim), dz = Math.sin(aim);
+  // 'side': to the right of the aim for a right-spinner, the left for a left-spinner, so a
+  // positive bank drives it on; 'pitch': forward along the aim
+  if (axis === 'pitch') return [dx, dz];
+  return spin > 0 ? [-dz, dx] : [dz, -dx];
+}
+export function launch(top, { x, z, aim, bank, power, perfect, axis = 'side' }) {
   const sig = top.stats.spin;
   const dx = Math.cos(aim), dz = Math.sin(aim);
-  // positive bank leans it toward the side whose spinning edge drives it along the aim (to the
-  // right of the aim for a right-spinner, the left for a left-spinner); negative, the other side
-  const ex = sig > 0 ? -dz : dz, ez = sig > 0 ? dx : -dx;
+  const [ex, ez] = leanDir(sig, aim, axis);
   const th = bank * MAX_BANK;
   top.ax = Math.sin(th) * ex; top.ay = Math.cos(th); top.az = Math.sin(th) * ez;
   const tilt = Math.abs(bank);
