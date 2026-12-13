@@ -1,0 +1,67 @@
+// The part viewer (see viewer.html): one build, three views, each its own renderer.
+// URL parameters name the parts as a build does (bolt, ring, wheel, mode, track, tip, paint);
+// `views` picks which to draw (top, side, three), `size` their size in pixels.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { createTop } from '../src/physics.js';
+import { buildTop, loadModels } from '../src/render.js';
+import { DEFAULT_BUILD, WHEELS } from '../src/parts.js';
+
+const q = new URLSearchParams(location.search);
+const build = { ...DEFAULT_BUILD };
+for (const k of Object.keys(DEFAULT_BUILD)) if (q.has(k)) build[k] = q.get(k);
+const views = (q.get('views') ?? 'top,side,three').split(',');
+const size = +(q.get('size') ?? 520);
+
+const grid = document.getElementById('grid');
+grid.style.gridTemplateColumns = `repeat(${views.length}, ${size}px)`;
+const stats = createTop(build, 0).stats;
+
+let pending = 2; // the studio reflections and any modelled wheel
+const done = () => { if (--pending <= 0) { drawAll(); window.viewerReady = true; } };
+loadModels(WHEELS, null).then(() => setTimeout(done, 600), done);
+
+const panels = views.map((v) => {
+  const cell = document.createElement('div'); cell.className = 'cell';
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = size * 2;
+  const label = document.createElement('b'); label.textContent = { top: 'TOP', side: 'SIDE', three: 'THREE-QUARTER' }[v] ?? v;
+  cell.append(canvas, label); grid.append(cell);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(size * 2, size * 2, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#eef2f7');
+  scene.add(new THREE.HemisphereLight('#ffffff', '#8090a0', 0.8));
+  const key = new THREE.DirectionalLight('#ffffff', 2.2); key.position.set(5, 14, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight('#cfe0ff', 0.8); fill.position.set(-6, 4, -3); scene.add(fill);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.9;
+  const top = buildTop(stats);
+  top.root.position.y = 0;
+  scene.add(top.root);
+  // the top is about 1.3 across and 0.6 tall: frame it
+  const h = top.height;
+  let camera;
+  if (v === 'three') {
+    camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
+    camera.position.set(1.7, 1.55 + h * 0.4, 1.9); camera.lookAt(0, h * 0.55, 0);
+  } else {
+    const s = 0.78;
+    camera = new THREE.OrthographicCamera(-s, s, s, -s, 0.1, 50);
+    if (v === 'top') { camera.position.set(0, 10, 0); camera.up.set(0, 0, -1); camera.lookAt(0, 0, 0); }
+    else { camera.position.set(0, h / 2, 10); camera.lookAt(0, h / 2, 0); }
+  }
+  return { renderer, scene, camera, pmrem };
+});
+
+function drawAll() { for (const p of panels) p.renderer.render(p.scene, p.camera); }
+drawAll();
+new HDRLoader().load('assets/hdri/whiteStudio02/white_studio_02_1k.hdr', (hdr) => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  for (const p of panels) p.scene.environment = p.pmrem.fromEquirectangular(hdr).texture;
+  done();
+}, undefined, done);

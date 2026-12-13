@@ -47,11 +47,11 @@ export const WHEELS = [
   // frame on the core by `turn` (fractions of one of its segments) and may turn it over
   // (`flip`). The rim, and so how it hits, is wherever either piece reaches further out.
   { id: 'tempest4d', name: 'Tempest 4D', type: '4D', spin: 1, weight: 44, radius: 0.58, is4D: true, rEff: 1.05,
-    core: { shape: 'sweptCore', n: 5 }, frame: { shape: 'sweptFrame', n: 5 }, hub: '#1f6fe0',
-    desc: 'Five swept blades on the core and five on the metal frame. Line them up for five deep blades, or turn the frame half a blade for ten in a row.',
+    core: { shape: 'spikeCore', n: 6 }, frame: { shape: 'spikeFrame', n: 3 }, hub: '#1f6fe0',
+    desc: 'A six-spike core under a three-spike metal frame. Set each frame spike across a gap for three giant wings, or turn the frame back to ride on the spikes for six blades.',
     modes: [
-      { id: 'assault', name: 'Assault Mode', blurb: 'frame blades sit on the core blades, making five deep blades for big smash hits', turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0 },
-      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame turned half a blade, so ten blades in a row land rapid hits that grind spin away', turn: 0.5, flip: false, atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0 },
+      { id: 'assault', name: 'Assault Mode', blurb: 'each frame spike bridges two core spikes into one giant wing: three wings and three wide gaps for big smash hits', turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0 },
+      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame turned back 40 degrees to ride on every other spike: three double blades and three single ones land more, smaller hits', turn: -1 / 3, flip: false, atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0 },
     ] },
   { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: 43, radius: 0.58, is4D: true, rEff: 1.02,
     core: { shape: 'hookCore', n: 3 }, frame: { shape: 'padFrame', n: 3, rubber: true }, hub: '#6b2bd9',
