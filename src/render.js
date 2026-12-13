@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
+import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { profile } from './shapes.js';
 import { TIP_H } from './content/tips.js';
 
@@ -235,22 +236,22 @@ function wheelGeometry(shape, R, n, spin, depth = 0.07, holeCount, bevel = 0.018
   return g;
 }
 
-// A wheel cast in layers, like the real thing: a lower and an upper plate with a recessed
-// parting groove between them, a raised field on top following the outline, and a slotted
-// screw at the root of each protrusion. All from the same outline the physics uses.
-function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }) {
+// A wheel sculpted like the real thing (sculptWheel), from the same outline the physics uses,
+// with a slotted screw at the root of each protrusion.
+function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = true) {
   const add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; group.add(m); return m; };
-  const plate = (h - 0.016) * 0.38, groove = h - 0.016 - 2 * plate;
-  add(wheelGeometry(shape, R, n, spin, plate, 0, 0.008), metal, y0);
-  add(wheelGeometry(shape, R * 0.955, n, spin, groove + 0.004, 0, 0.004), dark, y0 + plate + 0.006);
-  add(wheelGeometry(shape, R, n, spin, plate, undefined, 0.008), metal, y0 + plate + groove + 0.016);
-  add(wheelGeometry(shape, R * 0.9, n, spin, 0.006, 0, 0.004), metal, y0 + h + 0.002);
+  add(sculptWheel(shape, R, n, spin, h + 0.012, R * 0.3, windows), metal, y0 - 0.006);
+  // a slotted screw sunk into the top at the root of each protrusion
   const tu = topU(shape), screw = new THREE.CylinderGeometry(0.016, 0.018, 0.012, 14), slot = new THREE.BoxGeometry(0.026, 0.004, 0.005);
+  const { q } = outlineFn(shape, R, n, spin);
   for (let k = 0; k < n && n <= 8; k++) {
     const a = (spin > 0 ? -1 : 1) * ((k + tu - 0.06) / n) * Math.PI * 2;
-    const x = Math.cos(a) * R * 0.78, z = -Math.sin(a) * R * 0.78;
-    add(screw, dark, y0 + h + 0.014).position.set(x, y0 + h + 0.014, z);
-    const sl = add(slot, metal, 0); sl.position.set(x, y0 + h + 0.021, z); sl.rotation.y = a;
+    const x = Math.cos(a) * R * 0.6, z = -Math.sin(a) * R * 0.6;
+    // the top's height there (rho for radius 0.6 R on this outline)
+    const rho = (0.6 * R - 0.3 * R) / (R * profile(shape, (((k + tu - 0.06) % 1) + 1) % 1) - 0.3 * R);
+    const hy = y0 - 0.006 + (h + 0.012) * (0.72 + 0.26 * q(a) * sm(0.34, 0.8, rho) + 0.1 * q(a) ** 3 * bump(rho, 0.45, 0.97));
+    add(screw, dark, 0).position.set(x, hy + 0.002, z);
+    const sl = add(slot, metal, 0); sl.position.set(x, hy + 0.009, z); sl.rotation.y = a;
   }
 }
 
@@ -267,6 +268,121 @@ function frameGeometry(shape, R, n, spin, depth = 0.05, holeR = R * FRAME_IN) {
   g.translate(0, 0, -depth / 2);
   g.rotateX(-Math.PI / 2);
   return g;
+}
+
+// ---------- sculpted parts ----------
+// A part shaped like the real thing rather than a flat cut-out: traced round its outline (the
+// same one the physics uses), with a top and an underside whose heights vary across it.
+//   ro(a): the outline's radius at angle a (radians, round the part)
+//   rIn: the radius of its inner edge
+//   top(rho, a), bottom(rho, a): heights, with rho running 0 at the inner edge to 1 at the outline
+// Top, underside and the two side walls are separate surfaces, so the edges between them
+// stay crisp while each surface is smoothly shaded.
+const RHO_TOP = [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.45, 0.55, 0.65, 0.74, 0.82, 0.9, 1];
+const RHO_BOTTOM = [0, 0.5, 0.88, 1];
+function sculptGeometry({ N = 240, rIn, ro, top, bottom, rhoTop = RHO_TOP, rhoBottom = RHO_BOTTOM, crease = 0.44 }) {
+  const A = Array.from({ length: N }, (_, i) => (i / N) * Math.PI * 2);
+  const R = A.map(ro);
+  const at = (i, rho, y) => { const a = A[i], r = rIn + rho * (R[i] - rIn); return [r * Math.cos(a), y, -r * Math.sin(a)]; };
+  // a grid over angle x rows, closed round the angle; flip turns its faces the other way
+  const grid = (rows, point, flip) => {
+    const pos = [], idx = [], J = rows.length;
+    for (let i = 0; i < N; i++) for (let j = 0; j < J; j++) pos.push(...point(i, rows[j], j));
+    for (let i = 0; i < N; i++) {
+      const i2 = (i + 1) % N;
+      for (let j = 0; j < J - 1; j++) {
+        const a = i * J + j, b = i2 * J + j, c = i * J + j + 1, d = i2 * J + j + 1;
+        if (flip) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  };
+  const topG = grid(rhoTop, (i, rho) => at(i, rho, top(rho, A[i])), false);
+  const botG = grid(rhoBottom, (i, rho) => at(i, rho, bottom(rho, A[i])), true);
+  const outer = grid([0, 1], (i, k) => at(i, 1, k ? bottom(1, A[i]) : top(1, A[i])), false);
+  const inner = grid([0, 1], (i, k) => at(i, 0, k ? bottom(0, A[i]) : top(0, A[i])), true);
+  const merged = mergeGeometries([topG, botG, outer, inner]);
+  [topG, botG, outer, inner].forEach((x) => x.dispose());
+  // machined, not melted: smooth across gentle curves, a crisp edge wherever faces meet at
+  // more than about 25 degrees
+  const g = toCreasedNormals(merged, crease);
+  merged.dispose();
+  return g;
+}
+
+// how deep an outline's protrusions are, as a share of its radius
+function outlineDepth(shape) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 200; i++) { const p = profile(shape, i / 200); lo = Math.min(lo, p); hi = Math.max(hi, p); }
+  return hi - lo;
+}
+// The outline as a function of angle, for a piece of n segments, the way the rim runs for
+// this spin; and how far each angle stands out (0 at the outline's deepest, 1 at its tips).
+function outlineFn(shape, R, n, spin) {
+  const prof = (a) => profile(shape, ((((spin > 0 ? -a : a) / (Math.PI * 2)) * n) % 1 + 1) % 1);
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < 360; i++) { const p = prof((i / 360) * Math.PI * 2); lo = Math.min(lo, p); hi = Math.max(hi, p); }
+  // (a near-round rim barely stands out anywhere: its ripples stay ripples)
+  return { ro: (a) => R * prof(a), q: (a) => (prof(a) - lo) / Math.max(hi - lo, 0.22) };
+}
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const lin = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
+const bump = (x, a, b) => sm(a, (a + b) / 2, x) * (1 - sm((a + b) / 2, b, x));
+
+// A metal fusion wheel (or a 4D core): a raised collar round the middle where the energy ring
+// sits, an engraved groove, a top that rises and crowns toward each protrusion's tip (the
+// weight is at the rim) with a ridge along its spine, and an edge bevelled top and bottom.
+function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true) {
+  const { ro, q } = outlineFn(shape, R, n, spin);
+  // windows cut down into the metal between the protrusions (six round a near-round rim);
+  // a 4D core goes without, its frame sits over that part
+  const deep = outlineDepth(shape) > 0.06;
+  const W = deep && n <= 8 ? n : 6, off = deep && n <= 8 ? topU(shape) + 0.5 : 0.25, hw = deep ? 0.2 : 0.3;
+  const window = (a, rho) => {
+    const u = (((((spin > 0 ? -a : a) / (Math.PI * 2)) * W - off) % 1) + 1) % 1;
+    return (1 - lin(hw - 0.025, hw, Math.abs(u - 0.5))) * lin(0.41, 0.44, rho) * (1 - lin(0.74, 0.77, rho)) * (deep ? 1 - lin(0.3, 0.45, q(a)) : 1);
+  };
+  return sculptGeometry({
+    rIn, ro, rhoTop: [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.41, 0.44, 0.5, 0.6, 0.68, 0.74, 0.77, 0.82, 0.9, 1],
+    top: (rho, a) => {
+      const k = Math.min(1, q(a));
+      const surface = h * 0.68
+        + h * 0.24 * (1 - lin(0.19, 0.21, rho))         // the collar: a crisp step
+        - h * 0.1 * bump(rho, 0.26, 0.32)               // an engraved groove
+        + h * 0.34 * k * lin(0.36, 0.84, rho)           // a ramp up to each heavy tip
+        + h * 0.1 * k ** 2 * bump(rho, 0.5, 0.92)       // a ridge along each protrusion
+        - h * 0.28 * lin(0.9, 1, rho);                  // the upper bevel: one flat facet
+      const w = windows ? window(a, rho) : 0;
+      return surface * (1 - w) + h * 0.16 * w;          // a window's floor
+    },
+    bottom: (rho) => h * 0.22 * lin(0.88, 1, rho),      // the lower bevel
+  });
+}
+// A 4D frame: a band round the core, crowned toward its protrusions and bevelled both sides,
+// centred on its own mid-plane so it can turn over in place.
+function sculptFrame(shape, R, n, spin, h = 0.05, rIn = R * FRAME_IN) {
+  const { ro, q } = outlineFn(shape, R, n, spin);
+  return sculptGeometry({
+    rIn, ro,
+    top: (rho, a) => h * (0.34 + 0.2 * Math.min(1, q(a)) * lin(0.2, 0.75, rho) - 0.18 * lin(0.86, 1, rho) + 0.08 * (1 - lin(0.1, 0.13, rho))),
+    bottom: (rho) => -h * (0.5 - 0.22 * lin(0.86, 1, rho)),
+    rhoTop: [0, 0.1, 0.13, 0.2, 0.35, 0.5, 0.65, 0.75, 0.86, 1], rhoBottom: [0, 0.5, 0.86, 1],
+  });
+}
+// A clear energy ring: thick round its hole, thinning out to its lobes, each lobe with a
+// raised ridge, and its edge rounded over.
+function sculptRing(lobes, R) {
+  const ro = (a) => R * (0.86 + 0.14 * Math.cos(a * lobes));
+  const q = (a) => 0.5 + 0.5 * Math.cos(a * lobes);
+  return sculptGeometry({
+    N: 180, rIn: R * 0.38, ro,
+    top: (rho, a) => 0.06 - 0.03 * sm(0.1, 1, rho) + 0.014 * q(a) * bump(rho, 0.35, 0.95) - 0.012 * sm(0.9, 1, rho),
+    bottom: (rho) => 0.008 * sm(0.85, 1, rho),
+  });
 }
 
 function ringGeometry(lobes, R) {
@@ -466,7 +582,7 @@ export function buildTop(stats) {
       core.position.y = y0 + (w.model.y ?? 0);
       spinner.add(core);
     } else {
-      castWheel(spinner, w.core.shape, R, w.core.n, stats.spin, y0, 0.06, { metal, dark: darkMetal });
+      castWheel(spinner, w.core.shape, R, w.core.n, stats.spin, y0, 0.06, { metal, dark: darkMetal }, false);
     }
     // the coloured centre, and a small inner casting
     // (on a modelled wheel, a smaller one sitting on its raised tier)
@@ -495,16 +611,16 @@ export function buildTop(stats) {
     } else if (w.frame.rubber) {
       // rubber pads moulded onto a thin metal ring
       const rubber = new THREE.MeshStandardMaterial({ color: '#25222b', roughness: 0.95, metalness: 0 });
-      const pads = new THREE.Mesh(frameGeometry(w.frame.shape, R, w.frame.n, stats.spin, 0.05), rubber);
+      const pads = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.05), rubber);
       pads.castShadow = true; flipper.add(pads);
       const band = new THREE.Mesh(frameGeometry('ring', R * 0.78, 12, stats.spin, 0.072, R * FRAME_IN), frameMat);
       flipper.add(band);
     } else if (w.frame.slide) {
       // blades that slide out of slots in the core's sides: as thick as the core's middle
-      const band = new THREE.Mesh(frameGeometry(w.frame.shape, R, w.frame.n, stats.spin, 0.034, R * 0.5), frameMat);
+      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.034, R * 0.5), frameMat);
       band.castShadow = true; flipper.add(band);
     } else {
-      const band = new THREE.Mesh(frameGeometry(w.frame.shape, R, w.frame.n, stats.spin), frameMat);
+      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin), frameMat);
       band.castShadow = true; flipper.add(band);
     }
     // a raised stud on top of each of the frame's protrusions: which way up the frame sits
@@ -551,15 +667,11 @@ export function buildTop(stats) {
     spinner.add(frame);
   } else {
     castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, 0.07, { metal, dark: darkMetal });
-    // a raised inner tier in darker metal: the wheel reads as a thick, stepped casting
-    const tier = new THREE.Mesh(wheelGeometry(rim.shape, R * 0.74, rim.n, stats.spin), darkMetal);
-    tier.position.y = y0 + 0.045;
-    spinner.add(tier);
   }
 
   // energy ring + face bolt
   const ringY = y0 + (parts.wheel.is4D ? 0.16 : 0.12);
-  const ring = new THREE.Mesh(ringGeometry(parts.ring.lobes, 0.42), ringMat);
+  const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, 0.42), ringMat);
   ring.position.y = ringY;
   spinner.add(ring);
   const boltTex = emblemTexture(parts.bolt);
