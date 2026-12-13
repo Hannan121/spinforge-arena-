@@ -6,7 +6,7 @@ try { Object.assign(settings, JSON.parse(localStorage.getItem('spinforge.audio')
 export function audioSettings() { return settings; }
 export function setVolume(kind, v) {
   settings[kind] = v;
-  localStorage.setItem('spinforge.audio', JSON.stringify(settings));
+  try { localStorage.setItem('spinforge.audio', JSON.stringify(settings)); } catch {}
   if (!ctx) return;
   master.gain.value = settings.master;
   musicBus.gain.value = settings.music * 0.35;
