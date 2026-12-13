@@ -32,14 +32,16 @@ export const WHEEL_DEFAULTS = { n: 3, depth: 0.26, width: 0.5, front: 0.05, back
 // stock wheels' do).
 export const rEffRange = (weight) => [0.88, Math.min(1.2, Math.sqrt(50 / weight))];
 
-// The outline of one segment, u in 0..1 running the way the rim moves (the end is the
-// face that leads into a hit): a base circle, and a protrusion in the middle with its
-// back face rising and its leading face dropping.
+// The outline of one segment, as written for shapes.js (which reads it mirrored, so u runs
+// against the rim's motion): a base circle, and a protrusion in the middle with its
+// leading face first and its back face at the end.
 export function wheelOutline(p) {
   const depth = clamp(p.depth, 0.01, 0.4), width = clamp(p.width, 0.05, 0.95);
   const base = 1 - depth;
   const s = 0.5 - width / 2, e = 0.5 + width / 2;
-  let bl = width * (0.04 + 0.9 * clamp01(p.back)), fl = width * (0.04 + 0.9 * clamp01(p.front));
+  // (profile() in shapes.js reads every outline mirrored, so the face written at the end of
+  // the segment is the one that trails on the wheel: the leading face goes first here)
+  let bl = width * (0.04 + 0.9 * clamp01(p.front)), fl = width * (0.04 + 0.9 * clamp01(p.back));
   const k = Math.min(1, (width * 0.98) / (bl + fl)); bl *= k; fl *= k;
   return (u) => {
     if (u <= s || u >= e) return base;
