@@ -288,7 +288,14 @@ const RHO_BOTTOM = [0, 0.5, 0.88, 1];
 function sculptGeometry({ N = 240, rIn, ro, top, bottom, rhoTop = RHO_TOP, rhoBottom = RHO_BOTTOM, crease = 0.44, tone = null }) {
   const A = Array.from({ length: N }, (_, i) => (i / N) * Math.PI * 2);
   const R = A.map(ro);
-  const at = (i, rho, y) => { const a = A[i], r = rIn + rho * (R[i] - rIn); return [r * Math.cos(a), y, -r * Math.sin(a)]; };
+  // the rows across the part follow the outline smoothed over a few degrees, and only the
+  // edge itself follows every notch: small cuts in the rim stay cuts in the rim
+  const k = Math.max(1, Math.round(N / 90));
+  const Rs = R.map((_, i) => { let acc = 0; for (let j = -k; j <= k; j++) acc += R[(i + j + N) % N]; return acc / (2 * k + 1); });
+  const at = (i, rho, y) => {
+    const a = A[i], r = rho >= 1 ? R[i] : Math.min(R[i], rIn + rho * (Math.max(R[i], Rs[i]) - rIn));
+    return [r * Math.cos(a), y, -r * Math.sin(a)];
+  };
   // a grid over angle x rows, closed round the angle; flip turns its faces the other way
   const grid = (rows, point, flip, shade = null) => {
     const pos = [], col = [], idx = [], J = rows.length;
@@ -336,8 +343,17 @@ function outlineFn(shape, R, n, spin) {
   const prof = (a) => profile(shape, ((((spin > 0 ? -a : a) / (Math.PI * 2)) * n) % 1 + 1) % 1);
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < 360; i++) { const p = prof((i / 360) * Math.PI * 2); lo = Math.min(lo, p); hi = Math.max(hi, p); }
-  // (a near-round rim barely stands out anywhere: its ripples stay ripples)
-  return { ro: (a) => R * prof(a), q: (a) => (prof(a) - lo) / Math.max(hi - lo, 0.22) };
+  // (a near-round rim barely stands out anywhere: its ripples stay ripples). q follows the
+  // outline smoothed over a few degrees, so small notches in an edge stay at the edge
+  // instead of grooving the whole top
+  const M = 720, sm = new Float32Array(M), k = 8;
+  for (let i = 0; i < M; i++) {
+    let acc = 0;
+    for (let j = -k; j <= k; j++) acc += prof((((i + j) % M + M) % M) / M * Math.PI * 2);
+    sm[i] = acc / (2 * k + 1);
+  }
+  const qs = (a) => sm[((Math.round((a / (Math.PI * 2)) * M) % M) + M) % M];
+  return { ro: (a) => R * prof(a), q: (a) => (qs(a) - lo) / Math.max(hi - lo, 0.22) };
 }
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lin = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -359,7 +375,7 @@ function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true)
   // a panel line engraved round each protrusion, following its outline in from the edge
   const line = (rho, a) => lin(0.2, 0.32, Math.min(1, q(a))) * bump(rho, 0.8, 0.86);
   return sculptGeometry({
-    rIn, ro, rhoTop: [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.41, 0.44, 0.5, 0.6, 0.68, 0.74, 0.77, 0.8, 0.83, 0.86, 0.9, 1],
+    N: 600, rIn, ro, rhoTop: [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.41, 0.44, 0.5, 0.6, 0.68, 0.74, 0.77, 0.8, 0.83, 0.86, 0.9, 1],
     top: (rho, a) => {
       const k = Math.min(1, q(a));
       const surface = h * 0.68
@@ -803,7 +819,7 @@ export function buildTop(stats) {
       core.position.y = y0 - 0.006;
       spinner.add(core);
     } else {
-      castWheel(spinner, w.core.shape, R, w.core.n, stats.spin, y0, 0.06, { metal, dark: darkMetal }, false);
+      castWheel(spinner, w.core.shape, R, w.core.n, stats.spin, y0, w.core.h ?? 0.06, { metal, dark: darkMetal }, !!w.core.windows);
     }
     // the coloured centre, and a small inner casting
     // (on a modelled wheel, a smaller one sitting on its raised tier)
@@ -842,8 +858,10 @@ export function buildTop(stats) {
       const band = new THREE.Mesh(frameGeometry('ring', R * 0.78, 12, stats.spin, 0.072, R * FRAME_IN), frameMat);
       flipper.add(band);
     } else if (w.frame.slide) {
-      // blades that slide out of slots in the core's sides: as thick as the core's middle
-      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.034, R * 0.5), toned(frameMat));
+      // pieces that slide out of slots in the core's sides: as thick as the core's middle,
+      // in metal or in coloured plastic
+      const mat = w.frame.plastic ? new THREE.MeshPhysicalMaterial({ color: w.frame.color ?? '#f0b429', roughness: 0.35, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2 }) : frameMat;
+      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, (w.core.h ?? 0.06) * 0.55, R * 0.5), toned(mat));
       band.castShadow = true; flipper.add(band);
     } else {
       // an inline frame is as thick as the core's band it sits in
@@ -877,7 +895,7 @@ export function buildTop(stats) {
     }
     // a sliding frame sits mid-core; a model's blades are placed in the model already
     // an inline frame sits in the core's own plane, its blades in one row with the core's
-    const frameY = model ? y0 + (w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + 0.03 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
+    const frameY = model ? y0 + (w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + (w.core.h ?? 0.06) * 0.5 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
     frame.userData.pose = (rot, flipAngle, lift = 0) => {
       frame.rotation.y = -stats.spin * rot;
       flipper.rotation.x = flipAngle;

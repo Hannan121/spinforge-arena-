@@ -61,18 +61,23 @@ export const PROFILES = {
   // a frame with rounded rubber pads
   padFrame: (u) => 0.74 + 0.22 * (u > 0.29 && u < 0.71 ? 0.5 - 0.5 * Math.cos(((u - 0.29) / 0.42) * Math.PI * 2) : 0),
   // ---- dual-spin pieces: symmetric, so they fight the same either way round ----
-  // a core with three heavy heads, square-sided both ways (a smash face whichever way it
-  // spins), and between each pair two low wings curving in to a slot in the middle
-  triHeadCore: (u) => {
-    const d = Math.min(u, 1 - u); // from the nearest head's centre
-    const head = 0.62 + 0.25 * (1 - ss(0.05, 0.085, d));
-    const wing = 0.62 + 0.12 * ss(0.17, 0.29, d) * (1 - ss(0.3, 0.33, d));
-    return Math.max(head, wing);
+  // a thick core of three broad wings, each tapering to a sharp point at its middle that
+  // smashes whichever way it spins, with three angular indents down each flank, larger
+  // toward the root, for smaller spiking hits; between the wings the body steps down to a
+  // rim where the plastic frame runs (d: degrees from a wing's point, per third of a turn)
+  triWingCore: (u) => {
+    const d = Math.min(u, 1 - u) * 120;
+    if (d > 43) return 0.7;
+    const flank = 1 - 0.12 * (d / 40) ** 0.65;
+    // indents: [where, half-width, depth], V-shaped
+    const notch = [[11, 1.8, 0.016], [20, 2.6, 0.026], [29, 3.4, 0.038]].reduce((m, [c, w, k]) => m + k * Math.max(0, 1 - Math.abs(d - c) / w), 0);
+    return d > 40 ? 0.7 + (flank - 0.7) * (1 - ss(40, 43, d)) : flank - notch;
   },
-  // spring-out blades: three broad curved blades, one in each slot, reaching past the heads
-  popBlade: (u) => {
-    const e = Math.abs(u - 0.5);
-    return Math.max(0.62, e < 0.32 ? 1 - 0.08 * (e / 0.32) ** 1.5 : 0.92 - 0.3 * ss(0.32, 0.36, e));
+  // a plastic frame: in each gap between the wings, a strip along the rim rising to a chevron
+  // point in the middle, reaching nearly as far out as the wings' points when it's out
+  triPlastic: (u) => {
+    const d = Math.abs(u - 0.5) * 120;
+    return d < 17 ? 0.7 + 0.28 * (1 - d / 17) ** 0.8 : 0.7;
   },
 };
 
@@ -105,22 +110,25 @@ export function rimR(w, theta) {
 //  barrage: how many protrusions stick out -> rapid small hits that grind spin away
 //  smooth:  how little there is to catch on: a round rim, a rim mostly covered by blocks
 //           with narrow gaps, or protrusions that meet the other top with a ramp
-// how far out the rim reaches at theta, and whether rubber is the outermost there
+// how far out the rim reaches at theta, and how hard it is there: 1 for metal, less where
+// a rubber or plastic piece is the outermost (it gives, and damps the hit)
+const GIVE = { rubber: 0.3, plastic: 0.6 };
 function rimPart(w, theta) {
-  if (!w.core) return { r: pieceR(w, theta), soft: false };
+  if (!w.core) return { r: pieceR(w, theta), hard: 1 };
   const c = pieceR(w.core, theta), f = pieceR(w.frame, theta, w.rot ?? 0, !!w.flip) * (w.frameScale ?? 1);
-  return { r: Math.max(c, f), soft: !!w.frame.rubber && f >= c - 0.02 };
+  const soft = w.frame.rubber ? GIVE.rubber : w.frame.plastic ? GIVE.plastic : 1;
+  return { r: Math.max(c, f), hard: f >= c - 0.02 ? soft : 1 };
 }
 export function rimStats(w, key = null) {
   // a key names the rim for the cache (outlines given as functions can't be compared)
   if (key && cache.has(key)) return cache.get(key);
   const N = 1440, d = (Math.PI * 2) / N;
-  const r = [], soft = [];
-  for (let i = 0; i < N; i++) { const p = rimPart(w, i * d); r.push(p.r); soft.push(p.soft); }
+  const r = [], hard = [];
+  for (let i = 0; i < N; i++) { const p = rimPart(w, i * d); r.push(p.r); hard.push(p.hard); }
   // lead: how sharply the rim rises into the other top as it comes round, measured over
   // the leading 20 degrees of each protrusion, so a blade that sweeps its curved back into
-  // the spin counts by how fast that back climbs, not only a sheer wall. Rubber that leads
-  // gives and grips instead of striking: it counts for little.
+  // the spin counts by how fast that back climbs, not only a sheer wall. Rubber or plastic
+  // that leads gives instead of striking: it counts for less (GIVE).
   const W = 80; // samples: 20 degrees
   let min = Infinity, max = -Infinity, lead = 0;
   for (let i = 0; i < N; i++) {
@@ -128,7 +136,7 @@ export function rimStats(w, key = null) {
     // j is just ahead of i along the spin, so it meets the other top first: the rim
     // climbing from j back to i is a leading face, rubber if rubber stands out midway up it
     const j = (i + W) % N;
-    lead = Math.max(lead, ((r[i] - r[j]) / (W * d)) * (soft[(i + W / 2) % N] ? 0.3 : 1));
+    lead = Math.max(lead, ((r[i] - r[j]) / (W * d)) * hard[(i + W / 2) % N]);
   }
   const depth = max - min;
   // protrusions: runs of rim that stand out above the middle of the depth
@@ -139,6 +147,10 @@ export function rimStats(w, key = null) {
     if (r[i] > max - 0.06) covered++;
   }
   if (depth < 0.02) count = 0;
+  // soft: how much of what stands out is rubber or plastic, weighted by how much it gives
+  let outer = 0, give = 0;
+  for (let i = 0; i < N; i++) if (r[i] > mid) { outer++; give += 1 - hard[i]; }
+  const soft = outer ? give / outer : 0;
   const coverage = covered / N;
   const sheer = clamp01(lead / LEAD_FULL);
   // fewer, bigger protrusions leave room to dig into the other rim, and so does a rim that
@@ -149,7 +161,7 @@ export function rimStats(w, key = null) {
   const barrage = clamp01(((count - 2) / 10) * clamp01((depth - 0.04) / 0.05) * (0.2 + 0.8 * clamp01(lead / LEAD_FULL / 0.33) ** 2));
   // (no rim is perfectly smooth: some catch is always possible)
   const smooth = Math.min(0.95, clamp01(1 - (depth / 0.22) * (0.4 + 0.6 * sheer) * (0.3 + 0.7 * open)));
-  const res = { depth, smash, barrage, smooth, lead, count, coverage };
+  const res = { depth, smash, barrage, smooth, lead, count, coverage, soft };
   if (key) cache.set(key, res);
   return res;
 }

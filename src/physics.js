@@ -43,7 +43,8 @@ const REBOUND_V = 2; // ...faded out as they move faster past each other, to not
 const REBOUND_GRIND = 2.5; // how much more spin such a touch takes, for the grinding it replaces
 // spin absorption between opposite spins (collide): how much a round rim grips on top of a
 // wheel's own steal, and how much less spin two round rims lose meshing than grinding
-const ABSORB_ROUND = 0.25, MESH_SAVE = 0.35;
+const ABSORB_ROUND = 0.25, MESH_SAVE = 0.35, ABSORB = 0.02;
+const RIM_DAMP = 0.45; // how much a rim that is all rubber or plastic damps a blow (strike)
 // Knocked off balance (see knock()): how long a lever every hit has on a top's tilt, as a
 // fraction of the wheel's radius, and how much more a caught smash has.
 const KNOCK = 0.5, KNOCK_SMASH = 1.0;
@@ -677,17 +678,21 @@ function collide(world, a, b) {
   a.s = Math.max(0, a.s - (hB.drain + vHit) * (1 - defA * 0.55) * (1 - 0.45 * A.sta * (1 - 0.7 * hB.barrage)) / a.inertia);
   if (bLive) b.s = Math.max(0, b.s - (hA.drain + vHit) * (1 - defB * 0.55) * (1 - 0.45 * B.sta * (1 - 0.7 * hA.barrage)) / b.inertia);
 
-  // opposite spins: spin absorption. The rims meet moving the same way, so they work like
-  // gears: spin passes to whichever grips better (a wheel's own steal, its rubber, plus a
-  // round rim, which meshes more than a jagged one), and the two even out. Any pair in
-  // opposite spins does it; left spin is not needed.
+  // opposite spins: spin absorption. The rims meet moving the same way, so where they touch
+  // they work like a pair of gears: friction drags the slower rim along and holds the faster
+  // one back, so spin flows from the faster rim's edge to the slower one's until they match.
+  // How hard they couple is the grip between them: rubber most (a wheel's `steal`), then a
+  // round rim, which meshes more than a jagged one. Any pair in opposite spins does it, and
+  // neither side wins by it alone: it evens them out, and the one that spins on longer at
+  // the end takes the round. A heavier top's spin changes less.
   let stole = false;
   if (bLive && A.spin !== B.spin) {
     const gA = A.steal + ABSORB_ROUND * A.smooth, gB = B.steal + ABSORB_ROUND * B.smooth;
-    const sa = gA * 0.0012 * b.s * eff * rub, sbb = gB * 0.0012 * a.s * eff * rub;
-    a.s += sa - sbb * 1.2; b.s += sbb - sa * 1.2;
-    const eq = 0.004 * (1 + gA + gB) * (a.s - b.s) * rub;
-    a.s -= eq; b.s += eq;
+    const grip = 0.5 * (gA + gB) + 0.1;
+    const slip = a.s * A.radius - b.s * B.radius; // how much faster a's edge runs than b's
+    const dL = ABSORB * grip * slip * eff * rub;
+    const sa = Math.max(0, -dL) / a.inertia, sbb = Math.max(0, dL) / b.inertia;
+    a.s -= dL / a.inertia; b.s += dL / b.inertia;
     a.s = Math.max(0, Math.min(1.15, a.s)); b.s = Math.max(0, Math.min(1.15, b.s));
     stole = sa > 0.001 || sbb > 0.001;
   }
@@ -757,6 +762,8 @@ function strike(A, B, g) {
   const base = g * A.mass * (0.35 + A.atk);
   let power = caught ? base * (1 + 4.5 * A.smash * (1 - 0.7 * B.smooth)) : base * 0.45 * (1 - 0.5 * B.smooth);
   power *= (1 - 0.5 * A.barrage) * STRIKE;
+  // rubber or plastic at either rim gives and damps the blow, whichever side it's on
+  power *= (1 - RIM_DAMP * (A.soft ?? 0)) * (1 - RIM_DAMP * (B.soft ?? 0));
   const drain = g * (0.012 + 0.24 * A.atk ** 2) * (1 + 0.2 * A.barrage) * (caught ? 1.9 : 0.45) * (1 - 0.55 * B.smooth);
   // a smash bounces the striker back too
   const recoil = caught ? power * 0.3 * A.smash : 0;

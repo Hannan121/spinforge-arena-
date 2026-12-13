@@ -41,6 +41,8 @@ const panels = views.map((v) => {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.9;
   const top = buildTop(stats);
+  // out=1: a wheel's spring-out pieces drawn out, as they are once its spin has dropped
+  if (q.get('out') === '1') top.frame?.userData.setOut?.(1);
   top.root.position.y = 0;
   scene.add(top.root);
   // the top is about 1.3 across and 0.6 tall: frame it
@@ -52,7 +54,7 @@ const panels = views.map((v) => {
   } else if (v === 'close') {
     // a close three-quarter view from higher up, like a photo of a part on a table
     camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
-    camera.position.set(1.1, 2.3, 1.5); camera.lookAt(0, h * 0.6, 0);
+    camera.position.set(1.35, 2.7, 1.85); camera.lookAt(0, h * 0.5, 0);
   } else if (v === 'tip') {
     // close up on the tip and the bottom of the track, from the side and a little above
     camera = new THREE.OrthographicCamera(-0.24, 0.24, 0.24, -0.24, 0.1, 50);
