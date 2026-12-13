@@ -20,6 +20,24 @@ Beta branch for physics work, kept apart from `main`. Nothing here goes to Patch
    - Its experiment times spin length against mass and radius with the launch held fixed, works out KE = ½Iω², and treats friction and air drag as the losses.
    - Two mistakes to ignore: it calls the inward force "centrifugal", and its sum writes "12 cm" where it means 1.7 cm.
 
+3. **WBO forum thread "The Physics of Beyblades"** (community.worldbeyblade.org/t/4382, 2015 to 2016, 46 posts). Players with competitive experience answering a high-school lab group. The most reliable posters are Cake, Angry_Face and Kai-V. Some answers from younger posters are muddled and corrected in the thread: FlameCapricorn's recoil "equation", and 1234beyblade's "wide or sharp", which Cake corrects to "wide *and* pointed". What it adds:
+   - **The launch gives the same energy, not the same speed (Cake).** "Lower rotational inertia with the same launch energy will result in a higher-speed launch": light, inward-weighted tops reach higher RPM than heavy, rim-weighted ones. A longer ripcord means more energy.
+   - **Mass and where it sits (Cake, Angry_Face, Kai-V).** Heavier tops lose less to hits, both in knockback and in spin lost or equalised. Weight at the rim gives a "flywheel effect": the best stamina wheel is about 95% of its mass in a metal outer ring on a 2 g plastic core. A metal face bolt adds mass but pulls it inward, which helps attack and defense but hurts stamina. Winged tracks have **negligible aerodynamic effect**: the wings only add mass. A stamina top shouldn't be far lighter than the attackers it meets.
+   - **Heavier means more friction too (Dracomageat).** Spin time alone can suffer, but in battle the extra weight wins.
+   - **Shape and recoil (Cake).** Rounder rims give less recoil. Square, sheer protrusions give strong attack *and* strong recoil. Sloped protrusions give strong attack with *less* recoil, because they work as ramps.
+   - **Where the hit lands (Cake, Angry_Face).** A contact far from the axis has far more effect, through more torque and a faster surface. A low top's wheel that only grinds a tall top's plastic track hurts itself, because the hit is at its own rim, and barely touches the tall top, because it's near that top's axis. This is why low-track stamina loses to 230-height stamina, while 145 destabilises 230 and wins.
+   - **Hitting costs the attacker.** Attackers lose a lot of energy on each hit, turning it into knockback. If a defender survives the first few seconds, the attacker has nothing left. This is Newton's third law, which the students asked about.
+   - **Spin direction (Kai-V, Cake).** Flat tips' edges act as small wheels, so the **spin direction sets which way a top circles the bowl** (banking changes which part of the edge touches). Same-spin attackers circle together, so they meet at low relative speed: this is "mobile defense". Opposite spins circle the opposite way and meet head-on. Opposite spins usually **equalise**. Rubber, or designs that unsettle the opponent, steal spin outright, and players sometimes launch softer to steal from the start. In opposite-spin stamina matches, three things decide the winner: absorbing rotational energy efficiently, a low centre of gravity, and being able to keep precessing at very low spin.
+   - **Tips and materials (Cake, StormPyxis, Kai-V).**
+     - Friction: rubber is high, which gives grip, defense and attack but poor stamina. Plastic is in between. Metal is low and slides.
+     - Flats convert spin into travel. Super-wide flats have poor stamina.
+     - A pure sharp tip wastes nothing but has nothing to lean on late in a battle.
+     - **Wide *and* pointed (the Defense/WD cone) is best**: low friction early, then the cone's base is a ring to lean on.
+     - Late in a battle the top precesses until its perimeter touches the floor, and that friction (torque μNr at a large r) stops it fast. A smooth ring at a *smaller* radius takes the contact with less torque and adds seconds.
+     - The tip touches the floor at a small dot even on a ball. The top stays mostly upright and the flat rides its edge (Kai-V).
+     - A Metal Flat is the "tornado staller": flat-tip movement with metal's low friction, held in orbit by the bowl's ridge.
+   - **Tracks (Cake).** A heavy disc track like BD145 scrapes the floor unless the tip is taller. Free-spinning tracks or rings give a low-friction cushion at the end, which spin stealers rely on.
+
 ## What the game already does (src/physics.js)
 
 The engine is already a real rigid-body gyroscope, so most of the papers' ideas are already there and come out of the simulation by themselves:
@@ -47,6 +65,40 @@ The engine is already a real rigid-body gyroscope, so most of the papers' ideas 
 5. **Every stadium floor has the same friction.** A per-stadium floor μ multiplier (smooth or textured) would favour stamina or attack, as paper 1 describes.
 6. **Telemetry could teach the physics.** Practice mode already shows spin, speed and lean. It could also show I, L, rotational KE, and precession rate against spin. The coursework's experiment (spin time against mass and radius at a fixed launch) is what `scripts/tipcmp.mjs` and practice "relaunch the same" already do.
 
+### Checked against the thread
+
+These checks used the physics only (a short script, `orbit.mjs`, kept in the session's scratch space, not in the repo). A top was launched at r = 3 in Classic Bowl, and the average orbital angular momentum was measured after 4 s.
+
+- **Spin sets the orbit direction: yes, the game already does this.** A flat launch with F, RF or SF circles with its spin whatever the aim (Talon, right spin: negative; Serpent, left spin: positive). Ball and Sharp barely orbit. A banked launch aimed *against* the natural direction keeps circling the wrong way for 25 s or more, slowly fading. That may be generous: the thread suggests the edge should turn it round sooner.
+- **Already matches:**
+  - Edge-riding flats, and the contact as a small dot.
+  - WD leaning on its cone's base late in a battle (`skirt`, `skirtLow`).
+  - Rim contact with the floor as a big spin loss.
+  - The opposite-spin steal and equalisation exists, though as a formula rather than physics.
+  - Smash measured from sheer protrusions.
+- **Contradicts the thread:**
+  - **Wings:** `moveTop` cuts air drag by 8% per wing (`1 - 0.08 * S.wings`), and the thread says the wings' aerodynamic effect is negligible.
+  - **Sloped protrusions:** in `shapes.js` a sloped protrusion lowers `smash`, so it lowers attack along with recoil. The thread says slopes keep the attack and shed the recoil.
+  - **Air drag:** it is applied straight to ω (`dw = air·ω·dt`), not as a torque divided by I3. Mass and inertia then make no difference to air losses, when a heavier, rim-weighted top should lose less.
+- **Missing:**
+  - The attacker paying spin for its own hits.
+  - Where on each top the hit lands, by height (wheel against track).
+  - A fixed-energy launch.
+  - Metal Flat; free-spinning track or ring.
+  - Disc tracks scraping the floor.
+
+### Updated candidate list (thread items added)
+
+7. **Hits cost the striker.** Take the energy a strike puts into the other top's motion out of the striker's spin, at the striker's rim. This would come out on its own from item 3.
+8. **Contact radius by height.** When heights differ a lot, the taller top is struck at its track (a small radius, so little spin lost and little tipping) and the lower top at its rim. Replace the flat `eff` height penalty with a contact radius for each top.
+9. **Air drag as a torque on I3,** with wings counted as mass only (or a very small effect).
+10. **Sloped faces:** keep smash power and reduce recoil (`recoil ∝ sheer`, not just `smash`).
+11. **Content ideas, optional:** a Metal Flat tip (flat geometry, low μ); a free-spinning ring track that takes rim contact at low friction; disc tracks that scrape the floor on low tips.
+
 ## Suggested order
 
-Start with 1 (inertia from parts), which is low risk and has a clear physical basis. Then 3 (impulse-based rim contact), the biggest change in feel. 2 (launch by impulse or energy) is the biggest balance shift, so do it last, behind a toggle, and check it with `npm run sim` and `scripts/quickbal.mjs` against `main`'s numbers.
+1. **Inertia from the parts (1) together with air drag as a torque (9).** Low risk, and both change how mass and inertia matter.
+2. **Rim contact as an impulse (3), with the striker paying (7), the contact radius by height (8) and restitution by material (4).** This is the biggest change in feel.
+3. **The fixed-energy launch (2).** The thread now backs it directly. It is the biggest balance shift, so put it behind a toggle.
+
+Check every step with `npm run sim` and `scripts/quickbal.mjs` against `main`'s numbers.
