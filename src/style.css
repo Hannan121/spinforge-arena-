@@ -233,10 +233,21 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   .card.small { width: 88vw; }
 }
 
+/* the garage's view controls: turn the top round and zoom into its parts */
+#inspectBar { position: absolute; top: calc(env(safe-area-inset-top) + 14px); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; pointer-events: auto; z-index: 2; }
+#inspectBar button { min-width: 40px; height: 38px; padding: 0 12px; font-size: 18px; line-height: 1; }
+#inspectBar #btnInspect { font-size: 15px; display: none; }
+#inspectHint { font-size: 13px; color: #9fb0d8; text-shadow: 0 1px 4px #000; margin-left: 6px; white-space: nowrap; }
+#garage.inspecting .panel, #garage.inspecting .gTabs { display: none !important; }
+
 /* portrait phones: the garage is a sheet along the bottom, its parts, stats and saved builds
    on tabs, so the top stays in full view above it and Done is always on screen */
 .gTabs { display: none; }
 @media (max-width: 600px) and (min-height: 501px) {
+  #inspectBar { top: calc(env(safe-area-inset-top) + 8px); }
+  #inspectBar #btnInspect { display: block; }
+  #inspectHint { display: none; }
+  #garage.inspecting #inspectHint { display: inline; }
   #garage { flex-direction: column; justify-content: flex-end; overflow: hidden; pointer-events: none; padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); }
   #garage .gTabs { display: flex; gap: 4px; pointer-events: auto; flex-shrink: 0; padding: 4px; background: rgba(10, 14, 26, 0.92); border: 1px solid var(--edge); border-bottom: none; border-radius: 12px 12px 0 0; }
   #garage .gTabs button { flex: 1; font-size: 14px; padding: 7px 4px; background: transparent; border-color: transparent; }
@@ -284,6 +295,8 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   #garage, .screen.split { flex-direction: row; padding: 8px calc(env(safe-area-inset-right) + 8px) 8px calc(env(safe-area-inset-left) + 8px); overflow: hidden; pointer-events: none; }
   #garage .panel, .split .panel { width: 300px; margin: 0; padding: 10px; overflow-y: auto; }
   #garage .panel.left, .split .panel { margin-top: 0; }
+  #inspectBar { top: 8px; }
+  #inspectHint { display: none; }
   .split .panel { width: 340px; }
   .split h2 { font-size: 17px; margin-bottom: 4px; }
   .split .tip, .split .intro { display: none; }

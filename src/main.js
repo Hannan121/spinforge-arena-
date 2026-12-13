@@ -330,6 +330,7 @@ function goGarage(ctx) {
   $('savedNote').textContent = '';
   lastRow = 'wheel';
   garageTab('parts');
+  resetView(); setInspect(false);
   show('garage');
   playMusic('menu');
   refreshGarage();
@@ -1261,8 +1262,11 @@ function updateActors(dt) {
     if (a.preview) {
       const [x, z] = previewSpot(a);
       m.root.position.set(x, stadium.h(Math.hypot(x, z)) + 0.02, z);
-      m.root.rotation.y += dt * 0.4;
-      m.spinner.rotation.y -= dt * 2 * t.stats.spin;
+      // (in the garage, once you're turning it round yourself, it holds still)
+      if (!(screen === 'garage' && insp.touched)) {
+        m.root.rotation.y += dt * 0.4;
+        m.spinner.rotation.y -= dt * 2 * t.stats.spin;
+      }
       m.tilt.quaternion.identity();
       m.blur.material.opacity = 0;
       animateMode(a, dt);
@@ -1302,34 +1306,109 @@ function previewSpot(a) {
 
 // The 3D view sits beside the menu panels: aim the camera so the tops are centred in the
 // part of the screen the panels leave free.
-function menuCamera(dt) {
-  const k = 1 - Math.exp(-dt * 3);
-  const portrait = camera.aspect < 0.8;
-  if (screen === 'garage') {
-    // portrait: the parts sheet covers the bottom, so frame the top in the space above it
-    if (portrait) {
-      const sheet = document.querySelector('#garage .gTabs');
-      const free = sheet && sheet.offsetParent ? sheet.getBoundingClientRect().top / innerHeight : 0.36;
-      // aim so the top (at about y 0.3) sits in the middle of the free space
-      // and stand further back when there's less room above the sheet
-      const back = Math.min(1.5, Math.max(1, 0.36 / Math.max(0.2, free)));
-      const ndc = 1 - free * 0.88, cy = 2.6 * back, cz = 5.0 * back;
-      const look = Math.atan2(cy - 0.3, cz) + Math.atan(ndc * Math.tan((camera.fov * Math.PI) / 360));
-      camTo(0, cy, cz, 0, cy - cz * Math.tan(look), 0, k);
-    }
-    else {
-      // landscape: centre it in the gap between the two panels, further back if that's narrow
+// ---------- the garage: turn the top round and zoom into its parts ----------
+// Drag (or Q/E, or the right stick) to turn it, scroll or pinch (or +/-) to zoom, double-click
+// to put the view back. Changing a part's row looks at that part. While you're looking
+// round, the top holds still.
+const insp = { yaw: 0, pitch: 0.44, zoom: 1, touched: false, on: false };
+const ZOOM_MIN = 0.3, ZOOM_MAX = 2;
+const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+// where on the top each row looks (part of its height, from the tip up), how close, and from
+// how high (the tip and track from the side, under the wheel)
+const FOCUS = {
+  bolt: [0.98, 0.42, 0.5], ring: [0.84, 0.48, 0.5], wheel: [0.62, 0.56, 0.42], mode: [0.62, 0.56, 0.42],
+  track: [0.34, 0.38, 0.12], tip: [0.12, 0.3, 0.05], tipSet: [0.12, 0.3, 0.05], paint: [0.55, 0.85, 0.44],
+};
+let focusRow = null;
+function resetView() { Object.assign(insp, { yaw: 0, pitch: (FOCUS[lastRow] ?? FOCUS.wheel)[2], zoom: 1, touched: false }); focusRow = lastRow; }
+function setInspect(on) {
+  $('inspectHint').textContent = touch() ? 'Drag to turn · pinch to zoom' : 'Drag to turn · scroll to zoom';
+  insp.on = on;
+  $('garage').classList.toggle('inspecting', on);
+  $('btnInspect').textContent = on ? 'Parts' : 'Inspect';
+  refocus();
+}
+$('btnZoomIn').onclick = () => { insp.zoom = clampN(insp.zoom / 1.35, ZOOM_MIN, ZOOM_MAX); insp.touched = true; };
+$('btnZoomOut').onclick = () => { insp.zoom = clampN(insp.zoom * 1.35, ZOOM_MIN, ZOOM_MAX); insp.touched = true; };
+$('btnViewReset').onclick = () => resetView();
+$('btnInspect').onclick = () => setInspect(!insp.on);
+{
+  const cv = $('c'), pts = new Map();
+  let pinch0 = 0, zoom0 = 1;
+  const spread = () => { const [a, b] = [...pts.values()]; return Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)); };
+  cv.addEventListener('pointerdown', (e) => {
+    if (screen !== 'garage') return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) { pinch0 = spread(); zoom0 = insp.zoom; }
+  });
+  cv.addEventListener('pointermove', (e) => {
+    const p = pts.get(e.pointerId);
+    if (screen !== 'garage' || !p) return;
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pts.size === 1) { insp.yaw -= dx * 0.009; insp.pitch = clampN(insp.pitch + dy * 0.007, -0.35, 1.4); }
+    else if (pts.size === 2) insp.zoom = clampN((zoom0 * pinch0) / spread(), ZOOM_MIN, ZOOM_MAX);
+    if (Math.abs(dx) + Math.abs(dy) > 1) insp.touched = true;
+  });
+  const end = (e) => pts.delete(e.pointerId);
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end); cv.addEventListener('pointerleave', end);
+  cv.addEventListener('wheel', (e) => {
+    if (screen !== 'garage') return;
+    e.preventDefault();
+    insp.zoom = clampN(insp.zoom * Math.exp(e.deltaY * 0.0015), ZOOM_MIN, ZOOM_MAX);
+    insp.touched = true;
+  }, { passive: false });
+  cv.addEventListener('dblclick', () => { if (screen === 'garage') resetView(); });
+  addEventListener('keydown', (e) => {
+    if (screen !== 'garage' || e.target instanceof HTMLInputElement) return;
+    if (e.key === '+' || e.key === '=') $('btnZoomIn').click();
+    if (e.key === '-' || e.key === '_') $('btnZoomOut').click();
+  });
+}
+const _gTarget = new THREE.Vector3();
+let viewShift = null; // where on screen the garage's top should sit (the space the panels leave)
+function garageCamera(dt, k, portrait) {
+  // turning with keys or the right stick
+  const turn = (input.held('rotR') ? 1 : 0) - (input.held('rotL') ? 1 : 0) + (input.state.stickR?.x ?? 0);
+  if (turn) { insp.yaw -= turn * dt * 2.2; insp.touched = true; }
+  const sy = input.state.stickR?.y ?? 0;
+  if (Math.abs(sy) > 0.2) { insp.zoom = clampN(insp.zoom * Math.exp(sy * dt * 1.6), ZOOM_MIN, ZOOM_MAX); insp.touched = true; }
+  // the free space: above the sheet on a portrait phone, between the panels otherwise
+  let cx = innerWidth / 2, cy = innerHeight / 2, room = 1;
+  if (!insp.on) {
+    const sheet = document.querySelector('#garage .gTabs');
+    if (portrait && sheet && sheet.offsetParent) {
+      // between the view buttons and the parts sheet
+      const top = sheet.getBoundingClientRect().top, above = $('inspectBar').getBoundingClientRect().bottom + 4;
+      cy = (above + Math.max(above + 60, top)) / 2; room = Math.max(0.16, (top - above) / innerHeight);
+    } else if (!portrait) {
       const l = document.querySelector('#garage .panel.left')?.getBoundingClientRect();
       const r = document.querySelector('#garage .panel.right')?.getBoundingClientRect();
       const a = l ? l.right : 0, b = r ? r.left : innerWidth;
-      const back = Math.min(1.6, Math.max(1, 0.34 / Math.max(0.12, (b - a) / innerWidth)));
-      const ndc = (a + b) / innerWidth - 1;
-      const half = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * Math.hypot(2.6, 1.23) * back;
-      const sx = -ndc * half;
-      camTo(sx, 0.32 + 1.23 * back, 2.6 * back, sx, 0.32, 0, k);
+      cx = (a + b) / 2; room = Math.max(0.12, (b - a) / innerWidth) * camera.aspect;
     }
-    return;
   }
+  viewShift = { x: innerWidth / 2 - cx, y: innerHeight / 2 - cy };
+  // what to look at: the part on the row last changed, from that far back
+  const a = actors[0], m = a?.mesh;
+  const [part, near, pitch] = FOCUS[lastRow] ?? FOCUS.wheel;
+  // a new row: swing round to look at that part afresh
+  if (focusRow !== lastRow) { focusRow = lastRow; insp.pitch = pitch; insp.zoom = 1; }
+  const base = m ? m.root.position.y : 0, height = m ? m.height : 0.6;
+  _gTarget.set(m ? m.root.position.x : 0, base + height * part, m ? m.root.position.z : 0);
+  const back = Math.min(2, Math.max(1, 0.5 / room));
+  // never closer than just outside the part: clear of the wheel's rim, or of the track for
+  // the parts under it
+  const d = Math.max(part < 0.4 ? 0.62 : 0.95, 2.9 * back * near * insp.zoom);
+  const cp = Math.cos(insp.pitch);
+  const kk = insp.touched ? 1 - Math.exp(-dt * 14) : 1 - Math.exp(-dt * 5);
+  camTo(_gTarget.x + d * cp * Math.sin(insp.yaw), _gTarget.y + d * Math.sin(insp.pitch), _gTarget.z + d * cp * Math.cos(insp.yaw), _gTarget.x, _gTarget.y, _gTarget.z, kk);
+}
+
+function menuCamera(dt) {
+  const k = 1 - Math.exp(-dt * 3);
+  const portrait = camera.aspect < 0.8;
+  if (screen === 'garage') { garageCamera(dt, k, portrait); return; }
   if (portrait) { camTo(0, 3.2, 6.0, 0, -1.1, 0, k); return; }
   const two = actors.length > 1;
   const d = two ? 4.3 : 3.0, h = two ? 2.3 : 1.6;
@@ -1380,6 +1459,12 @@ function frame(now) {
   camera.lookAt(camState.look);
   const fix = window.__game?.fixCam; // test hook: hold the camera at a set place
   if (fix) { camera.position.set(...fix.pos); camera.lookAt(...fix.look); }
+  // the garage centres its top in the space its panels leave
+  if (screen === 'garage' && viewShift && !fix) camera.setViewOffset(innerWidth, innerHeight, viewShift.x, viewShift.y, innerWidth, innerHeight);
+  else if (camera.view?.enabled) camera.clearViewOffset();
+  // close-ups in the garage need a nearer near plane
+  const near = screen === 'garage' ? 0.02 : 0.1;
+  if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
   renderer.render(scene, camera);
 }
 

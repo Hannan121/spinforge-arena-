@@ -38,7 +38,7 @@
           <p><b>Campaign</b>: beat every blader in order, each in their home stadium. Bring up to two setups and switch between them before any launch. Your progress is saved.</p>
           <p><b>Custom Battle</b>: your top or a saved build against any rival, a saved build, or a custom opponent you build in the garage. Pick the skill, stadium and points.</p>
           <p><b>Practice</b>: launch alone or against an opponent with no score. See how long it lasts, its speed and its whole path, and relaunch the same throw to compare.</p>
-          <p><b>Garage</b>: build your top, give it a colour scheme, and save builds to use anywhere.</p>
+          <p><b>Garage</b>: build your top, give it a colour scheme, and save builds to use anywhere. Drag your top to turn it and scroll or pinch to zoom in (or use the + and − buttons); changing a part brings the camera to that part. On a phone, <b>Inspect</b> clears the screen to look closer.</p>
         </div>
         <div>
           <h3>The launch</h3>
@@ -62,6 +62,7 @@
     </section>
 
     <section id="garage" class="screen" data-tab="parts" hidden>
+      <div id="inspectBar"><button id="btnZoomOut" aria-label="Zoom out">−</button><button id="btnZoomIn" aria-label="Zoom in">+</button><button id="btnViewReset" aria-label="Reset the view">⟲</button><button id="btnInspect">Inspect</button><span id="inspectHint">Drag to turn · scroll to zoom</span></div>
       <div class="gTabs" role="tablist"><button data-nav data-tab="parts">Parts</button><button data-nav data-tab="stats">Stats</button><button data-nav data-tab="saved">Saved builds</button></div>
       <div class="panel left">
         <h2>Your top</h2>
