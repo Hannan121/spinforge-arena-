@@ -118,3 +118,42 @@ Check every step with `npm run sim` and `scripts/quickbal.mjs` against `main`'s 
 Median round 28.0 s → 25.9 s. Ring-outs and outspins come out in the same proportions.
 
 **The one real change is Kestrel.** It loses about a quarter of its solo spin and about 10 points of win rate in three stadiums. Its wings no longer cut air drag, and at 47 g it is one of the lightest tops, so the air now costs it more. That is the physics the sources describe: wings are only weight, and light tops lose more to the air. But it leaves an already middling campaign rival weaker. To decide: accept it, or give Kestrel a build that suits the new physics (a heavier ring or a different track).
+
+## Round tips loop round the bowl (from a real battle video)
+
+**What the video shows.** The reference is a screen recording of a real match: Rock Leone 145WB (teal) against Earth Eagle (purple, normally on 145WD). Both tops were tracked by colour at 10 frames a second, with distances given as a share of the stadium's inner floor circle.
+- Earth Eagle circled the same way for the whole battle, at 0.1–0.26 rev/s, and spiralled in only slowly: from about 0.7 of the radius out to about 0.25 over roughly 60 s.
+- Rock Leone wandered 0.2–0.35 of the radius out, at 0.2–0.7 radii a second.
+- Neither one parked in the centre while it had spin.
+
+**What `main` does.** Every ball and point tip, launched with sideways speed, sat at r ≈ 0 within about 10 s. Only flats kept circling.
+
+**Why** (traced in the sim):
+- **Not enough drive.** A round tip is pushed along by its spinning contact whenever that contact sits off the axis, because of a lean or the bowl's slope under it. The game's tops spin about 3–6 times slower for their size than real ones, so that push came out far too weak.
+- **Points were held by friction.** Defense's sliding friction (about 0.25) beat the bowl's slope (about 0.18 at mid-radius), so it crept straight in.
+- **Points stood up too fast.** The explicit rise stood points upright in under a second, so there was never a lean for precession to turn into loops.
+
+**Change** (commit 84133e4):
+- `TIP_SURF = 6`: at a ball or point contact, friction feels the tip's surface moving at a real top's speed. This drives the rolling and softens friction against sliding across the patch (Contensou). Flats keep their own tuned edge drive.
+- Points get `skate: 0.3`, which applies to sideways sliding only. Their spin still scrubs at full friction.
+- Points get a rise of 15% of the old value.
+- Free Sharp is marked `free`: its point spins in its casing, so the spin can't roll it along. It parks in the centre, like the real part.
+- Point tips' `spinDrag` is raised so their solo spin times stay close to `main`'s (Sharp on T230 still runs about 14 s longer, because it no longer topples late).
+
+**Movement now.** Ball circles at about 0.3 rev/s and spirals in over 30–40 s. Points loop tighter and slower and settle after about 20 s. In a Wide Ball against Wide Defense duel, both move about three times as fast as on `main` and stay 0.1–0.3 of the radius out for the first 30 s.
+
+**Still off from the video:**
+- Here Wide Ball swings widest. In the video it stays near the centre and the Wide Defense top roams wide.
+- Changing Wide Ball's rise moves its spread up and down with no clear trend, so this needs a better model of the ball contact, not a number.
+
+**Balance** (`npm run sim 8`, against step 1). This is a big shift toward attack:
+
+| | step 1 | round tips |
+| --- | --- | --- |
+| Monolith (Rampart T100 WB) | 38–50% | 8–25% |
+| Drift (Orbit H145 S) | 41–67% | 16–60% |
+| Kestrel, Umbra, Anvil | | up 10–25 points |
+| Ring-outs, Cyclone Ridge | 46 | 154 |
+| Median round | 25.9 s | 20.6 s |
+
+Defense and stamina tops now travel, so attackers find them, and they get knocked out more. Either the defense rivals need retuning, or `TIP_SURF` should come down (3–4) for a middle ground.
