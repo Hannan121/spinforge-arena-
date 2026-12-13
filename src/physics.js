@@ -67,13 +67,18 @@ const SKIRT_BITE_T = 0.35;
 const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the rest is the floor's give)
 // A real top spins several times faster for its size than these tops do (their spin is kept
 // slow enough to read on screen and to keep the gyroscope stable at this time step). Where a
-// round tip or point meets the floor, friction feels its surface moving as fast as a real
-// top's would: the spinning contact rolls the top along when it sits off the axis (a lean,
-// or the bowl's slope under it), and the patch's own spin softens friction against sliding
-// across it (Contensou). That is what keeps ball and point tips looping round the bowl in
-// slow flower patterns instead of sinking into the centre. Flat faces keep their own tuned
-// edge drive (drive, driveTo in content/tips.js), so this is for round tips only.
-const TIP_SURF = 6;
+// round tip or point meets the floor, friction feels its surface moving faster to match:
+//  - TIP_SURF: the spinning contact rolls the top along when it sits off the axis (a lean, or
+//    the bowl's slope under it). In a bowl shaped like this one that push is a fixed share of
+//    the speed a circle needs, at every radius: above 1 a top climbs outward, below it a top
+//    spirals slowly in. 3.5 keeps even Wide Ball, the widest ball, a little below 1 at full
+//    spin, so round tips loop round the bowl in slow flowers and spiral in, never out.
+//  - TIP_PATCH_SURF: the spinning patch softens friction against sliding across it (the
+//    Contensou effect), so a top slightly too slow for its circle drifts in gently instead
+//    of dropping into the centre. (The patch sizes in content/tips.js are rough, so this
+//    factor is set on its own.)
+// Flat faces keep their own tuned edge drive (drive, driveTo in content/tips.js).
+const TIP_SURF = 3.5, TIP_PATCH_SURF = 8;
 
 // Body geometry from the build, matched to how render.js draws the top.
 const trackH = (mm) => mm * 0.0028;
@@ -413,8 +418,9 @@ function moveTop(world, t, dt) {
     const wn = spinRate(t) * Math.abs(t.ax * fc.nx + t.ay * fc.ny + t.az * fc.nz);
     // knocked off balance, the tip skips and chatters instead of gripping
     const grip = t.stagger > 0 ? STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? STAGGER_RISE : 1;
-    const surf = g.kind === 'ball' && !g.free ? TIP_SURF : 1;
-    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * surf, surf);
+    const round = g.kind === 'ball' && !g.free;
+    const surf = round ? TIP_SURF : 1, patchSurf = round ? TIP_PATCH_SURF : 1;
+    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
       // Rising: a spinning tip slipping on the floor gets a friction torque that stands the
@@ -429,7 +435,7 @@ function moveTop(world, t, dt) {
       // also sliding across the floor, friction lines up with that slide instead, so a top
       // racing round the bowl scrubs less (the other half of the Contensou effect).
       const w = spinRate(t);
-      const u = Math.abs(wn) * patch * surf;
+      const u = Math.abs(wn) * patch * patchSurf;
       const scrub = t.muC * 0.667 * patch * PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
       const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * SPIN_LOSS * (1 + 2 * t.tilt));
       addSpin(t, -Math.sign(w) * dL / (t.I3 * W0));
