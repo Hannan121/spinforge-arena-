@@ -754,11 +754,11 @@ export function buildTop(stats) {
     const hr = R * (model ? 0.4 : 0.52);
     const pc = turned([[0.1, 0], [hr - 0.012, 0], [hr, 0.012], [hr, 0.05], [hr - 0.014, 0.064], [hr * 0.8, 0.064], [hr * 0.78, 0.075], [0.1, 0.075]],
       new THREE.MeshStandardMaterial({ color: paint.hub ?? w.hub ?? '#1f6fe0', roughness: 0.35, metalness: 0.4 }), 64);
-    pc.position.y = y0 + (model ? 0.085 : 0.07);
+    pc.position.y = y0 + (model ? 0.085 : w.frame.inline ? 0.035 : 0.07);
     spinner.add(pc);
     if (!model) {
       const inner = new THREE.Mesh(wheelGeometry('teeth', R * 0.48, w.core.n, stats.spin, 0.04, 0), darkMetal);
-      inner.position.y = y0 + 0.1;
+      inner.position.y = y0 + (w.frame.inline ? 0.065 : 0.1);
       spinner.add(inner);
     }
     // the frame: a warmer metal so it reads as its own piece. `frame` turns on the core and
@@ -787,12 +787,13 @@ export function buildTop(stats) {
       const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.034, R * 0.5), toned(frameMat));
       band.castShadow = true; flipper.add(band);
     } else {
-      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin), toned(frameMat));
+      // an inline frame is as thick as the core's band it sits in
+      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, w.frame.inline ? 0.064 : 0.05), toned(frameMat));
       band.castShadow = true; flipper.add(band);
     }
     // a raised stud on top of each of the frame's protrusions: which way up the frame sits
     // is plain to see, since turned over the studs are underneath
-    if (!w.frame.slide && !model) {
+    if (!w.frame.slide && !w.frame.inline && !model) {
       const studMat = new THREE.MeshStandardMaterial({ color: shade(frameColor, 0.8), metalness: 1, roughness: 0.3 });
       const studGeo = new THREE.CylinderGeometry(0.028, 0.036, 0.03, 12);
       const tu = topU(w.frame.shape);
@@ -816,7 +817,8 @@ export function buildTop(stats) {
       }
     }
     // a sliding frame sits mid-core; a model's blades are placed in the model already
-    const frameY = model ? y0 + (w.model.y ?? 0) : w.frame.slide ? y0 + 0.03 : y0 + 0.085;
+    // an inline frame sits in the core's own plane, its blades in one row with the core's
+    const frameY = model ? y0 + (w.model.y ?? 0) : w.frame.slide ? y0 + 0.03 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
     frame.userData.pose = (rot, flipAngle, lift = 0) => {
       frame.rotation.y = -stats.spin * rot;
       flipper.rotation.x = flipAngle;
@@ -837,7 +839,8 @@ export function buildTop(stats) {
   }
 
   // energy ring + face bolt
-  const ringY = y0 + (parts.wheel.is4D ? 0.16 : 0.12);
+  // (a 4D wheel's frame on top of its core lifts the ring; one set in the core's plane doesn't)
+  const ringY = y0 + (parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : 0.125);
   const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, 0.42, stats.spin), toned(ringMat));
   ring.position.y = ringY;
   spinner.add(ring);

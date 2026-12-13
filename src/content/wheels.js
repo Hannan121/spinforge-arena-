@@ -47,7 +47,7 @@ export const WHEELS = [
   // frame on the core by `turn` (fractions of one of its segments) and may turn it over
   // (`flip`). The rim, and so how it hits, is wherever either piece reaches further out.
   { id: 'tempest4d', name: 'Tempest 4D', type: '4D', spin: 1, weight: 44, radius: 0.58, is4D: true, rEff: 1.05,
-    core: { shape: 'spikeCore', n: 6 }, frame: { shape: 'spikeFrame', n: 3 }, hub: '#1f6fe0',
+    core: { shape: 'spikeCore', n: 6 }, frame: { shape: 'spikeFrame', n: 3, inline: true }, hub: '#1f6fe0',
     desc: 'A six-spike core under a three-spike metal frame. Set each frame spike across a gap for three giant wings, or turn the frame 40 degrees to ride on the spikes for six blades.',
     modes: [
       { id: 'assault', name: 'Assault Mode', blurb: 'each frame spike bridges two core spikes into one giant wing: three wings and three wide gaps for big smash hits', turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0 },
@@ -55,10 +55,10 @@ export const WHEELS = [
     ] },
   { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: 43, radius: 0.58, is4D: true, rEff: 1.02,
     core: { shape: 'hookCore', n: 3 }, frame: { shape: 'padFrame', n: 3, rubber: true }, hub: '#6b2bd9',
-    desc: 'LEFT SPIN. Three hooks on the core, three rubber pads on the frame. Pads tucked on the hooks\' curved backs to smash; turn the frame a third and the pads cover the hook tips and meet the other top first, gripping its spin away.',
+    desc: 'LEFT SPIN. Three hooks on the core, three rubber pads on the frame. Pads tucked in behind the hooks, so the metal hits first, to smash; turn the frame a third and the rubber pads meet the other top first, gripping its spin away.',
     modes: [
-      { id: 'smash', name: 'Smash Mode', blurb: 'rubber pads ride on the hooks\' curved backs, leaving the hooked tips bare to catch and smash', turn: -0.05, flip: false, atk: 0.84, def: 0.44, sta: 0.45, air: 0.0037, steal: 0.3 },
-      { id: 'absorb', name: 'Absorb Mode', blurb: 'frame turned a third, so the rubber pads cover the hook tips and meet the other top first, soaking up hits and gripping spin away', turn: 0.33, flip: false, atk: 0.48, def: 0.54, sta: 0.52, air: 0.0029, steal: 0.5 },
+      { id: 'smash', name: 'Smash Mode', blurb: 'rubber pads tucked in behind the hooks, so the metal hooks meet the other top first and smash', turn: 0.33, flip: false, atk: 0.84, def: 0.44, sta: 0.45, air: 0.0037, steal: 0.3 },
+      { id: 'absorb', name: 'Absorb Mode', blurb: 'frame turned a third, so the rubber pads sit out in front of the hooks and meet the other top first, soaking up hits and gripping spin away', turn: -0.05, flip: false, atk: 0.48, def: 0.54, sta: 0.52, air: 0.0029, steal: 0.5 },
     ] },
   { id: 'bulwark4d', name: 'Bulwark 4D', type: '4D', spin: 1, weight: 46, radius: 0.58, is4D: true, rEff: 1.04,
     core: { shape: 'teethCore', n: 3 }, frame: { shape: 'fangFrame', n: 3 }, hub: '#d98a1f',

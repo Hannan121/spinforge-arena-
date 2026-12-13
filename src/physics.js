@@ -41,6 +41,9 @@ const RESTITUTION = 0.3; // how bouncy the rims are when they meet
 const REBOUND = 9;
 const REBOUND_V = 2; // ...faded out as they move faster past each other, to nothing at this speed
 const REBOUND_GRIND = 2.5; // how much more spin such a touch takes, for the grinding it replaces
+// spin absorption between opposite spins (collide): how much a round rim grips on top of a
+// wheel's own steal, and how much less spin two round rims lose meshing than grinding
+const ABSORB_ROUND = 0.25, MESH_SAVE = 0.35;
 // Knocked off balance (see knock()): how long a lever every hit has on a top's tilt, as a
 // fraction of the wheel's radius, and how much more a caught smash has.
 const KNOCK = 0.5, KNOCK_SMASH = 1.0;
@@ -668,16 +671,22 @@ function collide(world, a, b) {
   // ...but tops that spring apart rub for one touch where they used to grind through many:
   // that touch takes the spin the grinding did
   const rub = 1 + REBOUND_GRIND * soft;
-  hA.drain *= impact * rub; hB.drain *= impact * rub;
+  // opposite spins: two round rims mesh like gears rather than grind, so both lose less
+  const mesh = bLive && A.spin !== B.spin ? 1 - MESH_SAVE * Math.min(A.smooth, B.smooth) : 1;
+  hA.drain *= impact * rub * mesh; hB.drain *= impact * rub * mesh;
   a.s = Math.max(0, a.s - (hB.drain + vHit) * (1 - defA * 0.55) * (1 - 0.45 * A.sta * (1 - 0.7 * hB.barrage)) / a.inertia);
   if (bLive) b.s = Math.max(0, b.s - (hA.drain + vHit) * (1 - defB * 0.55) * (1 - 0.45 * B.sta * (1 - 0.7 * hA.barrage)) / b.inertia);
 
-  // opposite spins: spin steal and equalization
+  // opposite spins: spin absorption. The rims meet moving the same way, so they work like
+  // gears: spin passes to whichever grips better (a wheel's own steal, its rubber, plus a
+  // round rim, which meshes more than a jagged one), and the two even out. Any pair in
+  // opposite spins does it; left spin is not needed.
   let stole = false;
   if (bLive && A.spin !== B.spin) {
-    const sa = A.steal * 0.0012 * b.s * eff * rub, sbb = B.steal * 0.0012 * a.s * eff * rub;
+    const gA = A.steal + ABSORB_ROUND * A.smooth, gB = B.steal + ABSORB_ROUND * B.smooth;
+    const sa = gA * 0.0012 * b.s * eff * rub, sbb = gB * 0.0012 * a.s * eff * rub;
     a.s += sa - sbb * 1.2; b.s += sbb - sa * 1.2;
-    const eq = 0.004 * (a.s - b.s) * rub;
+    const eq = 0.004 * (1 + gA + gB) * (a.s - b.s) * rub;
     a.s -= eq; b.s += eq;
     a.s = Math.max(0, Math.min(1.15, a.s)); b.s = Math.max(0, Math.min(1.15, b.s));
     stole = sa > 0.001 || sbb > 0.001;

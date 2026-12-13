@@ -106,22 +106,30 @@ export function rimR(w, theta) {
 //  barrage: how many protrusions stick out -> rapid small hits that grind spin away
 //  smooth:  how little there is to catch on: a round rim, a rim mostly covered by blocks
 //           with narrow gaps, or protrusions that meet the other top with a ramp
+// how far out the rim reaches at theta, and whether rubber is the outermost there
+function rimPart(w, theta) {
+  if (!w.core) return { r: pieceR(w, theta), soft: false };
+  const c = pieceR(w.core, theta), f = pieceR(w.frame, theta, w.rot ?? 0, !!w.flip) * (w.frameScale ?? 1);
+  return { r: Math.max(c, f), soft: !!w.frame.rubber && f >= c - 0.02 };
+}
 export function rimStats(w, key = null) {
   // a key names the rim for the cache (outlines given as functions can't be compared)
   if (key && cache.has(key)) return cache.get(key);
   const N = 1440, d = (Math.PI * 2) / N;
-  const r = [];
-  // measured on the outline as written, the mirror image of the wheel as it spins: its
-  // hooked tips forward. What catches the other rim is the hook at the end of each sweep,
-  // and its sheer face is what this calls the lead, wherever it sits along the spin
-  for (let i = 0; i < N; i++) r.push(rimR(w, -i * d));
-  // lead: the steepest leading face, as its average slope over a few degrees, so a small
-  // step between two pieces doesn't count as a sheer face
-  const W = 14; // samples: 3.5 degrees
+  const r = [], soft = [];
+  for (let i = 0; i < N; i++) { const p = rimPart(w, i * d); r.push(p.r); soft.push(p.soft); }
+  // lead: how sharply the rim rises into the other top as it comes round, measured over
+  // the leading 20 degrees of each protrusion, so a blade that sweeps its curved back into
+  // the spin counts by how fast that back climbs, not only a sheer wall. Rubber that leads
+  // gives and grips instead of striking: it counts for little.
+  const W = 80; // samples: 20 degrees
   let min = Infinity, max = -Infinity, lead = 0;
   for (let i = 0; i < N; i++) {
     min = Math.min(min, r[i]); max = Math.max(max, r[i]);
-    lead = Math.max(lead, (r[(i + N - W) % N] - r[i]) / (W * d));
+    // j is just ahead of i along the spin, so it meets the other top first: the rim
+    // climbing from j back to i is a leading face, rubber if rubber stands out midway up it
+    const j = (i + W) % N;
+    lead = Math.max(lead, ((r[i] - r[j]) / (W * d)) * (soft[(i + W / 2) % N] ? 0.3 : 1));
   }
   const depth = max - min;
   // protrusions: runs of rim that stand out above the middle of the depth
@@ -133,13 +141,13 @@ export function rimStats(w, key = null) {
   }
   if (depth < 0.02) count = 0;
   const coverage = covered / N;
-  const sheer = clamp01(lead / 1.5);
+  const sheer = clamp01(lead / LEAD_FULL);
   // fewer, bigger protrusions leave room to dig into the other rim, and so does a rim that
   // is open: narrow notches between blocks can't catch anything
   const room = clamp01(Math.sqrt(4 / Math.max(4, count)));
   const open = Math.min(1, (1 - coverage) * 1.6);
   const smash = clamp01((depth / 0.3) * (0.4 + 0.6 * sheer) * room * open);
-  const barrage = clamp01(((count - 2) / 10) * clamp01((depth - 0.04) / 0.05) * (0.2 + 0.8 * clamp01(lead / 0.5) ** 2));
+  const barrage = clamp01(((count - 2) / 10) * clamp01((depth - 0.04) / 0.05) * (0.2 + 0.8 * clamp01(lead / LEAD_FULL / 0.33) ** 2));
   // (no rim is perfectly smooth: some catch is always possible)
   const smooth = Math.min(0.95, clamp01(1 - (depth / 0.22) * (0.4 + 0.6 * sheer) * (0.3 + 0.7 * open)));
   const res = { depth, smash, barrage, smooth, lead, count, coverage };
@@ -148,3 +156,4 @@ export function rimStats(w, key = null) {
 }
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const LEAD_FULL = 0.35; // a lead this steep (radius per radian, over 20 degrees) counts as fully sheer
