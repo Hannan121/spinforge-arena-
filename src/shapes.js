@@ -31,23 +31,22 @@ export const PROFILES = {
   sweptCore: (u) => Math.max(0.7, u < 0.42 ? 0 : u < 0.86 ? 0.7 + 0.25 * ((u - 0.42) / 0.44) ** 1.3 : 0.95 - 0.25 * ss(0.86, 0.93, u)),
   // a frame: a thin band with swept blades that reach the full radius
   sweptFrame: (u) => Math.max(0.7, u < 0.55 ? 0 : u < 0.9 ? 0.7 + 0.3 * ((u - 0.55) / 0.35) ** 1.2 : 1 - 0.3 * ss(0.9, 0.96, u)),
-  // ---- Tempest 4D: a six-spike core and a three-spike frame ----
-  // a core of six swept spikes (a 26 degree ramp to a crisp tip, then a sheer face) on a disc
-  spikeCore: (u) => {
-    if (u < 0.4 || u > 0.84) return 0.72;
-    if (u < 0.767) return 0.72 + 0.24 * Math.sin(((u - 0.4) / 0.367) * Math.PI / 2) ** 1.4;
-    return 0.96 - 0.24 * ss(0.77, 0.835, u);
+  // ---- Tempest 4D: an open ring core with three pairs of fins, and a ring frame with
+  // three more fins that drop into the gaps between them ----
+  // one fin: a squared heel, a curved back climbing to its tip, a squared toe (t: 0..1 along
+  // it, as written). Fins that sit end to end meet heel to toe above the middle of the
+  // rim's depth, so a row of them reads, and hits, as one long wing
+  fin: (t) => t < 0 || t > 1 ? 0.72 : 0.88 + 0.12 * Math.sin(Math.min(1, t / 0.8) * Math.PI / 2) ** 1.3 * (1 - ss(0.8, 1, t)),
+  // the core, per third of a turn: fin A (26 deg), a gap one frame fin wide (24 deg), fin B
+  // (26 deg), then a wide gap (44 deg)
+  pairCore: (u) => {
+    const d = u * 120;
+    return d <= 26 ? PROFILES.fin(d / 26) : d < 50 ? 0.72 : d <= 76 ? PROFILES.fin((d - 50) / 26) : 0.72;
   },
-  // a frame of three long spikes, each reaching from one core spike's tip to the next one's
-  // sheer face: set there it covers that spike and bridges the pair into one great wing;
-  // turned back 40 degrees it rides on a single spike, whose tip shows through just behind
-  // its own, making a double blade, and leaves the next spike bare
-  spikeFrame: (u) => {
-    if (u < 0.383 || u > 0.917) return 0.7;
-    if (u > 0.88) return 1 - 0.3 * ss(0.88, 0.917, u);                // its sheer face
-    const deck = 0.7 + 0.17 * ss(0.383, 0.4, u);                       // a deck over the gap
-    return Math.max(deck, 0.87 + 0.13 * ss(0.71, 0.88, u) ** 1.3);     // rising to the tip
-  },
+  // the frame, per third of a turn: one fin (26 deg: a degree longer each end than the gap
+  // it fills, so it meets the fins either side without a crack) on a ring that sits inside
+  // the core's band
+  ringFrame: (u) => (u * 120 <= 26 ? PROFILES.fin((u * 120) / 26) : 0.72),
   // a core with three wide square teeth (each half its segment)
   teethCore: (u) => 0.72 + 0.23 * ss(0.25, 0.3, u) * (1 - ss(0.7, 0.75, u)),
   // a frame of three wide blocks: a ramp at the back, a flat top, a sheer fang at the front.

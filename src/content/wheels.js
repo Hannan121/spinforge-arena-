@@ -47,11 +47,13 @@ export const WHEELS = [
   // frame on the core by `turn` (fractions of one of its segments) and may turn it over
   // (`flip`). The rim, and so how it hits, is wherever either piece reaches further out.
   { id: 'tempest4d', name: 'Tempest 4D', type: '4D', spin: 1, weight: 44, radius: 0.58, is4D: true, rEff: 1.05,
-    core: { shape: 'spikeCore', n: 6 }, frame: { shape: 'spikeFrame', n: 3, inline: true }, hub: '#1f6fe0',
-    desc: 'A six-spike core under a three-spike metal frame. Set each frame spike across a gap for three giant wings, or turn the frame 40 degrees to ride on the spikes for six blades.',
+    // an open ring core with three pairs of fins; the frame is a ring that nests in the core's
+    // band, its three fins always dropping into gaps, so the two stay in one plane
+    core: { shape: 'pairCore', n: 3 }, frame: { shape: 'ringFrame', n: 3, inline: true }, ringed: true, hub: '#1f6fe0',
+    desc: 'An open ring core with three pairs of fins, and a ring frame with three more. Set the frame\'s fins between each pair for three long unbroken wings, or move them beside the pairs for six wings, long and short.',
     modes: [
-      { id: 'assault', name: 'Assault Mode', blurb: 'each frame spike bridges two core spikes into one giant wing: three wings and three wide gaps for big smash hits', turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0 },
-      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame turned 40 degrees to ride on every other spike: three double blades and three single ones land more, smaller hits', turn: -1 / 3, flip: false, atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0 },
+      { id: 'assault', name: 'Assault Mode', blurb: 'each frame fin fills the gap in a pair: three long unbroken wings of three fins each, with wide gaps between, for big smash hits', turn: 25 / 120, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0 },
+      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame fins moved into the wide gaps, beside one fin of each pair: six wings, long and short in turn, land more, smaller hits', turn: 75 / 120, flip: false, atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0 },
     ] },
   { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: 43, radius: 0.58, is4D: true, rEff: 1.02,
     core: { shape: 'hookCore', n: 3 }, frame: { shape: 'padFrame', n: 3, rubber: true }, hub: '#6b2bd9',

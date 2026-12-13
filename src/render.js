@@ -260,6 +260,7 @@ function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = t
 // A 4D wheel's metal frame: a band that fits round the core, whose outside is the frame's
 // outline. It is centred on its own mid-plane so it can turn over in place.
 export const FRAME_IN = 0.6;
+const RINGED_H = 0.085; // how tall a ringed wheel's band and fins stand
 function frameGeometry(shape, R, n, spin, depth = 0.05, holeR = R * FRAME_IN) {
   const s = new THREE.Shape();
   outline(s, shape, R, n, spin);
@@ -375,6 +376,57 @@ function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true)
     bottom: (rho) => h * 0.22 * lin(0.88, 1, rho),      // the lower bevel
   });
 }
+// Fins standing out from a ring (a ringed wheel, see buildRingedCore): each one crowned along
+// its length, with a ridge down its middle and a groove either side of it, chamfered at the
+// tip edge. Between fins the piece is just a sliver at the ring's edge, as low as `floor`.
+function sculptFins(shape, R, n, spin, h, floor) {
+  const { ro } = outlineFn(shape, R, n, spin);
+  const rIn = R * 0.712;
+  const on = (a) => lin(0.73, 0.76, ro(a) / R); // 1 on a fin, 0 between them
+  return sculptGeometry({
+    N: 720, rIn, ro,
+    rhoTop: [0, 0.15, 0.3, 0.38, 0.45, 0.52, 0.6, 0.68, 0.8, 0.9, 1],
+    top: (rho, a) => {
+      const f = on(a);
+      // a rounded, puffed cross-section: full in the middle, curling over to a thin edge
+      const crown = Math.sqrt(Math.max(0, 1 - ((rho - 0.42) / 0.62) ** 2));
+      const fin = h * (0.62 + 0.5 * crown)
+        + h * 0.06 * bump(rho, 0.34, 0.5)                     // the ridge
+        - h * 0.06 * bump(rho, 0.5, 0.62);                    // a groove beside it
+      return floor + (fin - floor) * f;
+    },
+    tone: (rho, a) => 1 - on(a) * (0.35 * bump(rho, 0.5, 0.62) + 0.25 * lin(0.85, 1, rho)),
+    bottom: (rho, a) => on(a) * h * 0.45 * lin(0.55, 1, rho) ** 1.6,   // curling up underneath too
+  });
+}
+// A ringed core: a hub on three spokes, an outer band with a step cut into its top where the
+// frame's ring nests, and fins standing out from the band. y = 0 is its underside.
+function buildRingedCore(w, R, spin, h, { metal, dark }) {
+  const g = new THREE.Group();
+  const floor = h * 0.3;
+  g.add(turned([[R * 0.17, 0], [R * 0.3, 0], [R * 0.3, h * 0.7], [R * 0.28, h * 0.78], [R * 0.17, h * 0.78]], metal, 48)); // hub
+  const spoke = new THREE.BoxGeometry(R * 0.3, h * 0.55, R * 0.1);
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2 + Math.PI / 3;
+    const m = new THREE.Mesh(spoke, metal); m.castShadow = true;
+    m.position.set(Math.cos(a) * R * 0.44, h * 0.3, -Math.sin(a) * R * 0.44); m.rotation.y = a; g.add(m);
+  }
+  // the band: full height inside, the step for the frame's ring outside
+  g.add(turned([[R * 0.56, 0], [R * 0.72, 0], [R * 0.72, floor], [R * 0.655, floor], [R * 0.655, h * 0.92], [R * 0.64, h], [R * 0.575, h], [R * 0.56, h * 0.9]], metal, 96));
+  const fins = new THREE.Mesh(sculptFins(w.core.shape, R, w.core.n, spin, h, floor), toned(metal));
+  fins.castShadow = true; g.add(fins);
+  return g;
+}
+// ...and its frame: a ring that fills that step, with fins of its own at the same height
+function buildRingedFrame(w, R, spin, h, mat) {
+  const g = new THREE.Group();
+  const floor = h * 0.3;
+  g.add(turned([[R * 0.66, floor], [R * 0.718, floor], [R * 0.718, h * 0.88], [R * 0.705, h], [R * 0.672, h], [R * 0.66, h * 0.92]], mat, 96));
+  const fins = new THREE.Mesh(sculptFins(w.frame.shape, R, w.frame.n, spin, h, floor), toned(mat));
+  fins.castShadow = true; g.add(fins);
+  return g;
+}
+
 // A 4D frame: a band round the core, crowned toward its protrusions and bevelled both sides,
 // centred on its own mid-plane so it can turn over in place.
 // Each protrusion carries a raised crest out to its tip and, where it is broad, a pocket
@@ -738,12 +790,17 @@ export function buildTop(stats) {
   const model = parts.wheel.model && MODELS.get(parts.wheel.model.url);
   if (parts.wheel.is4D) {
     const w = parts.wheel;
-    const frameColor = paint.frame ?? '#e9dcc4';
+    // the frame in a warmer metal so it reads as its own piece (on a ringed wheel, only just)
+    const frameColor = paint.frame ?? (parts.wheel.ringed ? '#dcd6ca' : '#e9dcc4');
     const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 1, roughness: 0.18 });
     if (model) {
       // the Blender model's core, with the top's own metals
       const core = modelPiece(model, w.model.core, { Metal: metal, Dark: darkMetal, Frame: frameMat });
       core.position.y = y0 + (w.model.y ?? 0);
+      spinner.add(core);
+    } else if (w.ringed) {
+      const core = buildRingedCore(w, R, stats.spin, RINGED_H, { metal, dark: darkMetal });
+      core.position.y = y0 - 0.006;
       spinner.add(core);
     } else {
       castWheel(spinner, w.core.shape, R, w.core.n, stats.spin, y0, 0.06, { metal, dark: darkMetal }, false);
@@ -751,12 +808,12 @@ export function buildTop(stats) {
     // the coloured centre, and a small inner casting
     // (on a modelled wheel, a smaller one sitting on its raised tier)
     // a turned hub in the wheel's colour, stepped and chamfered, under the energy ring
-    const hr = R * (model ? 0.4 : 0.52);
+    const hr = R * (model ? 0.4 : w.ringed ? 0.36 : 0.52);
     const pc = turned([[0.1, 0], [hr - 0.012, 0], [hr, 0.012], [hr, 0.05], [hr - 0.014, 0.064], [hr * 0.8, 0.064], [hr * 0.78, 0.075], [0.1, 0.075]],
       new THREE.MeshStandardMaterial({ color: paint.hub ?? w.hub ?? '#1f6fe0', roughness: 0.35, metalness: 0.4 }), 64);
-    pc.position.y = y0 + (model ? 0.085 : w.frame.inline ? 0.035 : 0.07);
+    pc.position.y = y0 + (model ? 0.085 : w.ringed ? 0.0 : w.frame.inline ? 0.035 : 0.07);
     spinner.add(pc);
-    if (!model) {
+    if (!model && !w.ringed) {
       const inner = new THREE.Mesh(wheelGeometry('teeth', R * 0.48, w.core.n, stats.spin, 0.04, 0), darkMetal);
       inner.position.y = y0 + (w.frame.inline ? 0.065 : 0.1);
       spinner.add(inner);
@@ -775,6 +832,8 @@ export function buildTop(stats) {
         blades.push({ b, dx: Math.cos(a), dz: -Math.sin(a) });
         flipper.add(b);
       });
+    } else if (w.ringed) {
+      flipper.add(buildRingedFrame(w, R, stats.spin, RINGED_H, frameMat));
     } else if (w.frame.rubber) {
       // rubber pads moulded onto a thin metal ring
       const rubber = new THREE.MeshStandardMaterial({ color: '#25222b', roughness: 0.95, metalness: 0 });
@@ -818,7 +877,7 @@ export function buildTop(stats) {
     }
     // a sliding frame sits mid-core; a model's blades are placed in the model already
     // an inline frame sits in the core's own plane, its blades in one row with the core's
-    const frameY = model ? y0 + (w.model.y ?? 0) : w.frame.slide ? y0 + 0.03 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
+    const frameY = model ? y0 + (w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + 0.03 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
     frame.userData.pose = (rot, flipAngle, lift = 0) => {
       frame.rotation.y = -stats.spin * rot;
       flipper.rotation.x = flipAngle;
@@ -840,8 +899,9 @@ export function buildTop(stats) {
 
   // energy ring + face bolt
   // (a 4D wheel's frame on top of its core lifts the ring; one set in the core's plane doesn't)
-  const ringY = y0 + (parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : 0.125);
-  const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, 0.42, stats.spin), toned(ringMat));
+  const ringY = y0 + (parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : 0.125);
+  // (a ringed wheel's energy ring sits inside its band, leaving the metal ring to show)
+  const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, parts.wheel.ringed ? parts.wheel.radius * 0.6 : 0.42, stats.spin), toned(ringMat));
   ring.position.y = ringY;
   spinner.add(ring);
   const boltTex = emblemTexture(parts.bolt);

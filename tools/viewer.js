@@ -25,7 +25,7 @@ loadModels(WHEELS, null).then(() => setTimeout(done, 600), done);
 const panels = views.map((v) => {
   const cell = document.createElement('div'); cell.className = 'cell';
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = size * 2;
-  const label = document.createElement('b'); label.textContent = { top: 'TOP', side: 'SIDE', three: 'THREE-QUARTER', tip: 'TIP' }[v] ?? v;
+  const label = document.createElement('b'); label.textContent = { top: 'TOP', side: 'SIDE', three: 'THREE-QUARTER', tip: 'TIP', close: 'CLOSE' }[v] ?? v;
   cell.append(canvas, label); grid.append(cell);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(size * 2, size * 2, false);
@@ -49,6 +49,10 @@ const panels = views.map((v) => {
   if (v === 'three') {
     camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
     camera.position.set(1.7, 1.55 + h * 0.4, 1.9); camera.lookAt(0, h * 0.55, 0);
+  } else if (v === 'close') {
+    // a close three-quarter view from higher up, like a photo of a part on a table
+    camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
+    camera.position.set(1.1, 2.3, 1.5); camera.lookAt(0, h * 0.6, 0);
   } else if (v === 'tip') {
     // close up on the tip and the bottom of the track, from the side and a little above
     camera = new THREE.OrthographicCamera(-0.24, 0.24, 0.24, -0.24, 0.1, 50);
