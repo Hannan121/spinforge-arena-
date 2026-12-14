@@ -168,7 +168,7 @@ def main():
     L = [HEAD]
     toc = []
     body = []
-    for asm in spec.all_assemblies():
+    for asm in spec.all_assemblies() + spec.game_wheels():
         p = os.path.join(WORK, asm.id, 'data.json')
         data = json.load(open(p)) if os.path.exists(p) else None
         anchor = asm.id

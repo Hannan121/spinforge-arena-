@@ -100,8 +100,23 @@ def mesh_prism(p):
         faces.append([i, j, n + j, n + i])
     return _bm_from(verts, faces)
 
+def mesh_silhouette(p):
+    bm = bmesh.new()
+    edges = []
+    for loop in p.loops:
+        vs = [bm.verts.new((x, y, p.z0)) for x, y in loop]
+        for i in range(len(vs)):
+            edges.append(bm.edges.new((vs[i], vs[(i + 1) % len(vs)])))
+    bmesh.ops.triangle_fill(bm, use_beauty=True, use_dissolve=False, edges=edges)
+    faces = [f for f in bm.faces]
+    ext = bmesh.ops.extrude_face_region(bm, geom=faces)
+    top = [v for v in ext['geom'] if isinstance(v, bmesh.types.BMVert)]
+    bmesh.ops.translate(bm, verts=top, vec=(0, 0, p.z1 - p.z0))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
 def prim_bmesh(p):
-    bm = {'revolve': mesh_revolve, 'polar': mesh_polar, 'prism': mesh_prism}[p.kind](p)
+    bm = {'revolve': mesh_revolve, 'polar': mesh_polar, 'prism': mesh_prism, 'silhouette': mesh_silhouette}[p.kind](p)
     if p.rot:
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(p.rot), 3, 'Z'))
     return bm
@@ -189,7 +204,7 @@ def build_part(part, name=None, bevel=True):
             scratch.children.link(tmp)
             for k, p in enumerate(group):
                 new_obj(f'_op{k}', prim_bmesh(p), tmp)
-            boolean(ob, tmp, 'UNION' if kind == 'add' else 'DIFFERENCE')
+            boolean(ob, tmp, {'add': 'UNION', 'cut': 'DIFFERENCE', 'and': 'INTERSECT'}[kind])
             for o in list(tmp.objects):
                 bpy.data.meshes.remove(o.data)
             bpy.data.collections.remove(tmp)

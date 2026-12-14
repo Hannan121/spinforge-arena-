@@ -34,6 +34,7 @@ MATERIALS = {
     'zamak':  dict(name='Zamak-3 die-cast zinc (core / single wheel)', density=6.6e-3, color=(0.80, 0.81, 0.83), metallic=1.0, rough=0.28),
     'zamak_frame': dict(name='Zamak-3 die-cast zinc (4D frame)', density=6.6e-3, color=(0.62, 0.78, 0.95), metallic=1.0, rough=0.24),
     'rubber': dict(name='NBR rubber, Shore 70A', density=1.2e-3, color=(0.10, 0.10, 0.11), metallic=0.0, rough=0.85),
+    'pc_yellow': dict(name='Polycarbonate, yellow (PC frame)', density=1.2e-3, color=(0.96, 0.74, 0.20), metallic=0.0, rough=0.4),
     'pc':     dict(name='Polycarbonate, smoky translucent', density=1.2e-3, color=(0.66, 0.74, 0.82), metallic=0.0, rough=0.35),
     'pom':    dict(name='POM (acetal), moulded', density=1.41e-3, color=(0.92, 0.90, 0.84), metallic=0.0, rough=0.5),
     'steel':  dict(name='Hardened steel', density=7.85e-3, color=(0.55, 0.57, 0.60), metallic=1.0, rough=0.2),
@@ -92,6 +93,11 @@ class Prism(Prim):
     def __init__(self, label, pts, z0, z1):
         self.kind, self.label, self.pts, self.z0, self.z1 = 'prism', label, pts, z0, z1
 
+class Silhouette(Prim):
+    """A flat outline with holes (lists of (x, y) loops: the first is the outside), extruded z0..z1."""
+    def __init__(self, label, loops, z0, z1):
+        self.kind, self.label, self.loops, self.z0, self.z1 = 'silhouette', label, loops, z0, z1
+
 def ring(label, r0, r1, z0, z1, seg=144):
     return Revolve(label, [(r0, z0), (r1, z0), (r1, z1), (r0, z1)], seg)
 
@@ -144,6 +150,7 @@ class Part:
 
 def add(p): return ('add', p)
 def cut(p): return ('cut', p)
+def keep(p): return ('and', p)   # keep only what lies inside p (boolean intersect)
 
 class Place:
     def __init__(self, rot=0.0, flip=False, z=0.0, slide=0.0, slide_dir=0.0, hide=False):
@@ -182,6 +189,57 @@ def P_triHead(u, bridged=True):
     head = 0.62 + 0.25 * (1 - ss(0.05, 0.085, d))
     wing = 0.62 + 0.12 * ss(0.17, 0.29, d) * (1.0 if bridged else (1 - ss(0.3, 0.33, d)))
     return max(head, wing)
+
+def P_subWings(u):
+    d = u * 120
+    if d >= 102: return 0.72
+    if d > 99: return 0.72 + 0.28 * (1 - ss(99, 102, d))
+    if d < 28: return 0.72 + 0.18 * sin((d / 28) * pi / 2) ** 1.4
+    k = min(3, int((d - 28) // 18)); t = (d - 28 - 18 * k) / 18
+    peak = [0.93, 0.96, 0.985, 1][k]
+    return 0.88 + (peak - 0.88) * sin(min(1, t / 0.85) * pi / 2) * (1 - ss(0.88, 1, t) * (1 if k < 3 else 0))
+
+def P_dragonHead(u):
+    d = u * 120
+    if d > 104: return 0.7
+    ramp = 0.7 + 0.24 * ss(0, 70, d)
+    jaw = 0.06 * 2.718281828 ** (-(((d - 58) / 6) ** 2))
+    head = 0.94 + 0.06 * sin(min(1, (d - 74) / 18) * pi / 2) if d > 74 else 0
+    return max(ramp + jaw, head) * (1 - 0.3 * ss(98, 104, d) if d > 98 else 1)
+
+def P_spikes(u):
+    return 0.9 + 0.1 * (1 - abs(u * 2 - 1)) ** 1.5
+
+def P_strixPoints(u):
+    d = u * 120
+    if d > 106: return 0.68
+    if d > 99: return 0.68 + 0.32 * (1 - ss(99, 106, d))
+    back = 0.68 + 0.27 * sin(min(1, d / 78) * pi / 2) ** 1.25
+    head = 0.95 + 0.05 * sin(min(1, max(0, (d - 74) / 22)) * pi / 2)
+    return back if d < 74 else head
+
+def P_crossBalance(u):
+    if u < 0.5:
+        t = u / 0.5
+        return 0.76 + 0.24 * (t / 0.8) ** 1.4 if t < 0.8 else 0.76 + 0.24 * (1 - ss(0.86, 0.93, t))
+    t = (u - 0.5) / 0.5
+    return 0.76 + 0.22 * sin(pi * min(1, max(0, (t - 0.08) / 0.84))) ** 0.5
+
+def P_crestLobes(u):
+    d = u * 120
+    if d > 100: return 0.86
+    return 0.86 + 0.13 * sin(min(1, d / 70) * pi / 2) ** 0.8 * (1 - ss(95, 100, d))
+
+def P_triWingCore(u):
+    d = min(u, 1 - u) * 120
+    if d > 43: return 0.7
+    flank = 1 - 0.12 * (d / 40) ** 0.65
+    notch = sum(k * max(0.0, 1 - abs(d - c) / w) for c, w, k in ((11, 1.8, 0.016), (20, 2.6, 0.026), (29, 3.4, 0.038)))
+    return 0.7 + (flank - 0.7) * (1 - ss(40, 43, d)) if d > 40 else flank - notch
+
+def P_triPlastic(u):
+    d = abs(u - 0.5) * 120
+    return 0.7 + 0.27 * sqrt(max(0.0, 1 - (d / 21) ** 4)) if d < 21 else 0.7
 
 def P_popBlade(u):
     e = abs(u - 0.5)
@@ -551,30 +609,73 @@ def slide_wheel(id, name, R, head_out, blade_outer, blade_doc, top_extra, summar
         index=[('Heads', [0, 120, 240]), ('Blade channels / blades', [60, 180, 300])])
 
 def phalanx():
-    R = 28.25
-    head = Fn('28.25 * triHead(frac(a/120)); triHead(u): d = min(u, 1-u); head = 0.62 + 0.25*(1 - smoothstep(0.05, 0.085, d)); wing = 0.62 + 0.12*smoothstep(0.17, 0.29, d); max(head, wing)  [shapes.js triHeadCore, slot bridged]',
-              lambda a: R * P_triHead(frac(a / 120)))
-    def outer():
-        pts = []
-        for i in range(-22, 23):
-            phi = float(i)
-            r = R * P_popBlade(0.5 + phi / 120)
-            pts.append((r * cos(radians(phi)), r * sin(radians(phi))))
-        return pts
-    extra = []
+    # As in the game since Version 1.2 (src/shapes.js triWingCore + triPlastic, wheels.js phalanx4d):
+    # a metal core of three broad wings, each tapering to a sharp point with three V-notches down
+    # both flanks (dual spin), and three yellow polycarbonate bumpers in the gaps between them, in
+    # the core's mid-plane. Spinning fast the bumpers are held in and the bare metal smashes; at 40%
+    # spin they spring out into smooth bumpers reaching nearly as far as the wing points.
+    R = 0.64 / 0.58 * 25.0          # 27.59 mm: the game's radius 0.64 against 0.58 for a 50 mm wheel
+    SLIDE = 4.2                     # bumper travel: out 0.97 R; held in 0.82 R, peeking from the gaps
+    Z0, Z1, TOP = 3.0, 6.6, 8.2     # mid-plane slot floor and roof; wing deck
+    LIP = 9.6                       # raised rim lip round each wing
+    core_out = Fn(f'{R:.2f} * triWingCore(frac(a/120)): wing points at 0/120/240, flanks with V-notches at 11, 20, 29 deg either side, 0.70 R in the gaps  [shapes.js]',
+                  lambda a: R * P_triWingCore(frac(a / 120)))
+    wing = lambda a: core_out(a) > 0.705 * R
+    def deck(a, r):   # a dished wing face inside a raised lip that follows the outline
+        o = core_out(a)
+        lipz = LIP if (o - r) < 1.6 and o > 0.72 * R else TOP
+        return lipz if o > 0.72 * R else TOP
+    core_ops = [
+        add(hub_collar(10.2)),
+        add(Polar('Core: hub disc and three wings (full height)', 0, 360, 11.2, core_out, 0.0, TOP, step=0.25)),
+        add(Polar('Raised lip round each wing (1.6 wide)', 0, 360, Fn('outline - 1.6', lambda a: max(11.3, core_out(a) - 1.6)), core_out, TOP - 0.1,
+                  Fn('9.6 on the wings, 8.2 in the gaps', lambda a, r: LIP if core_out(a) > 0.72 * R else TOP, 'ar'), step=0.25)),
+    ]
     for a in (0, 120, 240):
-        extra.append(add(hexagon(f'Hex boss on head {a}', 0.79 * R, a, 2.3, 13.4, 15.2)))
-        extra.append(cut(hexagon(f'Hex recess in boss {a}', 0.79 * R, a, 1.35, 14.6, 15.3)))
-    for k in range(6):
-        a = 30 + 60 * k
-        extra.append(add(cyl(f'Screw head at {a}', 0.5 * R, a, 0.6, 14.4, 14.9, 16)))
-    return slide_wheel('phalanx4d', 'Phalanx 4D', R, head, outer, 'popBlade', extra,
-        'Dual-spin 4D wheel (as in the game): three heavy symmetric heads; three curved blades slide out between them as spin drops to 40%.',
-        {'diameter_compact': 48.5, 'diameter_out': 56.5, 'height': 15.2},
-        ['Heads and blades are symmetric about their own centre lines, so it fights the same in either spin direction.',
-         'The game scales its blades to 0.7 when tucked. A rigid blade cannot shrink, so here each blade slides 6.0 mm in along a parallel-walled channel instead: its tip ends at 22.25 mm, inside the heads (24.6 mm). That is the longest travel the 22 mm bore allows.',
-         'Upper and lower plates bridge the game outline\'s narrow slot between the wings (0.74 R all round), so the plates hold the blade tongues. The plan outline differs from shapes.js only inside that 40 deg slot.'],
-        game={'id': 'phalanx4d', 'radius': 0.64, 'core': 'triHeadCore', 'frame': 'popBlade (slide)', 'model': 'public/assets/models/phalanx4d.glb (existing)'})
+        core_ops.append(cut(Polar(f'Dished face of wing {a}', a - 30, a + 30, 15.0, Fn('outline - 2.4', lambda x: max(15.2, core_out(x) - 2.4)), 4.6, TOP + 0.1, step=0.25)))
+        core_ops.append(cut(Polar(f'Wing underside hollow {a}', a - 34, a + 34, 15.4, Fn('outline - 1.8', lambda x: max(15.6, core_out(x) - 1.8)), -0.1, 2.4, step=0.25)))
+        core_ops.append(add(hexagon(f'Hex boss on wing {a}', 0.74 * R, a, 1.7, TOP - 1.1, TOP + 0.6)))
+        core_ops.append(cut(hexagon(f'Hex recess in boss {a}', 0.74 * R, a, 0.95, TOP, TOP + 0.7)))
+    core_ops.append(underside('under the hub disc', 13.8, 18.4, Z0 - 0.9))
+    # the bumper as drawn out, in its own frame (x along its line from the centre)
+    head = []
+    for i in range(-24, 25):
+        d = i * 0.8; r = R * P_triPlastic(0.5 + d / 120)
+        x, y = r * cos(radians(d)), r * sin(radians(d))
+        if x >= 22.0:
+            head.append((x, y))
+    head = [(22.0, head[0][1])] + head + [(22.0, head[-1][1])]
+    stem = [(18.6, -2.4), (22.2, -2.4), (22.2, 2.4), (18.6, 2.4)]
+    tstop = [(18.1, -4.6), (18.7, -4.6), (18.7, 4.6), (18.1, 4.6)]
+    grow = lambda pts, g: [(x + (g if x > 22.1 else -g if x < 18.2 else 0), y + (g if y > 0 else -g)) for x, y in pts]
+    for c in (60, 180, 300):
+        for k in range(7):
+            sx = -SLIDE * k / 6
+            core_ops.append(cut(local_poly(f'Bumper sweep {k} along {c} deg', c, [(x + sx, y) for x, y in grow(head, 0.25)], Z0, Z1)))
+        core_ops.append(cut(local_poly(f'Stem slot along {c}', c, [(13.9, -2.65), (24.0, -2.65), (24.0, 2.65), (13.9, 2.65)], Z0, Z1)))
+        core_ops.append(cut(local_poly(f'T-stop pocket along {c}', c, [(13.85, -4.85), (18.8, -4.85), (18.8, 4.85), (13.85, 4.85)], Z0, Z1)))
+    core = Part('core', 'Phalanx 4D core: three serrated scoop wings, three bumper slots', 'zamak', core_ops, obj='Core')
+    parts = {'core': core}
+    for k, c in enumerate((60, 180, 300)):
+        ops = [add(local_poly('Rounded bumper head (PC)', c, head, Z0 + 0.2, Z1 - 0.2)),
+               add(local_poly('Stem', c, stem, Z0 + 0.5, Z1 - 0.5)),
+               add(local_poly('T-stop (holds it in the core)', c, tstop, Z0 + 0.5, Z1 - 0.5))]
+        parts[f'blade{k}'] = Part(f'blade{k}', f'Phalanx 4D bumper {k} (along {c} deg)', 'pc_yellow', ops, bevel=0.3, obj=f'Bumper{k}')
+    tuck = {'core': Place(), **{f'blade{k}': Place(slide=-SLIDE, slide_dir=c) for k, c in enumerate((60, 180, 300))}}
+    out = {'core': Place(), **{f'blade{k}': Place(slide=0.0, slide_dir=c) for k, c in enumerate((60, 180, 300))}}
+    modes = [
+        Mode('tucked', 'Above 40% spin: bumpers held in', tuck, 10.2, 'Bumpers drawn 4.2 mm into their slots: they only peek from the gaps (0.82 R) and the three metal wing points (1.0 R) take every hit. Smash attack, either spin.'),
+        Mode('out', '40% spin and below: bumpers out', out, 10.2, 'Bumpers sprung out to 0.97 R, filling the gaps nearly as far as the wing points: blows glide off the plastic and recoil falls away.'),
+    ]
+    return Assembly('phalanx4d', 'Phalanx 4D', 'slide', parts, modes, spin=0, sheet_r=31.5,
+        summary='Dual-spin 4D wheel (as in the game since Version 1.2): three serrated metal scoop wings and three yellow PC bumpers that spring out between them at 40% spin.',
+        doc={'diameter': 2 * R, 'height': 10.2, 'game_weight': 45},
+        game={'id': 'phalanx4d', 'radius': 0.64, 'core': 'triWingCore', 'frame': 'triPlastic (PC, slides)', 'pop': 'at 40%, tucked 0.68'},
+        index=[('Wing points', [0, 120, 240]), ('Bumper slots / bumpers', [60, 180, 300])],
+        notes=['Wings and bumpers are symmetric about their own centre lines, so it fights the same in either spin direction.',
+               'The core keeps the game outline exactly (0.70 R in the gaps). Each bumper rides on a stem through a slot in the core\'s mid-plane; a T-stop in a pocket inside the hub disc stops it at full reach.',
+               'The game draws tucked bumpers at 0.68 of their size; a rigid bumper slides instead, 4.2 mm, the most the 22 mm bore leaves room for, so held in it still peeks from the gaps at 0.82 R, as the game draws it.',
+               'A compression spring (wire 0.4, coil dia 3.0) behind each T-stop pushes the bumper out; optional detail, not needed for the game model.'])
 
 def vari_ares():
     R, HEAD = 28.25, 24.5
@@ -673,6 +774,47 @@ def equinox():
     for a in (45, 225):
         ops.append(cut(Polar(f'Wing window at {a}', a - 22, a + 8, 14.4, 18.0, -0.1, H + 0.1)))
     return single('equinox', 'Equinox', R, ops, H, 'Balance: two smash wings and two deflect arcs in cross symmetry.', {'diameter': 49.8, 'height': 14.6})
+
+# =======================================================================================
+# THE GAME'S OWN SINGLE WHEELS (src/content/wheels.js), from the game's outlines (src/shapes.js),
+# at a real wheel's thickness (about 0.16 of the diameter). `upper` is drawn as it plays: each
+# protrusion's outer edge is cut back underneath into an upturned lip, more toward its tip.
+# =======================================================================================
+def game_single(id, name, gid, prof, n, R, weight, upper, spin, summary, period=None):
+    per = period or 360.0 / n
+    def out_f(a):
+        return R * prof(frac(a / per))
+    out = Fn(f'{R:.2f} * shapes.js {gid}(frac(a/{per:g}))  (game outline, {n} repeats)', out_f)
+    rmin = min(out_f(i * per / 400) for i in range(400)); rmax = R
+    k = lambda a: max(0.0, (out_f(a) - rmin) / max(0.01, rmax - rmin))
+    H, BASE = 8.0, 5.6
+    def top(a, r):   # a raised ridge climbing toward each protrusion's tip, the outer edge rounded
+        o = out_f(a)
+        return BASE + (H - BASE) * k(a) * ss(0.6 * R, 0.9 * R, r) - 0.8 * lin(o - 1.2, o, r) ** 2
+    def bot(a, r):   # the upturned lip: the underside cut back under the outer edge
+        return upper * 4.0 * k(a) ** 1.5 * ss(0.78 * R, R, r)
+    ops = [add(Revolve('Hub ring', [(BORE_R, 0), (COLLAR_R, 0), (COLLAR_R, H - 0.4), (COLLAR_R - 0.4, H), (BORE_R, H)])),
+           add(Revolve('Inner ring', [(15.0, 0), (17.2, 0), (17.2, BASE), (15.0, BASE)]))]
+    ops += [add(rbox(f'Spoke at {a:g}', a, COLLAR_R - 0.3, 15.3, 3.2, 0.0, BASE * 0.85)) for a in (30, 90, 150, 210, 270, 330)]
+    ops += [add(Polar('Rim band with the game outline' + (', its faces ramped up (upper)' if upper else ''), 0, 360, 16.8, out,
+                      Fn(f'upturned lip: {upper:g} x 4.0 x (how far the rim stands out)^1.5, under the outer 22%', bot, 'ar') if upper else 0.0,
+                      Fn('5.6 base, rising to 8.0 toward each tip, outer edge rounded', top, 'ar'), step=0.4))]
+    p = Part('wheel', f'{name} fusion wheel (game)', 'zamak', ops, bevel=0.2, mirror=spin < 0, obj='Wheel')
+    return Assembly(id, name, 'single', {'wheel': p}, [Mode('as_built', 'As built', {'wheel': Place()}, H, '')], spin=spin,
+                    summary=summary, doc={'game_weight': weight, 'upper': upper}, game={'id': gid, 'shape': gid},
+                    notes=['Outline from the game (src/shapes.js), so the model fights the way it looks.'] + (['Left spin: built right-spin, then mirrored.'] if spin < 0 else []))
+
+def game_wheels():
+    R = 0.57 / 0.58 * 25.0
+    return [
+        game_single('g_talon', 'Talon', 'blade', P_blade, 3, 0.56 / 0.58 * 25.0, 44, 0.4, 1, 'Attack: three heavy hooked blades, faces swept slightly up.'),
+        game_single('g_strix', 'Strix', 'strixPoints', P_strixPoints, 3, R, 46, 0.5, 1, 'Attack: three exposed heads on long curved backs, open gaps in front, faces ramped up (new).'),
+        game_single('g_zephyr', 'Zephyr', 'subWings', P_subWings, 3, R, 37, 0.55, 1, 'Upper attack: three wings of four sub-wings curving up.'),
+        game_single('g_wyrm', 'Wyrm', 'dragonHead', P_dragonHead, 3, R, 44, 0.4, -1, 'Left-spin attack: three heavy heads on long ramps.'),
+        game_single('g_hornet', 'Hornet', 'spikes', P_spikes, 12, R, 42, 0.3, 1, 'Barrage: twelve short spikes, faces sloping up.'),
+        game_single('g_equinox', 'Equinox', 'crossBalance', P_crossBalance, 2, R, 44, 0.2, 1, 'Balance: two smash wings and two rounded deflect arcs (new).'),
+        game_single('g_crest', 'Crest', 'crestLobes', P_crestLobes, 3, 0.58 / 0.58 * 25.0, 45, 0.0, 1, 'Balance: three heavy rounded lobes, each with a short sheer step (new).'),
+    ]
 
 # =======================================================================================
 # SPIN TRACKS (polycarbonate). Height = the track's overall height (T85 = 8.5 mm).
@@ -795,6 +937,10 @@ def all_assemblies():
             [aerostrike(), bastion(), gyrodisc(), equinox()] + tracks() + [tip_defense(), tip_wide_defense(), tip_shift_drop()])
 
 def get(id):
-    for a in all_assemblies():
+    pool = all_assemblies() + game_wheels()
+    if id.startswith('ref_'):
+        import reference
+        pool = reference.reference_assemblies()
+    for a in pool:
         if a.id == id: return a
     raise KeyError(id)

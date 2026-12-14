@@ -1,0 +1,98 @@
+{
+ "ref_galaxy": {
+  "facts": [
+   [
+    "Real weight (wiki)",
+    "29.4 g"
+   ],
+   [
+    "Outline (traced, game ratings)",
+    "smash 0.34, barrage 0.10, smooth 0.36, depth 0.24, 3 contact points"
+   ],
+   [
+    "Bench, outline only (all at 40 g)",
+    "11% wins, 0% ring-outs"
+   ]
+  ]
+ },
+ "ref_storm": {
+  "facts": [
+   [
+    "Real weight (wiki)",
+    "30.4 g"
+   ],
+   [
+    "Outline (traced, game ratings)",
+    "smash 0.24, barrage 0.10, smooth 0.57, depth 0.15, 3 contact points"
+   ],
+   [
+    "Bench, outline only (all at 40 g)",
+    "10% wins, 0% ring-outs"
+   ]
+  ]
+ },
+ "ref_ray": {
+  "facts": [
+   [
+    "Real weight (wiki)",
+    "29.4 g"
+   ],
+   [
+    "Outline (traced, game ratings)",
+    "smash 0.21, barrage 0.10, smooth 0.41, depth 0.29, 3 contact points"
+   ],
+   [
+    "Bench, outline only (all at 40 g)",
+    "7% wins, 0% ring-outs"
+   ]
+  ]
+ },
+ "ref_cyclone": {
+  "facts": [
+   [
+    "Real weight (wiki)",
+    "32.6 g"
+   ],
+   [
+    "Outline (traced, game ratings)",
+    "smash 0.08, barrage 1.00, smooth 0.71, depth 0.12, 15 contact points"
+   ],
+   [
+    "Bench, outline only (all at 40 g)",
+    "10% wins, 0% ring-outs"
+   ]
+  ]
+ },
+ "ref_blitz": {
+  "facts": [
+   [
+    "Real weight (wiki)",
+    "43.7 g"
+   ],
+   [
+    "Outline (traced, game ratings)",
+    "smash 0.34, barrage 0.40, smooth 0.27, depth 0.24, 6 contact points"
+   ],
+   [
+    "Bench, outline only (all at 40 g)",
+    "11% wins, 0% ring-outs"
+   ]
+  ]
+ },
+ "ref_variares": {
+  "facts": [
+   [
+    "Real weight (wiki)",
+    "43.6 g"
+   ],
+   [
+    "Outline (traced, game ratings)",
+    "smash 0.42, barrage 0.10, smooth 0.35, depth 0.19, 3 contact points"
+   ],
+   [
+    "Bench, outline only (all at 40 g)",
+    "9% wins, 0% ring-outs"
+   ]
+  ]
+ }
+}

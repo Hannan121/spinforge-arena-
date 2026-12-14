@@ -255,7 +255,7 @@ def parts_sheet(asm, d, no, total):
         v = d['views'][pid]
         part = asm.parts[pid]
         p = d['parts'][pid]
-        label = 'PART 1 · CORE' if pid == 'core' else 'PART 2 · ' + ('FRAME' if pid == 'frame' else 'BLADE (x3, one per channel)' if pid.startswith('blade') else pid.upper())
+        label = 'PART 1 · CORE' if pid == 'core' else 'PART 2 · ' + ('FRAME' if pid == 'frame' else (('BUMPER' if 'Bumper' in asm.parts[pid].obj else 'BLADE') + ' (x3, one per channel)') if pid.startswith('blade') else pid.upper())
         bg.add_patch(Rectangle((x0, 0.085), 0.484, 0.82, fill=False, lw=0.6, ec='#9aa6b4'))
         bg.text(x0 + 0.006, 0.895, label, fontsize=11, fontweight='bold', color=BLUE if pid != 'core' else INK, va='top')
         bg.text(x0 + 0.006, 0.874, f"{part.name}  ·  object '{part.obj}'  ·  {spec.MATERIALS[part.mat]['name']}  ·  {p['mass']:.2f} g  ·  Z {p['z'][0]:g} .. {p['z'][1]:g}",
@@ -417,6 +417,41 @@ def states_sheet(asm, d, no, total):
     text_block(bg, x0 + 0.006, y + 0.01, 0.3, ['- ' + n for n in asm.notes], size=6.6, title='NOTES')
     return fig
 
+# ------------------------------------------------------------------ study sheets ---------
+STUDY = os.path.join(BP, 'reference', 'study.json')
+
+def study_sheet(title, subtitle, items, no, total, note=''):
+    """Columns of wheels, each in top, side and three-quarter views, with what was measured."""
+    info = json.load(open(STUDY)) if os.path.exists(STUDY) else {}
+    fig, bg = new_sheet(title, subtitle, no, total, material='Zamak (die-cast zinc)', mass='see each column', note=note or
+                        'Real wheels: study models rebuilt from photos on the Beyblade wiki (outline traced from a top view, heights from side views), drawn at our 50 mm size. Not parts of the game.')
+    n = len(items); cw = 0.976 / n
+    for i, (asm, d) in enumerate(items):
+        x0 = 0.012 + i * cw; hw = cw - 0.012
+        v = d['views'][list(d['views'])[0]]
+        z0, z1 = v['z']
+        rmax = max(p['rmax'] for p in d['parts'].values())
+        bg.add_patch(Rectangle((x0, 0.085), cw - 0.004, 0.82, fill=False, lw=0.6, ec='#9aa6b4'))
+        bg.text(x0 + 0.005, 0.895, asm.name.upper(), fontsize=11, fontweight='bold', va='top')
+        meta = info.get(asm.id, {})
+        sub = meta.get('sub') or asm.summary
+        y = text_block(bg, x0 + 0.005, 0.872, hw, [sub], size=6.5, lh=0.0142) - 0.004
+        tv = min(0.24, hw * 18 / 10.125)
+        plan_view(fig, [x0 + 0.004, y - tv, hw, tv], d, os.path.join(WORK, asm.id, v['top']['png']), v['top']['ext'], 'TOP', rmax=rmax, sec=False)
+        y -= tv + 0.016
+        e = v['elev']['ext']
+        eh = hw * 18 / 10.125 * (e[3] - e[2]) / (e[1] - e[0])
+        elev_view(fig, [x0 + 0.004, y - eh, hw, eh], os.path.join(WORK, asm.id, v['elev']['png']), e, 'SIDE', height=z1 - z0, rmax=rmax, z0=z0)
+        y -= eh + 0.006
+        ih = 0.15
+        iso_axes(fig, [x0 + 0.004, y - ih, hw, ih], os.path.join(WORK, asm.id, v['iso']['png']), 'THREE-QUARTER')
+        y -= ih + 0.012
+        lines = [f'- {k}: {val}' for k, val in meta.get('facts', [])]
+        y = text_block(bg, x0 + 0.005, y, hw, lines, size=6.3, lh=0.0136)
+        for t in asm.notes[:2] if asm.kind == 'reference' else meta.get('notes', []):
+            y = text_block(bg, x0 + 0.005, y - 0.003, hw, [t], size=6.3, lh=0.0136, color='#1d3f73' if 'Lesson' in t else INK)
+    return fig
+
 # ------------------------------------------------------------------ cover ----------------
 def cover_sheet(entries, no, total, data):
     fig, bg = new_sheet('SPINFORGE ARENA  ·  PART BLUEPRINTS', 'Accurate drawings and Blender build data for every 4D wheel, single-piece wheel, spin track and performance tip.', no, total,
@@ -472,6 +507,21 @@ def main():
     for t, ids, key in groups:
         if all(i in data for i in ids):
             plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
+    refs = ['ref_galaxy', 'ref_storm', 'ref_ray', 'ref_cyclone', 'ref_blitz', 'ref_variares']
+    for k, ids in enumerate((refs[:3], refs[3:])):
+        if all(os.path.exists(os.path.join(WORK, i, 'data.json')) for i in ids):
+            for i in ids:
+                data[i] = json.load(open(os.path.join(WORK, i, 'data.json')))
+            t = 'Study: real attack wheels ' + ('(the four asked about)' if k == 0 else '(and the best ones)')
+            plan.append((t, lambda ids=ids, t=t, key=f'st{k}': study_sheet(t.upper(), 'What the real wheels look like in top, side and three-quarter views, and why they hit the way they do.', [(spec.get(i), data[i]) for i in ids], *nos[key]), f'st{k}', ''))
+    ours = ['g_talon', 'g_strix', 'g_zephyr', 'g_wyrm']
+    bal = ['g_hornet', 'g_equinox', 'g_crest']
+    for k, (ids, t) in enumerate(((ours, 'Our attack wheels after the study'), (bal, 'Barrage and the new balance wheels'))):
+        if all(os.path.exists(os.path.join(WORK, i, 'data.json')) for i in ids):
+            for i in ids:
+                data[i] = json.load(open(os.path.join(WORK, i, 'data.json')))
+            plan.append((t, lambda ids=ids, t=t, key=f'gw{k}': study_sheet(t.upper(), 'The game\'s wheels from their own outlines, at a real wheel\'s thickness, with the changes the study led to.', [(spec.get(i), data[i]) for i in ids], *nos[key],
+                         note='Drawn from the game\'s outlines (src/shapes.js) at a real wheel\'s thickness; upward-ramped faces drawn as an undercut lip. Bench: Fang, Gale, the wheel, T85, Rubber Flat against the defense, stamina and balance rivals.'), f'gw{k}', ''))
     if 'tip_sd' in data:
         plan.append(('Performance tip: 4D Shift / Drop', lambda: states_sheet(asms['tip_sd'], data['tip_sd'], *nos['sd']), 'sd', ''))
     total = len(plan) + 1
