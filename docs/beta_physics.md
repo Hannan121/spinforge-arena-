@@ -245,3 +245,12 @@ Weakening the defender's floor grip (`RIM_HOLD` 0.45 → 0.1) and raising `RIM_S
   - Rim friction against the wall (0.3), so a spinning rim is driven round it.
 
   In Pro Stadium the rubber flat lapped 1.06–1.29 times a second about 0.6–0.77 of the radius out, and hit a defender about every 0.69 s, which matches video 2. But in 12 s solo runs it left the stadium 2–3 times in 10. In the parabolic stadiums a real-speed flat climbs straight out within about a second: no existing bowl can hold a top circling at that speed. Real stadiums hold attackers with a curved outer wall. So real speed needs every stadium reshaped toward a real profile, or a wall that holds a rim riding along it.
+
+**Balance of the committed build** (pure physics with the upper hook, before any part changes; `qb.mjs`, every pairing, 4 rounds each, 224 rounds per stadium):
+
+| Stadium | Kestrel | Umbra | Riptide | Drift | Anvil | Monolith | Citadel | Vortex | Ring-outs | Average round |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Classic Bowl | 23% | 50% | 13% | 30% | 79% | 73% | 98% | 34% | 6 | 34 s |
+| Pro Stadium | 20% | 25% | 11% | 88% | 75% | 52% | 89% | 39% | 0 | 39 s |
+
+No wheel has an `upper` value yet, and attackers need outline, height and `upper` to win. That's part design for the better_aesthetics branch (see the handoff file).
