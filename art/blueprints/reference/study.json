@@ -94,5 +94,194 @@
     "9% wins, 0% ring-outs"
    ]
   ]
+ },
+ "g_talon": {
+  "facts": [
+   [
+    "Game weight",
+    "44 g (was 40 g, square faces)"
+   ],
+   [
+    "Upper (faces ramped up)",
+    "0.4"
+   ],
+   [
+    "Outline (game ratings)",
+    "smash 0.99, barrage 0.10, smooth 0.00, depth 0.32, 3 contact points"
+   ],
+   [
+    "Bench as attacker",
+    "34% wins, 5% ring-outs (before: 12%, 0%)"
+   ],
+   [
+    "Against each rival",
+    "umbra 69 drift 56 anvil 31 monolith 6 citadel 6"
+   ]
+  ],
+  "notes": [
+   "Heavier (44 g) and its blades now sweep up a little: the two changes that mattered most on the bench."
+  ]
+ },
+ "g_strix": {
+  "facts": [
+   [
+    "Game weight",
+    "46 g (new)"
+   ],
+   [
+    "Upper (faces ramped up)",
+    "0.5"
+   ],
+   [
+    "Outline (game ratings)",
+    "smash 0.94, barrage 0.10, smooth 0.00, depth 0.32, 3 contact points"
+   ],
+   [
+    "Bench as attacker",
+    "38% wins, 8% ring-outs"
+   ],
+   [
+    "Against each rival",
+    "umbra 69 drift 81 anvil 19 monolith 0 citadel 19"
+   ]
+  ],
+  "notes": [
+   "Built on every lesson: about 45 g, three exposed heads with open gaps in front (unlike Galaxy), faces ramped up to lift the other top (like Cyclone, Lightning)."
+  ]
+ },
+ "g_zephyr": {
+  "facts": [
+   [
+    "Game weight",
+    "37 g (was 34 g)"
+   ],
+   [
+    "Upper (faces ramped up)",
+    "0.55"
+   ],
+   [
+    "Outline (game ratings)",
+    "smash 0.93, barrage 0.10, smooth 0.00, depth 0.28, 3 contact points"
+   ],
+   [
+    "Bench as attacker",
+    "49% wins, 9% ring-outs (before: 23%, 6%)"
+   ],
+   [
+    "Against each rival",
+    "umbra 94 drift 81 anvil 56 monolith 0 citadel 13"
+   ]
+  ],
+  "notes": [
+   "Still the light upper-attack wheel, but no longer Galaxy-light: 37 g keeps recoil down."
+  ]
+ },
+ "g_wyrm": {
+  "facts": [
+   [
+    "Game weight",
+    "44 g (was 41 g)"
+   ],
+   [
+    "Upper (faces ramped up)",
+    "0.4"
+   ],
+   [
+    "Outline (game ratings)",
+    "smash 0.98, barrage 0.10, smooth 0.00, depth 0.30, 3 contact points"
+   ],
+   [
+    "Bench as attacker",
+    "35% wins, 0% ring-outs (before: 23%, 2%)"
+   ],
+   [
+    "Against each rival",
+    "umbra 75 drift 69 anvil 25 monolith 0 citadel 6"
+   ]
+  ],
+  "notes": [
+   "Left spin; heavier (44 g). Its long ramps already climbed up into the other top."
+  ]
+ },
+ "g_hornet": {
+  "facts": [
+   [
+    "Game weight",
+    "42 g (was 39 g, square faces)"
+   ],
+   [
+    "Upper (faces ramped up)",
+    "0.3"
+   ],
+   [
+    "Outline (game ratings)",
+    "smash 0.13, barrage 1.00, smooth 0.67, depth 0.10, 12 contact points"
+   ],
+   [
+    "Bench as attacker",
+    "28% wins, 1% ring-outs (before: 12%, 0%)"
+   ],
+   [
+    "Against each rival",
+    "umbra 38 drift 63 anvil 25 monolith 13 citadel 0"
+   ]
+  ],
+  "notes": [
+   "Barrage: twelve short spikes, now sloping up, so each little hit also unsettles the other top."
+  ]
+ },
+ "g_equinox": {
+  "facts": [
+   [
+    "Game weight",
+    "44 g (new)"
+   ],
+   [
+    "Upper (faces ramped up)",
+    "0.2"
+   ],
+   [
+    "Outline (game ratings)",
+    "smash 0.80, barrage 0.20, smooth 0.00, depth 0.24, 4 contact points"
+   ],
+   [
+    "Bench as attacker",
+    "33% wins, 0% ring-outs"
+   ],
+   [
+    "Against each rival",
+    "umbra 69 drift 69 anvil 19 monolith 6 citadel 0"
+   ]
+  ],
+  "notes": [
+   "Balance: attacks with two wings, deflects with two arcs. As the champion of the campaign's rookies it beats attack and stamina often and holds defense to even."
+  ]
+ },
+ "g_crest": {
+  "facts": [
+   [
+    "Game weight",
+    "45 g (new)"
+   ],
+   [
+    "Upper (faces ramped up)",
+    "0"
+   ],
+   [
+    "Outline (game ratings)",
+    "smash 0.18, barrage 0.10, smooth 0.69, depth 0.13, 3 contact points"
+   ],
+   [
+    "Bench as attacker",
+    "34% wins, 0% ring-outs"
+   ],
+   [
+    "Against each rival",
+    "umbra 75 drift 69 anvil 19 monolith 6 citadel 0"
+   ]
+  ],
+  "notes": [
+   "Balance leaning to stamina and defense: smooth enough that blows glance off, heavy at the rim, three small faces to bite back. On Semi-Flat (Lumen) it wins about 79%."
+  ]
  }
 }
