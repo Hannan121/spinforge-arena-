@@ -81,10 +81,10 @@ const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the 
 // Flat faces keep their own tuned edge drive (drive, driveTo in content/tips.js).
 const TIP_SURF = 3.5, TIP_PATCH_SURF = 8;
 
-// How two tops' rims meet: 'stat' is the shape-stat strike model (collide), the one the game
-// is balanced around; 'impulse' (collideImpulse, step 2 of the beta_physics plan, still being
-// tuned) resolves each touch as a real impulse where the outlines actually meet.
-export let COLLIDE = globalThis.process?.env?.COLLIDE ?? 'stat';
+// How two tops' rims meet: 'impulse' (collideImpulse, the default) resolves each touch as a
+// real impulse where the outlines actually meet; 'stat' is the older shape-stat strike model
+// (collide), kept for comparison.
+export let COLLIDE = globalThis.process?.env?.COLLIDE ?? 'impulse';
 export function setCollide(m) { COLLIDE = m; }
 const RIM_E = 0.35; // how bouncy metal rims are, meeting head-on
 // As for the tips (TIP_SURF): a real top spins this many times faster for its size, so at a
@@ -105,9 +105,13 @@ const FACE_MAX = 1.1;
 // How a wheel's outline is read at a contact: its slope over this much of a turn (radians),
 // so a sheer face reads as steep without a single sample's step reading as a wall
 const FACE_SPAN = 0.03;
-// Heights (track, mm) further apart than this: the lower top's wheel passes under the other
-// top's wheel and meets its track, close to its axis
-const UNDER = 30;
+// Track heights are tenths of a millimetre (105 is 10.5 mm). Further apart than this (about a
+// wheel's thickness), the lower top's wheel passes under the other's and meets its track,
+// close to its axis. Closer, they overlap: the lower wheel's top edge meets the other's
+// underside, where an upward ramp gets under it (an upper attack: LIFT_SPAN below).
+const UNDER = 90;
+// how far below the other wheel (tenths of a mm) a ramp has to sit to get fully under it
+const LIFT_SPAN = 40;
 
 // Body geometry from the build, matched to how render.js draws the top.
 const trackH = (mm) => mm * 0.0028;
@@ -748,8 +752,10 @@ function collideImpulse(world, a, b) {
   const rbx = cx - b.x, rby = cy - b.y, rbz = cz - b.z;
   // a defender's grip on the floor takes up part of a shove
   const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
-  // (only so much: in a touch this short the floor can't hold a top back hard)
-  const holdA = Math.max(0.3, (1 - defA * RIM_HOLD) * (1 - a.kb)), holdB = Math.max(0.3, (1 - defB * RIM_HOLD) * (1 - b.kb));
+  // (only so much: in a touch this short the floor can't hold a top back hard; and a top
+  // lifted off the floor has nothing to hold on with)
+  const holdA = a.grounded ? Math.max(0.3, (1 - defA * RIM_HOLD) * (1 - a.kb)) : 1;
+  const holdB = b.grounded ? Math.max(0.3, (1 - defB * RIM_HOLD) * (1 - b.kb)) : 1;
 
   // push them apart so they don't sink into each other
   const wa = bLive ? B.mass / (A.mass + B.mass) : 0.15;
@@ -783,9 +789,13 @@ function collideImpulse(world, a, b) {
   const kt = kAlong(a, rax, ray, raz, tx, 0, tz, holdA) + kAlong(b, rbx, rby, rbz, tx, 0, tz, holdB);
   const jt = Math.max(-mu * jn, Math.min(mu * jn, -vt / kt));
   const Jx = nx * jn + tx * jt, Jz = nz * jn + tz * jt;
+  // upper attack: a lower wheel whose striking faces ramp upward turns part of the shove
+  // into a lift under the other top (and presses itself down into the floor)
+  const under = (lo, hi, L) => (hi.height - lo.height > UNDER ? 0 : L.upper * Math.max(0, Math.min(1, (hi.height - lo.height) / LIFT_SPAN)));
+  const Jy = (under(A, B, A) - under(B, A, B)) * jn; // + lifts b
   // b takes +J at its contact, a takes -J
-  shove(a, rax, ray, raz, -Jx, -Jz, holdA);
-  shove(b, rbx, rby, rbz, Jx, Jz, holdB);
+  shove(a, rax, ray, raz, -Jx, -Jy, -Jz, holdA);
+  shove(b, rbx, rby, rbz, Jx, Jy, Jz, holdB);
 
   // what the touch did: for the flat tips' recovery drive, the sparks and the sound
   a.hitT = world.t; if (bLive) b.hitT = world.t;
@@ -805,10 +815,11 @@ function collideImpulse(world, a, b) {
 // One top's share of a rim impulse (jx, jz) at offset r: its body moves (all of the spin it
 // costs or gives, and its speed less what its grip on the floor holds back), and the part
 // that tips its axis over goes through knock(), which staggers it if it is thrown far.
-function shove(t, rx, ry, rz, jx, jz, hold) {
+function shove(t, rx, ry, rz, jx, jy, jz, hold) {
   t.vx += jx * hold / t.m; t.vz += jz * hold / t.m;
-  // its angular impulse, r x J (J is level)
-  const Lx = ry * jz, Ly = rz * jx - rx * jz, Lz = -ry * jx;
+  t.vy += jy / t.m; // lifted (the floor takes a push down)
+  // its angular impulse, r x J
+  const Lx = ry * jz - rz * jy, Ly = rz * jx - rx * jz, Lz = rx * jy - ry * jx;
   // along the spin axis: the spin it gives or takes, as a share of a real top's spin
   const d = Lx * t.ax + Ly * t.ay + Lz * t.az;
   t.Lx += (d / RIM_SURF) * t.ax; t.Ly += (d / RIM_SURF) * t.ay; t.Lz += (d / RIM_SURF) * t.az;

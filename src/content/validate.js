@@ -39,6 +39,7 @@ export function validateContent(c) {
   for (const w of c.WHEELS) {
     const at = `wheel ${w.id}`;
     num(at, w, 'spin', 'weight', 'radius', 'rEff');
+    for (const u of [w, ...(w.modes ?? [])]) if (u.upper != null && !(u.upper >= 0 && u.upper <= 1)) bad(at, 'upper is a share, between 0 and 1');
     if (w.is4D) {
       piece(at + ' core', w.core); piece(at + ' frame', w.frame);
       if (!w.modes?.length) bad(at, '4D wheels need modes');
