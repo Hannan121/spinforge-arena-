@@ -29,10 +29,9 @@ const css = cssFile ? readFileSync(join(assets, cssFile), 'utf8') : '';
 let html = readFileSync(join(OUT, 'index.html'), 'utf8');
 
 // files the game fetches at run time, embedded as data URLs
-const embed = {
-  'assets/hdri/whiteStudio02/white_studio_02_1k.hdr': 'public/assets/hdri/whiteStudio02/white_studio_02_1k.hdr',
-  'assets/models/phalanx4d.glb': 'public/assets/models/phalanx4d.glb',
-};
+const embed = { 'assets/hdri/whiteStudio02/white_studio_02_1k.hdr': 'public/assets/hdri/whiteStudio02/white_studio_02_1k.hdr' };
+// and every wheel model (content/wheels.js `model`)
+for (const f of readdirSync('public/assets/models')) if (f.endsWith('.glb')) embed[`assets/models/${f}`] = `public/assets/models/${f}`;
 for (const [url, path] of Object.entries(embed)) {
   if (!js.includes(url)) { console.warn(`not referenced any more: ${url}`); continue; }
   js = js.split(url).join(`data:application/octet-stream;base64,${readFileSync(path).toString('base64')}`); // (split/join: no patterns)
