@@ -5,6 +5,11 @@ import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/Buff
 import { profile } from './shapes.js';
 import { TIP_H } from './content/tips.js';
 
+// Where a file the game loads at run time lives: its own path, unless the page that hosts the
+// game maps it elsewhere (window.SPINFORGE_ASSETS = { 'assets/models/x.glb': 'https://...' }), as
+// a host that keeps large binary files apart from the page does.
+export const assetUrl = (path) => globalThis.SPINFORGE_ASSETS?.[path] ?? path;
+
 export function createView(canvas) {
   const quality = window.patch?.quality ?? 'high';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -24,12 +29,18 @@ export function createView(canvas) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.9;
-  new HDRLoader().load('assets/hdri/whiteStudio02/white_studio_02_1k.hdr', (hdr) => {
+  // (a host that can't serve .hdr files can map the studio to a tone-mapped image instead:
+  // SPINFORGE_ASSETS['assets/hdri/studio.png'])
+  const ldr = globalThis.SPINFORGE_ASSETS?.['assets/hdri/studio.png'];
+  const studio = (hdr) => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
+    if (ldr) hdr.colorSpace = THREE.SRGBColorSpace;
     const old = scene.environment;
     scene.environment = pmrem.fromEquirectangular(hdr).texture;
     old?.dispose(); hdr.dispose(); pmrem.dispose();
-  }, undefined, () => pmrem.dispose());
+  };
+  if (ldr) new THREE.TextureLoader().load(ldr, studio, undefined, () => pmrem.dispose());
+  else new HDRLoader().load(assetUrl('assets/hdri/whiteStudio02/white_studio_02_1k.hdr'), studio, undefined, () => pmrem.dispose());
 
   const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
   camera.position.set(0, 9, 10);
@@ -824,7 +835,7 @@ export async function loadModels(wheels, onLoad) {
   for (const w of wheels) {
     if (!w.model || MODELS.has(w.model.url)) continue;
     MODELS.set(w.model.url, null);
-    pending.push(new Promise((done) => loader.load(w.model.url, (g) => { MODELS.set(w.model.url, g.scene); onLoad?.(w); done(); },
+    pending.push(new Promise((done) => loader.load(assetUrl(w.model.url), (g) => { MODELS.set(w.model.url, g.scene); onLoad?.(w); done(); },
       undefined, () => { console.warn(`wheel ${w.id}: its model didn't load, so it's drawn from its outline`); done(); })));
   }
   await Promise.all(pending);
