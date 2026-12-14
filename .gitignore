@@ -2,3 +2,5 @@ node_modules/
 dist/
 shots/
 .env
+__pycache__/
+art/blueprints/out/work/
