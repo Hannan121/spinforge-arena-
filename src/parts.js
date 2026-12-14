@@ -58,6 +58,7 @@ export function resolveBuild(build) {
     ...rimStats(rim, key + (pop ? ':in' : '')),
     pop,
     steal: w.steal,
+    upper: w.upper ?? 0,
     atk, def, sta,
     height: track.height,
     // track extras the physics feels: wings smooth the air, claws reach down

@@ -44,6 +44,12 @@ const REBOUND_GRIND = 2.5; // how much more spin such a touch takes, for the gri
 // spin absorption between opposite spins (collide): how much a round rim grips on top of a
 // wheel's own steal, and how much less spin two round rims lose meshing than grinding
 const ABSORB_ROUND = 0.25, MESH_SAVE = 0.35, ABSORB = 0.02;
+// Upper attack (the same rule as the beta_physics branch). Track heights: further apart
+// than UNDER (about a wheel's thickness), the lower wheel passes under the other; closer,
+// a lower wheel's upward ramp gets under the other's rim, fully from LIFT_SPAN lower.
+// LIFT_K: how much of the shove's speed becomes lift; LIFT_TIP: how much of it tips the top.
+const UNDER = 90, LIFT_SPAN = 40, LIFT_K = 1.2, LIFT_TIP = 0.5;
+const underLift = (lo, hi) => (hi.height - lo.height > UNDER ? 0 : (lo.upper ?? 0) * Math.max(0, Math.min(1, (hi.height - lo.height) / LIFT_SPAN)));
 const RIM_DAMP = 0.45; // how much a rim that is all rubber or plastic damps a blow (strike)
 // Knocked off balance (see knock()): how long a lever every hit has on a top's tilt, as a
 // fraction of the wheel's radius, and how much more a caught smash has.
@@ -547,6 +553,10 @@ function moveTop(world, t, dt) {
     }
   }
 
+  // off the floor: nothing touches it, not the tip, a skirt or the rim (a lifted top has no
+  // grip, and so no defense, until it lands)
+  t.airborne = !t.grounded && !t.onSkirt && !t.onRim;
+
   // walls, pockets and edges
   const r = Math.hypot(t.x, t.z);
   const rad = S.radius;
@@ -639,7 +649,12 @@ function collide(world, a, b) {
   // one more. Defense (wheel, ring, tip) anchors a top as if it were heavier: it barely
   // moves and whatever hits it bounces off, instead of the exchange being lost.
   const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
-  const holdA = (1 - defA * 0.45) * (1 - a.kb), holdB = (1 - defB * 0.45) * (1 - b.kb);
+  // a top lifted off the floor has no grip, and so no defense, until it lands
+  // An upward ramp from below unweights the top it gets under in the same blow: that
+  // share of its grip is gone too (upper attack, below)
+  const liftB = underLift(A, B), liftA = bLive ? underLift(B, A) : 0;
+  const grip = (t, D, lift) => t.airborne ? 1 : 1 - (1 - (1 - D * 0.45) * (1 - t.kb)) * (1 - lift);
+  const holdA = grip(a, defA, liftA), holdB = grip(b, defB, liftB);
   const mA = ma / Math.max(0.3, holdA), mB = mb / Math.max(0.3, holdB);
   // parting speed: a bounce off the approach, or, for tops that meet gently, the spinning
   // rims throwing them apart. A fast strike is a hit and lands as one, and an attacker
@@ -660,6 +675,19 @@ function collide(world, a, b) {
   const jA = dvA * ma, jB = dvB * mb;
   a.vx -= nx * dvA; a.vz -= nz * dvA;
   b.vx += nx * dvB; b.vz += nz * dvB;
+  // upper attack: a lower wheel whose striking faces ramp upward (`upper`) turns that share
+  // of its shove into a lift under the other top, and presses itself into the floor
+  // the lift lands at the near edge of the other's rim, so it also tips that top away
+  if (liftB > 0) {
+    const jy = liftB * dvB * LIFT_K;
+    b.vy += jy; a.vy -= jy * 0.3;
+    knock(b, nz * B.radius * jy * mb * LIFT_TIP, -nx * B.radius * jy * mb * LIFT_TIP);
+  }
+  if (liftA > 0) {
+    const jy = liftA * dvA * LIFT_K;
+    a.vy += jy; b.vy -= jy * 0.3;
+    knock(a, -nz * A.radius * jy * ma * LIFT_TIP, nx * A.radius * jy * ma * LIFT_TIP);
+  }
   const T = 0.25 * (hA.power + hB.power) * Math.sign(slide);
   a.vx -= px * T / ma; a.vz -= pz * T / ma;
   b.vx += px * T / mb; b.vz += pz * T / mb;

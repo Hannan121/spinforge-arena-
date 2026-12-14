@@ -26,6 +26,18 @@ export const PROFILES = {
   round: (u) => 0.965 + 0.035 * Math.cos(u * Math.PI * 2),
   // almost a perfect circle
   ring: (u) => 0.985 + 0.015 * Math.cos(u * Math.PI * 2),
+  // three main wings with small gaps between them, each split into four sub-wings like
+  // feathers that grow toward its hooked end; the first curves gently up out of the gap, so
+  // the wing meets the other top with a slope, not a wall (d: degrees along a third of a turn)
+  subWings: (u) => {
+    const d = u * 120;
+    if (d >= 102) return 0.72;
+    if (d > 99) return 0.72 + 0.28 * (1 - ss(99, 102, d));
+    if (d < 28) return 0.72 + 0.18 * Math.sin((d / 28) * Math.PI / 2) ** 1.4;   // out of the gap
+    const k = Math.min(3, Math.floor((d - 28) / 18)), t = (d - 28 - 18 * k) / 18; // the sub-wings
+    const peak = [0.93, 0.96, 0.985, 1][k];
+    return 0.88 + (peak - 0.88) * Math.sin(Math.min(1, t / 0.85) * Math.PI / 2) * (1 - ss(0.88, 1, t) * (k < 3 ? 1 : 0));
+  },
   // ---- 4D pieces: a core and a metal frame that sits on it ----
   // a core: a disc with swept blades (a ramp, then a sheer face)
   sweptCore: (u) => Math.max(0.7, u < 0.42 ? 0 : u < 0.86 ? 0.7 + 0.25 * ((u - 0.42) / 0.44) ** 1.3 : 0.95 - 0.25 * ss(0.86, 0.93, u)),

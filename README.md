@@ -16,6 +16,7 @@ A 3D spinning-top battler for the browser. Build a top from five parts, choose w
 - **Practice:** launch alone or against an opponent with no score. Live telemetry (spin, speed, distance from the centre, lean), the whole path traced on the floor, a log of recent runs, fast-forward, and "relaunch the same" to compare one change at a time.
 - **Saved builds and colour schemes:** name and save builds in the garage; give any top one of eight colour schemes.
 - **Workshop:** design your own fusion wheels and tips from the garage. A wheel is its protrusions (how many, how deep, how wide, how sheer their leading and back faces), its weight, how much of that weight sits at the rim (lighter wheels can push more of theirs out) and its spin; a tip is a flat, ball or point, its width and its grip. Its outline, ratings and the top in 3D update as you drag, and its smash, barrage and deflect are measured from the shape exactly as the stock wheels' are, so no design is best at everything. Saved parts join the garage lists and work in every mode.
+- **Upper attack:** a wheel whose wings curve up (`upper`) and that sits up to 9 mm lower than its opponent gets under it: part of each blow lifts the other top, tipping it away, and a top off the floor has no grip to hold on with. Zephyr is built for it: light, with feathered wings that curl up toward their tips, best low on a rubber flat.
 - Ring out for 2 points, outspin for 1.
 - Plays with mouse and keys, a controller, or touch on phones.
 
@@ -29,6 +30,7 @@ npm run sim      # headless balance check: every rival against every other
 npm run check    # validate src/content and print what every wheel and rival adds up to
 node scripts/quickbal.mjs 8   # quicker balance check: every rival against every other in one stadium
 node scripts/tipcmp.mjs d wd  # tips alone: how long they spin, the lowest spin they stand at, recovery from a lean
+node scripts/upper.mjs 24 zephyr -1,0  # a low attacker against a tall defender, with its own upper and with none
 ```
 
 ## Adding content

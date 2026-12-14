@@ -2,9 +2,16 @@
 //
 // A plain wheel is one piece: `shape` names an outline in shapes.js (blade, hook, teeth,
 // spikes, round, ring) or is your own function (u) => radius, where u (0..1) runs along
-// one segment the way the rim moves, so the end of the segment is the face that leads into
-// a hit; `contacts` is how many segments go round. Smash, barrage and deflect are measured
-// from the outline itself, so a wheel fights the way it looks.
+// one segment: write each protrusion with its long curved back first and its hooked tip at
+// the end (u -> 1); the game mirrors it so the curved back sweeps into the spin and the tip
+// trails, as on a real metal wheel. `contacts` is how many segments go round. Smash,
+// barrage and deflect are measured from the outline itself, so a wheel fights the way it looks.
+//
+// `upper` (0..1, on a wheel or a 4D mode): how far its striking faces ramp upward, wings
+// whose tips curve up. Up to 9 mm of track height lower than the other top (fully from 4
+// mm lower), that share of each blow lifts the other top, and a top off the floor has no
+// grip to hold on with. 0: square faces; 0.2-0.35 a slight sweep; 0.5-0.7 an upper-attack
+// wheel. Drawn: the wings curl up toward their tips by as much.
 //
 // A 4D wheel (is4D) is a core and a metal frame, each a { shape, n } piece. Each of its
 // modes sets the frame on the core: `turn` (fractions of one frame segment) and `flip`
@@ -28,6 +35,11 @@ export const WHEELS = [
   { id: 'talon', name: 'Talon', type: 'Attack', spin: 1, weight: 40, radius: 0.56,
     atk: 0.9, def: 0.32, sta: 0.36, rEff: 0.92, air: 0.0035, contacts: 3, shape: 'blade', steal: 0,
     desc: 'Three hooked blades. Hits hard, recoils hard.' },
+  { id: 'zephyr', name: 'Zephyr', type: 'Attack', spin: 1, weight: 34, radius: 0.57,
+    atk: 0.82, def: 0.28, sta: 0.38, rEff: 0.95, air: 0.0036, contacts: 3, shape: 'subWings', steal: 0,
+    // its wings curve up toward their tips: from a lower track it gets under the other top
+    upper: 0.55,
+    desc: 'Light, with three wings of four feathered sub-wings each that curve up toward their tips. From a low track it reaches under taller tops and lifts them off the floor, where they have no grip to hold on with. Best low, on a rubber flat.' },
   { id: 'rampart', name: 'Rampart', type: 'Defense', spin: 1, weight: 47, radius: 0.57,
     atk: 0.3, def: 0.9, sta: 0.55, rEff: 1.0, air: 0.003, contacts: 12, shape: 'ring', steal: 0,
     desc: 'The heaviest wheel: a smooth wall of metal. Smash attacks slide right off.' },

@@ -240,9 +240,9 @@ function wheelGeometry(shape, R, n, spin, depth = 0.07, holeCount, bevel = 0.018
 // with a slotted screw at the root of each protrusion.
 // a sculpted part's copy of a material, with its baked shading switched on
 const toned = (m) => (m.userData.toned ??= Object.assign(m.clone(), { vertexColors: true }));
-function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = true) {
+function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = true, curl = 0) {
   const add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; group.add(m); return m; };
-  add(sculptWheel(shape, R, n, spin, h + 0.012, R * 0.3, windows), toned(metal), y0 - 0.006);
+  add(sculptWheel(shape, R, n, spin, h + 0.012, R * 0.3, windows, curl), toned(metal), y0 - 0.006);
   // a slotted screw sunk into the top at the root of each protrusion
   const tu = topU(shape), screw = new THREE.CylinderGeometry(0.016, 0.018, 0.012, 14), slot = new THREE.BoxGeometry(0.026, 0.004, 0.005);
   const { q } = outlineFn(shape, R, n, spin);
@@ -260,7 +260,8 @@ function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = t
 // A 4D wheel's metal frame: a band that fits round the core, whose outside is the frame's
 // outline. It is centred on its own mid-plane so it can turn over in place.
 export const FRAME_IN = 0.6;
-const RINGED_H = 0.085; // how tall a ringed wheel's band and fins stand
+const RINGED_H = 0.085;
+const CURL = 1.8; // how high (in wheel thicknesses) an upper-attack wheel's tips curl at upper 1 // how tall a ringed wheel's band and fins stand
 function frameGeometry(shape, R, n, spin, depth = 0.05, holeR = R * FRAME_IN) {
   const s = new THREE.Shape();
   outline(s, shape, R, n, spin);
@@ -362,7 +363,9 @@ const bump = (x, a, b) => sm(a, (a + b) / 2, x) * (1 - sm((a + b) / 2, b, x));
 // A metal fusion wheel (or a 4D core): a raised collar round the middle where the energy ring
 // sits, an engraved groove, a top that rises and crowns toward each protrusion's tip (the
 // weight is at the rim) with a ridge along its spine, and an edge bevelled top and bottom.
-function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true) {
+// curl (a wheel's `upper`): its protrusions curve up toward their tips, top and underside
+// together, by as much
+function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true, curl = 0) {
   const { ro, q } = outlineFn(shape, R, n, spin);
   // windows cut down into the metal between the protrusions (six round a near-round rim);
   // a 4D core goes without, its frame sits over that part
@@ -372,6 +375,8 @@ function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true)
     const u = (((((spin > 0 ? -a : a) / (Math.PI * 2)) * W - off) % 1) + 1) % 1;
     return (1 - lin(hw - 0.025, hw, Math.abs(u - 0.5))) * lin(0.41, 0.44, rho) * (1 - lin(0.74, 0.77, rho)) * (deep ? 1 - lin(0.3, 0.45, q(a)) : 1);
   };
+  // the upward curl: nothing at the root, rising ever faster toward each protrusion's tip
+  const lift = (rho, a) => curl ? h * CURL * curl * Math.min(1, q(a)) ** 1.3 * lin(0.45, 1, rho) ** 2 : 0;
   // a panel line engraved round each protrusion, following its outline in from the edge
   const line = (rho, a) => lin(0.2, 0.32, Math.min(1, q(a))) * bump(rho, 0.8, 0.86);
   return sculptGeometry({
@@ -386,10 +391,10 @@ function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true)
         - h * 0.12 * line(rho, a)                       // the panel line
         - h * 0.28 * lin(0.9, 1, rho);                  // the upper bevel: one flat facet
       const w = windows ? window(a, rho) : 0;
-      return surface * (1 - w) + h * 0.16 * w;          // a window's floor
+      return surface * (1 - w) + h * 0.16 * w + lift(rho, a);  // (a window's floor)
     },
     tone: (rho, a) => 1 - 0.5 * (windows ? window(a, rho) : 0) - 0.45 * line(rho, a) - 0.35 * bump(rho, 0.26, 0.32),
-    bottom: (rho) => h * 0.22 * lin(0.88, 1, rho),      // the lower bevel
+    bottom: (rho, a) => h * 0.22 * lin(0.88, 1, rho) + lift(rho, a), // the lower bevel
   });
 }
 // Fins standing out from a ring (a ringed wheel, see buildRingedCore): each one crowned along
@@ -912,7 +917,7 @@ export function buildTop(stats) {
     }
     spinner.add(frame);
   } else {
-    castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, 0.07, { metal, dark: darkMetal });
+    castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, 0.07, { metal, dark: darkMetal }, true, stats.upper ?? 0);
   }
 
   // energy ring + face bolt
