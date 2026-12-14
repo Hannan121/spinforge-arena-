@@ -206,3 +206,29 @@ Monolith mostly recovers. **Drift is now the weak one.** Its Sharp tip skates (`
 Weakening the defender's floor grip (`RIM_HOLD` 0.45 → 0.1) and raising `RIM_STRIKE` to 0.06 changed little.
 
 **Why.** In the old model, hit power comes from the striker: attack rating, weight, smash and spin. With impulses, it comes only from closing speed and face angles. That makes the attack ratings on wheels, rings and tracks do nothing, and takes most of the attackers' punch away. Pure physics alone doesn't keep the game's attack/defense/stamina identity, so this needs a design decision before more tuning.
+
+## Video 2: a rubber-flat attacker against a Wide Defense defender (Galaxy Pegasis W105R2F vs Earth Aquila 145WD)
+
+**What the video shows.** It's a low side view, with several rounds cut together. Frames at 10 fps, read around the clashes:
+- **The attacker** (low W105 track, rubber flat tip with right-hand curves) races along the outer bowl, cuts in and strikes from below. It's thrown back to the far wall about 0.2 s after a hit, and about 0.2 s after that it's racing along the wall again at full speed.
+- **Rhythm.** It strikes roughly every 0.6 s, and laps the outer bowl in about 0.6–0.8 s (about 1.3–1.6 laps a second), riding along the wall.
+- **The defender** (taller 145 track, Wide Defense tip) sits near the centre and barely tips when struck. It's shoved to the edge and drifts back to the centre in about 0.5 s. After a few hits it's knocked out.
+
+**The wiki** (fandom MediaWiki API; the pages themselves sit behind a bot check):
+- **Galaxy:** three main wings, each split into four sub-wings that curve gently up, with gaps between the wings; light, at 29.4 g. The curved-up wings are the upper-attack slope.
+- **Earth:** four thick, sloped wings with small gaps, near-round, low recoil, a defense and stamina wheel.
+- **Upper attack:** a low part with a ramp reaches under the other top and lifts it. A lifted top's grip on the floor, and so its defense, is gone, so it is easily hit out. It needs the attacker to be lower, and to be spinning faster than the target.
+- **Rubber flat (right-hand curved):** faster and more aggressive than a plain rubber flat, with lower stamina.
+- **Wide Defense:** easier to push around than Wide Ball (lower friction) but recovers quickly. W105's wings do nothing measurable to the air.
+
+**In the game** (Riptide on Rubber Flat, and Kestrel, against defenders, `scripts`-style probes):
+- **Recovery.** Speed comes back at once after a hit, but only because the rebound itself gives speed.
+- **Laps.** Flats lap 0.10–0.35 times a second, at about 0.4–0.5 of the radius. They never ride the wall.
+- **Hit rate.** One hit every 0.5–1.2 s.
+
+**Why.** In a parabolic bowl a free orbit has the same period at any radius: 2.9 s on screen in Classic Bowl, about 2× a real stadium's. That's on purpose; the physics runs in slow motion for readability. A real rubber flat laps about 2.3× faster than the free orbit, by riding the wall, with the wall supplying the inward force. In the game that would need about 13 units/s, against a wall that throws tops over at an outward 3.2. Raising the flats' cruising cap (1.3 → 3–6), keeping their edge drive on all the time, scaling their rolling limit to a real top's surface speed, and adding rim friction along the wall (the rim grinding round it like a gear on a rack) gave faster flats and hits every 0.5–0.6 s. Alone, they still circled about 0.45 of the radius out at 0.2–0.3 laps a second. Those tests are in a scratch copy, not on the branch.
+
+**What's missing:**
+1. **Wall riding.** A spinning rim against the wall should be driven round it and held in, not just bounced. That needs wall friction, and a wall that holds a top pressed against it at speed rather than throwing it over.
+2. **Speed scale.** Attackers should lap about 2× the bowl's free orbit. Either the game's time scale for attackers changes, or the stadiums do (steeper outer walls, or a ridge that holds them in).
+3. **Upper attack.** Fusion wheel outlines are flat, a radius at each angle, with no vertical slope. A wheel needs a field for how its striking faces ramp up (Galaxy's sub-wings curve up). A lower striker with an upward ramp should lift the target. A lifted top loses its grip on the floor, and with it its defense, until it lands. Part values for this belong to the better_aesthetic branch; the physics hook would live here.
