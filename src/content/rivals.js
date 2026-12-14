@@ -14,6 +14,8 @@ export const RIVALS = [
     build: { bolt: 'bolt', ring: 'gale', wheel: 'hornet', track: 't100', tip: 'xf', paint: 'venom' } },
   { id: 'drift', name: 'Drift', title: 'the Patient', style: 'stamina', home: 'classic', skill: 'pro',
     build: { bolt: 'wave', ring: 'halo', wheel: 'orbit', track: 'h145', tip: 's', paint: 'glacier' } },
+  { id: 'halcyon', name: 'Halcyon', title: 'the Calm', style: 'stamina', home: 'regulation', skill: 'pro',
+    build: { bolt: 'wave', ring: 'halo', wheel: 'cyclone4d', mode: 'stamina', track: 'h145', tip: 'd', paint: 'glacier' } },
   { id: 'anvil', name: 'Anvil', title: 'the Wall', style: 'defense', home: 'crater', skill: 'pro',
     build: { bolt: 'comet', ring: 'bastion', wheel: 'bulwark4d', mode: 'defense', track: 'd125', tip: 'b', paint: 'gold' } },
   { id: 'gust', name: 'Gust', title: 'the Updraft', style: 'attack', home: 'pro', skill: 'pro',
