@@ -3,3 +3,5 @@ dist/
 shots/
 .env
 dist-offline/
+__pycache__/
+art/blueprints/out/
