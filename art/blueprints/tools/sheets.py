@@ -339,7 +339,7 @@ def place_text(asm, mode):
         else:
             bits.append(f"{name}: rotate {p.rot:+.1f} deg about Z" + (', turned over (180 deg about X)' if p.flip else ', same face up') + f", local Z0 at {p.z:.2f}")
     if asm.kind == 'slide':
-        return ' · '.join(bits[:1]) + ' (all three blades alike)'
+        return ' · '.join(bits[:1]) + ' (all three ' + ('bumpers' if 'Bumper' in bits[0] else 'blades') + ' alike)'
     return 'PLACEMENT  ' + ' · '.join(bits) + ('  · pads move with the frame' if 'pads' in mode.place else '')
 
 def mark_frame_zero(ax, asm, mode, W):
@@ -435,15 +435,16 @@ def study_sheet(title, subtitle, items, no, total, note=''):
         bg.text(x0 + 0.005, 0.895, asm.name.upper(), fontsize=11, fontweight='bold', va='top')
         meta = info.get(asm.id, {})
         sub = meta.get('sub') or asm.summary
-        y = text_block(bg, x0 + 0.005, 0.872, hw, [sub], size=6.5, lh=0.0142) - 0.004
-        tv = min(0.24, hw * 18 / 10.125)
+        y = text_block(bg, x0 + 0.005, 0.872, hw, [sub], size=6.5, lh=0.0142) - 0.02
+        tv = min(0.28, hw * 18 / 10.125)
         plan_view(fig, [x0 + 0.004, y - tv, hw, tv], d, os.path.join(WORK, asm.id, v['top']['png']), v['top']['ext'], 'TOP', rmax=rmax, sec=False)
         y -= tv + 0.016
         e = v['elev']['ext']
         eh = hw * 18 / 10.125 * (e[3] - e[2]) / (e[1] - e[0])
         elev_view(fig, [x0 + 0.004, y - eh, hw, eh], os.path.join(WORK, asm.id, v['elev']['png']), e, 'SIDE', height=z1 - z0, rmax=rmax, z0=z0)
         y -= eh + 0.006
-        ih = 0.15
+        ih = 0.21
+        y -= 0.012
         iso_axes(fig, [x0 + 0.004, y - ih, hw, ih], os.path.join(WORK, asm.id, v['iso']['png']), 'THREE-QUARTER')
         y -= ih + 0.012
         lines = [f'- {k}: {val}' for k, val in meta.get('facts', [])]
