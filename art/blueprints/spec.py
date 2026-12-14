@@ -154,10 +154,11 @@ class Mode:
         self.id, self.name, self.place, self.height, self.blurb, self.diameter, self.checks = id, name, place, height, blurb, diameter, checks
 
 class Assembly:
-    def __init__(self, id, name, kind, parts, modes, spin=1, doc=None, summary='', notes=(), game=None, index=None, sheet_r=27):
+    def __init__(self, id, name, kind, parts, modes, spin=1, doc=None, summary='', notes=(), game=None, index=None, sheet_r=29.5, section_angle=0.0):
         self.id, self.name, self.kind, self.parts, self.modes, self.spin = id, name, kind, parts, modes, spin
         self.doc, self.summary, self.notes, self.game, self.index = doc or {}, summary, list(notes), game, index
         self.sheet_r = sheet_r  # half-width of the drawing views, mm
+        self.section_angle = section_angle  # Section A-A runs along this angle through the axis
 
 # ---------------------------------------------------------------------------------------
 # The game's own outlines (src/shapes.js PROFILES): radius as a share of R at u in 0..1.
@@ -197,6 +198,9 @@ BORE_R = 11.0     # central bore of every wheel: diameter 22.0
 COLLAR_R = 13.5   # the core's hub collar, outside radius
 FRAME_IN = 13.7   # every frame's centre opening: 0.2 mm radial clearance on the collar
 
+def underside(label, r0, r1, depth):
+    return cut(ring(f'Underside recess: {label}', r0, r1, -0.1, depth))
+
 def hub_collar(top, chamfer=0.5):
     return Revolve('Hub collar (bore 22.0)', [(BORE_R, 0), (COLLAR_R, 0), (COLLAR_R, top - chamfer), (COLLAR_R - chamfer, top), (BORE_R, top)])
 
@@ -234,11 +238,14 @@ def quetzal():
                   lambda a, c=c: min(R, 23.8 + min(a - (c - 20), (c + 20) - a) * pi / 180 * R))
     core_ops = [
         add(hub_collar(11.8)),
-        add(Revolve('Base plate', [(11.2, 0), (20.7, 0), (21.5, 0.8), (21.5, 5.0), (11.2, 5.0)])),
+        add(Revolve('Base plate (valley floor Z 3.6)', [(11.2, 0), (20.7, 0), (21.5, 0.8), (21.5, 3.6), (11.2, 3.6)])),
         add(ring('Seat deck (Z 8.0)', 11.2, 18.0, 0.0, D)),
     ]
     core_ops += [add(Polar(f'Smash block at {c} deg', c - 20, c + 20, 17.0, block_out(c), 0.0, D, step=0.5)) for c in blocks]
-    core_ops += [cut(Polar(f'Weight pocket in block {c}', c - 12, c + 12, 19.0, 23.5, 4.0, D + 0.1)) for c in blocks]
+    core_ops += [cut(Polar(f'Weight pocket in block {c}', c - 12, c + 12, 19.0, 23.5, 3.6, D + 0.1)) for c in blocks]
+    core_ops += [underside('under the deck', 14.2, 20.6, 2.4), underside('deep, under the seat pockets', 14.2, 17.6, 5.6)]
+    core_ops += [cut(Polar(f'Block underside hollow at {c}', c - 17, c + 17, 18.4, 24.0, -0.1, 2.6)) for c in blocks]
+    core_ops += [cut(Polar(f'Valley window at {a}', a - 16, a + 16, 18.6, 21.0, -0.1, 3.7)) for a in (45, 135, 225, 315)]
     core_ops += seat_pockets(D, blocks, 0.4, 'Mode A (upper)')
     core_ops += seat_pockets(D, [45, 135, 225, 315], 1.2, 'Mode B (lower)')
     core = Part('core', 'Quetzal 4D core: 4-block structural core', 'zamak', core_ops, obj='Core')
@@ -253,7 +260,8 @@ def quetzal():
         frame_ops.append(add(Polar(f'Sloped wing at {c}', c - 19, c + 19, 18.0, wing_out(c), TAB_H, wing_top(c), step=0.5)))
         frame_ops.append(add(Polar(f'Wing skirt at {c} (hangs 0.8 below the ring)', c - 19, c + 19, 18.6, wing_out(c), TAB_H - DROP, TAB_H + 0.1, step=0.5)))
     frame_ops += frame_tabs(blocks)
-    frame_ops += [cut(Polar(f'Ring window at {a}', a - 14, a + 14, 15.0, 19.6, TAB_H - 0.1, TAB_H + 2.7)) for a in (45, 135, 225, 315)]
+    frame_ops += [cut(Polar(f'Ring window at {a}', a - 18, a + 18, 14.8, 19.8, TAB_H - 0.1, TAB_H + 2.7)) for a in (45, 135, 225, 315)]
+    frame_ops += [cut(Polar(f'Wing underside hollow at {c} (inside the skirt)', c - 14, c + 15, 19.4, 24.0, 0.3, 3.8)) for c in blocks]
     frame_ops.append(cut(tri_mark('Index arrow (frame 0 deg)', 0, 14.6, 16.6, 0.8, TAB_H + 2.2, TAB_H + 2.7)))
     frame = Part('frame', 'Quetzal 4D frame: 4-wing sloped frame', 'zamak_frame', frame_ops, obj='Frame')
 
@@ -283,11 +291,12 @@ def vortex():
     blades = [0, 90, 180, 270]
     core_ops = [
         add(hub_collar(11.4)),
-        add(Revolve('Base plate', [(11.2, 0), (18.8, 0), (19.5, 0.7), (19.5, 4.6), (11.2, 4.6)])),
+        add(Revolve('Base plate', [(11.2, 0), (18.8, 0), (19.5, 0.7), (19.5, 3.4), (11.2, 3.4)])),
         add(ring('Seat deck (Z 7.6)', 11.2, 18.0, 0.0, D)),
     ]
     core_ops += [add(Polar(f'Swept blade at {c}', c - 20, c + 20, 16.5, blade_out(c, 16.6), 0.0, D, step=0.5)) for c in blades]
     core_ops += [cut(Polar(f'Underside lightening pocket under blade {c}', c - 13, c + 7, 18.6, 22.0, -0.1, D - 2.0)) for c in blades]
+    core_ops += [underside('under the deck', 14.2, 17.6, 3.4)]
     core_ops += seat_pockets(D, blades, 0.4, 'Mode A (upper)')
     core_ops += seat_pockets(D, [45, 135, 225, 315], 1.2, 'Mode B (lower)')
     core = Part('core', 'Vortex 4D core: 4-blade stepped-shelf core', 'zamak', core_ops, obj='Core')
@@ -335,6 +344,7 @@ def aegis():
         add(Revolve('Base plate (deck Z 6.0)', [(11.2, 0), (21.0, 0), (22.0, 1.0), (22.0, DECK), (11.2, DECK)])),
     ]
     core_ops += [cut(Polar(f'Weight pocket at {a}', a - 12, a + 12, 14.6, 20.4, 2.0, DECK + 0.1)) for a in (30, 90, 150, 210, 270, 330)]
+    core_ops += [underside('under the deck', 14.2, 20.8, 3.0)]
     core_ops += [add(cyl(f'Peg at {a} deg (dia 3.0, 2.5 tall)', PEG_R, a, 1.5, DECK - 0.1, DECK + PEG_H)) for a in (0, 60, 120, 180, 240, 300)]
     core = Part('core', 'Aegis 4D core: 6-peg structural core', 'zamak', core_ops, obj='Core')
 
@@ -344,6 +354,7 @@ def aegis():
     frame_ops += [cut(cyl(f'Peg socket at {a} (side B, 2.6 deep)', PEG_R, a, 1.6, -0.1, 2.6)) for a in (0, 60, 120, 180, 240, 300)]
     frame_ops += [cut(cyl(f'Index dimple at {a} (side A, 1.4 deep)', PEG_R, a, 1.6, T - 1.4, T + 0.1)) for a in (0, 60, 120, 180, 240, 300)]
     frame_ops += [cut(Polar(f'Lightening window at {a}', a - 17, a + 17, 14.6, 18.6, -0.1, 3.1)) for a in (30, 90, 150, 210, 270, 330)]
+    frame_ops += [cut(Polar(f'Block hollow at {c} (open on side B)', c - 23, c + 22, 19.9, 24.4, -0.1, 6.0)) for c in (30, 90, 150, 210, 270, 330)]
     frame_ops.append(cut(tri_mark('Index arrow, side A', 30, 22.0, 24.0, 1.0, T - 0.6, T + 0.1)))
     frame_ops.append(cut(tri_mark('Index arrow, side B', 30, 22.0, 24.0, 1.0, -0.1, 0.4)))
     frame = Part('frame', 'Aegis 4D frame: reversible armour / fang frame', 'zamak_frame', frame_ops, obj='Frame')
@@ -370,7 +381,8 @@ def cyclone():
     ]
     core_ops += [cut(Polar(f'Through vent at {a}', a - 20, a + 20, 15.2, 20.4, -0.1, DECK + 0.1)) for a in (0, 120, 240)]
     core_ops += [add(Polar(f'Stabiliser fin at {a} (top flush at Z 9.5)', a - 11.5, a + 11.5, 15.2, 20.4, DECK - 0.1, RIM)) for a in (60, 180, 300)]
-    core_ops += [cut(Polar(f'Underside flywheel recess at {a}', a - 25, a + 25, 14.4, 20.8, -0.1, 3.0)) for a in (60, 180, 300)]
+    core_ops += [underside('under the deck (deck 2.5 thick)', 14.4, 21.0, 4.5)]
+    core_ops += [underside('inside the flywheel rim', 22.2, 23.8, 5.5)]
     core = Part('core', 'Cyclone 4D core: 3-vent discus core with 3 fins', 'zamak', core_ops, obj='Core')
     frame_ops = [add(ring('Shutter plate', FRAME_IN, 21.3, 0.0, F))]
     frame_ops += [cut(Polar(f'Fin window at {a}', a - 12.5, a + 12.5, 14.9, 20.7, -0.1, F + 0.1)) for a in (60, 180, 300)]
@@ -416,6 +428,7 @@ def tempest():
             s = a0 + 120 * k
             fins.append(add(Polar(f'Fin {"A" if a0 == 0 else "B"} at {s:g}..{s+26:g} deg', s, s + 26, 18.05, fin_out(s), 0.0, crown(18.05), step=0.25)))
             fins.append(add(Polar(f'Fin root at {s:g}', s, s + 26, 17.6, 18.3, 0.0, FLOOR)))
+            fins.append(cut(Polar(f'Fin underside hollow at {s:g}', s + 3, s + 21, 19.2, 23.4, -0.1, 4.8)))
     core_ops += fins
     LUG = 13.0
     core_ops += key_notches(15.75, 16.5, 2.3, FLOOR - 0.1, H + 0.1, [LUG + d + 120 * k for d in (25, 75) for k in range(3)], 'Frame key notch')
@@ -427,6 +440,7 @@ def tempest():
         frame_ops.append(add(Polar(f'Frame fin at {s+1.5:g}..{s+24.5:g} deg (upper)', s + 1.5, s + 24.5, 17.6, fin_out(s), 0.0,
                                    Fn('crown - 2.7 (same crown as the core fins, in frame coordinates)', lambda a, r: crown(18.05)(a, r) - FLOOR, 'ar'), step=0.25)))
         frame_ops.append(add(Polar(f'Frame fin at {s+1.5:g} (lower, below the seat)', s + 1.5, s + 24.5, 18.1, fin_out(s), -FLOOR, 0.1, step=0.25)))
+        frame_ops.append(cut(Polar(f'Frame fin underside hollow at {s+1.5:g}', s + 4, s + 22, 19.2, 23.4, -FLOOR - 0.1, 4.8 - FLOOR)))
         frame_ops.append(add(rbox(f'Key lug at {s + LUG:g}', s + LUG, 15.95, 16.6, 2.0, 0.0, H - FLOOR - 0.3)))
     frame_ops.append(cut(tri_mark('Index arrow (frame 13 deg)', LUG, 21.0, 23.0, 0.9, crown(18.05)(0, 22.0) - FLOOR - 0.4, H)))
     frame = Part('frame', 'Tempest 4D frame: ring frame with three fins', 'zamak_frame', frame_ops, bevel=0.2, obj='Frame')
@@ -436,7 +450,7 @@ def tempest():
         Mode('barrage', 'Mode B: Barrage (frame at 75 deg)', {'core': Place(), 'frame': Place(rot=75, z=FLOOR)}, H,
              'Frame turned 50 deg on: each frame fin closes up behind fin B of a pair: 1-2-1-2-1-2, six wings long and short (barrage).'),
     ]
-    return Assembly('tempest4d', 'Tempest 4D', '4d', {'core': core, 'frame': frame}, modes, spin=1,
+    return Assembly('tempest4d', 'Tempest 4D', '4d', {'core': core, 'frame': frame}, modes, spin=1, section_angle=12.0,
         summary='In-plane 4D wheel (as in the game): an open ring core with three pairs of fins and a ring frame whose three fins drop into the gaps.',
         doc={'diameter': 50.0, 'mass': 43.72, 'mass_core': 31.07, 'mass_frame': 12.65},
         game={'id': 'tempest4d', 'radius': 0.58, 'core': 'pairCore', 'frame': 'ringFrame', 'turns': {'assault': '25/120', 'barrage': '75/120'}},
@@ -461,6 +475,8 @@ def eclipse():
         add(Polar('Hooked body (3 hooks)', 0, 360, 11.2, core_out, 0.0, ZC, step=0.5)),
     ]
     core_ops += [cut(Polar(f'Recessed pocket at {s+45:g}', s + 45, s + 80, 15.6, 19.6, 3.5, ZC + 0.1)) for s in (0, 120, 240)]
+    core_ops += [underside('under the body', 13.9, 17.2, 4.2)]
+    core_ops += [cut(Polar(f'Hook underside hollow at {s+75:g}', s + 52, s + 94, 18.6, Fn('hook outline - 1.6', lambda a: R * P_hookCore(frac(a / 120)) - 1.6), -0.1, 5.0)) for s in (0, 120, 240)]
     LUG = 60.0
     core_ops += key_notches(12.9, 13.6, 2.3, ZC - 0.1, 11.7, [LUG + d + 120 * k for d in (SMASH, ABSORB) for k in range(3)], 'Frame key notch')
     core = Part('core', 'Eclipse 4D core: 3-hook core', 'zamak', core_ops, mirror=True, obj='Core')
@@ -468,6 +484,7 @@ def eclipse():
     frame_ops = [add(ring('Frame ring', FRAME_IN, 18.3, 0.0, 4.0))]
     for s in (0, 120, 240):
         frame_ops.append(add(Polar(f'Pad carrier at {s+60:g}', s + 34.8, s + 85.2, 17.6, carrier_out, 0.0, ZF, step=0.5)))
+        frame_ops.append(cut(Polar(f'Pad carrier hollow at {s+60:g} (open below)', s + 42, s + 78, 18.6, Fn('carrier outline - 1.2', lambda a: carrier_out(a) - 1.2), -0.1, 4.6)))
         frame_ops.append(add(rbox(f'Key lug at {s + LUG:g}', s + LUG, 13.05, 13.9, 2.0, 0.0, 4.0)))
     frame_ops.append(cut(tri_mark('Index arrow (frame 60 deg)', LUG, 15.0, 17.0, 0.9, 3.6, 4.1)))
     frame = Part('frame', 'Eclipse 4D frame: metal frame carrying 3 rubber pads', 'zamak_frame', frame_ops, mirror=True, obj='Frame')
@@ -510,6 +527,10 @@ def slide_wheel(id, name, R, head_out, blade_outer, blade_doc, top_extra, summar
     ]
     for c in (60, 180, 300):
         core_ops.append(cut(local_poly(f'Blade channel along {c} deg (22.4 wide)', c, [(13.7, -CH), (32.0, -CH), (32.0, CH), (13.7, CH)], Z0, Z1)))
+    core_ops += [underside('under the hub', 13.8, 17.4, 2.4)]
+    core_ops += [cut(Polar(f'Pocket over channel {c}', c - 18, c + 18, 14.5, 19.5, Z1 + 1.2, 14.6)) for c in (60, 180, 300)]
+    core_ops += [cut(Polar(f'Pocket under channel {c}', c - 18, c + 18, 13.8, 20.0, -0.1, Z0 - 1.2)) for c in (60, 180, 300)]
+    core_ops += [cut(Polar(f'Head cavity under {a} (open below)', a - 17, a + 17, 17.8, Fn('outline - 1.8', lambda x: head_out(x) - 1.8), -0.1, 9.2)) for a in (0, 120, 240)]
     core_ops += top_extra
     core = Part('core', f'{name} core: three heads, three blade channels', 'zamak', core_ops, obj='Core')
     parts = {'core': core}
@@ -526,7 +547,7 @@ def slide_wheel(id, name, R, head_out, blade_outer, blade_doc, top_extra, summar
         Mode('tucked', 'High spin (above 40%): blades tucked', tuck, height, 'Blades slid 6.0 mm in along their channels: only the three heavy heads reach the rim (smash), either spin direction.'),
         Mode('out', 'Low spin (40% and below): blades out', out, height, 'Blades slid out to the full radius, bridging the gaps between the heads: a wider, steadier six-lobe rim.'),
     ]
-    return Assembly(id, name, 'slide', parts, modes, spin=0, summary=summary, doc=doc, notes=notes, game=game, sheet_r=30,
+    return Assembly(id, name, 'slide', parts, modes, spin=0, summary=summary, doc=doc, notes=notes, game=game, sheet_r=32.5,
         index=[('Heads', [0, 120, 240]), ('Blade channels / blades', [60, 180, 300])])
 
 def phalanx():
@@ -595,7 +616,9 @@ def aerostrike():
         k = (out(a) / R - 0.68) / 0.32
         return 8.4 + 6.4 * k ** 1.3 * ss(14.5, 21.5, r) - 1.6 * lin(out(a) - 1.4, out(a), r) ** 2
     ops = [add(hub_collar(11.0)),
-           add(Polar('Body with 3 swept blades and dorsal ramps', 0, 360, 11.2, out, 0.0, Fn('8.4 + 6.4*k^1.3*smoothstep(14.5, 21.5, r) - 1.6*edge^2, k = how far the blade stands out (0..1)', top, 'ar'), step=0.5))]
+           add(Polar('Body with 3 swept blades and dorsal ramps', 0, 360, 11.2, out, 0.0, Fn('8.4 + 6.4*k^1.3*smoothstep(14.5, 21.5, r) - 1.6*edge^2, k = how far the blade stands out (0..1)', top, 'ar'), step=0.5)),
+           underside('under the body', 13.8, 18.4, 4.6)]
+    ops += [cut(Polar(f'Blade underside hollow at {s+80:g}', s + 62, s + 98, 18.8, Fn('outline - 1.8', lambda a: out(a) - 1.8), -0.1, 7.0)) for s in (0, 120, 240)]
     for s in (0, 120, 240):
         ops.append(cut(local_poly(f'Triangular pocket at {s+86:g}', s + 86, [(14.6, -2.4), (14.6, 2.4), (19.2, 0.0)], -0.1, H + 0.1)))
         ops.append(cut(Polar(f'Window between blades at {s+20:g}', s + 8, s + 34, 14.2, 15.6, -0.1, H + 0.1)))
@@ -612,6 +635,7 @@ def bastion():
     ops = [add(hub_collar(12.0)),
            add(Revolve('Inner web', [(11.2, 3.0), (20.5, 3.0), (20.5, 9.0), (11.2, 9.0)])),
            add(Polar('Armour rim with 6 bulges and ribs', 0, 360, 20.0, o, 0.0, Fn('15.2 - 1.4*((r-23)/2)^2 outside r=23 (rounded crown)', lambda a, r: H - 1.4 * max(0, (r - 23.0) / 2.0) ** 2, 'ar'), step=0.25))]
+    ops.append(underside('inside the armour rim', 21.0, 23.0, 12.0))
     for k in range(6):
         ops.append(cut(stadium(f'Oval pocket at {30+60*k}', 17.0, 30 + 60 * k, 6.0, 2.6, 90, 4.0, 9.1)))
         ops.append(cut(Polar(f'Rim relief at {60*k}', 60 * k - 9, 60 * k + 9, 20.8, 22.6, 6.0, H + 0.1)))
@@ -620,7 +644,7 @@ def bastion():
 def gyrodisc():
     R, H = 24.5, 14.0
     ops = [add(Revolve('Lens-section flywheel disc', [(11.2, 0), (22.2, 0), (R, 1.4), (R, 5.2), (22.6, 7.4), (14.6, 11.8), (13.5, H), (11.2, H)])),
-           cut(Revolve('Underside recess', [(14.2, -0.1), (21.2, -0.1), (21.2, 3.6), (14.2, 5.6)]))]
+           cut(Revolve('Underside recess', [(13.9, -0.1), (21.8, -0.1), (21.8, 4.4), (14.5, 8.2), (13.9, 8.2)]))]
     for k in range(6):
         ops.append(cut(stadium(f'Aero slot at {30+60*k}', 18.2, 30 + 60 * k, 7.6, 1.8, 35, -0.2, H)))
     return single('gyrodisc', 'Gyrodisc', R, ops, H, 'Stamina: a smooth flywheel disc, weight at the rim, six angled aero slots.', {'diameter': 49.0, 'height': 14.0})
@@ -641,7 +665,8 @@ def equinox():
         if u < 0.5:
             return 8.0 + 6.6 * k * ss(15, 21, r)
         return 8.0 + 4.0 * k * ss(15, 21, r) - 1.5 * lin(out(a) - 2.0, out(a), r) ** 2
-    ops = [add(hub_collar(11.0)), add(Polar('Body: 2 smash wings + 2 deflect arcs', 0, 360, 11.2, o, 0.0, Fn('wings rise to 14.6, arcs to 12.0 with a rounded edge', top, 'ar'), step=0.5))]
+    ops = [add(hub_collar(11.0)), add(Polar('Body: 2 smash wings + 2 deflect arcs', 0, 360, 11.2, o, 0.0, Fn('wings rise to 14.6, arcs to 12.0 with a rounded edge', top, 'ar'), step=0.5)),
+           underside('under the body', 13.8, 19.6, 5.0)]
     for a in (135, 315):
         for j, r in enumerate((19.2, 21.0)):
             ops.append(cut(Polar(f'Engraved groove {j} on arc {a}', a - 30, a + 30, r, r + 0.6, 11.2, 13.0)))
@@ -678,7 +703,7 @@ def track_ops(h, waist=False, flutes=0):
 def track(id, name, h, extras=(), waist=False, flutes=0, summary='', doc=None):
     ops = track_ops(h, waist, flutes) + list(extras)
     p = Part('track', f'{name} spin track', 'pc', ops, bevel=0.12, obj='Track')
-    return Assembly(id, name, 'track', {'track': p}, [Mode('as_built', 'As built', {'track': Place()}, h, '')], summary=summary, doc=doc or {}, sheet_r=18 if not extras else 20)
+    return Assembly(id, name, 'track', {'track': p}, [Mode('as_built', 'As built', {'track': Place()}, h, '')], summary=summary, doc=doc or {}, sheet_r=12.5 if not extras else 20)
 
 def tracks():
     out = [
@@ -743,12 +768,12 @@ def tip_wide_defense():
 def tip_shift_drop():
     # Body and its steel needle are one fixed unit; the flat ring sleeve slides 1.9 mm inside the body.
     h, TRAVEL = 10.6, 1.9
-    body = [add(Revolve('Body shell, ribbed band and top deck', [(6.4, 2.0), (6.9, 2.0), (6.9, 7.4), (7.25, 7.4), (7.25, 8.0), (1.25, 8.0), (1.25, 6.6), (6.4, 6.6)], 96))]
+    body = [add(Revolve('Body shell with retaining lip, ribbed band and top deck', [(6.0, 1.0), (6.9, 1.0), (6.9, 7.4), (7.25, 7.4), (7.25, 8.0), (1.25, 8.0), (1.25, 6.6), (6.4, 6.6), (6.4, 1.5), (6.0, 1.5)], 96))]
     body += [cut(rbox(f'Grip rib groove at {a}', a, 6.95, 7.6, 0.8, 7.45, 7.95)) for a in range(0, 360, 360 // 16)]
     body += tip_top(h, hollow=h - 8.0)
     needle = [add(Revolve('Steel needle, 90 deg included point', [(0, 0.0), (1.2, 1.2), (1.2, 7.9), (0, 7.9)], 48))]
-    sleeve = [add(Revolve('Flat ring sleeve (dia 12.4, flat face r 3.0..6.0)', [(3.0, 0.0), (6.0, 0.0), (6.2, 0.2), (6.2, 3.6), (3.0, 3.6)], 96))]
-    sleeve += [cut(Polar(f'Sleeve vent slot at {a}', a - 10, a + 10, 2.9, 6.3, 2.2, 3.7)) for a in (0, 120, 240)]
+    sleeve = [add(Revolve('Flat ring sleeve (flat face r 3.0..5.7) with a top flange the lip retains', [(3.0, 0.0), (5.7, 0.0), (5.9, 0.2), (5.9, 3.6), (6.35, 3.6), (6.35, 4.2), (3.0, 4.2)], 96))]
+    sleeve += [cut(Polar(f'Sleeve vent slot at {a}', a - 10, a + 10, 2.9, 6.0, 2.2, 3.4)) for a in (0, 120, 240)]
     parts = {'body': Part('body', 'Shift/Drop body', 'pom', body, bevel=0.1, obj='Body'),
              'needle': Part('needle', 'Needle', 'steel', needle, bevel=0.05, obj='Needle'),
              'sleeve': Part('sleeve', 'Flat ring sleeve', 'pom', sleeve, bevel=0.1, obj='Sleeve')}
@@ -761,7 +786,8 @@ def tip_shift_drop():
     return Assembly('tip_sd', '4D Shift / Drop (SD)', 'tip', parts, modes, summary='One telescoping mechanism in two states: a steel needle fixed in the body and a flat ring sleeve that slides 1.9 mm.',
                     doc={'game': 'shift4d (flat -> sharp at 40%), drop4d (sharp -> flat at 48%)'}, sheet_r=13,
                     notes=['Shift 4D and Drop 4D are the same three parts. Shift 4D is assembled in the Flat state and Drop 4D in the Sharp state; each changes to the other.',
-                           'The spring (wire 0.4, coil dia 8.0, 5 turns, between the sleeve top and the deck) is optional detail and is not needed for the game model.'])
+                           'The shell\'s bottom lip (r 6.0..6.4) catches the sleeve\'s top flange (r 6.35), so the sleeve stays captive in the Flat state; in the Sharp state the flange sits 0.5 mm under the deck.',
+                           'The spring (wire 0.4, coil dia 8.0, 5 turns, between the sleeve flange and the deck) is optional detail and is not needed for the game model.'])
 
 # =======================================================================================
 def all_assemblies():

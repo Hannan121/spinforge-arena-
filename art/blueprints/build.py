@@ -203,6 +203,10 @@ def build_part(part, name=None, bevel=True):
     ob['sharp_mesh'] = sharp.name
     mark_sharp(sharp)
     if bevel and part.bevel > 0:
+        # merge the fine sweep grid on flat faces first, or the bevel clamps itself to nothing
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(1.0), verts=bm.verts, edges=bm.edges)
+        bm.to_mesh(ob.data); bm.free()
         b = ob.modifiers.new('Bevel', 'BEVEL')
         b.width = part.bevel; b.segments = 2; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(35)
         b.harden_normals = False; b.use_clamp_overlap = True

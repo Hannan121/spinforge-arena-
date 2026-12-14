@@ -3,4 +3,4 @@ dist/
 shots/
 .env
 __pycache__/
-art/blueprints/out/work/
+art/blueprints/out/
