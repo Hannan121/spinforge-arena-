@@ -38,6 +38,23 @@ export const PROFILES = {
     const peak = [0.93, 0.96, 0.985, 1][k];
     return 0.88 + (peak - 0.88) * Math.sin(Math.min(1, t / 0.85) * Math.PI / 2) * (1 - ss(0.88, 1, t) * (k < 3 ? 1 : 0));
   },
+  // four broad wings that slope gently up into tiny gaps: nearly round, so blows glance off
+  slopeQuad: (u) => {
+    const d = u * 90;
+    if (d > 87) return 0.89;
+    return 0.89 + 0.11 * (d / 84) ** 0.8 * (1 - ss(84, 87, d));
+  },
+  // three heavy heads: a long ramp climbing to a jaw, then the head, then its sheer back
+  dragonHead: (u) => {
+    const d = u * 120;
+    if (d > 104) return 0.7;
+    const ramp = 0.7 + 0.24 * ss(0, 70, d);
+    const jaw = 0.06 * Math.exp(-(((d - 58) / 6) ** 2));
+    const head = d > 74 ? 0.94 + 0.06 * Math.sin(Math.min(1, (d - 74) / 18) * Math.PI / 2) : 0;
+    return Math.max(ramp + jaw, head) * (d > 98 ? 1 - (1 - 0.7 / 1) * ss(98, 104, d) : 1);
+  },
+  // six small flame tips on a nearly round rim, each a soft rise to a point
+  flameTips: (u) => 0.93 + 0.07 * (u < 0.75 ? Math.sin((u / 0.75) * Math.PI / 2) ** 2 : 1 - ss(0.75, 1, u)),
   // ---- 4D pieces: a core and a metal frame that sits on it ----
   // a core: a disc with swept blades (a ramp, then a sheer face)
   sweptCore: (u) => Math.max(0.7, u < 0.42 ? 0 : u < 0.86 ? 0.7 + 0.25 * ((u - 0.42) / 0.44) ** 1.3 : 0.95 - 0.25 * ss(0.86, 0.93, u)),
