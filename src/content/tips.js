@@ -32,6 +32,8 @@
 //     how far each stands out)
 //   { slots: [rInner, rOuter, n, arc], y }   (n round-ended arc cut-outs in a flat deck,
 //     each arc of a turn long: balance holes)
+//   { swirl: [r, height, n, twist], y }   (n ridges round a band, each leaning round it by
+//     twist radians: curved grip ridges)
 // mat: 'tip' (default, the tip's colour), 'metal', 'dark' or 'accent' (the look's accent
 // colour, with accentRough for its finish: an insert in another material, such as rubber).
 // name: a part that changes when a 4D tip shifts. BODY is the moulded body most tips share.
@@ -66,6 +68,13 @@ export const TIPS = [
     look: { color: '#e8e9ee', accent: '#d23b3b', accentRough: 0.9, parts: [...BODY, { cyl: [0.094, 0.094, 0.022], y: 0.06 },
       { cyl: [0.1, 0.09, 0.05], y: 0.025, mat: 'accent' }] },
     desc: 'Widest and grippiest: the most aggressive and fastest tip, but its rubber burns through its spin fast. Least stable.' },
+  { id: 'srf', name: 'Swirl Rubber Flat', short: 'SRF', mu: 1.0, drag: 0.03, stab: 0.45, kb: 0.08, def: 0,
+    // a rubber flat with six ridges curving round it the way it spins: they bite the floor
+    // harder than a plain rubber flat, so it races faster and wilder, and burns its spin
+    contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.08, a: 0.06, edge: 0.018, spinDrag: 0.0055, couple: 0.13, drive: 0.3, driveTo: 0.8 },
+    look: { color: '#e8e9ee', accent: '#d23b3b', accentRough: 0.9, parts: [...BODY, { cyl: [0.094, 0.094, 0.022], y: 0.06 },
+      { cyl: [0.1, 0.09, 0.05], y: 0.025, mat: 'accent' }, { swirl: [0.097, 0.046, 6, 0.6], y: 0.026, mat: 'accent' }] },
+    desc: 'A rubber flat with six ridges curving round it: it grips and races faster and wilder than Rubber Flat, too fast to steer when fresh, and burns through its spin much sooner.' },
   { id: 'xf', name: 'Extreme Flat', short: 'XF', mu: 0.6, drag: 0.017, stab: 0.45, kb: 0.02, def: -0.02,
     contact: { kind: 'flat', rise: 0.08, th: 0.16, r: 0.085, a: 0.065, edge: 0.024, spinDrag: 0.003, couple: 0.12, drive: 0.22, driveTo: 0.7 },
     look: { parts: [...BODY, { cyl: [0.1, 0.118, 0.034], y: 0.055 }, { cyl: [0.118, 0.105, 0.038], y: 0.019 }, { disc: [0.06, 0.1], y: 0.0005 }] },

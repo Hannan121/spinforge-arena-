@@ -102,11 +102,12 @@ export const PROFILES = {
     const notch = [[11, 1.8, 0.016], [20, 2.6, 0.026], [29, 3.4, 0.038]].reduce((m, [c, w, k]) => m + k * Math.max(0, 1 - Math.abs(d - c) / w), 0);
     return d > 40 ? 0.7 + (flank - 0.7) * (1 - ss(40, 43, d)) : flank - notch;
   },
-  // a plastic frame: in each gap between the wings, a strip along the rim rising to a chevron
-  // point in the middle, reaching nearly as far out as the wings' points when it's out
+  // a plastic frame: in each gap between the wings, a smooth arc along the rim, a broad
+  // rounded bumper reaching nearly as far out as the wings' points when it's out, so blows
+  // glide off it (its defense mode)
   triPlastic: (u) => {
     const d = Math.abs(u - 0.5) * 120;
-    return d < 17 ? 0.7 + 0.28 * (1 - d / 17) ** 0.8 : 0.7;
+    return d < 21 ? 0.7 + 0.27 * Math.sqrt(Math.max(0, 1 - (d / 21) ** 4)) : 0.7;
   },
 };
 

@@ -674,6 +674,19 @@ function buildTip(look, mats, setting = null) {
       }
       m.position.y = p.y ?? h / 2;
     }
+    else if (p.swirl) {
+      // n ridges round a band, each leaning round it: they curve the way the tip spins
+      const [r, h, n, twist] = p.swirl;
+      m = new THREE.Group();
+      const geo = new THREE.BoxGeometry(0.012, h / Math.cos(twist), 0.018);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const holder = new THREE.Group(); holder.rotation.y = -a;
+        const rib = new THREE.Mesh(geo, mat); rib.position.x = r; rib.rotation.x = twist; holder.add(rib);
+        m.add(holder);
+      }
+      m.position.y = p.y ?? h / 2;
+    }
     else if (p.slots) {
       // n kidney-shaped cut-outs in a flat deck: an arc with rounded ends, facing up
       const [ri, ro, n, arc] = p.slots;
