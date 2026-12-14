@@ -1,6 +1,7 @@
 import './style.css';
 import * as THREE from 'three';
 import { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS, DEFAULT_BUILD, DRAFTS, resolveBuild, byId, cleanBuild, buildName } from './parts.js';
+import { profile } from './shapes.js';
 import { WHEEL_SLIDERS, WHEEL_DEFAULTS, TIP_SLIDERS, TIP_DEFAULTS, TIP_KINDS, makeWheel, makeTip, registerCustom, customSave, cleanWheelParams, cleanTipParams, cleanName, newId, rEffRange } from './workshop.js';
 import { STADIUMS } from './stadiums.js';
 import { CONTENT_PROBLEMS } from './content/index.js';
@@ -609,7 +610,7 @@ function wsDrawCanvas(part) {
   g.clearRect(0, 0, W, H);
   if (ws.kind === 'wheel') {
     const cx = W / 2, cy = H / 2, R = W * 0.44, n = part.contacts, spin = part.spin;
-    const at = (a) => { const u = ((((spin > 0 ? -a : a) / (Math.PI * 2)) * n) % 1 + 1) % 1; return part.shape(u); };
+    const at = (a) => { const u = ((((spin > 0 ? -a : a) / (Math.PI * 2)) * n) % 1 + 1) % 1; return profile(part.shape, u); };
     g.beginPath();
     for (let i = 0; i <= 720; i++) { const a = (i / 720) * Math.PI * 2, r = R * at(a); g.lineTo(cx + Math.cos(a) * r, cy - Math.sin(a) * r); }
     const gr = g.createRadialGradient(cx, cy, R * 0.2, cx, cy, R);
