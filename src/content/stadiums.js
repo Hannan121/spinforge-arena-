@@ -63,4 +63,17 @@ export const STADIUMS = [
     floor: '#262b36', line: '#66738c', wall: '#363d4d', accent: '#e8eefc',
     desc: 'Built like a tournament stadium: a flat centre, a slope that steepens to a ridge near the rim, three pockets. Tops trace petals here.',
   },
+  {
+    // shaped after a real competition stadium, to real proportions and timing: a centre so
+    // nearly flat that a top wandering there takes about 4 s a loop (as stamina tops do in
+    // real battles), a floor that curves up ever more steeply into the outer wall, so a top
+    // racing round near the rim laps in well under a second (as rubber flats do), a raised
+    // ridge that holds tops in, the outer track beyond it, and three exit pockets
+    id: 'pro', name: 'Pro Stadium', R: 6, wallH: 0.6, hop: 3.6,
+    pockets: [90, 210, 330].map((a) => ({ a: a * deg, w: 16 * deg })),
+    h: (r) => 0.004 * r * r + 0.000285 * r ** 5 + 0.25 * Math.exp(-(((r - 4.8) / 0.18) ** 2)),
+    rails: [4.8],
+    floor: '#1f2633', line: '#7d8aa3', wall: '#2e3646', accent: '#9fd2ff',
+    desc: 'Shaped and timed like a real competition stadium: a flat centre where stamina tops wander slowly, a curved outer wall that attackers race round in under a second, a ridge and three pockets.',
+  },
 ];

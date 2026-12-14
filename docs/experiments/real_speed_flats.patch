@@ -1,0 +1,104 @@
+diff --git a/src/physics.js b/src/physics.js
+index 4b71e4d..6201a84 100644
+--- a/src/physics.js
++++ b/src/physics.js
+@@ -25,9 +25,12 @@ export const W0 = 60; // rad/s of a full-power rip; s (0..~1.1) is spin as a fra
+ const SUB = 1 / 480; // physics substep
+ export const MAX_BANK = 0.45; // radians of lean at a fully banked launch (about 26 degrees)
+ // The stadium is drawn far bigger than a real one, so real gravity would read as slow motion:
+-// the physics runs this much faster than the clock (a lap of the bowl takes about as long as a
+-// real one). Spin losses that run per second are divided by it, so rounds last as long.
+-export const TIME_SCALE = 2;
++// the physics runs this much faster than the clock. At 4, gravity pulls as hard, in screen
++// time, as it does in a real stadium of the same proportions, so tops move at real speed: a
++// free orbit of the bowl takes about as long as a real one, and a rubber flat racing round
++// the rim laps in well under a second, as in a real battle. Spin losses that run per second
++// are divided by it, so rounds last as long.
++export const TIME_SCALE = 4;
+ const SPIN_LOSS = 1 / TIME_SCALE;
+ 
+ // How each tip touches the floor is in its entry in content/tips.js (contact).
+@@ -57,10 +60,15 @@ const SAG = 3.7, SAG_S = 0.5;
+ // lying on its rim: finished after 1.6 s below RIM_OUT_S of spin, or, while staggered,
+ // after RIM_T_STG s below RIM_S_STG
+ const RIM_OUT_S = 0.3, RIM_T_STG = 0.8, RIM_S_STG = 0.45;
+-// how long after a hit (any contact with the other top) a flat tip's edge drives it back up
+-// to speed (clock seconds)
+-const RECOVER_T = 1.2;
+-const CRUISE = 1.3; // ...back up to this speed (less if its spin can't drive it that fast)
++// A flat face's edge is a wheel on the floor (see moveTop): it rolls the top at the edge's
++// surface speed, at a real top's spin (TIP_SURF), as hard as its grip allows, times this
++const FLAT_GRIP = +(globalThis.process?.env?.FLAT_GRIP ?? 3);
++// ...up to this speed at most (a rubber flat racing round the rim laps in about 0.7 s)
++const FLAT_TOP = +(globalThis.process?.env?.FLAT_TOP ?? 10);
++// how much of that grip holds it against sliding sideways, across its rolling line
++const FLAT_SIDE = +(globalThis.process?.env?.FLAT_SIDE ?? 1);
++// how hard a spinning rim grinding along the wall drives the top round it (friction)
++const WALL_FRICTION = 0.3;
+ // the longest a Wide Defense dash after a hit lasts (physics seconds)
+ const DASH_T = 3;
+ // how long after any touch from the other top a wide skirt that lands on the floor bites
+@@ -488,24 +496,30 @@ function moveTop(world, t, dt) {
+       const scrub = t.muC * 0.667 * patch * PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
+       const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * SPIN_LOSS * (1 + 2 * t.tilt));
+       addSpin(t, -Math.sign(w) * dL / (t.I3 * W0));
+-      // A flat face riding its edge is a wheel on the floor: the spinning edge grips and
+-      // turns spin into speed. Racing round the bowl, a flat swaps speed for height and back;
+-      // a hit takes its speed away, and for a moment after it the edge bites and drives it
+-      // on along its path (from a standstill: square to its lean, the way the edge rolls),
+-      // back up to cruising speed. It pushes, never brakes.
+-      const h = Math.hypot(t.ax, t.az);
+-      if (g.kind === 'flat' && g.drive && h > 0.02 && world.t - t.hitT < RECOVER_T) {
+-        const v = Math.hypot(t.vx, t.vz), sig = S.spin;
+-        const dx = v > 0.2 ? t.vx / v : sig * t.az / h, dz = v > 0.2 ? t.vz / v : -sig * t.ax / h;
+-        const eng = Math.max(edgeQ, Math.min(1, h / g.th));
+-        // back up to cruising speed, as far as its spin can drive it
+-        const vMax = Math.min(CRUISE, Math.abs(spinRate(t)) * g.r * eng * (g.driveTo ?? 1));
+-        const want = Math.max(0, Math.min(1, (vMax - v) / 0.5));
+-        if (want > 0) {
+-          const dv = g.drive * t.muC * eng * grip * (jTip / t.m) * want;
++      // A flat face riding its edge is a wheel on the floor. Its edge touches off the axis
++      // (to the side the top leans, or uphill on a slope, which an upright top leans against)
++      // and spins past the floor there, so it rolls the top square to that offset, in the
++      // spin's sense: on a slope, round the bowl, faster and faster until it rides up the
++      // outer wall, as a rubber flat does. It rolls toward the edge's own surface speed (at a
++      // real top's spin, TIP_SURF), pushing or holding back as hard as its grip allows, and
++      // the push is paid for in spin (as much of the edge's friction as reaches it: couple).
++      if (g.kind === 'flat' && g.drive) {
++        const sig = S.spin;
++        const ox = cx - bx, oz = cz - bz, ol = Math.hypot(ox, oz);
++        if (ol > 1e-4) {
++          const dx = sig * oz / ol, dz = -sig * ox / ol;
++          const vd = t.vx * dx + t.vz * dz;
++          const vRoll = Math.min(FLAT_TOP, Math.abs(spinRate(t)) * ol * TIP_SURF);
++          const want = Math.max(-1, Math.min(1, (vRoll - vd) / 0.5));
++          const traction = g.drive * FLAT_GRIP * t.muC * grip * (jTip / t.m);
++          const dv = traction * want;
+           t.vx += dx * dv; t.vz += dz * dv;
+-          // paid for in spin: as much of the edge's friction as reaches it (couple)
+-          addSpin(t, -Math.min(t.s, dv * t.m * g.r * eng * g.couple * SPIN_LOSS / (t.I3 * W0)));
++          if (dv > 0) addSpin(t, -Math.min(t.s, dv * t.m * ol * g.couple * SPIN_LOSS / (t.I3 * W0)));
++          // ...and like a tyre it grips sideways: sliding across its rolling line is held back,
++          // so it carves round as the slope turns that line, instead of skidding off straight
++          const vl = (t.vx * ox + t.vz * oz) / ol;
++          const dl = Math.sign(vl) * Math.min(Math.abs(vl), traction * FLAT_SIDE);
++          t.vx -= ox / ol * dl; t.vz -= oz / ol * dl;
+         }
+       }
+     }
+@@ -656,6 +670,15 @@ function moveTop(world, t, dt) {
+         const j = 1.45 * vr * t.m;
+         impulse(t, nx * rad, 0.04, nz * rad, -nx * j, 0, -nz * j);
+         if (spinning) addSpin(t, -0.004 * vr);
++        // the spinning rim grinds along the wall: like a gear on a rack, it drives the top
++        // round the wall (the rim's surface moving at a real top's speed, RIM_SURF)
++        if (spinning) {
++          const tx = -nz, tz = nx; // round the wall, the way the angle grows
++          const slip = t.vx * tx + t.vz * tz + S.spin * spinRate(t) * rad * RIM_SURF;
++          const jt = Math.min(Math.abs(slip) * t.m, WALL_FRICTION * j) * Math.sign(slip);
++          t.vx -= tx * jt / t.m; t.vz -= tz * jt / t.m;
++          addSpin(t, -Math.abs(jt) * rad / (t.I3 * W0 * RIM_SURF));
++        }
+         if (t.wallCd <= 0 && vr > 1) {
+           world.events.push({ type: 'wall', top: t, x: nx * st.R, z: nz * st.R, strength: vr });
+           t.wallCd = 0.12;
