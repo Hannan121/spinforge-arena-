@@ -6,8 +6,8 @@
 export const RIVALS = [
   { id: 'kestrel', name: 'Kestrel', title: 'the Diver', style: 'attack', home: 'classic', skill: 'rookie',
     build: { bolt: 'fang', ring: 'gale', wheel: 'talon', track: 'w105', tip: 'f', paint: 'inferno' } },
-  { id: 'umbra', name: 'Umbra', title: 'the Thief', style: 'stamina', home: 'well', skill: 'rookie',
-    build: { bolt: 'eye', ring: 'frost', wheel: 'eclipse4d', mode: 'absorb', track: 'h145', tip: 'drop4d', paint: 'midnight' } },
+  { id: 'umbra', name: 'Umbra', title: 'the Flywheel', style: 'stamina', home: 'well', skill: 'rookie',
+    build: { bolt: 'eye', ring: 'frost', wheel: 'gyrodisc', track: 'h145', tip: 'd', paint: 'midnight' } },
   { id: 'sable', name: 'Sable', title: 'the Even Hand', style: 'balance', home: 'regulation', skill: 'rookie',
     build: { bolt: 'star', ring: 'halo', wheel: 'equinox', track: 't100', tip: 'sf', paint: 'onyx' } },
   { id: 'riptide', name: 'Riptide', title: 'the Current', style: 'attack', home: 'cyclone', skill: 'pro',
