@@ -73,11 +73,18 @@ const SAG = 3.7, SAG_S = 0.5;
 const RIM_OUT_S = 0.3, RIM_T_STG = 0.8, RIM_S_STG = 0.45;
 // A flat face's edge is a wheel on the floor (see moveTop): it rolls the top at the edge's
 // surface speed, at a real top's spin (TIP_SURF), as hard as its grip allows, times this
-const FLAT_GRIP = +(globalThis.process?.env?.FLAT_GRIP ?? 3);
-// ...up to this speed at most (a rubber flat racing round the rim laps in about 0.7 s)
-const FLAT_TOP = +(globalThis.process?.env?.FLAT_TOP ?? 8);
-// how much of that grip holds it against sliding sideways, across its rolling line
-const FLAT_SIDE = +(globalThis.process?.env?.FLAT_SIDE ?? 1);
+const FLAT_GRIP = +(globalThis.process?.env?.FLAT_GRIP ?? 2.5);
+// ...up to this speed at most
+const FLAT_TOP = +(globalThis.process?.env?.FLAT_TOP ?? 4.6);
+// (a flat's own top speed scales this by its driveTo, its face's width and its grip: a rubber
+// flat races widest and fastest, a semi-flat loops tighter and calmer. Slow enough that a flat
+// turns back down the bowl's slope before the wall, it runs the real flower pattern: petals
+// out toward the rim and back through the centre, the pattern turning round as it goes)
+// how much of that grip holds it against sliding sideways, across its rolling line (a little:
+// it carves smooth arcs rather than snapping onto each new line as the lean swings round)
+const FLAT_SIDE = +(globalThis.process?.env?.FLAT_SIDE ?? 0.15);
+// ...fading in as the tip comes onto its edge, fully at this share of the way (0: always full)
+const FLAT_EDGE_IN = +(globalThis.process?.env?.FLAT_EDGE_IN ?? 0.35);
 // how hard a spinning rim grinding along the wall drives the top round it (friction)
 const WALL_FRICTION = +(globalThis.process?.env?.WALL_F ?? 0.02);
 // slower than this into the wall (outward), a top riding round it is held there, not bounced
@@ -524,9 +531,13 @@ function moveTop(world, t, dt) {
         if (ol > 1e-4) {
           const dx = sig * oz / ol, dz = -sig * ox / ol;
           const vd = t.vx * dx + t.vz * dz;
-          const vRoll = Math.min(FLAT_TOP, Math.abs(spinRate(t)) * ol * TIP_SURF);
+          const top = FLAT_TOP * (g.driveTo ?? 0.7) / 0.7 * Math.sqrt(g.r / 0.07) * (0.8 + 0.25 * t.mu);
+          const vRoll = Math.min(top, Math.abs(spinRate(t)) * ol * TIP_SURF);
           const want = Math.max(-1, Math.min(1, (vRoll - vd) / 0.5));
-          const traction = g.drive * FLAT_GRIP * t.muC * grip * (jTip / t.m);
+          // (barely on its edge, the edge's direction is all but undefined: it drives in gently,
+          // so the path curves smoothly instead of kinking when the lean swings through upright)
+          const onEdge = FLAT_EDGE_IN > 0 ? Math.min(1, edgeQ / FLAT_EDGE_IN) ** 2 : 1;
+          const traction = g.drive * FLAT_GRIP * t.muC * grip * (jTip / t.m) * onEdge;
           const dv = traction * want;
           t.vx += dx * dv; t.vz += dz * dv;
           // (measured against a real top's spin, as the rolling is: TIP_SURF)
