@@ -254,3 +254,27 @@ Weakening the defender's floor grip (`RIM_HOLD` 0.45 → 0.1) and raising `RIM_S
 | Pro Stadium | 20% | 25% | 11% | 88% | 75% | 52% | 89% | 39% | 0 | 39 s |
 
 No wheel has an `upper` value yet, and attackers need outline, height and `upper` to win. That's part design for the better_aesthetics branch (see the handoff file).
+
+## Real-speed flats in every stadium (option 1): attempted, saved, not on
+
+Saved as `docs/experiments/real_speed_all_stadiums.patch`. It applies on top of commit cbf9aa2 and includes `real_speed_flats.patch`.
+
+**What it does:**
+- **Every walled stadium** gets the steep outer curve of a real stadium (`WALL(r) = 0.000285 r⁵`) on top of its own centre and features. A free lap near the rim then takes 0.64–0.75 s at real time scale. Open Mesa gets only a soft lip (1.1 s), so it stays the stadium where a reckless flat flies out.
+- **The real-speed physics** from the earlier patch: `TIME_SCALE` 4, the flat's edge as a wheel with tyre-like sideways grip, and rim friction along the wall.
+- **Temporary dials:** `FLAT_TOP` (top speed), `FRISE` (how hard a flat squares up to the floor), `WALL_F` (wall friction), `DRIVE_PAY` (how much spin the drive costs).
+
+**What was found:**
+1. **Too steep to ride.** A real-speed flat climbs to where the outer curve is 42–53° steep. But a top's wheel rim touches the floor once it leans about 39° relative to it. A gyroscope stays upright, so its rim scrapes there, its spin collapses within a second, and it falls.
+2. **Two spin drains were too strong:**
+   - Wall friction applied on every physics step while a top presses on the wall: about 0.3 of spin in 0.25 s.
+   - The drive paying for its speed out of the game's slow spin, rather than out of a real top's spin (as rim hits now do, `RIM_SURF`). It should be divided by the surface-speed factor (`DRIVE_PAY` 3.5).
+
+   With wall friction off and the drive's cost divided by 3.5, spin held: 0.92 → 0.80 over 1.5 s, against 0.83 → 0.22 before.
+3. **Still chaotic.** The best settings gave the rubber flat 1.26–1.31 laps a second in Classic Bowl, matching video 2. But the same settings gave 0–0.45 in other stadiums, with 1–3 self-knock-outs in 5 runs. Plain Flat often stalled leaning into the wall. In a rubber flat against a Wide Defense defender, the attacker won 0–1 of 8 everywhere.
+
+**What a robust version needs** (a dedicated piece of work, not a tuning pass):
+- **Lean into the wall.** A flat racing round a steep curve has to lean outward with the floor, the way a real one banks, so its rim clears the floor. Today only a weak "square up to the floor" torque does this.
+- **Wall riding without scraping.** A rim against the wall is driven along it and held in at a sustainable spin cost.
+- **AI launches planned for real speeds:** where to stand and how hard to bank, so rivals don't knock themselves out.
+- **Collisions retuned at real time scale** (`RIM_STRIKE`, `RIM_HOLD`), then balance, together with the parts branch's `upper` values.
