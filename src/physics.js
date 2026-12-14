@@ -15,9 +15,10 @@
 //    floor and the top wobbles round on its rim before it settles flat.
 // Top-on-top hits use the shape-based strike model below, applied as real impulses.
 // No rendering in here, so it runs headless for balancing.
-import { resolveBuild } from './parts.js';
+import { resolveBuild, DEFAULT_BUILD } from './parts.js';
 import { inPocket } from './stadiums.js';
 import { TIP_H } from './content/tips.js';
+import { rimR } from './shapes.js';
 
 export const G = 18;
 export const W0 = 60; // rad/s of a full-power rip; s (0..~1.1) is spin as a fraction of this
@@ -44,11 +45,12 @@ const REBOUND_GRIND = 2.5; // how much more spin such a touch takes, for the gri
 // spin absorption between opposite spins (collide): how much a round rim grips on top of a
 // wheel's own steal, and how much less spin two round rims lose meshing than grinding
 const ABSORB_ROUND = 0.25, MESH_SAVE = 0.35, ABSORB = 0.02;
-// Upper attack (the same rule as the beta_physics branch). Track heights: further apart
-// than UNDER (about a wheel's thickness), the lower wheel passes under the other; closer,
-// a lower wheel's upward ramp gets under the other's rim, fully from LIFT_SPAN lower.
+// The rebound, spin absorption, rim damping and upper-attack lift here belong to the stat
+// collision model (collide, COLLIDE = 'stat'); the default impulse model (collideImpulse)
+// gets the same effects from the outlines, its friction and its own upper hook.
+// Upper attack in the stat model, by the impulse model's rule (UNDER, LIFT_SPAN below):
 // LIFT_K: how much of the shove's speed becomes lift; LIFT_TIP: how much of it tips the top.
-const UNDER = 90, LIFT_SPAN = 40, LIFT_K = 1.2, LIFT_TIP = 0.5;
+const LIFT_K = 1.2, LIFT_TIP = 0.5;
 const underLift = (lo, hi) => (hi.height - lo.height > UNDER ? 0 : (lo.upper ?? 0) * Math.max(0, Math.min(1, (hi.height - lo.height) / LIFT_SPAN)));
 const RIM_DAMP = 0.45; // how much a rim that is all rubber or plastic damps a blow (strike)
 // Knocked off balance (see knock()): how long a lever every hit has on a top's tilt, as a
@@ -75,17 +77,78 @@ const DASH_T = 3;
 // how long after any touch from the other top a wide skirt that lands on the floor bites
 const SKIRT_BITE_T = 0.35;
 const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the rest is the floor's give)
+// A real top spins several times faster for its size than these tops do (their spin is kept
+// slow enough to read on screen and to keep the gyroscope stable at this time step). Where a
+// round tip or point meets the floor, friction feels its surface moving faster to match:
+//  - TIP_SURF: the spinning contact rolls the top along when it sits off the axis (a lean, or
+//    the bowl's slope under it). In a bowl shaped like this one that push is a fixed share of
+//    the speed a circle needs, at every radius: above 1 a top climbs outward, below it a top
+//    spirals slowly in. 3.5 keeps even Wide Ball, the widest ball, a little below 1 at full
+//    spin, so round tips loop round the bowl in slow flowers and spiral in, never out.
+//  - TIP_PATCH_SURF: the spinning patch softens friction against sliding across it (the
+//    Contensou effect), so a top slightly too slow for its circle drifts in gently instead
+//    of dropping into the centre. (The patch sizes in content/tips.js are rough, so this
+//    factor is set on its own.)
+// Flat faces keep their own tuned edge drive (drive, driveTo in content/tips.js).
+const TIP_SURF = 3.5, TIP_PATCH_SURF = 8;
+
+// How two tops' rims meet: 'impulse' (collideImpulse, the default) resolves each touch as a
+// real impulse where the outlines actually meet; 'stat' is the older shape-stat strike model
+// (collide), kept for comparison.
+export let COLLIDE = globalThis.process?.env?.COLLIDE ?? 'impulse';
+export function setCollide(m) { COLLIDE = m; }
+const RIM_E = 0.35; // how bouncy metal rims are, meeting head-on
+// As for the tips (TIP_SURF): a real top spins this many times faster for its size, so at a
+// rim contact the rims' surfaces move that much faster, and the spin a touch gives or takes
+// is that much smaller a share of the top's (real) spin. Otherwise one hard hit would cost
+// half a top's spin, where a real one loses a few percent.
+const RIM_SURF = +(globalThis.process?.env?.RIM_SURF ?? 6);
+// ...but the rims are not rigid: they flex, and a blade's face only clips the other rim, so
+// only this share of that surface speed along the contact's normal becomes a shove. The rest
+// goes into the rims sliding past each other (friction).
+const RIM_STRIKE = +(globalThis.process?.env?.RIM_STRIKE ?? 0.03);
+// how much a defender's grip on the floor (def) takes up of the shove it is given
+const RIM_HOLD = +(globalThis.process?.env?.RIM_HOLD ?? 0.45);
+const RIM_FRICTION = 0.25; // metal on metal, where the rim surfaces slide past each other
+// The steepest a face can turn the contact (radians): even a sheer blade face meets the
+// other rim at its edge, not square on
+const FACE_MAX = 1.1;
+// How a wheel's outline is read at a contact: its slope over this much of a turn (radians),
+// so a sheer face reads as steep without a single sample's step reading as a wall
+const FACE_SPAN = 0.03;
+// Track heights are tenths of a millimetre (105 is 10.5 mm). Further apart than this (about a
+// wheel's thickness), the lower top's wheel passes under the other's and meets its track,
+// close to its axis. Closer, they overlap: the lower wheel's top edge meets the other's
+// underside, where an upward ramp gets under it (an upper attack: LIFT_SPAN below).
+const UNDER = 90;
+// how far below the other wheel (tenths of a mm) a ramp has to sit to get fully under it
+const LIFT_SPAN = 40;
 
 // Body geometry from the build, matched to how render.js draws the top.
 const trackH = (mm) => mm * 0.0028;
+
+// Spin inertia comes from the parts (resolveBuild's spinI: each part's mass times the
+// square of how far out it sits). This scale puts it in the physics' units, set so the
+// default top keeps the inertia it had when the whole top's mass was taken to sit like
+// its wheel's: what changes is the difference between tops, not the overall feel.
+let I3_SCALE = 0, REF_I3 = 0;
+// air drag is a torque: a top with this spin inertia (a typical ~50 g battle top) loses
+// what every top used to; lighter or more inward-weighted ones lose more, heavier less
+const AIR_I3 = 0.21;
+function inertiaScale() {
+  if (!I3_SCALE) {
+    const d = resolveBuild(DEFAULT_BUILD);
+    REF_I3 = d.mass * (0.72 * d.radius) ** 2 * d.rEff;
+    I3_SCALE = REF_I3 / (d.spinI / 42);
+  }
+  return I3_SCALE;
+}
 
 export function createTop(build, side) {
   const stats = resolveBuild(build);
   const tip = stats.tip;
   const m = stats.mass;
-  // spin inertia: wheels carry their weight out toward the rim (rEff)
-  const k3 = 0.72 * stats.radius * Math.sqrt(stats.rEff);
-  const I3 = m * k3 * k3;
+  const I3 = (stats.spinI / 42) * inertiaScale();
   const l = TIP_H + trackH(stats.height) + 0.04; // tip to centre of mass
   const I1 = 0.5 * I3 + m * 0.012; // a flat, disc-like body
   const geo = tip.contact;
@@ -105,7 +168,8 @@ export function createTop(build, side) {
     shifted: false,
     state: 'ready', // ready | spinning | asleep | out
     endT: 0, flash: 0, wallCd: 0, rimT: 0, onRim: false, grounded: true, stagger: 0, dash: 0, hitT: -99,
-    inertia: stats.mass * stats.rEff * stats.rEff,
+    // how hard its spin is to change, for the hits in collide(): the default top's is ~0.94
+    inertia: I3 / REF_I3 * 0.94,
   };
 }
 
@@ -154,20 +218,35 @@ function seat(t, st, x, z) {
   t.y = f.h + t.ay * t.l + 0.002;
 }
 
-// bank 0..1 (0 = flat launch, 1 = fully banked), power 0..1.
-// A banked launcher leans the top sideways, so it lands riding the edge of its tip: the
-// spinning edge drives it off along the aim, and gravity then swings that lean round.
+// bank -1..1 (0 = flat launch, +-1 = fully banked), power 0..1. aim: the way the launcher
+// moves as the ripcord is pulled out the other way: the way the top is thrown.
+// A banked launcher leans the top, so it lands riding the edge of its tip, and the spinning
+// edge drives it square to the lean. axis says which way it leans:
+//  - 'side' (the default): tilted about the launch line, to one side of it. Positive, the
+//    edge drives it on along the aim, and gravity then swings that lean round; negative, it
+//    leans to the other side, the edge drives against the throw, and it checks, curls back
+//    and swings off the other way.
+//  - 'pitch': tilted square to the launch line, nose forward (positive) or back (negative).
+//    The edge then drives it across its throw, so it curves off to one side or the other.
 // A flat launch sets it down upright, where the floor's slope alone decides where it goes.
-export function launch(top, { x, z, aim, bank, power, perfect }) {
+// How hard it is thrown and the spin it keeps depend on how far it is banked, not which way.
+export function leanDir(spin, aim, axis = 'side') {
+  const dx = Math.cos(aim), dz = Math.sin(aim);
+  // 'side': to the right of the aim for a right-spinner, the left for a left-spinner, so a
+  // positive bank drives it on; 'pitch': forward along the aim
+  if (axis === 'pitch') return [dx, dz];
+  return spin > 0 ? [-dz, dx] : [dz, -dx];
+}
+export function launch(top, { x, z, aim, bank, power, perfect, axis = 'side' }) {
   const sig = top.stats.spin;
   const dx = Math.cos(aim), dz = Math.sin(aim);
-  // lean toward the side whose spinning edge drives it along the aim
-  const ex = sig > 0 ? -dz : dz, ez = sig > 0 ? dx : -dx;
+  const [ex, ez] = leanDir(sig, aim, axis);
   const th = bank * MAX_BANK;
   top.ax = Math.sin(th) * ex; top.ay = Math.cos(th); top.az = Math.sin(th) * ez;
-  const speed = power * (0.6 + 1.5 * bank) * (perfect ? 1.06 : 1);
+  const tilt = Math.abs(bank);
+  const speed = power * (0.6 + 1.5 * tilt) * (perfect ? 1.06 : 1);
   top.vx = dx * speed; top.vz = dz * speed; top.vy = 0;
-  const s = (0.62 + 0.38 * power) * (1 - 0.1 * bank) * (perfect ? 1.08 : 1);
+  const s = (0.62 + 0.38 * power) * (1 - 0.1 * tilt) * (perfect ? 1.08 : 1);
   const Lmag = -sig * top.I3 * W0 * s;
   top.Lx = top.ax * Lmag; top.Ly = top.ay * Lmag; top.Lz = top.az * Lmag;
   top.s = s;
@@ -214,9 +293,10 @@ export function step(world, dt) {
       if (t.state === 'out') { flyOut(t, st, h); continue; }
       moveTop(world, t, h);
     }
-    if (live(tops[0]) && live(tops[1])) collide(world, tops[0], tops[1]);
-    else if (live(tops[0]) && tops[1].state === 'asleep' && !tops[1].parked && Math.abs(tops[1].x) < 50) collide(world, tops[0], tops[1]);
-    else if (live(tops[1]) && tops[0].state === 'asleep' && !tops[0].parked && Math.abs(tops[0].x) < 50) collide(world, tops[1], tops[0]);
+    const hit = COLLIDE === 'impulse' ? collideImpulse : collide;
+    if (live(tops[0]) && live(tops[1])) hit(world, tops[0], tops[1]);
+    else if (live(tops[0]) && tops[1].state === 'asleep' && !tops[1].parked && Math.abs(tops[1].x) < 50) hit(world, tops[0], tops[1]);
+    else if (live(tops[1]) && tops[0].state === 'asleep' && !tops[0].parked && Math.abs(tops[0].x) < 50) hit(world, tops[1], tops[0]);
   }
 }
 
@@ -247,7 +327,7 @@ function omega(t, out) { return invI(t, t.Lx, t.Ly, t.Lz, out); }
 // points mostly round the spin and cancels out; only the share v / sqrt(v^2 + u^2) of the
 // full Coulomb force opposes sliding across it (the Contensou effect). That is why a wide,
 // fast-spinning flat glides and orbits the bowl, and a sharp point (tiny patch) grips.
-function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0) {
+function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, surf = 1) {
   omega(t, _w);
   // velocity of the contact point
   let px = t.vx + _w[1] * rz - _w[2] * ry;
@@ -269,6 +349,12 @@ function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0) {
   px = t.vx + _w[1] * rz - _w[2] * ry;
   py = t.vy + _w[2] * rx - _w[0] * rz;
   pz = t.vz + _w[0] * ry - _w[1] * rx;
+  if (surf !== 1) {
+    // the tip's surface moves as fast as a real top's spin would move it (TIP_SURF)
+    const ws = (_w[0] * t.ax + _w[1] * t.ay + _w[2] * t.az) * (surf - 1);
+    const sx = t.ax * ws, sy = t.ay * ws, sz = t.az * ws;
+    px += sy * rz - sz * ry; py += sz * rx - sx * rz; pz += sx * ry - sy * rx;
+  }
   const vn2 = px * nx + py * ny + pz * nz;
   let tx = px - vn2 * nx, ty = py - vn2 * ny, tz = pz - vn2 * nz;
   const vt = Math.hypot(tx, ty, tz);
@@ -392,7 +478,9 @@ function moveTop(world, t, dt) {
     const wn = spinRate(t) * Math.abs(t.ax * fc.nx + t.ay * fc.ny + t.az * fc.nz);
     // knocked off balance, the tip skips and chatters instead of gripping
     const grip = t.stagger > 0 ? STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? STAGGER_RISE : 1;
-    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip, dt, g.couple, Math.abs(wn) * patch);
+    const round = g.kind === 'ball' && !g.free;
+    const surf = round ? TIP_SURF : 1, patchSurf = round ? TIP_PATCH_SURF : 1;
+    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
       // Rising: a spinning tip slipping on the floor gets a friction torque that stands the
@@ -407,7 +495,7 @@ function moveTop(world, t, dt) {
       // also sliding across the floor, friction lines up with that slide instead, so a top
       // racing round the bowl scrubs less (the other half of the Contensou effect).
       const w = spinRate(t);
-      const u = Math.abs(wn) * patch;
+      const u = Math.abs(wn) * patch * patchSurf;
       const scrub = t.muC * 0.667 * patch * PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
       const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * SPIN_LOSS * (1 + 2 * t.tilt));
       addSpin(t, -Math.sign(w) * dL / (t.I3 * W0));
@@ -508,10 +596,13 @@ function moveTop(world, t, dt) {
   }
 
   // --- air drag on the spin ---
+  // A torque, so it slows a top by torque / I3: the same air costs a heavy, rim-weighted
+  // top less spin than a light one. Track wings add weight out from the shaft (inertia),
+  // not any real smoothing of the air.
   {
     const w = spinRate(t);
-    const air = S.air * (1 - 0.08 * S.wings) * 4;
-    const dw = (air * w + 0.012) * dt * SPIN_LOSS;
+    const air = S.air * 4;
+    const dw = (air * w + 0.012) * dt * SPIN_LOSS * (AIR_I3 / t.I3);
     addSpin(t, -Math.min(Math.abs(w), dw) * Math.sign(w) / W0);
   }
   if (!spinning) {
@@ -538,6 +629,8 @@ function moveTop(world, t, dt) {
     t.ax /= al; t.ay /= al; t.az /= al;
   }
   t.spinAngle += Math.max(-32, Math.min(32, wa)) * dt;
+  // where the wheel's outline has turned to (world angle of its theta = 0), at its true spin
+  t.rimPhase = (t.rimPhase ?? 0) + S.spin * spinRate(t) * dt;
   t.s = Math.max(0, spinRate(t) / W0);
   t.tilt = Math.acos(Math.max(-1, Math.min(1, t.ay)));
 
@@ -604,6 +697,152 @@ function flyOut(t, st, dt) {
   t.tilt = Math.acos(t.ay);
   t.spinAngle += t.stats.spin * -Math.min(t.s * W0, 32) * dt;
   t.s = Math.max(0, t.s - dt * 0.3);
+}
+
+// ---------- top on top, as impulses where the rims meet ----------
+//
+// Each top's wheel is its real outline (shapes.js rimR), turned to where its spin has taken
+// it (rimPhase). Two tops touch where the outlines along the line between them overlap. The
+// contact's normal is tilted by the slopes of the faces that meet there: round rims push
+// straight apart, while a protrusion's sheer leading face turns the rims racing past each
+// other into a shove (a smash), paid for out of the spin that drives it. The two tops get one
+// equal and opposite impulse (Newton's third law), with Coulomb friction between the sliding
+// rim surfaces: same-spin rims race past each other and both lose spin; opposite-spin rims
+// run the same way, so spin flows from the faster to the slower. The impulse lands at the
+// height the rims meet, so a hit above or below a top's centre of mass also tips it over.
+// A defender's grip on the floor (def, kb) takes up part of the shove it is given.
+const TRACK_R = 0.17;
+function trackReach(S) {
+  let r = TRACK_R;
+  for (const e of S.parts.track.extras ?? []) {
+    if (e.kind === 'disc' || e.kind === 'boost') r = Math.max(r, e.r);
+    else if (e.kind === 'claws') r = Math.max(r, 0.3);
+    else if (e.kind === 'wings') r = Math.max(r, 0.32);
+  }
+  return r;
+}
+// The top's edge toward world angle alpha: its radius there and how far its surface's normal
+// turns from straight out (positive toward increasing alpha). Under: met at its track.
+function edgeAt(t, alpha, under) {
+  const S = t.stats;
+  if (under) return { R: trackReach(S), psi: 0 };
+  const W = S.parts.wheel.radius, sig = S.spin;
+  const th = sig * (alpha - (t.rimPhase ?? 0));
+  const R = W * rimR(S.rim, th);
+  const dR = (sig * W * (rimR(S.rim, th + FACE_SPAN) - rimR(S.rim, th - FACE_SPAN))) / (2 * FACE_SPAN);
+  const psi = Math.max(-FACE_MAX, Math.min(FACE_MAX, Math.atan2(-dR, R)));
+  return { R, psi };
+}
+// inverse effective mass at offset r along direction n, with lin the top's linear share
+function kAlong(t, rx, ry, rz, nx, ny, nz, lin) {
+  const cx = ry * nz - rz * ny, cy = rz * nx - rx * nz, cz = rx * ny - ry * nx;
+  invI(t, cx, cy, cz, _q);
+  return lin / t.m + nx * (_q[1] * rz - _q[2] * ry) + ny * (_q[2] * rx - _q[0] * rz) + nz * (_q[0] * ry - _q[1] * rx);
+}
+const _wa = [0, 0, 0], _wb = [0, 0, 0];
+function collideImpulse(world, a, b) {
+  const A = a.stats, B = b.stats;
+  let dx = b.x - a.x, dz = b.z - a.z;
+  let dist = Math.hypot(dx, dz);
+  // broad phase: as far as either wheel reaches
+  if (dist >= A.parts.wheel.radius + B.parts.wheel.radius) return;
+  if (dist < 1e-6) { dx = 1; dz = 0; dist = 1e-6; }
+  const alpha = Math.atan2(dz, dx);
+  // a much lower top's wheel meets the other top's track
+  const hd = A.height - B.height;
+  const ea = edgeAt(a, alpha, hd > UNDER), eb = edgeAt(b, alpha + Math.PI, hd < -UNDER);
+  const overlap = ea.R + eb.R - dist;
+  if (overlap <= 0) return;
+  const bLive = b.state === 'spinning';
+  // the contact normal (from a to b), turned by the faces that meet
+  const an = alpha + (ea.psi + eb.psi) / 2;
+  const nx = Math.cos(an), nz = Math.sin(an);
+  const tx = -nz, tz = nx;
+  // where they meet: on the line between them, at the lower wheel's height when one passes
+  // under the other, else between the two
+  const ux = dx / dist, uz = dz / dist;
+  const cx = a.x + ux * ea.R * dist / (ea.R + eb.R), cz = a.z + uz * ea.R * dist / (ea.R + eb.R);
+  const cy = hd > UNDER ? b.y + 0.02 : hd < -UNDER ? a.y + 0.02 : (a.y + b.y) / 2;
+  const rax = cx - a.x, ray = cy - a.y, raz = cz - a.z;
+  const rbx = cx - b.x, rby = cy - b.y, rbz = cz - b.z;
+  // a defender's grip on the floor takes up part of a shove
+  const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
+  // (only so much: in a touch this short the floor can't hold a top back hard; and a top
+  // lifted off the floor has nothing to hold on with)
+  const holdA = a.grounded ? Math.max(0.3, (1 - defA * RIM_HOLD) * (1 - a.kb)) : 1;
+  const holdB = b.grounded ? Math.max(0.3, (1 - defB * RIM_HOLD) * (1 - b.kb)) : 1;
+
+  // push them apart so they don't sink into each other
+  const wa = bLive ? B.mass / (A.mass + B.mass) : 0.15;
+  const sep = Math.max(0, overlap - 0.004);
+  a.x -= ux * sep * wa; a.z -= uz * sep * wa;
+  b.x += ux * sep * (1 - wa); b.z += uz * sep * (1 - wa);
+
+  // the contact points' velocities: the bodies' motion (and wobble), and apart from that the
+  // rims' surfaces spinning past
+  omega(a, _wa); omega(b, _wb);
+  const spinPart = (t, w, rx, ry, rz) => {
+    const ws = w[0] * t.ax + w[1] * t.ay + w[2] * t.az;
+    return [ws * (t.ay * rz - t.az * ry), ws * (t.ax * ry - t.ay * rx)];
+  };
+  const [sax, saz] = spinPart(a, _wa, rax, ray, raz), [sbx, sbz] = spinPart(b, _wb, rbx, rby, rbz);
+  const vax = a.vx + _wa[1] * raz - _wa[2] * ray - sax, vaz = a.vz + _wa[0] * ray - _wa[1] * rax - saz;
+  const vbx = b.vx + _wb[1] * rbz - _wb[2] * rby - sbx, vbz = b.vz + _wb[0] * rby - _wb[1] * rbx - sbz;
+  const bodyX = vbx - vax, bodyZ = vbz - vaz, surfX = sbx - sax, surfZ = sbz - saz;
+  // closing speed (< 0): the bodies, and the share of the spinning rims that strikes
+  const vn = bodyX * nx + bodyZ * nz + RIM_STRIKE * RIM_SURF * (surfX * nx + surfZ * nz);
+  if (vn >= 0) return;
+  // rubber (steal: gripping pads) grips and soaks the hit up
+  const rub = Math.max(A.steal ?? 0, bLive ? B.steal ?? 0 : 0);
+  const e = RIM_E * (1 - 0.7 * rub), mu = RIM_FRICTION + 0.6 * rub;
+  const kn = kAlong(a, rax, ray, raz, nx, 0, nz, holdA) + kAlong(b, rbx, rby, rbz, nx, 0, nz, holdB);
+  let jn = -(1 + e) * vn / kn;
+  // no single touch throws a top faster than HIT_CAP: rims can only push so hard
+  jn = Math.min(jn, HIT_CAP * Math.min(A.mass / holdA, B.mass / holdB));
+  // friction between the rims sliding past each other at full speed, as far as mu jn allows
+  const vt = (bodyX + RIM_SURF * surfX) * tx + (bodyZ + RIM_SURF * surfZ) * tz;
+  const kt = kAlong(a, rax, ray, raz, tx, 0, tz, holdA) + kAlong(b, rbx, rby, rbz, tx, 0, tz, holdB);
+  const jt = Math.max(-mu * jn, Math.min(mu * jn, -vt / kt));
+  const Jx = nx * jn + tx * jt, Jz = nz * jn + tz * jt;
+  // upper attack: a lower wheel whose striking faces ramp upward turns part of the shove
+  // into a lift under the other top (and presses itself down into the floor)
+  const under = (lo, hi, L) => (hi.height - lo.height > UNDER ? 0 : L.upper * Math.max(0, Math.min(1, (hi.height - lo.height) / LIFT_SPAN)));
+  const Jy = (under(A, B, A) - under(B, A, B)) * jn; // + lifts b
+  // b takes +J at its contact, a takes -J
+  shove(a, rax, ray, raz, -Jx, -Jy, -Jz, holdA);
+  shove(b, rbx, rby, rbz, Jx, Jy, Jz, holdB);
+
+  // what the touch did: for the flat tips' recovery drive, the sparks and the sound
+  a.hitT = world.t; if (bLive) b.hitT = world.t;
+  const strength = Math.hypot(jn, jt);
+  if (strength > 0.05 && world.pairCd <= world.t) {
+    world.pairCd = world.t + 0.05 / TIME_SCALE;
+    a.flash = 1; if (bLive) b.flash = 1;
+    const face = Math.max(Math.abs(ea.psi), Math.abs(eb.psi));
+    const big = Math.abs(ea.psi) > Math.abs(eb.psi) ? A : B;
+    world.events.push({
+      type: 'clash', a, b, strength, stole: A.spin !== B.spin && bLive,
+      kind: face > 0.5 && jn > 0.4 ? 'smash' : big.barrage > 0.5 ? 'barrage' : 'glance',
+      x: cx, z: cz, nx, nz,
+    });
+  }
+}
+// One top's share of a rim impulse (jx, jz) at offset r: its body moves (all of the spin it
+// costs or gives, and its speed less what its grip on the floor holds back), and the part
+// that tips its axis over goes through knock(), which staggers it if it is thrown far.
+function shove(t, rx, ry, rz, jx, jy, jz, hold) {
+  t.vx += jx * hold / t.m; t.vz += jz * hold / t.m;
+  t.vy += jy / t.m; // lifted (the floor takes a push down)
+  // its angular impulse, r x J
+  const Lx = ry * jz - rz * jy, Ly = rz * jx - rx * jz, Lz = rx * jy - ry * jx;
+  // along the spin axis: the spin it gives or takes, as a share of a real top's spin
+  const d = Lx * t.ax + Ly * t.ay + Lz * t.az;
+  t.Lx += (d / RIM_SURF) * t.ax; t.Ly += (d / RIM_SURF) * t.ay; t.Lz += (d / RIM_SURF) * t.az;
+  // across it: tipping the axis over (its level part through knock, which caps and staggers)
+  const px = Lx - d * t.ax, py = Ly - d * t.ay, pz = Lz - d * t.az;
+  t.Ly += py;
+  knock(t, px, pz);
+  t.s = Math.max(0, spinRate(t) / W0);
 }
 
 function collide(world, a, b) {

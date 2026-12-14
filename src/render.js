@@ -1020,7 +1020,8 @@ export function buildTop(stats) {
   return { root, tilt, spinner, blur, tipMesh, frame, height: ringY + 0.16, y0 };
 }
 
-// Ghost marker for launch placement: ring + aim arrow.
+// Ghost marker for launch placement: ring + aim arrow (the way the launcher moves, and so
+// the way the top is thrown) + the ripcord, pulled out behind it the other way.
 export function buildMarker(color) {
   const g = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
@@ -1035,7 +1036,22 @@ export function buildMarker(color) {
   head.rotation.x = -Math.PI / 2; head.position.x = 1.9;
   arrow.add(shaft, head);
   g.add(arrow);
-  return { group: g, arrow, ring, mat };
+  // drawn over the floor: it trails up the bowl's slope, where the floor rises above the marker
+  const cordMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
+  const cord = new THREE.Group();
+  // a toothed strip trailing back from the launcher, and the pull ring at its end
+  for (let i = 0; i < 7; i++) {
+    const tooth = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.09), cordMat);
+    tooth.rotation.x = -Math.PI / 2; tooth.position.x = -0.72 - i * 0.2;
+    cord.add(tooth);
+  }
+  const pull = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.17, 24), cordMat);
+  pull.rotation.x = -Math.PI / 2; pull.position.x = -2.2;
+  cord.add(pull);
+  cord.renderOrder = 2;
+  for (const m of cord.children) m.renderOrder = 2;
+  g.add(cord);
+  return { group: g, arrow, cord, ring, mat };
 }
 
 // ---------- sparks ----------

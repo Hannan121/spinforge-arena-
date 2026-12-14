@@ -21,6 +21,11 @@
 //     skirtLow: the lowest spin it stays up at while it leans on the skirt.
 //   slide: the tip's friction when it slides across the floor, if not the one its mu gives
 //     (0.15 + 0.8 mu): a fine hard point that skates when it's pushed.
+//   free (round tips): the point spins in its own casing, so its surface doesn't move with
+//     the top's spin (no rolling drive from it).
+//   skate (round tips): how much of that friction is left against sliding sideways, for a
+//     fine point that skates across the floor instead of digging in (1 if left out). Its
+//     spin still scrubs at the full friction, so it skates without spinning any longer.
 //   drive, driveTo (flat faces): after a hit, how hard the gripping edge drives the top
 //     back up to speed, and to what share of the edge's own rolling speed.
 //
@@ -84,27 +89,27 @@ export const TIPS = [
     look: { parts: [...BODY, { cyl: [0.088, 0.045, 0.072], y: 0.036 }] },
     desc: 'Half flat, half point: moves, then settles. A middle ground.' },
   { id: 's', name: 'Sharp', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02,
-    contact: { kind: 'ball', r: 0.012, a: 0.004, spinDrag: 0.0024, couple: 0.3 },
+    contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.012, a: 0.004, spinDrag: 0.0042, couple: 0.3 },
     look: { parts: [...BODY, { cone: [0.09, 0.074] }] },
-    desc: 'A fine point: the most stable tip. Settles in the centre and spins forever, but slides when pushed.' },
+    desc: 'A fine point: skates round the bowl in small, slow loops, spiralling into the centre and spinning on. Slides when pushed.' },
   { id: 'fs', name: 'Free Sharp', short: 'FS', mu: 0.04, drag: 0.006, stab: 0.95, kb: -0.06, def: -0.02,
     // a point that spins in its casing: the floor barely drags on the spin, and since it
     // turns with the floor instead of scrubbing it, it does little to stand the top up
-    contact: { kind: 'ball', rise: 0.6, r: 0.012, a: 0.003, spinDrag: 0.0014, couple: 0.05 },
+    contact: { kind: 'ball', rise: 0.6, free: true, r: 0.012, a: 0.003, spinDrag: 0.0014, couple: 0.05 },
     look: { parts: [{ cone: [0.06, TIP_H], mat: 'metal' }, { cyl: [0.1, 0.075, 0.07], y: TIP_H - 0.035 }] },
     desc: 'A sharp point that spins freely in its casing: barely any friction, so it spins the longest. Easily pushed.' },
   { id: 'b', name: 'Ball', short: 'B', mu: 0.2, drag: 0.013, stab: 0.85, kb: 0.1, def: 0.1,
-    contact: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.003, couple: 0.12 },
+    contact: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.0022, couple: 0.12 },
     look: { parts: [...BODY, { ball: 0.082, y: 0.082 }] },
-    desc: 'Rounded: rolls with hits and stays upright. A steady defender.' },
+    desc: 'Rounded: its spinning ball rolls it round the bowl in slow flower loops, and it rolls with hits. A steady defender.' },
   { id: 'wb', name: 'Wide Ball', short: 'WB', mu: 0.26, drag: 0.0135, stab: 0.95, kb: 0.16, def: 0.16,
-    contact: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.0027, couple: 0.12 },
+    contact: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.002, couple: 0.12 },
     look: { parts: [{ ball: 0.13, y: 0.08, sy: 0.62 }] },
-    desc: 'A wide dome: very hard to topple or push.' },
+    desc: 'A wide dome: rolls round the bowl in wide, slow loops, and is very hard to topple or push.' },
   { id: 'd', name: 'Defense', short: 'D', mu: 0.12, drag: 0.009, stab: 0.95, kb: 0.12, def: 0.12,
-    // a needle point: it settles in the centre like a sharp, but the stout cone above it and
-    // the heavy ribbed body make it far harder to push off its spot
-    contact: { kind: 'ball', rise: 0.8, r: 0.02, a: 0.007, spinDrag: 0.0029, couple: 0.2 },
+    // a needle point: it skates and loops round the bowl like a sharp, but the stout cone
+    // above it and the heavy ribbed body make it far harder to push off its spot
+    contact: { kind: 'ball', rise: 0.12, skate: 0.3, r: 0.02, a: 0.007, spinDrag: 0.0032, couple: 0.2 },
     // from the floor up: a 45° cone to a needle point, a chamfer out to a compact body with
     // upright grip ribs, then the boss that seats in the track, with its three lugs
     look: { parts: [
@@ -116,7 +121,7 @@ export const TIPS = [
       { cyl: [0.09, 0.094, 0.006], y: 0.117 },
       { ribs: [0.096, 0.006, 3], y: 0.117, w: 0.014 },
     ] },
-    desc: 'A stout 45° cone on a needle point under a compact ribbed body: settles in the centre fast and stays there, upright and hard to push.' },
+    desc: 'A stout 45° cone on a needle point under a compact ribbed body: loops round the bowl in tight, slow flowers before it settles, and is hard to push.' },
   { id: 'wd', name: 'Wide Defense', short: 'WD', mu: 0.16, drag: 0.0075, stab: 0.92, kb: 0.06, def: 0.05,
     // spins on its needle point; the wide saucer's shallow underside rides just off the
     // floor. It outlasts Defense: as its spin fades it leans onto the smooth saucer and
@@ -124,9 +129,9 @@ export const TIPS = [
     // stops it leaning far, even on a tall track. But the wide shape is slow to right
     // itself once it is leaning, slower than Defense's stout cone. Knocked into a lean, the
     // saucer's edge bites the floor and the top dashes off. Its fine point grips little, so
-    // it is easier to push around than Wide Ball, but it finds the centre again fast
-    contact: { kind: 'ball', rise: 0.6, r: 0.018, a: 0.006, spinDrag: 0.0038, couple: 0.18,
-      skirt: 0.2, skirtH: 0.034, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.0015, skirtDrive: 0.3, skirtRise: 0.8,
+    // it is easier to push around than Wide Ball, and it skates round the bowl in slow loops
+    contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.0041, couple: 0.18,
+      skirt: 0.2, skirtH: 0.034, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.0015, skirtDrive: 0.3, skirtRise: 0.35,
       skirtLow: 0.018, slide: 0.07 },
     // from the floor up: a shallow cone from the point out to a broad saucer with a
     // scalloped rim, two kidney-shaped balance cut-outs in its deck, and the boss that
@@ -146,7 +151,7 @@ export const TIPS = [
     look: { color: '#ffb000', parts: [{ cyl: [0.1, 0.08, 0.06], y: 0.06, open: true, name: 'ring' }, { cone: [0.07, TIP_H], mat: 'metal' }] },
     shiftAt: 0.4,
     after: { mu: 0.05, drag: 0.01, stab: 0.95, kb: -0.02, def: 0,
-      contact: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0027, couple: 0.3 },
+      contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.014, a: 0.005, spinDrag: 0.0047, couple: 0.3 },
       look: { hide: ['ring'] }, label: 'SHARP' },
     desc: '4D: attacks as a flat, then snaps to a sharp when its spin gauge falls to 40%.' },
   { id: 'dial', name: 'Tri-Dial', short: 'TD', mu: 0.3, drag: 0.012, stab: 0.8, kb: 0.02, def: 0.02,
@@ -168,7 +173,7 @@ export const TIPS = [
         contact: { kind: 'ball', rise: 0.35, r: 0.044, a: 0.03, spinDrag: 0.003, couple: 0.12 },
         blurb: 'a rounded end: rolls in slow orbits and soaks up hits' },
       { id: 'sharp', name: 'Sharp', short: 'S', mu: 0.06, drag: 0.008, stab: 0.98, kb: -0.05, def: -0.02,
-        contact: { kind: 'ball', r: 0.012, a: 0.004, spinDrag: 0.0026, couple: 0.3 },
+        contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.012, a: 0.004, spinDrag: 0.0045, couple: 0.3 },
         blurb: 'a fine point: stands still in the centre and spins longest' },
     ],
     desc: 'A dial you turn before each battle: Flat to attack, Ball to defend, Sharp for stamina. Not quite as good as the real thing at any of them.' },
@@ -177,7 +182,7 @@ export const TIPS = [
     look: { color: '#ffb000', parts: [{ ball: 0.075, y: 0.075, mat: 'metal' }, { cyl: [0.12, 0.1, 0.07], y: 0.12 }] },
     desc: '4D: a free-spinning bearing ball. Barely loses spin.' },
   { id: 'drop4d', name: 'Drop 4D', short: 'DR', is4D: true, mu: 0.06, drag: 0.008, stab: 0.96, kb: -0.02, def: 0,
-    contact: { kind: 'ball', r: 0.014, a: 0.005, spinDrag: 0.0033, couple: 0.3 },
+    contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.014, a: 0.005, spinDrag: 0.0058, couple: 0.3 },
     look: { color: '#ffb000', parts: [
       { cone: [0.06, TIP_H], mat: 'metal' },
       { cyl: [0.095, 0.075, 0.05], y: 0.085, open: true, name: 'drop' },

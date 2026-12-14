@@ -30,6 +30,10 @@
 // atk/def/sta: 0..1. weight: grams. radius: world units. rEff: how far out the weight sits
 // (spin inertia). air: air drag. steal: spin stolen from opposite-spin tops on contact.
 // hub: the colour of a 4D wheel's centre.
+// upper (optional, 0..1; a mode can set its own): how far the wheel's striking faces ramp
+// upward, like wings whose tips curve up. When this wheel sits lower than the other top's,
+// that share of each shove lifts the other top, and a top lifted off the floor has no grip
+// (no defense) until it lands: an upper attack. 0 or left out: faces that stand square.
 
 export const WHEELS = [
   { id: 'talon', name: 'Talon', type: 'Attack', spin: 1, weight: 40, radius: 0.56,
