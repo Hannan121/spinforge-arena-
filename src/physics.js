@@ -25,9 +25,12 @@ export const W0 = 60; // rad/s of a full-power rip; s (0..~1.1) is spin as a fra
 const SUB = 1 / 480; // physics substep
 export const MAX_BANK = 0.45; // radians of lean at a fully banked launch (about 26 degrees)
 // The stadium is drawn far bigger than a real one, so real gravity would read as slow motion:
-// the physics runs this much faster than the clock (a lap of the bowl takes about as long as a
-// real one). Spin losses that run per second are divided by it, so rounds last as long.
-export const TIME_SCALE = 2;
+// the physics runs this much faster than the clock. At 4, gravity pulls as hard, in screen
+// time, as it does in a real stadium of the same proportions, so tops move at real speed: a
+// free orbit of the bowl takes about as long as a real one, and a rubber flat racing round
+// the rim laps in well under a second, as in a real battle. Spin losses that run per second
+// are divided by it, so rounds last as long.
+export const TIME_SCALE = 4;
 const SPIN_LOSS = 1 / TIME_SCALE;
 
 // How each tip touches the floor is in its entry in content/tips.js (contact).
@@ -68,10 +71,19 @@ const SAG = 3.7, SAG_S = 0.5;
 // lying on its rim: finished after 1.6 s below RIM_OUT_S of spin, or, while staggered,
 // after RIM_T_STG s below RIM_S_STG
 const RIM_OUT_S = 0.3, RIM_T_STG = 0.8, RIM_S_STG = 0.45;
-// how long after a hit (any contact with the other top) a flat tip's edge drives it back up
-// to speed (clock seconds)
-const RECOVER_T = 1.2;
-const CRUISE = 1.3; // ...back up to this speed (less if its spin can't drive it that fast)
+// A flat face's edge is a wheel on the floor (see moveTop): it rolls the top at the edge's
+// surface speed, at a real top's spin (TIP_SURF), as hard as its grip allows, times this
+const FLAT_GRIP = +(globalThis.process?.env?.FLAT_GRIP ?? 3);
+// ...up to this speed at most (a rubber flat racing round the rim laps in about 0.7 s)
+const FLAT_TOP = +(globalThis.process?.env?.FLAT_TOP ?? 8);
+// how much of that grip holds it against sliding sideways, across its rolling line
+const FLAT_SIDE = +(globalThis.process?.env?.FLAT_SIDE ?? 1);
+// how hard a spinning rim grinding along the wall drives the top round it (friction)
+const WALL_FRICTION = +(globalThis.process?.env?.WALL_F ?? 0.02);
+// slower than this into the wall (outward), a top riding round it is held there, not bounced
+const WALL_RIDE = +(globalThis.process?.env?.WALL_RIDE ?? 3);
+// a pocket's ramp: how fast a top has to be heading out to leave through it
+const POCKET_V = +(globalThis.process?.env?.POCKET_V ?? 3);
 // the longest a Wide Defense dash after a hit lasts (physics seconds)
 const DASH_T = 3;
 // how long after any touch from the other top a wide skirt that lands on the floor bites
@@ -479,7 +491,7 @@ function moveTop(world, t, dt) {
     // knocked off balance, the tip skips and chatters instead of gripping
     const grip = t.stagger > 0 ? STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? STAGGER_RISE : 1;
     const round = g.kind === 'ball' && !g.free;
-    const surf = round ? TIP_SURF : 1, patchSurf = round ? TIP_PATCH_SURF : 1;
+    const surf = round || (g.kind === 'flat' && globalThis.process?.env?.FLAT_ROLLC !== '0') ? TIP_SURF : 1, patchSurf = round ? TIP_PATCH_SURF : 1;
     jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
@@ -489,7 +501,7 @@ function moveTop(world, t, dt) {
       // rights itself toward plumb, so on a slope it still leans against the floor a little
       // and rolls slowly round the bowl, spiralling in.
       if (g.kind === 'ball') rise(t, 0, 1, 0, (g.rise ?? 1) * holdUp * jTip);
-      else rise(t, fc.nx, fc.ny, fc.nz, (g.rise ?? 1) * holdUp * jTip);
+      else rise(t, fc.nx, fc.ny, fc.nz, (g.rise ?? 1) * holdUp * jTip * (g.kind === 'flat' ? +(globalThis.process?.env?.FRISE ?? 1) : 1));
       // The spinning patch scrubs the floor: a torque of mu N (2/3) a on the spin (a disc of
       // radius a). A wide rubber face burns spin, a fine point hardly any. While the patch is
       // also sliding across the floor, friction lines up with that slide instead, so a top
@@ -499,24 +511,31 @@ function moveTop(world, t, dt) {
       const scrub = t.muC * 0.667 * patch * PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
       const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * SPIN_LOSS * (1 + 2 * t.tilt));
       addSpin(t, -Math.sign(w) * dL / (t.I3 * W0));
-      // A flat face riding its edge is a wheel on the floor: the spinning edge grips and
-      // turns spin into speed. Racing round the bowl, a flat swaps speed for height and back;
-      // a hit takes its speed away, and for a moment after it the edge bites and drives it
-      // on along its path (from a standstill: square to its lean, the way the edge rolls),
-      // back up to cruising speed. It pushes, never brakes.
-      const h = Math.hypot(t.ax, t.az);
-      if (g.kind === 'flat' && g.drive && h > 0.02 && world.t - t.hitT < RECOVER_T) {
-        const v = Math.hypot(t.vx, t.vz), sig = S.spin;
-        const dx = v > 0.2 ? t.vx / v : sig * t.az / h, dz = v > 0.2 ? t.vz / v : -sig * t.ax / h;
-        const eng = Math.max(edgeQ, Math.min(1, h / g.th));
-        // back up to cruising speed, as far as its spin can drive it
-        const vMax = Math.min(CRUISE, Math.abs(spinRate(t)) * g.r * eng * (g.driveTo ?? 1));
-        const want = Math.max(0, Math.min(1, (vMax - v) / 0.5));
-        if (want > 0) {
-          const dv = g.drive * t.muC * eng * grip * (jTip / t.m) * want;
+      // A flat face riding its edge is a wheel on the floor. Its edge touches off the axis
+      // (to the side the top leans, or uphill on a slope, which an upright top leans against)
+      // and spins past the floor there, so it rolls the top square to that offset, in the
+      // spin's sense: on a slope, round the bowl, faster and faster until it rides up the
+      // outer wall, as a rubber flat does. It rolls toward the edge's own surface speed (at a
+      // real top's spin, TIP_SURF), pushing or holding back as hard as its grip allows, and
+      // the push is paid for in spin (as much of the edge's friction as reaches it: couple).
+      if (g.kind === 'flat' && g.drive) {
+        const sig = S.spin;
+        const ox = cx - bx, oz = cz - bz, ol = Math.hypot(ox, oz);
+        if (ol > 1e-4) {
+          const dx = sig * oz / ol, dz = -sig * ox / ol;
+          const vd = t.vx * dx + t.vz * dz;
+          const vRoll = Math.min(FLAT_TOP, Math.abs(spinRate(t)) * ol * TIP_SURF);
+          const want = Math.max(-1, Math.min(1, (vRoll - vd) / 0.5));
+          const traction = g.drive * FLAT_GRIP * t.muC * grip * (jTip / t.m);
+          const dv = traction * want;
           t.vx += dx * dv; t.vz += dz * dv;
-          // paid for in spin: as much of the edge's friction as reaches it (couple)
-          addSpin(t, -Math.min(t.s, dv * t.m * g.r * eng * g.couple * SPIN_LOSS / (t.I3 * W0)));
+          // (measured against a real top's spin, as the rolling is: TIP_SURF)
+          if (dv > 0) addSpin(t, -Math.min(t.s, dv * t.m * ol * g.couple * SPIN_LOSS / (t.I3 * W0 * TIP_SURF)));
+          // ...and like a tyre it grips sideways: sliding across its rolling line is held back,
+          // so it carves round as the slope turns that line, instead of skidding off straight
+          const vl = (t.vx * ox + t.vz * oz) / ol;
+          const dl = Math.sign(vl) * Math.min(Math.abs(vl), traction * FLAT_SIDE);
+          t.vx -= ox / ol * dl; t.vz -= oz / ol * dl;
         }
       }
     }
@@ -581,7 +600,7 @@ function moveTop(world, t, dt) {
         t.onRim = true;
         const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, RIM_MU, dt, 0.5);
         // scraping metal on the floor eats spin fast
-        if (j > 0) { const w = spinRate(t); addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * 0.03 * SPIN_LOSS) / (t.I3 * W0)); }
+        if (j > 0) { const w = spinRate(t); addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * 0.03 * SPIN_LOSS / +(globalThis.process?.env?.RIMSCRAPE_K ?? 1)) / (t.I3 * W0)); }
       }
     }
   }
@@ -660,17 +679,30 @@ function moveTop(world, t, dt) {
     const ang = Math.atan2(t.z, t.x);
     const nx = t.x / r, nz = t.z / r;
     const vr = t.vx * nx + t.vz * nz;
-    if (inPocket(st, ang)) {
+    // a pocket's floor ramps up and out: a top has to be heading out fast enough to leave
+    // through it, and one riding round the wall past it is held in like the wall
+    const pocket = inPocket(st, ang);
+    if (pocket && (vr > POCKET_V || !spinning) && r > st.R - rad * 0.5) {
       if (r > st.R + 0.05) ringOut(world, t, 'pocket');
     } else if (vr > st.hop && spinning) {
       ringOut(world, t, 'over');
     } else {
       t.x = nx * (st.R - rad); t.z = nz * (st.R - rad);
       if (vr > 0) {
-        // the wall pushes back at wheel height, a little above the centre of mass
-        const j = 1.45 * vr * t.m;
+        // the wall pushes back at wheel height, a little above the centre of mass: a top
+        // that meets it head-on bounces off, one riding round pressed against it stays there
+        const j = (vr > WALL_RIDE ? 1.45 : 1) * vr * t.m;
         impulse(t, nx * rad, 0.04, nz * rad, -nx * j, 0, -nz * j);
-        if (spinning) addSpin(t, -0.004 * vr);
+        if (spinning && vr > WALL_RIDE) addSpin(t, -0.004 * vr / RIM_SURF);
+        // the spinning rim grinds along the wall: like a gear on a rack, it drives the top
+        // round the wall (the rim's surface moving at a real top's speed, RIM_SURF)
+        if (spinning) {
+          const tx = -nz, tz = nx; // round the wall, the way the angle grows
+          const slip = t.vx * tx + t.vz * tz + S.spin * spinRate(t) * rad * RIM_SURF;
+          const jt = Math.min(Math.abs(slip) * t.m, WALL_FRICTION * j) * Math.sign(slip);
+          t.vx -= tx * jt / t.m; t.vz -= tz * jt / t.m;
+          addSpin(t, -Math.abs(jt) * rad / (t.I3 * W0 * RIM_SURF));
+        }
         if (t.wallCd <= 0 && vr > 1) {
           world.events.push({ type: 'wall', top: t, x: nx * st.R, z: nz * st.R, strength: vr });
           t.wallCd = 0.12;

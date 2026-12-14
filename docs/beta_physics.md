@@ -278,3 +278,27 @@ Saved as `docs/experiments/real_speed_all_stadiums.patch`. It applies on top of 
 - **Wall riding without scraping.** A rim against the wall is driven along it and held in at a sustainable spin cost.
 - **AI launches planned for real speeds:** where to stand and how hard to bank, so rivals don't knock themselves out.
 - **Collisions retuned at real time scale** (`RIM_STRIKE`, `RIM_HOLD`), then balance, together with the parts branch's `upper` values.
+
+## Plan A (real speed everywhere): progress
+
+Work in progress, committed on `beta_physics`. The phone link stays on the last stable build until steps 3 and 4 are done.
+
+**Step 1, stadiums a rider can ride (done):**
+- Every walled stadium's outer curve (`WALL` in `content/stadiums.js`) eases up to about 33° near the rim and stays there, instead of steepening to 60°. Gravity Well uses the same curve. Open Mesa keeps a soft lip.
+- `hop` values are scaled to real speeds (about 2.5×), so a wall only goes over at real impact speeds.
+- Pockets are ramps: a top needs `POCKET_V` (3) of outward speed to leave through one, and one riding round past it is held in.
+
+**Step 2, flats racing and wall riding (largely done in Classic, Crater and Well; Pro, Regulation and Cyclone still trip on their ridges):**
+- **The cause of the flats dying,** found by measuring each spin loss. The floor contact treated a rolling flat's edge as sliding, and its friction at the tip tripped the top over (12° → 43° of lean in 0.4 s). Then the rim slammed the floor and took about 0.5 of the spin. The floor contact now counts a flat edge's rolling surface speed (`TIP_SURF`), as it does for round tips. Flats now ride upright (3–8°) round the wall at a steady speed, with no rim scraping.
+- **Spin costs measured against a real top's spin:** the drive (÷ `TIP_SURF`) and wall impacts (÷ `RIM_SURF`).
+- **Wall riding:** slow contacts (`WALL_RIDE` 3) hold a top against the wall instead of bouncing it. Wall friction is down to 0.02; it was mostly drain once the edge does the rolling.
+- **Top speed** `FLAT_TOP` 8.
+- **Classic Bowl, solo:** rubber flat laps about 0.8 times a second (a lap in about 1.25 s; video 2: 0.6–0.8 s) and spins 22–24 s. Plain Flat laps about 0.85 times a second and spins 15–16 s. Neither leaves.
+
+**Still to do:**
+- **Ridged stadiums** (Pro, Regulation, Cyclone): flats bump the ridge and stall (0.1–0.4 laps a second).
+- **Flat stamina:** 15–24 s solo, against 47–61 s on `main`. Over 12 s the losses are floor scrub 0.19–0.27, wall impacts 0.11–0.17, wall friction 0.11–0.17 (now cut) and air 0.11–0.13. Plain Flat runs out before the rubber flat, which shouldn't happen.
+- **Step 3: AI launches at real speed.** Rivals' attack launches cross the bowl in about 0.5 s.
+- **Step 4: collisions retuned at real time** (`RIM_STRIKE`, `RIM_HOLD`), then balance with the parts branch's `upper` values.
+
+**Dials left to tune** (environment variables for the sims): `FLAT_GRIP`, `FLAT_TOP`, `FLAT_SIDE`, `FRISE`, `WALL_F`, `WALL_RIDE`, `POCKET_V`, `WALL_S` (stadiums), `RIM_SURF`, `RIM_STRIKE`, `RIM_HOLD`, `RIMSCRAPE_K`, `FLAT_ROLLC=0` (turns off the floor contact's rolling for flats).
