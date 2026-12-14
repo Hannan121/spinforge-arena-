@@ -535,36 +535,66 @@ function buildBolt(tex, { metal, dark }) {
   return g;
 }
 
-// A spin track's shaft, turned like the real part: a collar at the bottom where the tip
-// seats, a slim shaft ringed with grip ribs, a flared shoulder and a flange that the
-// wheel sits on, locked by three tabs. y = 0 is its bottom, th its top.
-function buildTrack(th, plastic, dark) {
+// A spin track, as the real part is moulded. From the bottom up:
+//  - a bayonet socket the tip locks into: a sleeve over the top of the tip with an L-shaped
+//    slot, the tip's lug showing in it
+//  - a body that depends on its height: a low chamfered collar (85), a stepped collar
+//    (100-110), a fluted pillar (120-135), a six-ribbed column (140-150) or a truss tower
+//    (the tallest), so the height is plain to see
+//  - a chamfered grip collar with eight ribs, and two locking tabs that key into the wheel
+// y = 0 is the top of the tip (TIP_H), th the top of the track.
+function buildTrack(th, height, plastic, dark, tipMat) {
   const g = new THREE.Group();
-  const pts = [];
-  const P = (r, y) => pts.push(new THREE.Vector2(r, y));
-  P(0.001, 0); P(0.128, 0); P(0.14, 0.012); P(0.14, 0.046); P(0.122, 0.06);     // the collar
-  const sh = Math.max(0.07, th - 0.075);
-  P(0.112, 0.07); P(0.112, sh); P(0.13, sh + 0.025); P(0.165, th - 0.022);      // the shoulder
-  P(0.19, th - 0.016); P(0.192, th - 0.004); P(0.18, th); P(0.001, th);          // the flange
-  const lathe = new THREE.LatheGeometry(pts, 40);
-  const body = new THREE.Mesh(toCreasedNormals(lathe, 0.5), plastic); lathe.dispose();
-  body.castShadow = true; g.add(body);
-  // grip ribs down the shaft
-  const ribH = sh - 0.075;
-  if (ribH > 0.03) {
-    const rib = new THREE.BoxGeometry(0.014, ribH, 0.012);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2, m = new THREE.Mesh(rib, plastic);
-      m.position.set(Math.cos(a) * 0.115, 0.07 + ribH / 2 + 0.003, Math.sin(a) * 0.115); m.rotation.y = -a;
-      g.add(m);
+  const add = (m) => { m.castShadow = true; g.add(m); return m; };
+  const box = (w, h, d, mat, x, y, z, ry = 0) => { const m = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat)); m.position.set(x, y, z); m.rotation.y = ry; return m; };
+  // the bayonet socket, reaching down over the tip
+  const S = 0.034;
+  add(turned([[0.118, -S], [0.136, -S], [0.142, -S + 0.006], [0.142, 0.03], [0.128, 0.042], [0.118, 0.042]], plastic, 48));
+  for (let k = 0; k < 2; k++) {
+    const a = k * Math.PI + 0.6;
+    const cx = Math.cos(a) * 0.141, cz = -Math.sin(a) * 0.141;
+    box(0.012, 0.026, 0.014, dark, cx, -S + 0.016, cz, a);                                // the slot's upright
+    box(0.012, 0.01, 0.05, dark, Math.cos(a - 0.12) * 0.141, -S + 0.027, -Math.sin(a - 0.12) * 0.141, a - 0.12); // and its turn
+    box(0.014, 0.008, 0.02, tipMat, Math.cos(a - 0.2) * 0.143, -S + 0.027, -Math.sin(a - 0.2) * 0.143, a - 0.2); // the tip's lug, locked in
+  }
+  // the body
+  const top = th - 0.05; // where the grip collar starts
+  const body = height <= 90 ? 'collar' : height <= 112 ? 'stepped' : height <= 136 ? 'fluted' : height <= 160 ? 'column' : 'truss';
+  if (body === 'collar' || body === 'stepped') {
+    const mid = body === 'stepped' ? [[0.128, 0.042], [0.128, top * 0.55], [0.15, top * 0.55 + 0.012], [0.15, top]] : [[0.13, 0.042], [0.13, top]];
+    add(turned([[0.001, 0.042], ...mid, [0.001, top]], plastic, 48));
+  } else if (body === 'fluted' || body === 'column') {
+    const r = body === 'column' ? 0.124 : 0.12, n = body === 'column' ? 6 : 12;
+    add(turned([[0.001, 0.042], [0.13, 0.042], [r, 0.055], [r, top - 0.012], [0.14, top], [0.001, top]], plastic, 48));
+    const rib = new THREE.BoxGeometry(body === 'column' ? 0.026 : 0.012, top - 0.07, body === 'column' ? 0.03 : 0.014);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      const m = add(new THREE.Mesh(rib, plastic)); m.position.set(Math.cos(a) * r, 0.042 + (top - 0.042) / 2, -Math.sin(a) * r); m.rotation.y = a;
+    }
+  } else {
+    // a truss tower: a waisted core inside eight struts that cross between two rings
+    add(turned([[0.001, 0.042], [0.13, 0.042], [0.08, top * 0.5], [0.13, top], [0.001, top]], plastic, 48));
+    add(turned([[0.122, top * 0.48], [0.14, top * 0.48], [0.14, top * 0.52], [0.122, top * 0.52]], plastic, 48));
+    const len = Math.hypot(top - 0.05, 0.08);
+    const strut = new THREE.BoxGeometry(0.016, len, 0.016);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2, lean = (k % 2 ? 1 : -1) * Math.atan2(0.08, top - 0.05);
+      const holder = new THREE.Group(); holder.rotation.y = a; g.add(holder);
+      const m = new THREE.Mesh(strut, plastic); m.castShadow = true;
+      m.position.set(0.132, 0.042 + (top - 0.042) / 2, 0); m.rotation.x = lean; holder.add(m);
     }
   }
-  // the locking tabs on the flange, and the tip's three lugs on the collar
-  const tab = new THREE.BoxGeometry(0.05, 0.02, 0.05), lug = new THREE.BoxGeometry(0.026, 0.03, 0.04);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.5;
-    const t = new THREE.Mesh(tab, dark); t.position.set(Math.cos(a) * 0.19, th - 0.01, Math.sin(a) * 0.19); t.rotation.y = -a; g.add(t);
-    const l = new THREE.Mesh(lug, plastic); l.position.set(Math.cos(a + 1) * 0.148, 0.03, Math.sin(a + 1) * 0.148); l.rotation.y = -a - 1; g.add(l);
+  // the grip collar: chamfered top and bottom, eight ribs round it
+  add(turned([[0.001, top], [0.15, top], [0.162, top + 0.01], [0.162, th - 0.012], [0.15, th], [0.001, th]], plastic, 48));
+  const rib = new THREE.BoxGeometry(0.016, 0.03, 0.024);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+    const m = add(new THREE.Mesh(rib, plastic)); m.position.set(Math.cos(a) * 0.166, top + 0.025, -Math.sin(a) * 0.166); m.rotation.y = a;
+  }
+  // two locking tabs, keyed into the wheel above
+  for (let k = 0; k < 2; k++) {
+    const a = k * Math.PI + Math.PI / 2;
+    box(0.04, 0.026, 0.024, plastic, Math.cos(a) * 0.12, th + 0.006, -Math.sin(a) * 0.12, a);
   }
   return g;
 }
@@ -673,63 +703,72 @@ function slotRing(ri, ro, n, arc, y, mat, a0 = 0) {
 
 // How each kind of track extra is drawn (see content/tracks.js). Each gets the spinning
 // group to add to, the extra's entry, and the track height and materials.
+// holes and slots through a part: matte and dark, so they read as openings
+const HOLE = new THREE.MeshStandardMaterial({ color: '#0d1016', roughness: 0.95, metalness: 0 });
+
 export const TRACK_EXTRAS = {
-  wings(spinner, ex, { th, plastic }) {
-    // swept fins round the shaft, each a thin blade leaning into the spin
+  wings(spinner, ex, { th, plastic, darkMetal }) {
+    // flat, swept fins radiating from a ring high on the track, each with a triangular
+    // window, their tips turned down a little
     const fin = new THREE.Shape();
-    fin.moveTo(0, 0); fin.lineTo(0.2, 0.02); fin.quadraticCurveTo(0.27, 0.03, 0.25, 0.07); fin.lineTo(0.02, 0.1); fin.closePath();
-    const geo = new THREE.ExtrudeGeometry(fin, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 1 });
+    fin.moveTo(0.12, -0.085); fin.lineTo(0.29, -0.04); fin.quadraticCurveTo(0.325, -0.03, 0.31, 0.0); fin.lineTo(0.2, 0.075); fin.lineTo(0.12, 0.085); fin.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(0.165, -0.05); hole.lineTo(0.265, -0.026); hole.lineTo(0.19, 0.045); hole.closePath();
+    fin.holes.push(hole);
+    const geo = new THREE.ExtrudeGeometry(fin, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 1 });
+    geo.rotateX(-Math.PI / 2); geo.translate(0, -0.015, 0);
+    const y = TIP_H + th - 0.075;
+    spinner.add(turned([[0.13, y - 0.02], [0.15, y - 0.02], [0.15, y + 0.02], [0.13, y + 0.02]], plastic, 40));
     for (let i = 0; i < ex.n; i++) {
-      const a = (i / ex.n) * Math.PI * 2;
-      const w = new THREE.Mesh(geo, plastic); w.castShadow = true;
-      w.position.set(Math.cos(a) * 0.1, TIP_H + th * 0.35, Math.sin(a) * 0.1);
-      w.rotation.y = -a; w.rotation.x = 0.35;
-      spinner.add(w);
+      const holder = new THREE.Group(); holder.rotation.y = (i / ex.n) * Math.PI * 2; holder.position.y = y;
+      const w = new THREE.Mesh(geo, plastic); w.castShadow = true; w.rotation.z = -0.08; holder.add(w);
+      spinner.add(holder);
     }
   },
   disc(spinner, ex, { th, plastic, darkMetal }) {
-    // a defense disc: a hub on the shaft, a thin web and a thick rim chamfered top and
-    // bottom, with notches round its edge
+    // a defense saucer: a hub, a flat deck with a ring of slots, and a rim bevelled at 25
+    // degrees underneath
     const r = ex.r, h = ex.h ?? 0.04;
-    const d = turned([[0.11, -h * 0.9], [0.15, -h * 0.9], [0.17, -h * 0.35], [r - 0.06, -h * 0.35], [r - 0.035, -h * 0.5], [r, -h * 0.12],
-      [r, h * 0.12], [r - 0.035, h * 0.5], [r - 0.06, h * 0.35], [0.17, h * 0.35], [0.15, h * 0.9], [0.11, h * 0.9]], plastic, 64);
-    d.position.y = TIP_H + th * (ex.at ?? 0.35);
+    const d = turned([[0.14, -h * 0.5], [r - 0.07, -h * 0.5], [r - 0.01, -h * 0.05], [r, h * 0.2], [r - 0.012, h * 0.5],
+      [0.2, h * 0.5], [0.19, h * 0.75], [0.15, h * 0.75], [0.14, h * 0.5]], plastic, 72);
+    d.position.y = TIP_H + th * 0.62;
     spinner.add(d);
-    spinner.add(Object.assign(slotRing(0.19, r - 0.075, 6, 0.1, d.position.y + h * 0.36, darkMetal), {}));
+    spinner.add(slotRing(0.21, r - 0.04, 6, 0.1, d.position.y + h * 0.51, HOLE));
   },
   boost(spinner, ex, { th, plastic, darkMetal }) {
-    // a boost disc: wide and thick, a raised outer rim carrying the weights, lightening
-    // slots through its deck
-    const r = ex.r, y = TIP_H + th * (ex.at ?? 0.3);
-    const d = turned([[0.11, -0.045], [r * 0.93, -0.045], [r, -0.02], [r, 0.03], [r * 0.95, 0.042], [r * 0.82, 0.042], [r * 0.78, 0.018],
-      [0.2, 0.018], [0.16, 0.04], [0.11, 0.04]], plastic, 64);
-    d.position.y = y; spinner.add(d);
-    spinner.add(slotRing(0.21, r * 0.74, 6, 0.11, y + 0.019, darkMetal, Math.PI / 6));
+    // a flywheel: a thick outer rim (the weight) joined to the hub by six spokes, with
+    // windows between them
+    const r = ex.r * 1.12, y = TIP_H + th * 0.5;
+    for (const pts of [[[r * 0.78, -0.045], [r, -0.04], [r, 0.035], [r * 0.97, 0.045], [r * 0.8, 0.045], [r * 0.78, 0.035]], [[0.13, -0.03], [0.19, -0.03], [0.19, 0.03], [0.13, 0.03]]]) {
+      const m = turned(pts, plastic, 72); m.position.y = y; spinner.add(m);
+    }
+    const spoke = new THREE.BoxGeometry(r * 0.62, 0.05, 0.04);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 16), darkMetal);
-      w.position.set(Math.cos(a) * r * 0.885, y + 0.046, Math.sin(a) * r * 0.885);
-      spinner.add(w);
+      const m = new THREE.Mesh(spoke, plastic); m.castShadow = true;
+      m.position.set(Math.cos(a) * r * 0.48, y, -Math.sin(a) * r * 0.48); m.rotation.y = a;
+      spinner.add(m);
+      const wgt = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 14), darkMetal);
+      wgt.position.set(Math.cos(a + Math.PI / 6) * r * 0.89, y + 0.05, -Math.sin(a + Math.PI / 6) * r * 0.89);
+      spinner.add(wgt);
     }
   },
-  claws(spinner, ex, { th, plastic }) {
-    // counter-claws: curved arms swept out from the top of the shaft under the wheel's
-    // edge, each ending in a hooked point turned down
-    const claw = new THREE.Shape();
-    claw.moveTo(0.13, -0.035);
-    claw.quadraticCurveTo(0.24, -0.06, 0.33, 0.02);       // outer edge, curving round
-    claw.lineTo(0.3, 0.05);                              // the point
-    claw.quadraticCurveTo(0.22, -0.005, 0.13, 0.03);     // inner edge back to the shaft
-    claw.closePath();
-    const geo = new THREE.ExtrudeGeometry(claw, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
-    geo.rotateX(Math.PI / 2);
-    const hook = new THREE.BoxGeometry(0.03, 0.07, 0.035);
+  claws(spinner, ex, { th, plastic, darkMetal }) {
+    // counter-claws: three chunky blocks standing out round a ring high on the track,
+    // chamfered all round, each with a hole through it
+    const y = TIP_H + th - 0.09;
+    spinner.add(turned([[0.12, y - 0.05], [0.18, y - 0.05], [0.18, y + 0.05], [0.12, y + 0.05]], plastic, 48));
+    const blk = new THREE.Shape();
+    blk.moveTo(-0.045, 0); blk.lineTo(0.045, 0); blk.lineTo(0.045, 0.11); blk.lineTo(-0.045, 0.11); blk.closePath();
+    const geo = new THREE.ExtrudeGeometry(blk, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 1 });
+    geo.translate(0, -0.055, -0.035);
+    const hole = new THREE.CylinderGeometry(0.018, 0.018, 0.1, 16);
     for (let i = 0; i < ex.n; i++) {
-      const a = (i / ex.n) * Math.PI * 2 + 0.5;
-      const g = new THREE.Group(); g.rotation.y = -a; g.position.y = TIP_H + th - 0.03;
-      const c = new THREE.Mesh(geo, plastic); c.castShadow = true; g.add(c);
-      const k = new THREE.Mesh(hook, plastic); k.position.set(0.31, -0.06, -0.035); k.rotation.z = -0.3; g.add(k);
-      spinner.add(g);
+      const holder = new THREE.Group(); holder.rotation.y = (i / ex.n) * Math.PI * 2 + 0.5; holder.position.y = y;
+      const c = new THREE.Mesh(geo, plastic); c.castShadow = true; c.rotation.y = Math.PI / 2; c.position.x = 0.27; holder.add(c);
+      const h = new THREE.Mesh(hole, HOLE); h.rotation.z = Math.PI / 2; h.position.set(0.27, -0.01, 0); h.scale.set(1, 0.9, 1); holder.add(h);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.06), plastic); arm.position.set(0.19, 0, 0); holder.add(arm);
+      spinner.add(holder);
     }
   },
 };
@@ -793,12 +832,14 @@ export function buildTop(stats) {
 
   // spin track and whatever is mounted on it
   const th = trackH(parts.track.height);
-  const track = buildTrack(th, plastic, darkMetal);
+  // smoky, see-through moulded plastic, as real tracks are
+  const trackMat = new THREE.MeshPhysicalMaterial({ color: paint.plastic ?? '#3a4150', roughness: 0.35, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.25, transparent: true, opacity: 0.9 });
+  const track = buildTrack(th, parts.track.height, trackMat, darkMetal, tipMat);
   track.position.y = TIP_H;
   spinner.add(track);
   for (const ex of parts.track.extras ?? []) {
     const make = TRACK_EXTRAS[ex.kind];
-    if (make) make(spinner, ex, { th, plastic, darkMetal, metal });
+    if (make) make(spinner, ex, { th, plastic: trackMat, darkMetal, metal });
     else console.warn(`track ${parts.track.id}: no drawing for extra "${ex.kind}"`);
   }
 
