@@ -29,7 +29,10 @@ const css = cssFile ? readFileSync(join(assets, cssFile), 'utf8') : '';
 let html = readFileSync(join(OUT, 'index.html'), 'utf8');
 
 // files the game fetches at run time, embedded as data URLs
-const embed = { 'assets/hdri/whiteStudio02/white_studio_02_1k.hdr': 'public/assets/hdri/whiteStudio02/white_studio_02_1k.hdr' };
+const embed = {
+  'assets/hdri/whiteStudio02/white_studio_02_1k.hdr': 'public/assets/hdri/whiteStudio02/white_studio_02_1k.hdr',
+  'assets/models/phalanx4d.glb': 'public/assets/models/phalanx4d.glb',
+};
 for (const [url, path] of Object.entries(embed)) {
   if (!js.includes(url)) { console.warn(`not referenced any more: ${url}`); continue; }
   js = js.split(url).join(`data:application/octet-stream;base64,${readFileSync(path).toString('base64')}`); // (split/join: no patterns)

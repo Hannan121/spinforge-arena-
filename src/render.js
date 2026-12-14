@@ -819,12 +819,15 @@ export async function loadModels(wheels, onLoad) {
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
     import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  // (resolves once every model has loaded or failed; the game doesn't wait for it, the part viewer does)
+  const pending = [];
   for (const w of wheels) {
     if (!w.model || MODELS.has(w.model.url)) continue;
     MODELS.set(w.model.url, null);
-    loader.load(w.model.url, (g) => { MODELS.set(w.model.url, g.scene); onLoad?.(w); },
-      undefined, () => console.warn(`wheel ${w.id}: its model didn't load, so it's drawn from its outline`));
+    pending.push(new Promise((done) => loader.load(w.model.url, (g) => { MODELS.set(w.model.url, g.scene); onLoad?.(w); done(); },
+      undefined, () => { console.warn(`wheel ${w.id}: its model didn't load, so it's drawn from its outline`); done(); })));
   }
+  await Promise.all(pending);
 }
 // a named piece of a loaded model, with the top's own materials (by the model's material names)
 function modelPiece(src, name, mats) {
@@ -925,8 +928,10 @@ export function buildTop(stats) {
     const blades = [];
     if (model) {
       // the model's blades: each slides in and out along its own line from the centre
+      // (a plastic frame keeps its own colour: the model's Plastic material)
+      const plasticMat = new THREE.MeshPhysicalMaterial({ color: w.frame.color ?? '#f0b429', roughness: 0.35, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2 });
       w.model.blades.forEach((name, k) => {
-        const b = modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat });
+        const b = modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat, Plastic: plasticMat });
         const a = ((k + 0.5) / w.frame.n) * Math.PI * 2;
         blades.push({ b, dx: Math.cos(a), dz: -Math.sin(a) });
         flipper.add(b);
@@ -989,7 +994,7 @@ export function buildTop(stats) {
     if (w.pop) {
       // spring-out pieces: drawn at their tucked-in size until they spring out (k 0..1)
       frame.userData.setOut = model
-        ? (k) => { const d = -(1 - k) * (1 - w.pop.tucked) * R; for (const { b, dx, dz } of blades) b.position.set(dx * d, 0, dz * d); }
+        ? (k) => { const d = -(1 - k) * (w.model.slide ?? (1 - w.pop.tucked) * R); for (const { b, dx, dz } of blades) b.position.set(dx * d, 0, dz * d); }
         : (k) => { const sc = w.pop.tucked + (1 - w.pop.tucked) * k; flipper.scale.set(sc, 1, sc); };
       frame.userData.setOut(0);
     }

@@ -111,8 +111,11 @@ export const WHEELS = [
     // a thick metal core of three wings, and a plastic frame of three pieces that sit in the
     // gaps between them on springs: pulled in while it spins fast, out as it slows
     core: { shape: 'triWingCore', n: 3, h: 0.085, windows: true }, frame: { shape: 'triPlastic', n: 3, slide: true, plastic: true, color: '#f0b429' }, hub: '#c8322b',
+    // modelled in Blender from its blueprint (art/blueprints: spec.py phalanx, sheets 14-15): serrated
+    // scoop wings, and bumpers on stems that slide `slide` (world units: 4.2 mm) along their slots
+    model: { url: 'assets/models/phalanx4d.glb', core: 'Core', blades: ['Bumper0', 'Bumper1', 'Bumper2'], slide: 0.0974, y: 0 },
     desc: 'Three thick wings, each tapering to a sharp point with serrated flanks, that smash in either spin, and a plastic frame in the gaps between them. Spinning fast, the plastic pieces are pulled in and the bare metal smashes; as its spin drops to 40% they spring out into smooth, rounded bumpers that fill the gaps nearly as far out as the wings, so blows glide off plastic and its recoil falls away.',
-    pop: { at: 0.4, tucked: 0.68, stats: { atk: 0.6, def: 0.62, sta: 0.64, air: 0.0032 } },
+    pop: { at: 0.4, tucked: 0.845, stats: { atk: 0.6, def: 0.62, sta: 0.64, air: 0.0032 } },
     modes: [
       { id: 'right', name: 'Right Spin', blurb: 'spins right (clockwise), the usual way: it trades blows with other right-spinners', spin: 1, turn: 0, flip: false, atk: 0.84, def: 0.4, sta: 0.42, air: 0.0036, steal: 0 },
       { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners the rims mesh and share spin, and it hits the way they spin', spin: -1, turn: 0, flip: false, atk: 0.8, def: 0.4, sta: 0.44, air: 0.0036, steal: 0 },

@@ -16,10 +16,12 @@ import spec, build  # noqa: E402
 
 MAT_NAME = {'zamak': 'Metal', 'zamak_frame': 'Frame', 'pc_yellow': 'Plastic', 'pc': 'Plastic', 'rubber': 'Rubber', 'steel': 'Dark'}
 
-def export(aid, out, game_radius, height):
+def export(aid, out, game_radius, height, bevel=False):
     asm = spec.get(aid)
     build.clear_scene()
-    built, modes = build.build_assembly(asm)
+    # unbevelled by default: its flat faces are exactly flat, which mirror-like metal shows
+    # (the game's own lighting rounds the edges off well enough at this size)
+    built, modes = build.build_assembly(asm, bevel=bevel)
     # the parts as built (unplaced); the game places and slides them itself
     rmax = 0.0; zmax = 0.0
     for ob in built.values():
