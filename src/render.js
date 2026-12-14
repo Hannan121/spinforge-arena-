@@ -890,6 +890,9 @@ export function buildTop(stats) {
   let frame = null;
   const R = parts.wheel.radius, rim = stats.rim;
   const model = parts.wheel.model && MODELS.get(parts.wheel.model.url);
+  // a model's own materials, by name: the top's metals, a frame's colour, rubber, plastic
+  const rubberMat = new THREE.MeshStandardMaterial({ color: '#25222b', roughness: 0.95, metalness: 0 });
+  const plasticMat = new THREE.MeshPhysicalMaterial({ color: parts.wheel.frame?.color ?? '#f0b429', roughness: 0.35, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2 });
   if (parts.wheel.is4D) {
     const w = parts.wheel;
     // the frame in a warmer metal so it reads as its own piece (on a ringed wheel, only just)
@@ -897,7 +900,7 @@ export function buildTop(stats) {
     const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 1, roughness: 0.18 });
     if (model) {
       // the Blender model's core, with the top's own metals
-      const core = modelPiece(model, w.model.core, { Metal: metal, Dark: darkMetal, Frame: frameMat });
+      const core = modelPiece(model, w.model.core, { Metal: metal, Dark: darkMetal, Frame: frameMat, Rubber: rubberMat, Plastic: plasticMat });
       core.position.y = y0 + (w.model.y ?? 0);
       spinner.add(core);
     } else if (w.ringed) {
@@ -911,7 +914,7 @@ export function buildTop(stats) {
     // (on a modelled wheel, a smaller one sitting on its raised tier)
     // a turned hub in the wheel's colour, stepped and chamfered, under the energy ring
     const hr = R * (model ? 0.4 : w.ringed ? 0.36 : 0.52);
-    const pc = turned([[0.1, 0], [hr - 0.012, 0], [hr, 0.012], [hr, 0.05], [hr - 0.014, 0.064], [hr * 0.8, 0.064], [hr * 0.78, 0.075], [0.1, 0.075]],
+    const pc = model ? new THREE.Group() : turned([[0.1, 0], [hr - 0.012, 0], [hr, 0.012], [hr, 0.05], [hr - 0.014, 0.064], [hr * 0.8, 0.064], [hr * 0.78, 0.075], [0.1, 0.075]],
       new THREE.MeshStandardMaterial({ color: paint.hub ?? w.hub ?? '#1f6fe0', roughness: 0.35, metalness: 0.4 }), 64);
     pc.position.y = y0 + (model ? 0.085 : w.ringed ? 0.0 : w.frame.inline ? 0.035 : 0.07);
     spinner.add(pc);
@@ -929,10 +932,12 @@ export function buildTop(stats) {
     if (model) {
       // the model's blades: each slides in and out along its own line from the centre
       // (a plastic frame keeps its own colour: the model's Plastic material)
-      const plasticMat = new THREE.MeshPhysicalMaterial({ color: w.frame.color ?? '#f0b429', roughness: 0.35, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2 });
-      w.model.blades.forEach((name, k) => {
-        const b = modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat, Plastic: plasticMat });
-        const a = ((k + 0.5) / w.frame.n) * Math.PI * 2;
+      // a frame that turns and turns over (no spring-out pieces): its pieces, centred on the
+      // frame's mid-height, go in the flipper whole
+      for (const name of w.model.frame ?? []) flipper.add(modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat, Rubber: rubberMat, Plastic: plasticMat }));
+      (w.model.blades ?? []).forEach((name, k) => {
+        const b = modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat, Plastic: plasticMat, Rubber: rubberMat });
+        const a = w.model.dirs ? (w.model.dirs[k] * Math.PI) / 180 : ((k + 0.5) / w.frame.n) * Math.PI * 2;
         blades.push({ b, dx: Math.cos(a), dz: -Math.sin(a) });
         flipper.add(b);
       });
@@ -983,7 +988,7 @@ export function buildTop(stats) {
     }
     // a sliding frame sits mid-core; a model's blades are placed in the model already
     // an inline frame sits in the core's own plane, its blades in one row with the core's
-    const frameY = model ? y0 + (w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + (w.core.h ?? 0.06) * 0.5 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
+    const frameY = model ? y0 + (parts.mode?.frameY ?? w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + (w.core.h ?? 0.06) * 0.5 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
     frame.userData.pose = (rot, flipAngle, lift = 0) => {
       frame.rotation.y = -stats.spin * rot;
       flipper.rotation.x = flipAngle;
@@ -1000,12 +1005,21 @@ export function buildTop(stats) {
     }
     spinner.add(frame);
   } else {
-    castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, WHEEL_H, { metal, dark: darkMetal }, true, stats.upper ?? 0, true);
+    if (model) {
+      // a single wheel modelled in Blender from its blueprint
+      const wheel = modelPiece(model, parts.wheel.model.core, { Metal: metal, Dark: darkMetal, Rubber: rubberMat, Plastic: plasticMat });
+      wheel.position.y = y0;
+      spinner.add(wheel);
+    } else {
+      castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, WHEEL_H, { metal, dark: darkMetal }, true, stats.upper ?? 0, true);
+    }
   }
 
   // energy ring + face bolt
   // (a 4D wheel's frame on top of its core lifts the ring; one set in the core's plane doesn't)
-  const ringY = y0 + (parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : parts.wheel.is4D ? 0.125 : (WHEEL_H + 0.012) * 0.42 - 0.006);
+  // (on a modelled wheel the energy ring sits down into its hub, a little below the top of the stack)
+  const modelTop = model ? (parts.mode?.top ?? parts.wheel.model.top) : null;
+  const ringY = y0 + (modelTop != null ? modelTop * 0.7 : parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : parts.wheel.is4D ? 0.125 : (WHEEL_H + 0.012) * 0.42 - 0.006);
   // (a ringed wheel's energy ring sits inside its band, leaving the metal ring to show)
   const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, parts.wheel.ringed ? parts.wheel.radius * 0.6 : 0.42, stats.spin), toned(ringMat));
   ring.position.y = ringY;
