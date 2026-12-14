@@ -2,9 +2,16 @@
 //
 // A plain wheel is one piece: `shape` names an outline in shapes.js (blade, hook, teeth,
 // spikes, round, ring) or is your own function (u) => radius, where u (0..1) runs along
-// one segment the way the rim moves, so the end of the segment is the face that leads into
-// a hit; `contacts` is how many segments go round. Smash, barrage and deflect are measured
-// from the outline itself, so a wheel fights the way it looks.
+// one segment: write each protrusion with its long curved back first and its hooked tip at
+// the end (u -> 1); the game mirrors it so the curved back sweeps into the spin and the tip
+// trails, as on a real metal wheel. `contacts` is how many segments go round. Smash,
+// barrage and deflect are measured from the outline itself, so a wheel fights the way it looks.
+//
+// `upper` (0..1, on a wheel or a 4D mode): how far its striking faces ramp upward, wings
+// whose tips curve up. Up to 9 mm of track height lower than the other top (fully from 4
+// mm lower), that share of each blow lifts the other top, and a top off the floor has no
+// grip to hold on with. 0: square faces; 0.2-0.35 a slight sweep; 0.5-0.7 an upper-attack
+// wheel. Drawn: the wings curl up toward their tips by as much.
 //
 // A 4D wheel (is4D) is a core and a metal frame, each a { shape, n } piece. Each of its
 // modes sets the frame on the core: `turn` (fractions of one frame segment) and `flip`
@@ -23,11 +30,29 @@
 // atk/def/sta: 0..1. weight: grams. radius: world units. rEff: how far out the weight sits
 // (spin inertia). air: air drag. steal: spin stolen from opposite-spin tops on contact.
 // hub: the colour of a 4D wheel's centre.
+// upper (optional, 0..1; a mode can set its own): how far the wheel's striking faces ramp
+// upward, like wings whose tips curve up. When this wheel sits lower than the other top's,
+// that share of each shove lifts the other top, and a top lifted off the floor has no grip
+// (no defense) until it lands: an upper attack. 0 or left out: faces that stand square.
 
 export const WHEELS = [
   { id: 'talon', name: 'Talon', type: 'Attack', spin: 1, weight: 40, radius: 0.56,
     atk: 0.9, def: 0.32, sta: 0.36, rEff: 0.92, air: 0.0035, contacts: 3, shape: 'blade', steal: 0,
     desc: 'Three hooked blades. Hits hard, recoils hard.' },
+  { id: 'zephyr', name: 'Zephyr', type: 'Attack', spin: 1, weight: 34, radius: 0.57,
+    atk: 0.82, def: 0.28, sta: 0.38, rEff: 0.95, air: 0.0036, contacts: 3, shape: 'subWings', steal: 0,
+    // its wings curve up toward their tips: from a lower track it gets under the other top
+    upper: 0.55,
+    desc: 'Light, with three wings of four feathered sub-wings each that curve up toward their tips. From a low track it reaches under taller tops and lifts them off the floor, where they have no grip to hold on with. Best low, on a rubber flat.' },
+  { id: 'granite', name: 'Granite', type: 'Defense', spin: 1, weight: 46, radius: 0.58,
+    atk: 0.38, def: 0.92, sta: 0.6, rEff: 1.0, air: 0.003, contacts: 4, shape: 'slopeQuad', steal: 0,
+    desc: 'Four thick wings that slope gently up into tiny gaps, nearly round: blows glance off it with little recoil, and it is heavy enough to stand its ground.' },
+  { id: 'wyrm', name: 'Wyrm', type: 'Attack', spin: -1, weight: 41, radius: 0.57,
+    atk: 0.9, def: 0.34, sta: 0.4, rEff: 0.96, air: 0.0036, contacts: 3, shape: 'dragonHead', steal: 0, upper: 0.4,
+    desc: 'LEFT SPIN. Three heavy heads with jaws, on long ramps that climb into the spin and curl up a little: it meets right-spinners head-on and, from a low track, gets under them.' },
+  { id: 'pyre', name: 'Pyre', type: 'Stamina', spin: 1, weight: 42, radius: 0.57,
+    atk: 0.34, def: 0.5, sta: 0.92, rEff: 1.07, air: 0.0026, contacts: 6, shape: 'flameTips', steal: 0,
+    desc: 'Six small flame tips on a nearly round rim, its weight out at the edge: little to catch on and little drag, so it spins on and on.' },
   { id: 'rampart', name: 'Rampart', type: 'Defense', spin: 1, weight: 47, radius: 0.57,
     atk: 0.3, def: 0.9, sta: 0.55, rEff: 1.0, air: 0.003, contacts: 12, shape: 'ring', steal: 0,
     desc: 'The heaviest wheel: a smooth wall of metal. Smash attacks slide right off.' },
@@ -60,7 +85,7 @@ export const WHEELS = [
     desc: 'LEFT SPIN. Three hooks on the core, three rubber pads on the frame. Pads tucked in behind the hooks, so the metal hits first, to smash; turn the frame a third and the rubber pads meet the other top first, gripping its spin away.',
     modes: [
       { id: 'smash', name: 'Smash Mode', blurb: 'rubber pads tucked in behind the hooks, so the metal hooks meet the other top first and smash', turn: 0.33, flip: false, atk: 0.84, def: 0.44, sta: 0.45, air: 0.0037, steal: 0.3 },
-      { id: 'absorb', name: 'Absorb Mode', blurb: 'frame turned a third, so the rubber pads sit out in front of the hooks and meet the other top first, soaking up hits and gripping spin away', turn: -0.05, flip: false, atk: 0.48, def: 0.54, sta: 0.52, air: 0.0029, steal: 0.5 },
+      { id: 'absorb', name: 'Absorb Mode', blurb: 'frame turned a third, so the rubber pads sit out in front of the hooks and meet the other top first: they damp hits, grip an opposite spinner\'s rim to even out spin, and the rubber helps it last', turn: -0.05, flip: false, atk: 0.48, def: 0.54, sta: 0.68, air: 0.0029, steal: 0.5 },
     ] },
   { id: 'bulwark4d', name: 'Bulwark 4D', type: '4D', spin: 1, weight: 46, radius: 0.58, is4D: true, rEff: 1.04,
     core: { shape: 'teethCore', n: 3 }, frame: { shape: 'fangFrame', n: 3 }, hub: '#d98a1f',
@@ -72,13 +97,13 @@ export const WHEELS = [
   // Three heavy heads and symmetric wings on the core; three curved blades that slide out of
   // slots between the heads. Symmetric all round, so it fights the same in either spin.
   { id: 'phalanx4d', name: 'Phalanx 4D', type: '4D', spin: 1, weight: 45, radius: 0.64, is4D: true, rEff: 1.03,
-    core: { shape: 'triHeadCore', n: 3, heads: 0.79 }, frame: { shape: 'popBlade', n: 3, slide: true }, hub: '#c8322b',
-    // modelled in Blender from the same outlines (art/blender/phalanx4d.blend)
-    model: { url: 'assets/models/phalanx4d.glb', core: 'Core', blades: ['Blade0', 'Blade1', 'Blade2'], y: -0.004 },
-    desc: 'Three heavy heads with smash faces on both sides, and wings to match: it fights the same in left or right spin. Spinning fast, three curved blades sit flush inside and it smashes with the three heads; as its spin drops to 40% the blades spring out between them, widening its reach and steadying it, with six points of contact instead of three.',
-    pop: { at: 0.4, tucked: 0.7, stats: { atk: 0.6, def: 0.62, sta: 0.64, air: 0.0032 } },
+    // a thick metal core of three wings, and a plastic frame of three pieces that sit in the
+    // gaps between them on springs: pulled in while it spins fast, out as it slows
+    core: { shape: 'triWingCore', n: 3, h: 0.085, windows: true }, frame: { shape: 'triPlastic', n: 3, slide: true, plastic: true, color: '#f0b429' }, hub: '#c8322b',
+    desc: 'Three thick wings, each tapering to a sharp point with serrated flanks, that smash in either spin, and a plastic frame in the gaps between them. Spinning fast, the plastic pieces are pulled in and the bare metal smashes; as its spin drops to 40% they spring out into smooth, rounded bumpers that fill the gaps nearly as far out as the wings, so blows glide off plastic and its recoil falls away.',
+    pop: { at: 0.4, tucked: 0.68, stats: { atk: 0.6, def: 0.62, sta: 0.64, air: 0.0032 } },
     modes: [
       { id: 'right', name: 'Right Spin', blurb: 'spins right (clockwise), the usual way: it trades blows with other right-spinners', spin: 1, turn: 0, flip: false, atk: 0.84, def: 0.4, sta: 0.42, air: 0.0036, steal: 0 },
-      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners its heads meet theirs head-on and siphon off spin', spin: -1, turn: 0, flip: false, atk: 0.8, def: 0.4, sta: 0.44, air: 0.0036, steal: 0.35 },
+      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners the rims mesh and share spin, and it hits the way they spin', spin: -1, turn: 0, flip: false, atk: 0.8, def: 0.4, sta: 0.44, air: 0.0036, steal: 0 },
     ] },
 ];

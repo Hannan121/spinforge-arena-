@@ -108,7 +108,8 @@ export function tipSpec(p) {
     return {
       mu: 0.16 + 0.1 * w + 0.3 * g, drag: 0.012 + 0.0015 * w + 0.008 * g, stab: 0.8 + 0.15 * w - 0.1 * g,
       kb: 0.06 + 0.1 * w, def: 0.06 + 0.1 * w,
-      contact: { kind: 'ball', rise: 0.35, r, a: 0.025 + 0.3 * r, spinDrag: 0.0031 - 0.0004 * w + 0.0012 * g, couple: 0.12 + 0.05 * g },
+      // (spin drag 0.75x the old: a ball rolls round the bowl now, and the rolling costs spin)
+      contact: { kind: 'ball', rise: 0.35, r, a: 0.025 + 0.3 * r, spinDrag: 0.75 * (0.0031 - 0.0004 * w + 0.0012 * g), couple: 0.12 + 0.05 * g },
       look: { ...(g > 0.6 ? RUBBER : {}), parts },
     };
   }
@@ -124,7 +125,10 @@ export function tipSpec(p) {
     return {
       mu: 0.05 + 0.08 * w + 0.25 * g, drag: 0.0075 + 0.003 * w + 0.006 * g, stab: 1 - 0.05 * w - 0.1 * g,
       kb: -0.05 + 0.17 * w, def: -0.02 + 0.14 * w,
-      contact: { kind: 'ball', rise: 1 - 0.2 * w, r: 0.012 + 0.008 * w, a: 0.004 + 0.003 * w, spinDrag: 0.0024 + 0.0008 * w + 0.001 * g, couple: 0.3 - 0.1 * w },
+      // a point skates across the floor (skate: sideways friction only) and stands itself up
+      // slowly, so it loops round the bowl as the stock points do; its spin drag is raised to
+      // keep its spin time (1.5x for a fine sharp point, 1.1x for a stout defense cone)
+      contact: { kind: 'ball', rise: 0.15 * (1 - 0.2 * w), skate: 0.3, r: 0.012 + 0.008 * w, a: 0.004 + 0.003 * w, spinDrag: lerp(1.5, 1.1, w) * (0.0024 + 0.0008 * w + 0.001 * g), couple: 0.3 - 0.1 * w },
       look: { ...(g > 0.6 ? RUBBER : {}), parts },
     };
   }

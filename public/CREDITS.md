@@ -1,7 +1,6 @@
 # Credits
 
-Spinforge Arena: code, physics and models by its makers. The Phalanx 4D wheel was modelled
-in Blender (Patch cloud Blender) from the game's own wheel outlines.
+Spinforge Arena: code, physics and models by its makers.
 
 ## Assets
 

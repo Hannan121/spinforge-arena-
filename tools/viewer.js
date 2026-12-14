@@ -25,7 +25,7 @@ loadModels(WHEELS, null).then(() => setTimeout(done, 600), done);
 const panels = views.map((v) => {
   const cell = document.createElement('div'); cell.className = 'cell';
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = size * 2;
-  const label = document.createElement('b'); label.textContent = { top: 'TOP', side: 'SIDE', three: 'THREE-QUARTER', tip: 'TIP', close: 'CLOSE' }[v] ?? v;
+  const label = document.createElement('b'); label.textContent = { top: 'TOP', side: 'SIDE', three: 'THREE-QUARTER', tip: 'TIP', close: 'CLOSE', track: 'TRACK' }[v] ?? v;
   cell.append(canvas, label); grid.append(cell);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(size * 2, size * 2, false);
@@ -41,6 +41,10 @@ const panels = views.map((v) => {
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.9;
   const top = buildTop(stats);
+  // out=1: a wheel's spring-out pieces drawn out, as they are once its spin has dropped
+  if (q.get('out') === '1') top.frame?.userData.setOut?.(1);
+  // bare=1: only the track, its extras and the tip (wheel, ring and bolt hidden)
+  if (q.get('bare') === '1') for (const o of top.spinner.children) if (o.position.y >= top.y0 - 0.012) o.visible = false;
   top.root.position.y = 0;
   scene.add(top.root);
   // the top is about 1.3 across and 0.6 tall: frame it
@@ -52,7 +56,11 @@ const panels = views.map((v) => {
   } else if (v === 'close') {
     // a close three-quarter view from higher up, like a photo of a part on a table
     camera = new THREE.PerspectiveCamera(26, 1, 0.1, 50);
-    camera.position.set(1.1, 2.3, 1.5); camera.lookAt(0, h * 0.6, 0);
+    camera.position.set(1.35, 2.7, 1.85); camera.lookAt(0, h * 0.5, 0);
+  } else if (v === 'track') {
+    // the track and tip close up, from a little above
+    camera = new THREE.PerspectiveCamera(24, 1, 0.1, 50);
+    camera.position.set(0.95, 0.75 + top.y0 * 0.6, 1.25); camera.lookAt(0, top.y0 * 0.5, 0);
   } else if (v === 'tip') {
     // close up on the tip and the bottom of the track, from the side and a little above
     camera = new THREE.OrthographicCamera(-0.24, 0.24, 0.24, -0.24, 0.1, 50);

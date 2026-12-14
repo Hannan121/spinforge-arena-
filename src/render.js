@@ -240,9 +240,10 @@ function wheelGeometry(shape, R, n, spin, depth = 0.07, holeCount, bevel = 0.018
 // with a slotted screw at the root of each protrusion.
 // a sculpted part's copy of a material, with its baked shading switched on
 const toned = (m) => (m.userData.toned ??= Object.assign(m.clone(), { vertexColors: true }));
-function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = true) {
+function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = true, curl = 0, seat = false) {
   const add = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = true; group.add(m); return m; };
-  add(sculptWheel(shape, R, n, spin, h + 0.012, R * 0.3, windows), toned(metal), y0 - 0.006);
+  add(sculptWheel(shape, R, n, spin, h + 0.012, R * 0.3, windows, curl, seat), toned(metal), y0 - 0.006);
+  if (seat) return;
   // a slotted screw sunk into the top at the root of each protrusion
   const tu = topU(shape), screw = new THREE.CylinderGeometry(0.016, 0.018, 0.012, 14), slot = new THREE.BoxGeometry(0.026, 0.004, 0.005);
   const { q } = outlineFn(shape, R, n, spin);
@@ -261,6 +262,8 @@ function castWheel(group, shape, R, n, spin, y0, h, { metal, dark }, windows = t
 // outline. It is centred on its own mid-plane so it can turn over in place.
 export const FRAME_IN = 0.6;
 const RINGED_H = 0.085; // how tall a ringed wheel's band and fins stand
+const WHEEL_H = 0.14; // a plain metal wheel's thickness (a real one is near a fifth of its width)
+const CURL = 0.9; // how high (in wheel thicknesses) an upper-attack wheel's tips curl at upper 1
 function frameGeometry(shape, R, n, spin, depth = 0.05, holeR = R * FRAME_IN) {
   const s = new THREE.Shape();
   outline(s, shape, R, n, spin);
@@ -288,7 +291,14 @@ const RHO_BOTTOM = [0, 0.5, 0.88, 1];
 function sculptGeometry({ N = 240, rIn, ro, top, bottom, rhoTop = RHO_TOP, rhoBottom = RHO_BOTTOM, crease = 0.44, tone = null }) {
   const A = Array.from({ length: N }, (_, i) => (i / N) * Math.PI * 2);
   const R = A.map(ro);
-  const at = (i, rho, y) => { const a = A[i], r = rIn + rho * (R[i] - rIn); return [r * Math.cos(a), y, -r * Math.sin(a)]; };
+  // the rows across the part follow the outline smoothed over a few degrees, and only the
+  // edge itself follows every notch: small cuts in the rim stay cuts in the rim
+  const k = Math.max(1, Math.round(N / 90));
+  const Rs = R.map((_, i) => { let acc = 0; for (let j = -k; j <= k; j++) acc += R[(i + j + N) % N]; return acc / (2 * k + 1); });
+  const at = (i, rho, y) => {
+    const a = A[i], r = rho >= 1 ? R[i] : Math.min(R[i], rIn + rho * (Math.max(R[i], Rs[i]) - rIn));
+    return [r * Math.cos(a), y, -r * Math.sin(a)];
+  };
   // a grid over angle x rows, closed round the angle; flip turns its faces the other way
   const grid = (rows, point, flip, shade = null) => {
     const pos = [], col = [], idx = [], J = rows.length;
@@ -336,8 +346,17 @@ function outlineFn(shape, R, n, spin) {
   const prof = (a) => profile(shape, ((((spin > 0 ? -a : a) / (Math.PI * 2)) * n) % 1 + 1) % 1);
   let lo = Infinity, hi = -Infinity;
   for (let i = 0; i < 360; i++) { const p = prof((i / 360) * Math.PI * 2); lo = Math.min(lo, p); hi = Math.max(hi, p); }
-  // (a near-round rim barely stands out anywhere: its ripples stay ripples)
-  return { ro: (a) => R * prof(a), q: (a) => (prof(a) - lo) / Math.max(hi - lo, 0.22) };
+  // (a near-round rim barely stands out anywhere: its ripples stay ripples). q follows the
+  // outline smoothed over a few degrees, so small notches in an edge stay at the edge
+  // instead of grooving the whole top
+  const M = 720, sm = new Float32Array(M), k = 8;
+  for (let i = 0; i < M; i++) {
+    let acc = 0;
+    for (let j = -k; j <= k; j++) acc += prof((((i + j) % M + M) % M) / M * Math.PI * 2);
+    sm[i] = acc / (2 * k + 1);
+  }
+  const qs = (a) => sm[((Math.round((a / (Math.PI * 2)) * M) % M) + M) % M];
+  return { ro: (a) => R * prof(a), q: (a) => (qs(a) - lo) / Math.max(hi - lo, 0.22) };
 }
 const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lin = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -346,7 +365,12 @@ const bump = (x, a, b) => sm(a, (a + b) / 2, x) * (1 - sm((a + b) / 2, b, x));
 // A metal fusion wheel (or a 4D core): a raised collar round the middle where the energy ring
 // sits, an engraved groove, a top that rises and crowns toward each protrusion's tip (the
 // weight is at the rim) with a ridge along its spine, and an edge bevelled top and bottom.
-function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true) {
+// curl (a wheel's `upper`): its protrusions curve up toward their tips, top and underside
+// together, by as much
+// seat: a plain wheel as it is cast, thick, with a recess round its middle that the energy
+// ring sits down in, a steep wall rising out of it to a deck that carries the protrusions,
+// and a stepped lip under its outer edge
+function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true, curl = 0, seat = false) {
   const { ro, q } = outlineFn(shape, R, n, spin);
   // windows cut down into the metal between the protrusions (six round a near-round rim);
   // a 4D core goes without, its frame sits over that part
@@ -354,12 +378,33 @@ function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true)
   const W = deep && n <= 8 ? n : 6, off = deep && n <= 8 ? topU(shape) + 0.5 : 0.25, hw = deep ? 0.2 : 0.3;
   const window = (a, rho) => {
     const u = (((((spin > 0 ? -a : a) / (Math.PI * 2)) * W - off) % 1) + 1) % 1;
-    return (1 - lin(hw - 0.025, hw, Math.abs(u - 0.5))) * lin(0.41, 0.44, rho) * (1 - lin(0.74, 0.77, rho)) * (deep ? 1 - lin(0.3, 0.45, q(a)) : 1);
+    const [w0, w1] = seat ? [0.64, 0.84] : [0.41, 0.77];
+    return (1 - lin(hw - 0.025, hw, Math.abs(u - 0.5))) * lin(w0, w0 + 0.03, rho) * (1 - lin(w1 - 0.03, w1, rho)) * (deep ? 1 - lin(0.3, 0.45, q(a)) : 1);
   };
+  // the upward curl: nothing at the root, rising ever faster toward each protrusion's tip
+  const lift = (rho, a) => curl ? h * CURL * curl * Math.max(0, Math.min(1, q(a))) ** 1.3 * lin(0.45, 1, rho) ** 2 : 0;
   // a panel line engraved round each protrusion, following its outline in from the edge
   const line = (rho, a) => lin(0.2, 0.32, Math.min(1, q(a))) * bump(rho, 0.8, 0.86);
+  if (seat) return sculptGeometry({
+    N: 600, rIn, ro, rhoTop: [0, 0.1, 0.13, 0.2, 0.4, 0.5, 0.53, 0.58, 0.61, 0.64, 0.67, 0.72, 0.78, 0.81, 0.84, 0.87, 0.9, 0.95, 1],
+    top: (rho, a) => {
+      const k = Math.min(1, q(a));
+      const surface = h * 0.42                           // the seat the energy ring sits in
+        + h * 0.14 * (1 - lin(0.1, 0.13, rho))           // a raised hub round the shaft
+        + h * 0.44 * lin(0.5, 0.56, rho)                 // the steep inner wall
+        + h * 0.22 * k * lin(0.58, 0.88, rho)            // the deck climbing onto each protrusion
+        + h * 0.08 * k ** 2 * bump(rho, 0.66, 0.94)      // a ridge along it
+        - h * 0.1 * line(rho, a)                         // the panel line
+        - h * 0.3 * lin(0.92, 1, rho);                   // the upper bevel
+      const w = windows ? window(a, rho) : 0;
+      return surface * (1 - w) + h * 0.2 * w + lift(rho, a);
+    },
+    tone: (rho, a) => 1 - 0.5 * (windows ? window(a, rho) : 0) - 0.45 * line(rho, a) - 0.25 * bump(rho, 0.5, 0.58),
+    rhoBottom: [0, 0.5, 0.7, 0.74, 0.9, 1],
+    bottom: (rho, a) => h * 0.16 * lin(0.7, 0.74, rho) + h * 0.22 * lin(0.9, 1, rho) + lift(rho, a), // the stepped lip, the lower bevel
+  });
   return sculptGeometry({
-    rIn, ro, rhoTop: [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.41, 0.44, 0.5, 0.6, 0.68, 0.74, 0.77, 0.8, 0.83, 0.86, 0.9, 1],
+    N: 600, rIn, ro, rhoTop: [0, 0.1, 0.19, 0.21, 0.26, 0.29, 0.32, 0.36, 0.41, 0.44, 0.5, 0.6, 0.68, 0.74, 0.77, 0.8, 0.83, 0.86, 0.9, 1],
     top: (rho, a) => {
       const k = Math.min(1, q(a));
       const surface = h * 0.68
@@ -370,10 +415,10 @@ function sculptWheel(shape, R, n, spin, h = 0.07, rIn = R * 0.3, windows = true)
         - h * 0.12 * line(rho, a)                       // the panel line
         - h * 0.28 * lin(0.9, 1, rho);                  // the upper bevel: one flat facet
       const w = windows ? window(a, rho) : 0;
-      return surface * (1 - w) + h * 0.16 * w;          // a window's floor
+      return surface * (1 - w) + h * 0.16 * w + lift(rho, a);  // (a window's floor)
     },
     tone: (rho, a) => 1 - 0.5 * (windows ? window(a, rho) : 0) - 0.45 * line(rho, a) - 0.35 * bump(rho, 0.26, 0.32),
-    bottom: (rho) => h * 0.22 * lin(0.88, 1, rho),      // the lower bevel
+    bottom: (rho, a) => h * 0.22 * lin(0.88, 1, rho) + lift(rho, a), // the lower bevel
   });
 }
 // Fins standing out from a ring (a ringed wheel, see buildRingedCore): each one crowned along
@@ -514,36 +559,66 @@ function buildBolt(tex, { metal, dark }) {
   return g;
 }
 
-// A spin track's shaft, turned like the real part: a collar at the bottom where the tip
-// seats, a slim shaft ringed with grip ribs, a flared shoulder and a flange that the
-// wheel sits on, locked by three tabs. y = 0 is its bottom, th its top.
-function buildTrack(th, plastic, dark) {
+// A spin track, as the real part is moulded. From the bottom up:
+//  - a bayonet socket the tip locks into: a sleeve over the top of the tip with an L-shaped
+//    slot, the tip's lug showing in it
+//  - a body that depends on its height: a low chamfered collar (85), a stepped collar
+//    (100-110), a fluted pillar (120-135), a six-ribbed column (140-150) or a truss tower
+//    (the tallest), so the height is plain to see
+//  - a chamfered grip collar with eight ribs, and two locking tabs that key into the wheel
+// y = 0 is the top of the tip (TIP_H), th the top of the track.
+function buildTrack(th, height, plastic, dark, tipMat) {
   const g = new THREE.Group();
-  const pts = [];
-  const P = (r, y) => pts.push(new THREE.Vector2(r, y));
-  P(0.001, 0); P(0.128, 0); P(0.14, 0.012); P(0.14, 0.046); P(0.122, 0.06);     // the collar
-  const sh = Math.max(0.07, th - 0.075);
-  P(0.112, 0.07); P(0.112, sh); P(0.13, sh + 0.025); P(0.165, th - 0.022);      // the shoulder
-  P(0.19, th - 0.016); P(0.192, th - 0.004); P(0.18, th); P(0.001, th);          // the flange
-  const lathe = new THREE.LatheGeometry(pts, 40);
-  const body = new THREE.Mesh(toCreasedNormals(lathe, 0.5), plastic); lathe.dispose();
-  body.castShadow = true; g.add(body);
-  // grip ribs down the shaft
-  const ribH = sh - 0.075;
-  if (ribH > 0.03) {
-    const rib = new THREE.BoxGeometry(0.014, ribH, 0.012);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2, m = new THREE.Mesh(rib, plastic);
-      m.position.set(Math.cos(a) * 0.115, 0.07 + ribH / 2 + 0.003, Math.sin(a) * 0.115); m.rotation.y = -a;
-      g.add(m);
+  const add = (m) => { m.castShadow = true; g.add(m); return m; };
+  const box = (w, h, d, mat, x, y, z, ry = 0) => { const m = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat)); m.position.set(x, y, z); m.rotation.y = ry; return m; };
+  // the bayonet socket, reaching down over the tip
+  const S = 0.034;
+  add(turned([[0.118, -S], [0.136, -S], [0.142, -S + 0.006], [0.142, 0.03], [0.128, 0.042], [0.118, 0.042]], plastic, 48));
+  for (let k = 0; k < 2; k++) {
+    const a = k * Math.PI + 0.6;
+    const cx = Math.cos(a) * 0.141, cz = -Math.sin(a) * 0.141;
+    box(0.012, 0.026, 0.014, dark, cx, -S + 0.016, cz, a);                                // the slot's upright
+    box(0.012, 0.01, 0.05, dark, Math.cos(a - 0.12) * 0.141, -S + 0.027, -Math.sin(a - 0.12) * 0.141, a - 0.12); // and its turn
+    box(0.014, 0.008, 0.02, tipMat, Math.cos(a - 0.2) * 0.143, -S + 0.027, -Math.sin(a - 0.2) * 0.143, a - 0.2); // the tip's lug, locked in
+  }
+  // the body
+  const top = th - 0.05; // where the grip collar starts
+  const body = height <= 90 ? 'collar' : height <= 112 ? 'stepped' : height <= 136 ? 'fluted' : height <= 160 ? 'column' : 'truss';
+  if (body === 'collar' || body === 'stepped') {
+    const mid = body === 'stepped' ? [[0.128, 0.042], [0.128, top * 0.55], [0.15, top * 0.55 + 0.012], [0.15, top]] : [[0.13, 0.042], [0.13, top]];
+    add(turned([[0.001, 0.042], ...mid, [0.001, top]], plastic, 48));
+  } else if (body === 'fluted' || body === 'column') {
+    const r = body === 'column' ? 0.124 : 0.12, n = body === 'column' ? 6 : 12;
+    add(turned([[0.001, 0.042], [0.13, 0.042], [r, 0.055], [r, top - 0.012], [0.14, top], [0.001, top]], plastic, 48));
+    const rib = new THREE.BoxGeometry(body === 'column' ? 0.026 : 0.012, top - 0.07, body === 'column' ? 0.03 : 0.014);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * Math.PI * 2;
+      const m = add(new THREE.Mesh(rib, plastic)); m.position.set(Math.cos(a) * r, 0.042 + (top - 0.042) / 2, -Math.sin(a) * r); m.rotation.y = a;
+    }
+  } else {
+    // a truss tower: a waisted core inside eight struts that cross between two rings
+    add(turned([[0.001, 0.042], [0.13, 0.042], [0.08, top * 0.5], [0.13, top], [0.001, top]], plastic, 48));
+    add(turned([[0.122, top * 0.48], [0.14, top * 0.48], [0.14, top * 0.52], [0.122, top * 0.52]], plastic, 48));
+    const len = Math.hypot(top - 0.05, 0.08);
+    const strut = new THREE.BoxGeometry(0.016, len, 0.016);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2, lean = (k % 2 ? 1 : -1) * Math.atan2(0.08, top - 0.05);
+      const holder = new THREE.Group(); holder.rotation.y = a; g.add(holder);
+      const m = new THREE.Mesh(strut, plastic); m.castShadow = true;
+      m.position.set(0.132, 0.042 + (top - 0.042) / 2, 0); m.rotation.x = lean; holder.add(m);
     }
   }
-  // the locking tabs on the flange, and the tip's three lugs on the collar
-  const tab = new THREE.BoxGeometry(0.05, 0.02, 0.05), lug = new THREE.BoxGeometry(0.026, 0.03, 0.04);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + 0.5;
-    const t = new THREE.Mesh(tab, dark); t.position.set(Math.cos(a) * 0.19, th - 0.01, Math.sin(a) * 0.19); t.rotation.y = -a; g.add(t);
-    const l = new THREE.Mesh(lug, plastic); l.position.set(Math.cos(a + 1) * 0.148, 0.03, Math.sin(a + 1) * 0.148); l.rotation.y = -a - 1; g.add(l);
+  // the grip collar: chamfered top and bottom, eight ribs round it
+  add(turned([[0.001, top], [0.15, top], [0.162, top + 0.01], [0.162, th - 0.012], [0.15, th], [0.001, th]], plastic, 48));
+  const rib = new THREE.BoxGeometry(0.016, 0.03, 0.024);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+    const m = add(new THREE.Mesh(rib, plastic)); m.position.set(Math.cos(a) * 0.166, top + 0.025, -Math.sin(a) * 0.166); m.rotation.y = a;
+  }
+  // two locking tabs, keyed into the wheel above
+  for (let k = 0; k < 2; k++) {
+    const a = k * Math.PI + Math.PI / 2;
+    box(0.04, 0.026, 0.024, plastic, Math.cos(a) * 0.12, th + 0.006, -Math.sin(a) * 0.12, a);
   }
   return g;
 }
@@ -596,6 +671,19 @@ function buildTip(look, mats, setting = null) {
         const rib = new THREE.Mesh(new THREE.BoxGeometry(p.w ?? 0.014, h, (2 * Math.PI * r / n) * 0.45), mat);
         rib.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); rib.rotation.y = -a;
         m.add(rib);
+      }
+      m.position.y = p.y ?? h / 2;
+    }
+    else if (p.swirl) {
+      // n ridges round a band, each leaning round it: they curve the way the tip spins
+      const [r, h, n, twist] = p.swirl;
+      m = new THREE.Group();
+      const geo = new THREE.BoxGeometry(0.012, h / Math.cos(twist), 0.018);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const holder = new THREE.Group(); holder.rotation.y = -a;
+        const rib = new THREE.Mesh(geo, mat); rib.position.x = r; rib.rotation.x = twist; holder.add(rib);
+        m.add(holder);
       }
       m.position.y = p.y ?? h / 2;
     }
@@ -652,63 +740,72 @@ function slotRing(ri, ro, n, arc, y, mat, a0 = 0) {
 
 // How each kind of track extra is drawn (see content/tracks.js). Each gets the spinning
 // group to add to, the extra's entry, and the track height and materials.
+// holes and slots through a part: matte and dark, so they read as openings
+const HOLE = new THREE.MeshStandardMaterial({ color: '#0d1016', roughness: 0.95, metalness: 0 });
+
 export const TRACK_EXTRAS = {
-  wings(spinner, ex, { th, plastic }) {
-    // swept fins round the shaft, each a thin blade leaning into the spin
+  wings(spinner, ex, { th, plastic, darkMetal }) {
+    // flat, swept fins radiating from a ring high on the track, each with a triangular
+    // window, their tips turned down a little
     const fin = new THREE.Shape();
-    fin.moveTo(0, 0); fin.lineTo(0.2, 0.02); fin.quadraticCurveTo(0.27, 0.03, 0.25, 0.07); fin.lineTo(0.02, 0.1); fin.closePath();
-    const geo = new THREE.ExtrudeGeometry(fin, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 1 });
+    fin.moveTo(0.12, -0.085); fin.lineTo(0.29, -0.04); fin.quadraticCurveTo(0.325, -0.03, 0.31, 0.0); fin.lineTo(0.2, 0.075); fin.lineTo(0.12, 0.085); fin.closePath();
+    const hole = new THREE.Path();
+    hole.moveTo(0.165, -0.05); hole.lineTo(0.265, -0.026); hole.lineTo(0.19, 0.045); hole.closePath();
+    fin.holes.push(hole);
+    const geo = new THREE.ExtrudeGeometry(fin, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 1 });
+    geo.rotateX(-Math.PI / 2); geo.translate(0, -0.015, 0);
+    const y = TIP_H + th - 0.075;
+    spinner.add(turned([[0.13, y - 0.02], [0.15, y - 0.02], [0.15, y + 0.02], [0.13, y + 0.02]], plastic, 40));
     for (let i = 0; i < ex.n; i++) {
-      const a = (i / ex.n) * Math.PI * 2;
-      const w = new THREE.Mesh(geo, plastic); w.castShadow = true;
-      w.position.set(Math.cos(a) * 0.1, TIP_H + th * 0.35, Math.sin(a) * 0.1);
-      w.rotation.y = -a; w.rotation.x = 0.35;
-      spinner.add(w);
+      const holder = new THREE.Group(); holder.rotation.y = (i / ex.n) * Math.PI * 2; holder.position.y = y;
+      const w = new THREE.Mesh(geo, plastic); w.castShadow = true; w.rotation.z = -0.08; holder.add(w);
+      spinner.add(holder);
     }
   },
   disc(spinner, ex, { th, plastic, darkMetal }) {
-    // a defense disc: a hub on the shaft, a thin web and a thick rim chamfered top and
-    // bottom, with notches round its edge
+    // a defense saucer: a hub, a flat deck with a ring of slots, and a rim bevelled at 25
+    // degrees underneath
     const r = ex.r, h = ex.h ?? 0.04;
-    const d = turned([[0.11, -h * 0.9], [0.15, -h * 0.9], [0.17, -h * 0.35], [r - 0.06, -h * 0.35], [r - 0.035, -h * 0.5], [r, -h * 0.12],
-      [r, h * 0.12], [r - 0.035, h * 0.5], [r - 0.06, h * 0.35], [0.17, h * 0.35], [0.15, h * 0.9], [0.11, h * 0.9]], plastic, 64);
-    d.position.y = TIP_H + th * (ex.at ?? 0.35);
+    const d = turned([[0.14, -h * 0.5], [r - 0.07, -h * 0.5], [r - 0.01, -h * 0.05], [r, h * 0.2], [r - 0.012, h * 0.5],
+      [0.2, h * 0.5], [0.19, h * 0.75], [0.15, h * 0.75], [0.14, h * 0.5]], plastic, 72);
+    d.position.y = TIP_H + th * 0.62;
     spinner.add(d);
-    spinner.add(Object.assign(slotRing(0.19, r - 0.075, 6, 0.1, d.position.y + h * 0.36, darkMetal), {}));
+    spinner.add(slotRing(0.21, r - 0.04, 6, 0.1, d.position.y + h * 0.51, HOLE));
   },
   boost(spinner, ex, { th, plastic, darkMetal }) {
-    // a boost disc: wide and thick, a raised outer rim carrying the weights, lightening
-    // slots through its deck
-    const r = ex.r, y = TIP_H + th * (ex.at ?? 0.3);
-    const d = turned([[0.11, -0.045], [r * 0.93, -0.045], [r, -0.02], [r, 0.03], [r * 0.95, 0.042], [r * 0.82, 0.042], [r * 0.78, 0.018],
-      [0.2, 0.018], [0.16, 0.04], [0.11, 0.04]], plastic, 64);
-    d.position.y = y; spinner.add(d);
-    spinner.add(slotRing(0.21, r * 0.74, 6, 0.11, y + 0.019, darkMetal, Math.PI / 6));
+    // a flywheel: a thick outer rim (the weight) joined to the hub by six spokes, with
+    // windows between them
+    const r = ex.r * 1.12, y = TIP_H + th * 0.5;
+    for (const pts of [[[r * 0.78, -0.045], [r, -0.04], [r, 0.035], [r * 0.97, 0.045], [r * 0.8, 0.045], [r * 0.78, 0.035]], [[0.13, -0.03], [0.19, -0.03], [0.19, 0.03], [0.13, 0.03]]]) {
+      const m = turned(pts, plastic, 72); m.position.y = y; spinner.add(m);
+    }
+    const spoke = new THREE.BoxGeometry(r * 0.62, 0.05, 0.04);
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.012, 16), darkMetal);
-      w.position.set(Math.cos(a) * r * 0.885, y + 0.046, Math.sin(a) * r * 0.885);
-      spinner.add(w);
+      const m = new THREE.Mesh(spoke, plastic); m.castShadow = true;
+      m.position.set(Math.cos(a) * r * 0.48, y, -Math.sin(a) * r * 0.48); m.rotation.y = a;
+      spinner.add(m);
+      const wgt = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.012, 14), darkMetal);
+      wgt.position.set(Math.cos(a + Math.PI / 6) * r * 0.89, y + 0.05, -Math.sin(a + Math.PI / 6) * r * 0.89);
+      spinner.add(wgt);
     }
   },
-  claws(spinner, ex, { th, plastic }) {
-    // counter-claws: curved arms swept out from the top of the shaft under the wheel's
-    // edge, each ending in a hooked point turned down
-    const claw = new THREE.Shape();
-    claw.moveTo(0.13, -0.035);
-    claw.quadraticCurveTo(0.24, -0.06, 0.33, 0.02);       // outer edge, curving round
-    claw.lineTo(0.3, 0.05);                              // the point
-    claw.quadraticCurveTo(0.22, -0.005, 0.13, 0.03);     // inner edge back to the shaft
-    claw.closePath();
-    const geo = new THREE.ExtrudeGeometry(claw, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
-    geo.rotateX(Math.PI / 2);
-    const hook = new THREE.BoxGeometry(0.03, 0.07, 0.035);
+  claws(spinner, ex, { th, plastic, darkMetal }) {
+    // counter-claws: three chunky blocks standing out round a ring high on the track,
+    // chamfered all round, each with a hole through it
+    const y = TIP_H + th - 0.09;
+    spinner.add(turned([[0.12, y - 0.05], [0.18, y - 0.05], [0.18, y + 0.05], [0.12, y + 0.05]], plastic, 48));
+    const blk = new THREE.Shape();
+    blk.moveTo(-0.045, 0); blk.lineTo(0.045, 0); blk.lineTo(0.045, 0.11); blk.lineTo(-0.045, 0.11); blk.closePath();
+    const geo = new THREE.ExtrudeGeometry(blk, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 1 });
+    geo.translate(0, -0.055, -0.035);
+    const hole = new THREE.CylinderGeometry(0.018, 0.018, 0.1, 16);
     for (let i = 0; i < ex.n; i++) {
-      const a = (i / ex.n) * Math.PI * 2 + 0.5;
-      const g = new THREE.Group(); g.rotation.y = -a; g.position.y = TIP_H + th - 0.03;
-      const c = new THREE.Mesh(geo, plastic); c.castShadow = true; g.add(c);
-      const k = new THREE.Mesh(hook, plastic); k.position.set(0.31, -0.06, -0.035); k.rotation.z = -0.3; g.add(k);
-      spinner.add(g);
+      const holder = new THREE.Group(); holder.rotation.y = (i / ex.n) * Math.PI * 2 + 0.5; holder.position.y = y;
+      const c = new THREE.Mesh(geo, plastic); c.castShadow = true; c.rotation.y = Math.PI / 2; c.position.x = 0.27; holder.add(c);
+      const h = new THREE.Mesh(hole, HOLE); h.rotation.z = Math.PI / 2; h.position.set(0.27, -0.01, 0); h.scale.set(1, 0.9, 1); holder.add(h);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.06), plastic); arm.position.set(0.19, 0, 0); holder.add(arm);
+      spinner.add(holder);
     }
   },
 };
@@ -772,12 +869,14 @@ export function buildTop(stats) {
 
   // spin track and whatever is mounted on it
   const th = trackH(parts.track.height);
-  const track = buildTrack(th, plastic, darkMetal);
+  // smoky, see-through moulded plastic, as real tracks are
+  const trackMat = new THREE.MeshPhysicalMaterial({ color: paint.plastic ?? '#3a4150', roughness: 0.35, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.25, transparent: true, opacity: 0.9 });
+  const track = buildTrack(th, parts.track.height, trackMat, darkMetal, tipMat);
   track.position.y = TIP_H;
   spinner.add(track);
   for (const ex of parts.track.extras ?? []) {
     const make = TRACK_EXTRAS[ex.kind];
-    if (make) make(spinner, ex, { th, plastic, darkMetal, metal });
+    if (make) make(spinner, ex, { th, plastic: trackMat, darkMetal, metal });
     else console.warn(`track ${parts.track.id}: no drawing for extra "${ex.kind}"`);
   }
 
@@ -803,7 +902,7 @@ export function buildTop(stats) {
       core.position.y = y0 - 0.006;
       spinner.add(core);
     } else {
-      castWheel(spinner, w.core.shape, R, w.core.n, stats.spin, y0, 0.06, { metal, dark: darkMetal }, false);
+      castWheel(spinner, w.core.shape, R, w.core.n, stats.spin, y0, w.core.h ?? 0.06, { metal, dark: darkMetal }, !!w.core.windows);
     }
     // the coloured centre, and a small inner casting
     // (on a modelled wheel, a smaller one sitting on its raised tier)
@@ -842,8 +941,10 @@ export function buildTop(stats) {
       const band = new THREE.Mesh(frameGeometry('ring', R * 0.78, 12, stats.spin, 0.072, R * FRAME_IN), frameMat);
       flipper.add(band);
     } else if (w.frame.slide) {
-      // blades that slide out of slots in the core's sides: as thick as the core's middle
-      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, 0.034, R * 0.5), toned(frameMat));
+      // pieces that slide out of slots in the core's sides: as thick as the core's middle,
+      // in metal or in coloured plastic
+      const mat = w.frame.plastic ? new THREE.MeshPhysicalMaterial({ color: w.frame.color ?? '#f0b429', roughness: 0.35, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2 }) : frameMat;
+      const band = new THREE.Mesh(sculptFrame(w.frame.shape, R, w.frame.n, stats.spin, (w.core.h ?? 0.06) * 0.55, R * 0.5), toned(mat));
       band.castShadow = true; flipper.add(band);
     } else {
       // an inline frame is as thick as the core's band it sits in
@@ -877,7 +978,7 @@ export function buildTop(stats) {
     }
     // a sliding frame sits mid-core; a model's blades are placed in the model already
     // an inline frame sits in the core's own plane, its blades in one row with the core's
-    const frameY = model ? y0 + (w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + 0.03 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
+    const frameY = model ? y0 + (w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + (w.core.h ?? 0.06) * 0.5 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
     frame.userData.pose = (rot, flipAngle, lift = 0) => {
       frame.rotation.y = -stats.spin * rot;
       flipper.rotation.x = flipAngle;
@@ -894,12 +995,12 @@ export function buildTop(stats) {
     }
     spinner.add(frame);
   } else {
-    castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, 0.07, { metal, dark: darkMetal });
+    castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, WHEEL_H, { metal, dark: darkMetal }, true, stats.upper ?? 0, true);
   }
 
   // energy ring + face bolt
   // (a 4D wheel's frame on top of its core lifts the ring; one set in the core's plane doesn't)
-  const ringY = y0 + (parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : 0.125);
+  const ringY = y0 + (parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : parts.wheel.is4D ? 0.125 : (WHEEL_H + 0.012) * 0.42 - 0.006);
   // (a ringed wheel's energy ring sits inside its band, leaving the metal ring to show)
   const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, parts.wheel.ringed ? parts.wheel.radius * 0.6 : 0.42, stats.spin), toned(ringMat));
   ring.position.y = ringY;
@@ -919,7 +1020,8 @@ export function buildTop(stats) {
   return { root, tilt, spinner, blur, tipMesh, frame, height: ringY + 0.16, y0 };
 }
 
-// Ghost marker for launch placement: ring + aim arrow.
+// Ghost marker for launch placement: ring + aim arrow (the way the launcher moves, and so
+// the way the top is thrown) + the ripcord, pulled out behind it the other way.
 export function buildMarker(color) {
   const g = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide });
@@ -934,7 +1036,22 @@ export function buildMarker(color) {
   head.rotation.x = -Math.PI / 2; head.position.x = 1.9;
   arrow.add(shaft, head);
   g.add(arrow);
-  return { group: g, arrow, ring, mat };
+  // drawn over the floor: it trails up the bowl's slope, where the floor rises above the marker
+  const cordMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
+  const cord = new THREE.Group();
+  // a toothed strip trailing back from the launcher, and the pull ring at its end
+  for (let i = 0; i < 7; i++) {
+    const tooth = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.09), cordMat);
+    tooth.rotation.x = -Math.PI / 2; tooth.position.x = -0.72 - i * 0.2;
+    cord.add(tooth);
+  }
+  const pull = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.17, 24), cordMat);
+  pull.rotation.x = -Math.PI / 2; pull.position.x = -2.2;
+  cord.add(pull);
+  cord.renderOrder = 2;
+  for (const m of cord.children) m.renderOrder = 2;
+  g.add(cord);
+  return { group: g, arrow, cord, ring, mat };
 }
 
 // ---------- sparks ----------

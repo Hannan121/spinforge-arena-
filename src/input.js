@@ -6,9 +6,9 @@ const KEYMAP = {
   up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
   rotL: ['KeyQ'], rotR: ['KeyE'],
-  mode: ['KeyM'], setup: ['KeyC'], fast: ['KeyF'], tipSet: ['KeyT'],
+  mode: ['KeyM'], setup: ['KeyC'], fast: ['KeyF'], tipSet: ['KeyT'], axis: ['KeyX'],
 };
-const PADMAP = { confirm: [0], back: [1], pause: [9], up: [12], down: [13], left: [14], right: [15], rotL: [4], rotR: [5], mode: [3], setup: [2], fast: [7], tipSet: [6] };
+const PADMAP = { confirm: [0], back: [1], pause: [9], up: [12], down: [13], left: [14], right: [15], rotL: [4], rotR: [5], mode: [3], setup: [2], fast: [7], tipSet: [6], axis: [2] };
 // typing in a text box (a build's name) is not a game action
 const typing = (e) => e.target instanceof HTMLElement && ((e.target.tagName === 'INPUT' && e.target.type !== 'range') || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable);
 
