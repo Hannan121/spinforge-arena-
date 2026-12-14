@@ -39,6 +39,7 @@ Still being tuned: flat-tip stamina at real speed, the computer rivals' launches
 npm install
 npm run dev      # play locally
 npm run build    # build into dist/
+npm run build:offline   # one self-contained HTML file that plays with no connection (dist-offline/)
 npm run sim      # headless balance check: every rival against every other
 npm run check    # validate src/content and print what every wheel and rival adds up to
 node scripts/quickbal.mjs 8   # quicker balance check: every rival against every other in one stadium
