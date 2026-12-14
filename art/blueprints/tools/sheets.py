@@ -488,7 +488,7 @@ def main():
             fg.savefig(os.path.join(SHEETS, name), dpi=DPI, facecolor=PAPER)
             from PIL import Image
             im = Image.open(os.path.join(SHEETS, name)).convert('RGB')
-            im.quantize(colors=200, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(SHEETS, name), optimize=True)
+            im.quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(os.path.join(SHEETS, name), optimize=True)
             pdf.savefig(fg, facecolor=PAPER)
             plt.close(fg)
             files.append(name)

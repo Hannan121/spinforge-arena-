@@ -2476,17 +2476,18 @@ Expected when done: volume 953 mm³, mass 1.34 g, Z 0 to 8.9, largest radius 10.
 
 One telescoping mechanism in two states: a steel needle fixed in the body and a flat ring sleeve that slides 1.9 mm.
 
-Computed mass 1.27 g.
+Computed mass 1.34 g.
 
 > Shift 4D and Drop 4D are the same three parts. Shift 4D is assembled in the Flat state and Drop 4D in the Sharp state; each changes to the other.
-> The spring (wire 0.4, coil dia 8.0, 5 turns, between the sleeve top and the deck) is optional detail and is not needed for the game model.
+> The shell's bottom lip (r 6.0..6.4) catches the sleeve's top flange (r 6.35), so the sleeve stays captive in the Flat state; in the Sharp state the flange sits 0.5 mm under the deck.
+> The spring (wire 0.4, coil dia 8.0, 5 turns, between the sleeve flange and the deck) is optional detail and is not needed for the game model.
 
 #### Shift/Drop body
 
 Object name **`Body`** · material **POM (acetal), moulded** · bevel 0.1 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 413 mm³, mass 0.58 g, Z 2 to 10.6, largest radius 7.25 mm.
+Expected when done: volume 442 mm³, mass 0.62 g, Z 1 to 10.6, largest radius 7.25 mm.
 
-1. **ADD revolve** "Body shell, ribbed band and top deck": turn the closed (r, z) profile (6.4, 2) (6.9, 2) (6.9, 7.4) (7.25, 7.4) (7.25, 8) (1.25, 8) (1.25, 6.6) (6.4, 6.6) a full 360 deg about Z (96 segments).
+1. **ADD revolve** "Body shell with retaining lip, ribbed band and top deck": turn the closed (r, z) profile (6, 1) (6.9, 1) (6.9, 7.4) (7.25, 7.4) (7.25, 8) (1.25, 8) (1.25, 6.6) (6.4, 6.6) (6.4, 1.5) (6, 1.5) a full 360 deg about Z (96 segments).
 2. **CUT prism** "Grip rib groove at 0": outline (x, y) (6.950, -0.400) (7.600, -0.400) (7.600, 0.400) (6.950, 0.400), extruded Z 7.45 to 7.95.
 3. **CUT prism** "Grip rib groove at 22": outline (x, y) (6.594, 2.233) (7.196, 2.476) (6.897, 3.218) (6.294, 2.974), extruded Z 7.45 to 7.95.
 4. **CUT prism** "Grip rib groove at 44": outline (x, y) (5.277, 4.540) (5.745, 4.992) (5.189, 5.567) (4.722, 5.116), extruded Z 7.45 to 7.95.
@@ -2519,12 +2520,12 @@ Expected when done: volume 32 mm³, mass 0.25 g, Z 0 to 7.9, largest radius 1.20
 #### Flat ring sleeve
 
 Object name **`Sleeve`** · material **POM (acetal), moulded** · bevel 0.1 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 310 mm³, mass 0.44 g, Z 0 to 3.6, largest radius 6.20 mm.
+Expected when done: volume 333 mm³, mass 0.47 g, Z 0 to 4.2, largest radius 6.35 mm.
 
-1. **ADD revolve** "Flat ring sleeve (dia 12.4, flat face r 3.0..6.0)": turn the closed (r, z) profile (3, 0) (6, 0) (6.2, 0.2) (6.2, 3.6) (3, 3.6) a full 360 deg about Z (96 segments).
-2. **CUT polar sweep** "Sleeve vent slot at 0": from -10 to 10 deg (one column every 1 deg, 2 across the radius); r_in = 2.9; r_out = 6.3; z_bottom = 2.2; z_top = 3.7.
-3. **CUT polar sweep** "Sleeve vent slot at 120": from 110 to 130 deg (one column every 1 deg, 2 across the radius); r_in = 2.9; r_out = 6.3; z_bottom = 2.2; z_top = 3.7.
-4. **CUT polar sweep** "Sleeve vent slot at 240": from 230 to 250 deg (one column every 1 deg, 2 across the radius); r_in = 2.9; r_out = 6.3; z_bottom = 2.2; z_top = 3.7.
+1. **ADD revolve** "Flat ring sleeve (flat face r 3.0..5.7) with a top flange the lip retains": turn the closed (r, z) profile (3, 0) (5.7, 0) (5.9, 0.2) (5.9, 3.6) (6.35, 3.6) (6.35, 4.2) (3, 4.2) a full 360 deg about Z (96 segments).
+2. **CUT polar sweep** "Sleeve vent slot at 0": from -10 to 10 deg (one column every 1 deg, 2 across the radius); r_in = 2.9; r_out = 6; z_bottom = 2.2; z_top = 3.4.
+3. **CUT polar sweep** "Sleeve vent slot at 120": from 110 to 130 deg (one column every 1 deg, 2 across the radius); r_in = 2.9; r_out = 6; z_bottom = 2.2; z_top = 3.4.
+4. **CUT polar sweep** "Sleeve vent slot at 240": from 230 to 250 deg (one column every 1 deg, 2 across the radius); r_in = 2.9; r_out = 6; z_bottom = 2.2; z_top = 3.4.
 
 #### Modes
 
@@ -2538,6 +2539,6 @@ Expected when done: volume 310 mm³, mass 0.44 g, Z 0 to 3.6, largest radius 6.2
 | Flat state: sleeve down | Sleeve | +0.00 deg | no | 0 | +0 mm along 0 deg | 12.5 (spec 12.5) | passed |
 
 - **Sharp state: sleeve up**: Sleeve held up inside the body: the needle point (Z 0) is lowest. Drop 4D starts here; Shift 4D ends here.
-  Checks: clear body/needle = 0; clear body/sleeve = 0; clear needle/sleeve = 0; lowest point of body = 2; lowest point of needle = 0; lowest point of sleeve = 1.9
+  Checks: clear body/needle = 0; clear body/sleeve = 0; clear needle/sleeve = 0; lowest point of body = 1; lowest point of needle = 0; lowest point of sleeve = 1.9
 - **Flat state: sleeve down**: Sleeve dropped 1.9 mm: its flat ring face (Z 0) is lowest and the needle point sits 1.9 mm up inside it. Shift 4D starts here; Drop 4D ends here.
-  Checks: clear body/needle = 0; clear body/sleeve = 0; clear needle/sleeve = 0; lowest point of body = 3.9; lowest point of needle = 1.9; lowest point of sleeve = 0
+  Checks: clear body/needle = 0; clear body/sleeve = 0; clear needle/sleeve = 0; lowest point of body = 2.9; lowest point of needle = 1.9; lowest point of sleeve = 0
