@@ -793,7 +793,8 @@ def game_single(id, name, gid, prof, n, R, weight, upper, spin, summary, period=
         return BASE + (H - BASE) * k(a) * ss(0.6 * R, 0.9 * R, r) - 0.8 * lin(o - 1.2, o, r) ** 2
     def bot(a, r):   # the upturned lip: the underside cut back under the outer edge
         return upper * 4.0 * k(a) ** 1.5 * ss(0.78 * R, R, r)
-    ops = [add(Revolve('Hub ring', [(BORE_R, 0), (COLLAR_R, 0), (COLLAR_R, H - 0.4), (COLLAR_R - 0.4, H), (BORE_R, H)])),
+    HUB = BASE + 0.8   # the energy ring's seat, lower than the tips
+    ops = [add(Revolve('Hub ring (energy ring seat)', [(BORE_R, 0), (COLLAR_R, 0), (COLLAR_R, HUB - 0.4), (COLLAR_R - 0.4, HUB), (BORE_R, HUB)])),
            add(Revolve('Inner ring', [(15.0, 0), (17.2, 0), (17.2, BASE), (15.0, BASE)]))]
     ops += [add(rbox(f'Spoke at {a:g}', a, COLLAR_R - 0.3, 15.3, 3.2, 0.0, BASE * 0.85)) for a in (30, 90, 150, 210, 270, 330)]
     ops += [add(Polar('Rim band with the game outline' + (', its faces ramped up (upper)' if upper else ''), 0, 360, 16.8, out,
