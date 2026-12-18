@@ -33,6 +33,10 @@ Still being tuned: flat-tip stamina at real speed, the computer rivals' launches
 - Ring out for 2 points, outspin for 1.
 - Plays with mouse and keys, a controller, or touch on phones.
 
+## Physics
+
+How the physics works and why, what real tops do (from papers, players and measured battle videos), how parts and stadiums feed into it, how to test it, and what is still unsolved: [docs/physics/](docs/physics/README.md).
+
 ## Run it
 
 ```sh

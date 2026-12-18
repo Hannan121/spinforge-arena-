@@ -13,8 +13,9 @@
 //  - friction under a round tip lifts it upright (why ball and sharp tips are so stable),
 //  - as spin dies, gyroscopic stiffness goes, the lean grows, the wheel's rim scrapes the
 //    floor and the top wobbles round on its rim before it settles flat.
-// Top-on-top hits use the shape-based strike model below, applied as real impulses.
-// No rendering in here, so it runs headless for balancing.
+// Top-on-top hits are real impulses where the wheels' outlines meet (collideImpulse; the older
+// shape-stat strike model, collide, stays for comparison). How all of this works, and why, is
+// written up in docs/physics/. No rendering in here, so it runs headless for balancing.
 import { resolveBuild, DEFAULT_BUILD } from './parts.js';
 import { inPocket } from './stadiums.js';
 import { TIP_H } from './content/tips.js';

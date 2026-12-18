@@ -26,8 +26,10 @@
 //   skate (round tips): how much of that friction is left against sliding sideways, for a
 //     fine point that skates across the floor instead of digging in (1 if left out). Its
 //     spin still scrubs at the full friction, so it skates without spinning any longer.
-//   drive, driveTo (flat faces): after a hit, how hard the gripping edge drives the top
-//     back up to speed, and to what share of the edge's own rolling speed.
+//   drive (flat faces): how hard the edge, rolling like a wheel, drives the top along (all
+//     the time, as hard as its grip allows; see docs/physics/03-how-the-engine-works.md).
+//     driveTo: the share of the edge's own rolling speed it aims for (read by the stat-era
+//     drive and the beta_overhaul branch; the current rolling drive caps speed by FLAT_TOP).
 //
 // look: color (and rough for its finish), then parts, drawn from the floor up (the tip
 // is TIP_H tall; y is each part's centre):

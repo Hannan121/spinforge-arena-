@@ -1,0 +1,78 @@
+# 06. Lessons and open problems
+
+What was tried, what worked, what failed and why, and what is still unsolved. Read this before changing the physics: most of these lessons cost hours to learn.
+
+## Timeline
+
+1. **Spin inertia from the parts, air drag as a torque.** Wings became weight only. Kestrel (light, winged) lost about 10 win points; everything else was within noise.
+2. **Round tips and points loop** instead of sinking into the centre (from V1):
+   - `TIP_SURF` added
+   - points got `skate` and a slower rise, with spin drag compensated
+   - Free Sharp marked `free`
+
+   This was calibrated at the half-speed time scale.
+3. **Wide Ball spiralled outward.** Fixed by splitting the surface factor: `TIP_SURF` 3.5 for the push, `TIP_PATCH_SURF` 8 for the softening.
+4. **The launch bank** went from one side only to −1..1, then gained a second axis (forward/back). The launch marker shows the ripcord.
+5. **Regulation Dish:** the first non-parabolic stadium, with petals from the floor's shape.
+6. **Impulse collisions** (`collideImpulse`) were built, calibrated with `RIM_SURF` and `RIM_STRIKE`, and made the default ("pure physics"). The parts' `atk` and `sta` stopped mattering in fights.
+7. **The upper-attack hook** (`upper`). The better_asthetics branch implemented it independently for the stat model and designed Zephyr around it.
+8. **Pro Stadium:** real proportions and timing.
+9. **Real speed** (`TIME_SCALE` 2 → 4, flats rolling like wheels, wall riding). Two attempts were saved as patches in `docs/experiments/`. Then plan A:
+   - stadium outer curves levelled at about 33°
+   - `hop` scaled to real speeds
+   - pockets as ramps
+   - wall riding
+   - the flat contact counting its rolling (the tripping fix)
+   - spin costs measured against real spin
+10. **v1.2** merged the physics with the better_asthetics designs. v1.2.1 added the offline build.
+
+## Lessons
+
+1. **The game's tops spin 3.5–6× too slowly for their size, and every contact feels it.** That slowness is on purpose, for readability and integration stability. But wherever a spinning surface rubs something, the physics must use a real top's surface speed. Any spin given or taken there must be divided by the same factor, because a real top's angular momentum is that much bigger.
+   - **Without the surface speed:** round tips couldn't roll themselves along; flats' edges were seen as skidding.
+   - **Without the division:** one hit cost half a top's spin (`RIM_SURF`); flats' drive and wall hits drained them in seconds.
+   - So: `TIP_SURF`, `TIP_PATCH_SURF`, `RIM_SURF`, the drive's spin cost ÷ `TIP_SURF`, and wall impacts ÷ `RIM_SURF`.
+2. **Two models of the same physical effect will fight.** The explicit flat drive pushed the top along, while the general floor contact saw the same rolling edge as sliding and applied full friction against it at the tip, below the centre of mass. That tripped the top over: 12° to 43° of lean in 0.4 s. The rim then slammed the floor and took about 70% of the spin. Once the contact counted the edge's rolling surface speed, the flats rode upright at 3–8°. Watch for the same with the explicit `rise()` against contact friction.
+3. **Measure before you guess.** Tag every spin-loss site (05). The rim-scrape loss looked like a slope problem, but changing the slope did nothing. The breakdown pointed at the trip instead.
+4. **In a parabolic bowl, a round tip's rolling push is a fixed share of the circle speed at every radius.** Over 1, the top spirals out forever; under 1, in. Keep it under 1 for the widest ball.
+5. **Rim clearance is about 39°.** A wheel rim touches the floor once the top leans about 39° relative to the floor. Floors steeper than about 35° where fast tops ride make the uphill rim scrape. Level the outer curve off, and let a wall hold anything faster.
+6. **Speed thresholds must scale with speed.** At real speed, the old `hop` values (about 3) threw racing flats over the wall within half a second. Pockets needed an outward-speed ramp, or riders drifted out through them.
+7. **A top riding the wall touches it every substep.** Anything charged per wall contact (spin loss, bounce) must be charged only on real impacts (`WALL_RIDE`), or riding drains the top.
+8. **Track heights are tenths of a millimetre.** W105 against 145 is 4 mm, mostly overlapping wheels: that's upper-attack geometry. The pass-under threshold is a wheel's thickness, about 9 mm. It was once wrongly set to 3 mm.
+9. **Calibrate impulses against hit distributions, not intuition.** Real rim speed along a face would give absurd shoves. `RIM_STRIKE` 0.03 was chosen so the hard hits matched the tuned old model's in count and size.
+10. **Pure physics drops the game's attack/defense/stamina identity unless the parts carry it.** With impulses, the ratings no longer drive hits. Outline, weight, height, `upper` and tips must do the work, and that's part design. Attackers fell to 11–38% before any parts changed.
+11. **Changing the time scale invalidates earlier calibration.** The round-tip looping was tuned at `TIME_SCALE` 2. At 4, Ball and Sharp sit in the centre again within about 10 s (`scripts/physics/settle.mjs`).
+12. **Tuning is chaotic across stadiums.** The same flat settings gave 1.3 laps a second in one stadium and stalled in another. Medians over 5 runs can swing a lot. Check several stadiums, and check whole lives.
+13. **The sources can be wrong.** Wings don't change the air. "Centrifugal" in P2 is centripetal. The forum's younger posters are corrected within the thread.
+14. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
+
+## Open problems (v1.2.1)
+
+1. **Round tips and points sink to the centre again at real time scale.** They need re-calibrating at `TIME_SCALE` 4: `TIP_SURF`, the rise values, `skate`, and stadium centre slopes. Target: V1's loops.
+2. **Wide Ball against Wide Defense is inverted.** In the game Wide Ball roams wider; in V1 Wide Defense does. The ball contact model needs work (its grip and rise), not just a number.
+3. **Flat stamina is short at real speed.** Alone, flats last 15–24 s against 47–61 s before real speed. Over 12 s the losses were scrub 0.19–0.27, wall impacts 0.11–0.17, wall friction 0.11–0.17 (since cut) and air 0.11–0.13. Plain Flat runs out before Rubber Flat, which is backwards.
+4. **Flats stall on ridges** in Pro Stadium, Regulation Dish and Cyclone Ridge (0.1–0.4 laps a second). Ridge shape and flat dynamics both need looking at.
+5. **Rubber flat laps** are a median of about 0.7 a second in Classic Bowl (single runs 0.3–0.9), against V2's 1.3–1.6. Hit rhythm is 0.7–1.4 s, against about 0.6.
+6. **The computer rivals' launches** (`src/ai.js`) were designed for the slow game. Attack launches cross the bowl in about half a second.
+7. **Collisions need retuning at real time** (`RIM_STRIKE`, `RIM_HOLD`), then balance. Before any part changes, defenders dominate: Citadel 93–95%, Anvil about 81%, attackers 26–38% in Classic Bowl.
+8. **The launch gives every top the same spin rate.** Real launches give a fixed energy (`ω = √(2E/I)`): light tops spin faster, heavy ones carry more momentum. Planned as "step 3" behind a switch.
+9. **No per-stadium floor friction** (smooth floors favour stamina, textured favour attack; P1).
+10. **Parts the physics could use but the game doesn't have:** a Metal Flat (the tornado staller), free-spinning track rings, and disc tracks scraping on low tips.
+11. **A hard, fully banked launch** of a ball tip swings it out for its first few seconds. A faster rise fixes it but halves its spin.
+12. **The stat collision model** is still in the code for comparison. Decide whether to keep it.
+
+## Work in progress elsewhere
+
+The **`beta_overhaul`** branch (another agent) changes the flats toward the real "flower pattern": petals out toward the rim and back through the centre, the pattern turning as it goes. Its changes:
+
+| | `main` (v1.2.1) | `beta_overhaul` |
+| --- | --- | --- |
+| `FLAT_TOP` | 8 | 4.6, scaled per tip by `driveTo`, face width √(r/0.07) and grip (0.8 + 0.25·mu) |
+| `FLAT_GRIP` | 3 | 2.5 |
+| `FLAT_SIDE` | 1 | 0.15 (it carves smooth arcs) |
+| Edge fade-in | none | `FLAT_EDGE_IN` 0.35: the drive fades in as the tip comes onto its edge, so the path doesn't kink when the lean swings through upright |
+| Swirl Rubber Flat `driveTo` | 0.8 | 0.75 |
+
+It also adds new outlines (`strixPoints`, `crossBalance`, `crestLobes`) and drawn wheels.
+
+Its slower flats turn back down the slope before reaching the wall, which conflicts with V2's wall-riding rubber flat. Both behaviours are real: flower petals for a calmer flat, wall riding for a hot rubber flat. The two branches should be reconciled with the V2 targets in mind: hot rubber flats ride the wall, calmer flats run petals.

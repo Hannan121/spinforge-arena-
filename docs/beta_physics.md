@@ -1,5 +1,7 @@
 # beta_physics: notes
 
+> This is the lab notebook: every experiment in order, with intermediate results. The organised reference is [docs/physics/](physics/README.md).
+
 Beta branch for physics work, kept apart from `main`. Nothing here goes to Patch until it is merged and published on purpose.
 
 ## Sources (used as a reference, not as the last word)

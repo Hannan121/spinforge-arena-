@@ -1,5 +1,7 @@
 # Handoff to the better_aesthetics branch: designing parts for the pure-physics model
 
+> The full, current reference for what each part field does physically is [docs/physics/04-parts-and-stadiums.md](physics/04-parts-and-stadiums.md).
+
 From the `beta_physics` branch. You own part design: wheels, tips, tracks, rings and rival builds. `beta_physics` owns the physics. This file says what the physics now reads from a part, so that parts fight the way they look, and lists the parts and values this physics needs. Nothing here has to be copied blindly: the numbers are starting points, to be checked with the scripts at the end.
 
 ## 1. What changed in the physics
