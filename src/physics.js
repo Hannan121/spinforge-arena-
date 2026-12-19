@@ -116,7 +116,9 @@ const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the 
 //  - the spin their edge's friction takes is divided by TIP_SURF, as the drive's is;
 //  - TIP_GYRO: friction at the edge leans a real top over (or squares it up) against several
 //    times this one's angular momentum, so its tipping torque is divided by TIP_GYRO (the same
-//    TIP_SURF; at 5 flats tipped over on the Pro Stadium's steep wall). Without it the
+//    TIP_SURF; at 5 flats tipped over on the Pro Stadium's steep wall), in full for a face as
+//    wide as a Flat's and less for a narrower one, which is part point (Semi-Flat, at about
+//    2, keeps its feet on that wall; at 3.5 it toppled in seconds). Without it the
 //    edge squares the top up to the floor in a moment and its launch lean is gone: every
 //    flat ran the same flower, however it was launched. With it, the launch decides: set down
 //    upright, a flat rides its edge round the bowl (an orbit); banked, it keeps the lean and
@@ -149,9 +151,23 @@ const RIM_STRIKE = +(globalThis.process?.env?.RIM_STRIKE ?? 0.03);
 // how much a defender's grip on the floor (def) takes up of the shove it is given
 const RIM_HOLD = +(globalThis.process?.env?.RIM_HOLD ?? 0.45);
 const RIM_FRICTION = 0.25; // metal on metal, where the rim surfaces slide past each other
+// A grippy tip (rubber) holds the floor through a touch, so it is thrown less: the hold drops
+// by up to RIM_GRIP for a tip of friction 1, from nothing at a plastic flat's (TIP_GRIP_FROM)
+const RIM_GRIP = +(globalThis.process?.env?.RIM_GRIP ?? 0.35), TIP_GRIP_FROM = 0.5;
+// The floor holds the tip back while the wheel is shoved: that holding force, at the tip, tips
+// the top over (a lever as long as the tip is below its centre of mass, so a tall top on a
+// defender goes over furthest). It is several times too strong against these tops' small
+// angular momentum (as RIM_SURF, TIP_GYRO), so only FLOOR_LEVER of it is felt. A ball tip rolls
+// with a tilt and stands back up: it feels
+// BALL_STEADY of any knock.
+const BALL_STEADY = +(globalThis.process?.env?.BALL_STEADY ?? 0.5);
+const FLOOR_LEVER = +(globalThis.process?.env?.FLOOR_LEVER ?? 0.15);
+// A lower wheel that passes under the other top meets its plastic track: round, smooth and
+// soft, with no blade to strike with, so the touch barely bounces (TRACK_E) or grips (TRACK_MU)
 // The steepest a face can turn the contact (radians): even a sheer blade face meets the
 // other rim at its edge, not square on
 const FACE_MAX = 1.1;
+const TRACK_E = 0.1, TRACK_MU = 0.12;
 // How a wheel's outline is read at a contact: its slope over this much of a turn (radians),
 // so a sheer face reads as steep without a single sample's step reading as a wall
 const FACE_SPAN = 0.03;
@@ -523,7 +539,7 @@ function moveTop(world, t, dt) {
     const grip = t.stagger > 0 ? STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? STAGGER_RISE : 1;
     const round = g.kind === 'ball' && !g.free;
     const surf = round || (g.kind === 'flat' && globalThis.process?.env?.FLAT_ROLLC !== '0') ? TIP_SURF : 1, patchSurf = round ? TIP_PATCH_SURF : g.kind === 'flat' ? TIP_SURF : 1;
-    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf, g.kind === 'flat' ? TIP_GYRO : 1, g.kind === 'flat' ? surf : 1);
+    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf, g.kind === 'flat' ? 1 + (TIP_GYRO - 1) * Math.min(1, (g.r / 0.07) ** 2) : 1, g.kind === 'flat' ? surf : 1);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
       // Rising: a spinning tip slipping on the floor gets a friction torque that stands the
@@ -849,8 +865,12 @@ function collideImpulse(world, a, b) {
   const defA = Math.min(0.95, A.def + a.tipDef), defB = Math.min(0.95, B.def + b.tipDef);
   // (only so much: in a touch this short the floor can't hold a top back hard; and a top
   // lifted off the floor has nothing to hold on with)
-  const holdA = a.grounded ? Math.max(0.3, (1 - defA * RIM_HOLD) * (1 - a.kb)) : 1;
-  const holdB = b.grounded ? Math.max(0.3, (1 - defB * RIM_HOLD) * (1 - b.kb)) : 1;
+  // (a grippy tip holds on harder: RIM_GRIP)
+  const tipGrip = (t) => 1 - RIM_GRIP * Math.max(0, Math.min(1, (t.mu - TIP_GRIP_FROM) / (1 - TIP_GRIP_FROM)));
+  const baseA = a.grounded ? Math.max(0.3, (1 - defA * RIM_HOLD) * (1 - a.kb)) : 1;
+  const baseB = b.grounded ? Math.max(0.3, (1 - defB * RIM_HOLD) * (1 - b.kb)) : 1;
+  const holdA = a.grounded ? Math.max(0.3, baseA * tipGrip(a)) : 1;
+  const holdB = b.grounded ? Math.max(0.3, baseB * tipGrip(b)) : 1;
 
   // push them apart so they don't sink into each other
   const wa = bLive ? B.mass / (A.mass + B.mass) : 0.15;
@@ -870,11 +890,13 @@ function collideImpulse(world, a, b) {
   const vbx = b.vx + _wb[1] * rbz - _wb[2] * rby - sbx, vbz = b.vz + _wb[0] * rby - _wb[1] * rbx - sbz;
   const bodyX = vbx - vax, bodyZ = vbz - vaz, surfX = sbx - sax, surfZ = sbz - saz;
   // closing speed (< 0): the bodies, and the share of the spinning rims that strikes
-  const vn = bodyX * nx + bodyZ * nz + RIM_STRIKE * RIM_SURF * (surfX * nx + surfZ * nz);
+  // (a wheel meeting the other's plastic track has no blade there to strike with)
+  const onTrack = hd > UNDER || hd < -UNDER;
+  const vn = bodyX * nx + bodyZ * nz + (onTrack ? 0 : RIM_STRIKE * RIM_SURF * (surfX * nx + surfZ * nz));
   if (vn >= 0) return;
-  // rubber (steal: gripping pads) grips and soaks the hit up
+  // rubber (steal: gripping pads) grips and soaks the hit up; a plastic track soaks it all
   const rub = Math.max(A.steal ?? 0, bLive ? B.steal ?? 0 : 0);
-  const e = RIM_E * (1 - 0.7 * rub), mu = RIM_FRICTION + 0.6 * rub;
+  const e = onTrack ? TRACK_E : RIM_E * (1 - 0.7 * rub), mu = onTrack ? TRACK_MU : RIM_FRICTION + 0.6 * rub;
   const kn = kAlong(a, rax, ray, raz, nx, 0, nz, holdA) + kAlong(b, rbx, rby, rbz, nx, 0, nz, holdB);
   let jn = -(1 + e) * vn / kn;
   // no single touch throws a top faster than HIT_CAP: rims can only push so hard
@@ -889,8 +911,8 @@ function collideImpulse(world, a, b) {
   const under = (lo, hi, L) => (hi.height - lo.height > UNDER ? 0 : L.upper * Math.max(0, Math.min(1, (hi.height - lo.height) / LIFT_SPAN)));
   const Jy = (under(A, B, A) - under(B, A, B)) * jn; // + lifts b
   // b takes +J at its contact, a takes -J
-  shove(a, rax, ray, raz, -Jx, -Jy, -Jz, holdA);
-  shove(b, rbx, rby, rbz, Jx, Jy, Jz, holdB);
+  shove(a, rax, ray, raz, -Jx, -Jy, -Jz, holdA, baseA);
+  shove(b, rbx, rby, rbz, Jx, Jy, Jz, holdB, baseB);
 
   // what the touch did: for the flat tips' recovery drive, the sparks and the sound
   a.hitT = world.t; if (bLive) b.hitT = world.t;
@@ -902,19 +924,23 @@ function collideImpulse(world, a, b) {
     const big = Math.abs(ea.psi) > Math.abs(eb.psi) ? A : B;
     world.events.push({
       type: 'clash', a, b, strength, stole: A.spin !== B.spin && bLive,
-      kind: face > 0.5 && jn > 0.4 ? 'smash' : big.barrage > 0.5 ? 'barrage' : 'glance',
+      kind: onTrack ? 'glance' : face > 0.5 && jn > 0.4 ? 'smash' : big.barrage > 0.5 ? 'barrage' : 'glance',
       x: cx, z: cz, nx, nz,
     });
   }
 }
 // One top's share of a rim impulse (jx, jz) at offset r: its body moves (all of the spin it
 // costs or gives, and its speed less what its grip on the floor holds back), and the part
-// that tips its axis over goes through knock(), which staggers it if it is thrown far.
-function shove(t, rx, ry, rz, jx, jy, jz, hold) {
+// that tips its axis over goes through knock(), which staggers it if it is thrown far. The
+// share the floor holds back is a force at its tip, which tips it over too (lever: the hold
+// before a rubber tip's grip, whose soft rubber gives instead of levering it over).
+function shove(t, rx, ry, rz, jx, jy, jz, hold, lever = hold) {
   t.vx += jx * hold / t.m; t.vz += jz * hold / t.m;
   t.vy += jy / t.m; // lifted (the floor takes a push down)
-  // its angular impulse, r x J
-  const Lx = ry * jz - rz * jy, Ly = rz * jx - rx * jz, Lz = rx * jy - ry * jx;
+  // its angular impulse, r x J, and the floor's hold, -(1 - hold) J at the tip (l down the
+  // axis): l (1 - hold) (axis x J), felt by a real top's angular momentum (FLOOR_LEVER)
+  const fl = t.l * (1 - lever) * FLOOR_LEVER;
+  const Lx = ry * jz - rz * jy + fl * (t.ay * jz), Ly = rz * jx - rx * jz + fl * (t.az * jx - t.ax * jz), Lz = rx * jy - ry * jx - fl * (t.ay * jx);
   // along the spin axis: the spin it gives or takes, as a share of a real top's spin
   const d = Lx * t.ax + Ly * t.ay + Lz * t.az;
   t.Lx += (d / RIM_SURF) * t.ax; t.Ly += (d / RIM_SURF) * t.ay; t.Lz += (d / RIM_SURF) * t.az;
@@ -1086,6 +1112,7 @@ function collide(world, a, b) {
 // A fast top barely notices; one with less spin is knocked well off balance, and if that
 // puts its rim on the floor it may never get up.
 export function knock(t, dLx, dLz) {
+  if (t.geo.kind === 'ball') { dLx *= BALL_STEADY; dLz *= BALL_STEADY; }
   let kick = Math.hypot(dLx, dLz) / (t.I3 * W0 * Math.max(t.s, 0.05));
   // no one hit flips a top that still has plenty of spin
   const most = KICK_MAX + KICK_LOW * (1 - gauge(t));
