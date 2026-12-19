@@ -304,3 +304,36 @@ Work in progress, committed on `beta_physics`. The phone link stays on the last 
 - **Step 4: collisions retuned at real time** (`RIM_STRIKE`, `RIM_HOLD`), then balance with the parts branch's `upper` values.
 
 **Dials left to tune** (environment variables for the sims): `FLAT_GRIP`, `FLAT_TOP`, `FLAT_SIDE`, `FRISE`, `WALL_F`, `WALL_RIDE`, `POCKET_V`, `WALL_S` (stadiums), `RIM_SURF`, `RIM_STRIKE`, `RIM_HOLD`, `RIMSCRAPE_K`, `FLAT_ROLLC=0` (turns off the floor contact's rolling for flats).
+
+## After v1.3: launch-dependent flats and collision feel (your requests)
+
+**What you asked:** flats should flower or orbit depending on the launch, losing spin gradually; heavier tops recoil less; rubber tips recoil less; ball tips keep their balance; tall tops lose it more; a wheel that hits the other's plastic part, missing its metal wheel, makes no smash and little recoil.
+
+**Flats** (commit 72a50e1, then Semi-Flat in fddee8a):
+- **Why every launch flowered in v1.3:** a flat's lean relative to the floor converged to 10–22° within a second whatever the bank, and a 13–17° nutation never died. The tip's friction was tipping a gyroscope several times weaker than a real top's.
+- **The fix:**
+  - the edge friction's tipping torque is divided by `TIP_GYRO` (= `TIP_SURF`, less for a narrow face);
+  - flats' nutation is damped (`NUT_DAMP`) without adding spin;
+  - the spin edge friction takes is measured against a real top's, as the drive's is;
+  - the flat face eases sliding at real speed.
+- **Result (Classic Bowl, `scripts/physics/flatpath.mjs`):**
+
+  | Launch | Pattern | Centre | Outer ring |
+  | --- | --- | --- | --- |
+  | Upright | Orbit: circles the centre, spiralling slowly in | 0–5% | 74–98% |
+  | Fully banked | Flower: petals through the centre, about 15 passes per 10 s | 15% | |
+
+  Spin falls gradually (worst 0.25 s drop 0.01–0.02). Solo spin times are as in v1.3 (Classic: Flat 24–36 s, Rubber Flat 18–22 s); Pro is steadier than v1.3.
+- **Round tips and points** are unchanged.
+
+**Collisions** (commit fddee8a, `scripts/physics/recoil.mjs`), one strike at 2.2 R/s:
+
+| Case | Before | After |
+| --- | --- | --- |
+| Speed given to a heavy target / a light one | 1.29 / 1.87 | 1.34 / 1.87 (the lighter is moved more; this already worked) |
+| Rubber Flat target / Flat target | 1.57 / 1.69 | 1.37 / 1.69 |
+| Tall ball top (H145) staggered by a side hit | 75% | 0% |
+| Tall top against tall top (H145 flats): target tilt | 4° | 7° (short pair: 3°) |
+| Wheel under a tall top, meeting its track: target moved / staggered | 0.45, 100% | 0.17, 0% |
+
+**Balance** (`typematrix.mjs 3`): Classic Bowl improved: the triangle holds, balance types do well in two of three, and rivals range 26–79% (v1.3: 18–87%). The Pro Stadium is mixed; see docs/physics/06.

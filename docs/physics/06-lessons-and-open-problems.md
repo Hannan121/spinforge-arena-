@@ -44,7 +44,19 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
 11. **Changing the time scale invalidates earlier calibration.** The round-tip looping was tuned at `TIME_SCALE` 2. At 4, Ball and Sharp sit in the centre again within about 10 s (`scripts/physics/settle.mjs`).
 12. **Tuning is chaotic across stadiums.** The same flat settings gave 1.3 laps a second in one stadium and stalled in another. Medians over 5 runs can swing a lot. Check several stadiums, and check whole lives.
 13. **The sources can be wrong.** Wings don't change the air. "Centrifugal" in P2 is centripetal. The forum's younger posters are corrected within the thread.
-14. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
+14. **The game's small angular momentum makes every tipping torque too strong.** These tops spin 3.5–6 times too slowly for their size (`TIP_SURF`, `RIM_SURF`), so their gyroscopes are that much too weak. Contact friction then squares a flat up to the floor in 0.3–1 s whatever its launch lean, and a 13–17° nutation never dies. Every launch ran the same flower. Dividing the flat edge's tipping friction by `TIP_GYRO` and damping the nutation brought the launch back (orbit upright, flower banked). Scaling the normal force's torque too (`GYRO_N` in experiments) slowed precession and killed the flower: leave it.
+15. **Hidden props in old calibration.** v1.3's flat stamina leaned on the nutation: a coning tip slides, and a sliding patch scrubs less. Without the nutation, flats lost twice the spin, all through the edge friction's `couple` torque. Measuring every route (05, "How to find where spin goes", with `spinRate` read before each call, not the stale `t.s`) found it. The edge friction's spin share is now divided by `TIP_SURF`, like the drive's. Round tips rely on the nutation the same way, so `TIP_GYRO` and `NUT_DAMP` are applied to flats only.
+16. **Damping a wobble can create spin.** Moving the axis onto `L` while keeping `|L|` raises the spin about the axis. Shrink `L` to keep the spin as it was.
+17. **Steep walls test any lean change.** With weaker righting, Semi-Flat (a narrow face) leaned further on each visit to the Pro Stadium's wall and toppled at mid spin, while Classic Bowl looked fine. Check Pro too.
+18. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
+
+## Open problems (v1.3 + beta_physics)
+
+- **Flat launch patterns in the Pro Stadium:** its floor is flat in the middle, so flats run straight across and rebound off the wall whatever the launch. Orbit against flower shows clearly in bowl-shaped stadiums only.
+- **The rubber flat target (V2 wall riding at 1.3–1.6 laps a second)** now depends on the launch. Upright, it rides the outer ring (77–83% of its time); the attack AI banks 0.3–0.65, so it runs petals and `calib.mjs` reads 0.24 laps a second. Hit rhythm against Wide Defense rose to about 0.85 s (target 0.6). Whether the AI should launch flats upright for wall riding is an AI choice.
+- **Round tips and points** still have the old nutation; `TIP_GYRO` and `NUT_DAMP` would extend their spin times (Ball 46 s became 82 s), so they need a stamina re-tune before they get them.
+- **Extreme Flat in a tall stamina build** occasionally lands badly after a hop on the Pro wall and falls at mid spin (`settle.mjs pro xf` 16 s, v1.3 36 s; in attack builds it lives longer than in v1.3).
+- **Balance** (`typematrix.mjs 3`): Classic Bowl improved (attack beats stamina 80%, stamina beats defense 94%, defense beats attack 75%; balance 70/67/44; rivals 26–79% against 18–87%). The Pro Stadium is mixed: attack stays weak there (14–56%), and Lumen fell from 59% to 21%.
 
 ## Open problems (v1.2.1)
 

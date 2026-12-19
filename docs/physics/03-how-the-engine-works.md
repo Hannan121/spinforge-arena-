@@ -28,6 +28,7 @@ Built by `createTop(build)` from `resolveBuild(build)` in `parts.js`:
 
 - **State:** position and velocity, a unit axis `(ax, ay, az)` pointing up out of the face bolt, and angular momentum `L`. Spin rate is `ω = −spin·(L·axis)/I3`, positive in the top's own direction (`spin` is +1 for right, −1 for left).
 - **Integration** (end of `moveTop`): position moves with velocity. The axis turns about `L` at the rate |L|/I1. That's exact for a free symmetric body, so precession and nutation are right and stay stable however fast the top wobbles.
+- **Nutation damping (flats only, `NUT_DAMP` 20 per physics second):** a real top's nutation is tiny and its tip's friction kills it at once. Here it sat at 13–17° for flats and never died, which swung the flat edge's drive round many times a second. So while a flat stands on its tip, its axis is drawn toward `L` at this rate (scaled by s/0.35 below that spin), and `L` shrinks so the spin about the axis stays as it was. A first version kept `|L|` and moved the axis, which pumped the wobble's angular momentum into spin: tops lived 90 s.
 - Two angles are kept:
   - `spinAngle`: the drawn rotation, clamped to 32 rad/s so the blur reads.
   - `rimPhase`: the true rotation, used to find which part of the outline touches in a collision.
@@ -57,13 +58,15 @@ Each substep, `moveTop` finds where the tip touches:
 2. **Friction:** stops the contact point sliding, as far as `μ × normal impulse` allows, with two refinements:
    - **Contensou:** the patch's own spinning speed `u = ω_normal × patch × patchSurf` means only `v/√(v² + u²)` of the full Coulomb force opposes sliding at speed `v`. A wide, fast-spinning patch glides; a fine point grips.
    - **Real surface speed:** the contact's velocity includes the tip's surface moving at `surf` times the game's spin. For round tips and flats, `surf = TIP_SURF` (3.5); for a free-spinning tip (`free: true`) it's 1, because its point turns in its casing. So a rolling tip's contact barely slides, and friction rolls the top along instead of braking it.
-   - Of the friction torque along the spin axis, only `couple` of it reaches the spin; the rest is the floor's give.
+   - Of the friction torque along the spin axis, only `couple` of it reaches the spin; the rest is the floor's give. For a flat it's also divided by `TIP_SURF` (`spinSurf`), as the drive's cost is: the edge slips at a real top's surface speed, so what it takes is a share of a real top's spin.
+   - **Tipping (flats, `gyro`):** the friction torque's part across the axis is divided by `1 + (TIP_GYRO − 1) × min(1, (r / 0.07)²)`. `TIP_GYRO` = `TIP_SURF`: the edge's friction leans a real top over against several times this one's angular momentum. A face as wide as a Flat's gets it all; Semi-Flat (r 0.045) about 2.
+   - **Flat face patch:** `patchSurf = TIP_SURF` for flats too, so a calm flat glides round the bowl instead of grinding into the centre. Their scrub (step 4) still uses the game's own patch speed, as their stamina was tuned.
 3. **Rising:** `rise()` turns the angular momentum toward plumb (balls) or toward the floor's normal (flat faces). Its strength is `0.13 × stab³ × rise × normal impulse × l`, fading below s = 0.35. This is what stands round tips back up after a knock.
 4. **Scrub:** the spinning patch rubs the floor. The spin loses `normal impulse × (spinDrag + μ × (2/3) × patch × PATCH_SCRUB × u/√(u² + slip²)) × SPIN_LOSS × (1 + 2·tilt)`. A wide rubber face burns spin, a fine point barely any, and a patch also sliding across the floor scrubs less (the other half of the Contensou effect).
 5. **Flat edge drive** (flats with `drive`): the edge is a wheel on the floor.
    - It touches off the axis at offset `o` (to the side the top leans, or uphill on a slope) and rolls the top square to `o`, in the spin's sense.
-   - It aims for the edge's rolling speed: `vRoll = min(FLAT_TOP, |ω| × |o| × TIP_SURF)`.
-   - It pushes or holds back by `traction = drive × FLAT_GRIP × μ × grip × normal impulse / m`, scaled by how far short or over it is.
+   - It aims for the edge's rolling speed: `vRoll = min(top, |ω| × |o| × TIP_SURF)`, where `top = FLAT_TOP × driveTo/0.7 × √(r/0.07) × (0.8 + 0.25 μ)` (v1.3: wider, grippier faces roll faster).
+   - It pushes or holds back by `traction = drive × FLAT_GRIP × μ × grip × normal impulse / m × onEdge`, scaled by how far short or over it is. `onEdge = min(1, edgeQ / FLAT_EDGE_IN)²`: barely on its edge, the edge's direction is all but undefined, so it drives in gently.
    - The push is paid for in spin: `dv × m × |o| × couple × SPIN_LOSS / (I3·W0·TIP_SURF)`, measured against a real top's spin.
    - Like a tyre it also grips sideways (`FLAT_SIDE`): sliding across its rolling line is held back, so it carves round as the slope turns that line.
 6. **Stagger:** after a big knock the tip keeps `STAGGER_GRIP` (0.75) of its grip and `STAGGER_RISE` (0.1) of its rising.
@@ -73,9 +76,14 @@ Each substep, `moveTop` finds where the tip touches:
 | `TIP_SURF` | 3.5 | real-to-game surface speed at the tip (rolling, drive) |
 | `TIP_PATCH_SURF` | 8 | the same for the patch's Contensou softening, set on its own because patch sizes are rough |
 | `PATCH_SCRUB` | 0.1 | share of patch scrub reaching the spin |
-| `FLAT_GRIP` | 3 | flat edge traction multiplier |
-| `FLAT_TOP` | 8 | flat rolling speed cap (units/s, physics time) |
-| `FLAT_SIDE` | 1 | flat sideways grip, as a share of traction |
+| `FLAT_GRIP` | 2.5 | flat edge traction multiplier |
+| `FLAT_TOP` | 4.6 | flat rolling speed cap for a Flat (units/s, physics time), scaled per tip as above |
+| `FLAT_EDGE_IN` | 0.35 | how far onto its edge a flat must ride before it drives in full |
+| `FLAT_SIDE` | 0.15 | flat sideways grip, as a share of traction |
+| `TIP_GYRO` | = `TIP_SURF` | real-to-game angular momentum against a flat edge's tipping friction (less for a narrow face) |
+| `NUT_DAMP` | 20 | flats' nutation damping rate (per physics second) |
+
+**How the launch decides a flat's pattern.** The edge drives the top square to the offset of its contact, which is the lean relative to the floor. Set down upright on the slope, the top leans against it (outward), so the edge drives it round the bowl: an orbit that spirals slowly in. Banked, it keeps its absolute lean (stiff gyroscope, no nutation), so the edge drives it across the centre; climbing the far slope turns the relative lean and brings it back: petals, turned a little each time by precession. As the lean fades, petals become orbits. Before `TIP_GYRO` and `NUT_DAMP` every launch ran the same flower: the tip's friction squared the top up to the floor within 0.3–1 s whatever the bank (see 06).
 
 **Why `TIP_SURF` is 3.5.** In a parabolic bowl, a round tip's rolling push is a fixed share of the speed a circle needs, the same at every radius (the push from the slope offset and the circle speed both grow in proportion to r). Above 1 a top climbs outward forever; below it the top spirals in. At 6, Wide Ball (the biggest ball, r = 0.13) climbed. 3.5 keeps even Wide Ball just under 1.
 
@@ -127,7 +135,9 @@ Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`s
    - If they're not closing, nothing happens.
 7. **Normal impulse:** `jn = −(1 + e) × vn / (k_a + k_b)`, where `k` is each top's inverse effective mass along the normal at its contact, including rotation.
    - `e = RIM_E (0.35) × (1 − 0.7 × rubber)`, where rubber is the larger `steal`.
-   - A defender's grip on the floor scales its linear share by `hold = max(0.3, (1 − def × RIM_HOLD) × (1 − kb))`, with `RIM_HOLD` 0.45. A top off the floor has hold 1.
+   - A defender's grip on the floor scales its linear share by `hold = max(0.3, (1 − def × RIM_HOLD) × (1 − kb) × grip)`, with `RIM_HOLD` 0.45. A top off the floor has hold 1.
+   - `grip = 1 − RIM_GRIP (0.35) × clamp((μ − 0.5) / 0.5)`: a grippy tip holds the floor through the touch. Rubber Flat (μ 0.95) is thrown about a fifth less than Flat; balls and points not at all less.
+   - **On the plastic track** (one wheel passed under, step 2): no strike term in `vn` (the track has no blade), `e = TRACK_E` (0.1), `μ = TRACK_MU` (0.12), and it is never labelled a smash. Neither top is thrown far.
    - `jn` is capped so no top gains more than `HIT_CAP` (8.5) of speed from one touch.
 8. **Friction** between the rims sliding past each other at full real speed (`RIM_SURF` × surface part), with `μ = RIM_FRICTION (0.25) + 0.6 × rubber`, capped at μ·jn.
    - **Same spin:** the rims race past each other (about 2ωR), so friction saturates and both lose spin.
@@ -136,8 +146,9 @@ Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`s
 10. **Applying it** (`shove`): b gets +J at its contact, a gets −J.
     - Linear: J × hold / m.
     - Angular: r × J. Its part along the spin axis changes spin **divided by `RIM_SURF`**, because a real top's spin is that much bigger, so one hit costs a few percent, not half. Its part across the axis tips the top through `knock()`.
+    - **The floor's hold** is a force −(1 − hold) J at the tip, `l` below the centre of mass: it adds `l × (1 − hold) × (axis × J) × FLOOR_LEVER` to the tipping. So a tall top goes over further than a short one in the same hit. `FLOOR_LEVER` (0.15) is the share a real top's bigger angular momentum would feel (at 1 every plain hit tipped tops 13–18°). The hold here leaves out the rubber grip: soft rubber gives rather than levering the top over.
     - So the striker pays spin for its hits, and a hit above or below a centre of mass tips that top.
-11. **`knock()`:** the tipping kick is capped at `KICK_MAX` (0.12 rad) at full spin, plus `KICK_LOW` (0.25) more as the gauge empties. A kick over `STAGGER_MIN` (0.05) staggers the top for (kick − 0.05) × 8 physics seconds, at most 2.4, and a skirt then dashes.
+11. **`knock()`:** a ball tip feels `BALL_STEADY` (0.5) of it (it rolls with the knock and stands back up). The tipping kick is capped at `KICK_MAX` (0.12 rad) at full spin, plus `KICK_LOW` (0.25) more as the gauge empties. A kick over `STAGGER_MIN` (0.05) staggers the top for (kick − 0.05) × 8 physics seconds, at most 2.4, and a skirt then dashes.
 
 **Calibration of `RIM_STRIKE`:**
 

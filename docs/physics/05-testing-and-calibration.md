@@ -14,6 +14,8 @@ All the physics runs headless in Node: no browser, no rendering. Every script im
 | `node scripts/physics/life.mjs [stadium] [tips]` | A flat attacker alone over its whole life: spin time, how it ends, laps per second | about 1 min |
 | `node scripts/physics/settle.mjs [stadium] [tips]` | Round tips launched with sideways speed: radius and net orbit per 10 s, so you can see whether they loop or sink to the centre | about 1 min |
 | `node scripts/physics/upper.mjs [stadium]` | Upper attack on and off, for a low attacker against a tall defender | about 1 min |
+| `node scripts/physics/flatpath.mjs [stadium] [tip] [wheel] [track] [aim]` | **A flat's pattern per launch:** for aims tan/mid/in and banks 0/0.5/1, share of time in the centre, centre passes per 10 s, share in the outer ring, how much it circles one way (circ), spin at 2/6/10 s and the worst 0.25 s spin drop. Orbit: centre near 0, circ near 1. Flower: centre 15%+, many passes | about 1 min |
+| `node scripts/physics/recoil.mjs [strikes]` | **One clean strike, measured,** for pairs that differ in weight, tip, height and pass-under: speed each top picks up, peak tilt, how often each staggers, smash share | seconds |
 | `python3 -I scripts/physics/track_video.py <frames> <start> <fps> [--red]` | Track tops in a new reference video (see 02) | depends |
 | `npm run build:offline` | Builds the one-file offline game, for playing a build anywhere | about 10 s |
 
@@ -34,6 +36,11 @@ All the physics runs headless in Node: no browser, no rendering. Every script im
 | Ball, Wide Ball, Wide Defense, points | Loop at 0.1–0.3 rev/s, 0.2–0.5 R out, spiralling in over tens of seconds; never sink straight to the centre (V1) |
 | Wide Defense against Wide Ball | Wide Defense roams wider (V1, WIKI) |
 | Same-spin flats | Circle the bowl the same way (WBO) |
+| Flat's launch | Upright: orbits round the centre, spiralling slowly in. Banked: flower petals through the centre, turning into orbits as the lean fades. Spin falls gradually (user, from the videos) |
+| Weight in a hit | The lighter top is moved more; the heavier recoils less (user, Newton) |
+| Grip in a hit | A rubber tip is thrown less than a plastic one (user) |
+| Balance in a hit | Ball tips rarely stagger; tall tops lose balance more than short ones (user) |
+| Hitting the plastic track | Passing under the wheel and meeting the track: no smash, little recoil for either (user) |
 | Upper attack | A low wheel with up-curved faces knocks out a tall defender; without the ramp it can't (V2, WIKI) |
 | Hitting | Costs the attacker spin (WBO, Newton's third law) |
 | Weight | Heavier and rim-weighted tops lose less spin to air and to hits (P1, WBO) |
