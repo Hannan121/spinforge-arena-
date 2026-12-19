@@ -55,6 +55,34 @@ export const PROFILES = {
   },
   // six small flame tips on a nearly round rim, each a soft rise to a point
   flameTips: (u) => 0.93 + 0.07 * (u < 0.75 ? Math.sin((u / 0.75) * Math.PI / 2) ** 2 : 1 - ss(0.75, 1, u)),
+  // three exposed points: a long curved back climbing to a rounded head that juts out at the
+  // front, then a sheer face and a deep open gap in front of it, so the other rim meets the
+  // head, not a slope (what the best real attack wheels have and the weak ones cover up)
+  strixPoints: (u) => {
+    const d = u * 120;
+    if (d > 106) return 0.68;
+    if (d > 99) return 0.68 + 0.32 * (1 - ss(99, 106, d));
+    const back = 0.68 + 0.27 * Math.sin(Math.min(1, d / 78) * Math.PI / 2) ** 1.25;
+    const head = 0.95 + 0.05 * Math.sin(Math.min(1, Math.max(0, (d - 74) / 22)) * Math.PI / 2);
+    return d < 74 ? back : head;
+  },
+  // balance: per half turn, a smash wing (ramp up, sheer face) and a broad rounded deflect arc,
+  // so it can strike and also turn blows aside
+  crossBalance: (u) => {
+    if (u < 0.5) {
+      const t = u / 0.5;
+      return t < 0.8 ? 0.76 + 0.24 * (t / 0.8) ** 1.4 : 0.76 + 0.24 * (1 - ss(0.86, 0.93, t));
+    }
+    const t = (u - 0.5) / 0.5;
+    return 0.76 + 0.22 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.08) / 0.84))) ** 0.5;
+  },
+  // balance: three heavy rounded lobes, each with a short sheer step at its front: mostly
+  // smooth (blows glance off) with three small faces to bite with
+  crestLobes: (u) => {
+    const d = u * 120;
+    if (d > 100) return 0.86;
+    return 0.86 + 0.13 * Math.sin(Math.min(1, d / 70) * Math.PI / 2) ** 0.8 * (1 - ss(95, 100, d));
+  },
   // ---- 4D pieces: a core and a metal frame that sits on it ----
   // a core: a disc with swept blades (a ramp, then a sheer face)
   sweptCore: (u) => Math.max(0.7, u < 0.42 ? 0 : u < 0.86 ? 0.7 + 0.25 * ((u - 0.42) / 0.44) ** 1.3 : 0.95 - 0.25 * ss(0.86, 0.93, u)),

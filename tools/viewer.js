@@ -20,7 +20,24 @@ const stats = createTop(build, 0).stats;
 
 let pending = 2; // the studio reflections and any modelled wheel
 const done = () => { if (--pending <= 0) { drawAll(); window.viewerReady = true; } };
-loadModels(WHEELS, null).then(() => setTimeout(done, 600), done);
+// once any modelled wheel has loaded, the tops are built again with it
+loadModels(WHEELS, null).then(() => { for (const p of panels) placeTop(p); done(); }, done);
+
+// the top for a panel: built from the build, spring-out pieces and bare views as asked
+function makeTop() {
+  const top = buildTop(stats);
+  // out=1: a wheel's spring-out pieces drawn out, as they are once its spin has dropped
+  if (q.get('out') === '1') top.frame?.userData.setOut?.(1);
+  // bare=1: only the track, its extras and the tip (wheel, ring and bolt hidden)
+  if (q.get('bare') === '1') for (const o of top.spinner.children) if (o.position.y >= top.y0 - 0.012) o.visible = false;
+  top.root.position.y = 0;
+  return top;
+}
+function placeTop(p) {
+  if (p.top) p.scene.remove(p.top.root);
+  p.top = makeTop();
+  p.scene.add(p.top.root);
+}
 
 const panels = views.map((v) => {
   const cell = document.createElement('div'); cell.className = 'cell';
@@ -40,12 +57,7 @@ const panels = views.map((v) => {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.9;
-  const top = buildTop(stats);
-  // out=1: a wheel's spring-out pieces drawn out, as they are once its spin has dropped
-  if (q.get('out') === '1') top.frame?.userData.setOut?.(1);
-  // bare=1: only the track, its extras and the tip (wheel, ring and bolt hidden)
-  if (q.get('bare') === '1') for (const o of top.spinner.children) if (o.position.y >= top.y0 - 0.012) o.visible = false;
-  top.root.position.y = 0;
+  const top = makeTop();
   scene.add(top.root);
   // the top is about 1.3 across and 0.6 tall: frame it
   const h = top.height;
@@ -71,7 +83,7 @@ const panels = views.map((v) => {
     if (v === 'top') { camera.position.set(0, 10, 0); camera.up.set(0, 0, -1); camera.lookAt(0, 0, 0); }
     else { camera.position.set(0, h / 2, 10); camera.lookAt(0, h / 2, 0); }
   }
-  return { renderer, scene, camera, pmrem };
+  return { renderer, scene, camera, pmrem, top };
 });
 
 function drawAll() { for (const p of panels) p.renderer.render(p.scene, p.camera); }

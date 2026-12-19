@@ -78,7 +78,7 @@ export const TIPS = [
   { id: 'srf', name: 'Swirl Rubber Flat', short: 'SRF', mu: 1.0, drag: 0.03, stab: 0.45, kb: 0.08, def: 0,
     // a rubber flat with six ridges curving round it the way it spins: they bite the floor
     // harder than a plain rubber flat, so it races faster and wilder, and burns its spin
-    contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.08, a: 0.06, edge: 0.018, spinDrag: 0.0055, couple: 0.13, drive: 0.3, driveTo: 0.8 },
+    contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.08, a: 0.06, edge: 0.018, spinDrag: 0.0055, couple: 0.13, drive: 0.3, driveTo: 0.75 },
     look: { color: '#e8e9ee', accent: '#d23b3b', accentRough: 0.9, parts: [...BODY, { cyl: [0.094, 0.094, 0.022], y: 0.06 },
       { cyl: [0.1, 0.09, 0.05], y: 0.025, mat: 'accent' }, { swirl: [0.097, 0.046, 6, 0.6], y: 0.026, mat: 'accent' }] },
     desc: 'A rubber flat with six ridges curving round it: it grips and races faster and wilder than Rubber Flat, too fast to steer when fresh, and burns through its spin much sooner.' },

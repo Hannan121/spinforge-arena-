@@ -1,0 +1,133 @@
+# Exports blueprint assemblies (spec.py) as wheels the game can use:
+#   - a model (public/assets/models/<id>.glb): each part its own object (Core, Frame, FramePads,
+#     Blade0.. / Bumper0.., Wheel), in world units, Y up, unplaced (the game places the frame per
+#     mode itself), a 4D frame centred on its own mid-height so the game can turn it over in place;
+#   - its outlines and modes (src/content/drawn.js): each part's rim, sampled round the full turn
+#     from the blueprint's own geometry, and for each mode the frame's turn, whether it is turned
+#     over, the height it sits at and the top of the stack, so the wheel fights the way it is drawn.
+# Needs bpy (Blender's Python or the bpy module) and shapely.
+#   python art/blueprints/tools/export_game_model.py              # every drawn wheel
+#   python art/blueprints/tools/export_game_model.py quetzal4d    # one
+import os, sys, math, json
+import bpy, bmesh
+from mathutils import Matrix
+from shapely.geometry import Polygon, LineString
+from shapely import union_all
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BP = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.dirname(BP))
+sys.path.insert(0, BP)
+import spec, build  # noqa: E402
+
+MAT_NAME = {'zamak': 'Metal', 'zamak_frame': 'Frame', 'pc_yellow': 'Plastic', 'pc': 'Plastic', 'rubber': 'Rubber', 'steel': 'Dark'}
+MM = 0.58 / 25.0      # world units per mm across: a 50 mm wheel is the game's 0.58 radius
+KZ = 0.40             # heights squeezed to the game's wheel thickness (15 mm -> 0.14)
+SAMPLES = 360
+# the drawn wheels the game uses, and the game's id for each
+WHEELS = {'quetzal4d': 'quetzal4d', 'vortex4d': 'vortex4d', 'aegis4d': 'aegis4d', 'cyclone4d': 'cyclone4d',
+          'tempest4d': 'tempest4d', 'eclipse4d': 'eclipse4d', 'phalanx4d': 'phalanx4d', 'variares4d': 'variares4d',
+          'aerostrike': 'aerostrike', 'bastion': 'bastion', 'gyrodisc': 'gyrodisc'}
+
+def plan(me):
+    me.calc_loop_triangles()
+    tris = []
+    for t in me.loop_triangles:
+        p = [me.vertices[i].co for i in t.vertices]
+        poly = Polygon([(round(v.x, 4), round(v.y, 4)) for v in p])
+        if poly.area > 1e-7:
+            tris.append(poly if poly.is_valid else poly.buffer(0))
+    # (snapped to a fine grid: thousands of slivers from fine serrations can upset a plain union)
+    return union_all(tris, grid_size=1e-4).buffer(0.001)
+
+def outline(geom, R):
+    """The rim's radius (a share of R) at each CCW angle, sampled round the full turn."""
+    out = []
+    for i in range(SAMPLES):
+        a = 2 * math.pi * i / SAMPLES
+        ray = LineString([(0, 0), (1.5 * R * math.cos(a), 1.5 * R * math.sin(a))])
+        hit = ray.intersection(geom)
+        r = 0.0
+        for g in getattr(hit, 'geoms', [hit]):
+            for x, y in getattr(g, 'coords', []):
+                r = max(r, math.hypot(x, y))
+        out.append(round(r / R, 4))
+    return out
+
+def export(aid):
+    asm = spec.get(aid)
+    build.clear_scene()
+    built, modes = build.build_assembly(asm, bevel=False)
+    # geometry in mm as built (left-spin parts already mirrored); outlines want the right-spin
+    # drawing, which the game mirrors itself for a left-spin wheel
+    R = max(max(math.hypot(v.co.x, v.co.y) for v in ob.data.vertices) for ob in built.values())
+    lines = {}
+    zr = {}
+    for pid, ob in built.items():
+        g = plan(ob.data)
+        o = outline(g, R)
+        if asm.parts[pid].mirror:
+            o = [o[(-i) % SAMPLES] for i in range(SAMPLES)]
+        lines[pid] = o
+        zs = [v.co.z for v in ob.data.vertices]
+        zr[pid] = (min(zs), max(zs))
+    # frames (and pads) centre on the frame's own mid-height, so the game can turn them over in place
+    fz = zr.get('frame')
+    zc = (fz[0] + fz[1]) / 2 if fz else 0.0
+    objs = []
+    for pid, ob in built.items():
+        ob.name = asm.parts[pid].obj
+        me = ob.data
+        shift = -zc if pid in ('frame', 'pads') else 0.0
+        me.transform(Matrix.Translation((0, 0, shift)))
+        me.transform(Matrix.Diagonal((MM, MM, MM * KZ, 1.0)))
+        me.materials.clear()
+        name = MAT_NAME[asm.parts[pid].mat]
+        me.materials.append(bpy.data.materials.get(name) or bpy.data.materials.new(name))
+        for c in ob.users_collection:
+            c.objects.unlink(ob)
+        bpy.context.scene.collection.objects.link(ob)
+        objs.append(ob)
+    for o in bpy.data.objects:
+        o.select_set(o in objs)
+    for c in list(bpy.data.collections):
+        bpy.data.collections.remove(c)
+    out = os.path.join(ROOT, 'public', 'assets', 'models', f'{WHEELS[aid]}.glb')
+    bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,
+                              export_texcoords=False, export_normals=True, export_materials='EXPORT', export_cameras=False, export_lights=False)
+    # modes: the frame's turn (a share of a full turn, the way the game reads it), flip, height
+    md = {}
+    for m in asm.modes:
+        p = m.place.get('frame')
+        top = max(zr[k][1] + m.place[k].z for k in m.place) * MM * KZ
+        e = {'top': round(top, 4)}
+        if p is not None:
+            turn = p.rot / 360.0 * (1 if asm.spin >= 0 else -1)
+            e.update({'turn': round(turn, 5), 'flip': bool(p.flip), 'frameY': round((p.z + zc) * MM * KZ, 4)})
+        md[m.id] = e
+    info = {'radius': round(R * MM, 4), 'outlines': lines, 'modes': md, 'url': f'assets/models/{WHEELS[aid]}.glb',
+            'objects': {pid: asm.parts[pid].obj for pid in built}, 'height': round(max(z[1] for z in zr.values()) * MM * KZ, 4)}
+    if asm.kind == 'slide':
+        b0 = asm.modes[0].place.get('blade0')
+        info['slide'] = round(abs(b0.slide) * MM, 4)
+    print(f'{aid}: R {R:.2f} mm -> radius {R * MM:.3f}, {len(built)} objects -> {out}')
+    return info
+
+if __name__ == '__main__':
+    ids = [a for a in sys.argv[1:] if not a.startswith('-')] or list(WHEELS)
+    path = os.path.join(ROOT, 'src', 'content', 'drawn.js')
+    data = {}
+    if os.path.exists(path):
+        txt = open(path).read()
+        data = json.loads(txt[txt.index('{'):txt.rindex('}') + 1])
+    def write():
+      with open(path, 'w') as f:
+        f.write('// Generated by art/blueprints/tools/export_game_model.py from the blueprints (art/blueprints/spec.py):\n'
+                '// each drawn wheel\'s parts\' rims, sampled round the full turn (a share of the wheel\'s radius, at CCW\n'
+                '// angles seen from above, drawn for right spin), and its modes as the blueprint places the frame.\n'
+                '// Do not edit by hand: change the blueprint and export again.\n')
+        f.write('export const DRAWN = ' + json.dumps(data, separators=(',', ':')) + ';\n')
+    for aid in ids:
+        data[WHEELS[aid]] = export(aid)
+        write()
+    print('wrote', path, f'{os.path.getsize(path) // 1024} KB')

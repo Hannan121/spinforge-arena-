@@ -5,6 +5,11 @@ import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/Buff
 import { profile } from './shapes.js';
 import { TIP_H } from './content/tips.js';
 
+// Where a file the game loads at run time lives: its own path, unless the page that hosts the
+// game maps it elsewhere (window.SPINFORGE_ASSETS = { 'assets/models/x.glb': 'https://...' }), as
+// a host that keeps large binary files apart from the page does.
+export const assetUrl = (path) => globalThis.SPINFORGE_ASSETS?.[path] ?? path;
+
 export function createView(canvas) {
   const quality = window.patch?.quality ?? 'high';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -24,12 +29,18 @@ export function createView(canvas) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.9;
-  new HDRLoader().load('assets/hdri/whiteStudio02/white_studio_02_1k.hdr', (hdr) => {
+  // (a host that can't serve .hdr files can map the studio to a tone-mapped image instead:
+  // SPINFORGE_ASSETS['assets/hdri/studio.png'])
+  const ldr = globalThis.SPINFORGE_ASSETS?.['assets/hdri/studio.png'];
+  const studio = (hdr) => {
     hdr.mapping = THREE.EquirectangularReflectionMapping;
+    if (ldr) hdr.colorSpace = THREE.SRGBColorSpace;
     const old = scene.environment;
     scene.environment = pmrem.fromEquirectangular(hdr).texture;
     old?.dispose(); hdr.dispose(); pmrem.dispose();
-  }, undefined, () => pmrem.dispose());
+  };
+  if (ldr) new THREE.TextureLoader().load(ldr, studio, undefined, () => pmrem.dispose());
+  else new HDRLoader().load(assetUrl('assets/hdri/whiteStudio02/white_studio_02_1k.hdr'), studio, undefined, () => pmrem.dispose());
 
   const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
   camera.position.set(0, 9, 10);
@@ -819,12 +830,15 @@ export async function loadModels(wheels, onLoad) {
   const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
     import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  // (resolves once every model has loaded or failed; the game doesn't wait for it, the part viewer does)
+  const pending = [];
   for (const w of wheels) {
     if (!w.model || MODELS.has(w.model.url)) continue;
     MODELS.set(w.model.url, null);
-    loader.load(w.model.url, (g) => { MODELS.set(w.model.url, g.scene); onLoad?.(w); },
-      undefined, () => console.warn(`wheel ${w.id}: its model didn't load, so it's drawn from its outline`));
+    pending.push(new Promise((done) => loader.load(assetUrl(w.model.url), (g) => { MODELS.set(w.model.url, g.scene); onLoad?.(w); done(); },
+      undefined, () => { console.warn(`wheel ${w.id}: its model didn't load, so it's drawn from its outline`); done(); })));
   }
+  await Promise.all(pending);
 }
 // a named piece of a loaded model, with the top's own materials (by the model's material names)
 function modelPiece(src, name, mats) {
@@ -887,6 +901,9 @@ export function buildTop(stats) {
   let frame = null;
   const R = parts.wheel.radius, rim = stats.rim;
   const model = parts.wheel.model && MODELS.get(parts.wheel.model.url);
+  // a model's own materials, by name: the top's metals, a frame's colour, rubber, plastic
+  const rubberMat = new THREE.MeshStandardMaterial({ color: '#25222b', roughness: 0.95, metalness: 0 });
+  const plasticMat = new THREE.MeshPhysicalMaterial({ color: parts.wheel.frame?.color ?? '#f0b429', roughness: 0.35, metalness: 0, clearcoat: 0.8, clearcoatRoughness: 0.2 });
   if (parts.wheel.is4D) {
     const w = parts.wheel;
     // the frame in a warmer metal so it reads as its own piece (on a ringed wheel, only just)
@@ -894,7 +911,7 @@ export function buildTop(stats) {
     const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 1, roughness: 0.18 });
     if (model) {
       // the Blender model's core, with the top's own metals
-      const core = modelPiece(model, w.model.core, { Metal: metal, Dark: darkMetal, Frame: frameMat });
+      const core = modelPiece(model, w.model.core, { Metal: metal, Dark: darkMetal, Frame: frameMat, Rubber: rubberMat, Plastic: plasticMat });
       core.position.y = y0 + (w.model.y ?? 0);
       spinner.add(core);
     } else if (w.ringed) {
@@ -908,7 +925,7 @@ export function buildTop(stats) {
     // (on a modelled wheel, a smaller one sitting on its raised tier)
     // a turned hub in the wheel's colour, stepped and chamfered, under the energy ring
     const hr = R * (model ? 0.4 : w.ringed ? 0.36 : 0.52);
-    const pc = turned([[0.1, 0], [hr - 0.012, 0], [hr, 0.012], [hr, 0.05], [hr - 0.014, 0.064], [hr * 0.8, 0.064], [hr * 0.78, 0.075], [0.1, 0.075]],
+    const pc = model ? new THREE.Group() : turned([[0.1, 0], [hr - 0.012, 0], [hr, 0.012], [hr, 0.05], [hr - 0.014, 0.064], [hr * 0.8, 0.064], [hr * 0.78, 0.075], [0.1, 0.075]],
       new THREE.MeshStandardMaterial({ color: paint.hub ?? w.hub ?? '#1f6fe0', roughness: 0.35, metalness: 0.4 }), 64);
     pc.position.y = y0 + (model ? 0.085 : w.ringed ? 0.0 : w.frame.inline ? 0.035 : 0.07);
     spinner.add(pc);
@@ -925,9 +942,13 @@ export function buildTop(stats) {
     const blades = [];
     if (model) {
       // the model's blades: each slides in and out along its own line from the centre
-      w.model.blades.forEach((name, k) => {
-        const b = modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat });
-        const a = ((k + 0.5) / w.frame.n) * Math.PI * 2;
+      // (a plastic frame keeps its own colour: the model's Plastic material)
+      // a frame that turns and turns over (no spring-out pieces): its pieces, centred on the
+      // frame's mid-height, go in the flipper whole
+      for (const name of w.model.frame ?? []) flipper.add(modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat, Rubber: rubberMat, Plastic: plasticMat }));
+      (w.model.blades ?? []).forEach((name, k) => {
+        const b = modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat, Plastic: plasticMat, Rubber: rubberMat });
+        const a = w.model.dirs ? (w.model.dirs[k] * Math.PI) / 180 : ((k + 0.5) / w.frame.n) * Math.PI * 2;
         blades.push({ b, dx: Math.cos(a), dz: -Math.sin(a) });
         flipper.add(b);
       });
@@ -978,7 +999,7 @@ export function buildTop(stats) {
     }
     // a sliding frame sits mid-core; a model's blades are placed in the model already
     // an inline frame sits in the core's own plane, its blades in one row with the core's
-    const frameY = model ? y0 + (w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + (w.core.h ?? 0.06) * 0.5 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
+    const frameY = model ? y0 + (parts.mode?.frameY ?? w.model.y ?? 0) : w.ringed ? y0 - 0.006 : w.frame.slide ? y0 + (w.core.h ?? 0.06) * 0.5 : w.frame.inline ? y0 + 0.03 : y0 + 0.085;
     frame.userData.pose = (rot, flipAngle, lift = 0) => {
       frame.rotation.y = -stats.spin * rot;
       flipper.rotation.x = flipAngle;
@@ -989,18 +1010,27 @@ export function buildTop(stats) {
     if (w.pop) {
       // spring-out pieces: drawn at their tucked-in size until they spring out (k 0..1)
       frame.userData.setOut = model
-        ? (k) => { const d = -(1 - k) * (1 - w.pop.tucked) * R; for (const { b, dx, dz } of blades) b.position.set(dx * d, 0, dz * d); }
+        ? (k) => { const d = -(1 - k) * (w.model.slide ?? (1 - w.pop.tucked) * R); for (const { b, dx, dz } of blades) b.position.set(dx * d, 0, dz * d); }
         : (k) => { const sc = w.pop.tucked + (1 - w.pop.tucked) * k; flipper.scale.set(sc, 1, sc); };
       frame.userData.setOut(0);
     }
     spinner.add(frame);
   } else {
-    castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, WHEEL_H, { metal, dark: darkMetal }, true, stats.upper ?? 0, true);
+    if (model) {
+      // a single wheel modelled in Blender from its blueprint
+      const wheel = modelPiece(model, parts.wheel.model.core, { Metal: metal, Dark: darkMetal, Rubber: rubberMat, Plastic: plasticMat });
+      wheel.position.y = y0;
+      spinner.add(wheel);
+    } else {
+      castWheel(spinner, rim.shape, R, rim.n, stats.spin, y0, WHEEL_H, { metal, dark: darkMetal }, true, stats.upper ?? 0, true);
+    }
   }
 
   // energy ring + face bolt
   // (a 4D wheel's frame on top of its core lifts the ring; one set in the core's plane doesn't)
-  const ringY = y0 + (parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : parts.wheel.is4D ? 0.125 : (WHEEL_H + 0.012) * 0.42 - 0.006);
+  // (on a modelled wheel the energy ring sits down into its hub, a little below the top of the stack)
+  const modelTop = model ? (parts.mode?.top ?? parts.wheel.model.top) : null;
+  const ringY = y0 + (modelTop != null ? modelTop * 0.7 : parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : parts.wheel.is4D ? 0.125 : (WHEEL_H + 0.012) * 0.42 - 0.006);
   // (a ringed wheel's energy ring sits inside its band, leaving the metal ring to show)
   const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, parts.wheel.ringed ? parts.wheel.radius * 0.6 : 0.42, stats.spin), toned(ringMat));
   ring.position.y = ringY;
