@@ -303,7 +303,7 @@ Work in progress, committed on `beta_physics`. The phone link stays on the last 
 - **Step 3: AI launches at real speed.** Rivals' attack launches cross the bowl in about 0.5 s.
 - **Step 4: collisions retuned at real time** (`RIM_STRIKE`, `RIM_HOLD`), then balance with the parts branch's `upper` values.
 
-**Dials left to tune** (environment variables for the sims): `FLAT_GRIP`, `FLAT_TOP`, `FLAT_SIDE`, `FRISE`, `WALL_F`, `WALL_RIDE`, `POCKET_V`, `WALL_S` (stadiums), `RIM_SURF`, `RIM_STRIKE`, `RIM_HOLD`, `RIMSCRAPE_K`, `FLAT_ROLLC=0` (turns off the floor contact's rolling for flats).
+**Dials left to tune** (environment variables for the sims; since the move to `src/tuning.js` every value is overridable by its own name, and `WALL_F`, `FRISE`, `FLAT_ROLLC`, `RIMSCRAPE_K` became `WALL_FRICTION`, `FLAT_RISE`, `FLAT_ROLL`, `RIM_SCRAPE`; see docs/physics/07-tuning.md): `FLAT_GRIP`, `FLAT_TOP`, `FLAT_SIDE`, `FRISE`, `WALL_F`, `WALL_RIDE`, `POCKET_V`, `WALL_S` (stadiums), `RIM_SURF`, `RIM_STRIKE`, `RIM_HOLD`, `RIMSCRAPE_K`, `FLAT_ROLLC=0` (turns off the floor contact's rolling for flats).
 
 ## After v1.3: launch-dependent flats and collision feel (your requests)
 

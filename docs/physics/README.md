@@ -7,7 +7,7 @@ It was compiled from:
 - a forum thread of experienced players
 - the fandom parts wiki
 - two real battle videos, measured frame by frame
-- the code in `src/` as of version 1.2.1
+- the code in `src/` as of version 1.3 plus beta_physics
 - every experiment run on the `beta_physics` branch
 
 The lab notebook those experiments came from, with every intermediate result, is `docs/beta_physics.md`.
@@ -22,6 +22,9 @@ The lab notebook those experiments came from, with every intermediate result, is
 | [04-parts-and-stadiums.md](04-parts-and-stadiums.md) | What each field of a wheel, tip, track and stadium does physically, and how to design parts that fight the way they look |
 | [05-testing-and-calibration.md](05-testing-and-calibration.md) | How to measure the physics: the scripts, what each number means, how noisy it is |
 | [06-lessons-and-open-problems.md](06-lessons-and-open-problems.md) | What was tried, what failed and why, mistakes worth not repeating, and what is unsolved |
+| [07-tuning.md](07-tuning.md) | Every tuning value in `src/tuning.js`: what it does, what moving it does, what it was measured against, which script checks it, and the reference numbers to compare with |
+
+**To change how the physics feels,** edit `src/tuning.js` (every value has a comment), or override a value by name for one Node run (`TIP_GYRO=2 node scripts/physics/flatpath.mjs`). Then check with the scripts [07](07-tuning.md) names, and record what you learned in [06](06-lessons-and-open-problems.md).
 
 ## The model in one page
 

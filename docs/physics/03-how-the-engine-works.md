@@ -1,6 +1,6 @@
 # 03. How the engine works
 
-This file walks through `src/physics.js` in the order a physics step runs, then the parts maths in `src/parts.js` that feeds it. Every constant is listed with its value and why it's there. Line references are to version 1.2.1.
+This file walks through `src/physics.js` in the order a physics step runs, then the parts maths in `src/parts.js` that feeds it. Every constant is listed with its value and why it's there. All of them now live in `src/tuning.js` (imported by `physics.js`); [07](07-tuning.md) is the full reference for tuning them. Line references are to version 1.2.1 and have moved.
 
 ## 1. Clocks, steps and units
 

@@ -25,6 +25,11 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
    - the flat contact counting its rolling (the tripping fix)
    - spin costs measured against real spin
 10. **v1.2** merged the physics with the better_asthetics designs. v1.2.1 added the offline build.
+11. **v1.3** (main, from `beta_overhaul`): new wheels from the technical drawings, the flats' flower drive (`FLAT_TOP` 4.6 scaled per tip, `FLAT_GRIP` 2.5, `FLAT_SIDE` 0.15, `FLAT_EDGE_IN`), balance types, fourteen rivals. Merged into beta_physics.
+12. **After v1.3 on beta_physics** (your requests):
+   - flats: the launch decides orbit (upright) or flower (banked): `TIP_GYRO`, `NUT_DAMP`, flat edge friction's spin share ÷ `TIP_SURF`, the flat face's glide (lessons 14–17, 19–20)
+   - collisions: rubber grip (`RIM_GRIP`), the floor's lever (`FLOOR_LEVER`), steady ball tips (`BALL_STEADY`), soft plastic-track contacts (`TRACK_E`, `TRACK_MU`) (lesson 21)
+   - every tuning value moved to `src/tuning.js`, documented in [07](07-tuning.md), checked unchanged with `fingerprint.mjs` (lesson 22)
 
 ## Lessons
 
@@ -48,7 +53,20 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
 15. **Hidden props in old calibration.** v1.3's flat stamina leaned on the nutation: a coning tip slides, and a sliding patch scrubs less. Without the nutation, flats lost twice the spin, all through the edge friction's `couple` torque. Measuring every route (05, "How to find where spin goes", with `spinRate` read before each call, not the stale `t.s`) found it. The edge friction's spin share is now divided by `TIP_SURF`, like the drive's. Round tips rely on the nutation the same way, so `TIP_GYRO` and `NUT_DAMP` are applied to flats only.
 16. **Damping a wobble can create spin.** Moving the axis onto `L` while keeping `|L|` raises the spin about the axis. Shrink `L` to keep the spin as it was.
 17. **Steep walls test any lean change.** With weaker righting, Semi-Flat (a narrow face) leaned further on each visit to the Pro Stadium's wall and toppled at mid spin, while Classic Bowl looked fine. Check Pro too.
-18. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
+18. **The stadium's floor shape decides what a flat's launch can show.** In a bowl the slope turns a flat's edge drive into orbits or petals. On the Pro Stadium's flat middle, flats run straight across and rebound off the wall whatever the launch.
+19. **Flat experiments that didn't work** (so nobody repeats them blind; all in Classic Bowl unless said):
+   - Rising toward plumb instead of the floor normal (at 1×): no change while the nutation lasted. At 3× it saved Semi-Flat in Classic but not in Pro; at 10× it killed the flower.
+   - Scaling only the edge friction's tipping torque (no nutation damping): paths went back and forth, still no launch dependence.
+   - Nutation damping only: a clean flower when banked, but upright flats squared up to the floor, lost their drive and sank to the centre.
+   - The flat face gliding at real patch speed only: every launch flowered again.
+   - Stiffening against the normal force's torque too (precession slowed 6×): banked flats circled an off-centre point instead of running petals.
+   - `TIP_GYRO` 5: right patterns, but flats toppled on the Pro wall. 3.5 for every width: Semi-Flat toppled there. Hence 3.5, less for narrow faces.
+   The orbit/flower split appears only for some combinations, and flips with small changes: it is a near-bistable system.
+20. **Look at the paths, not only the numbers.** `flatpath.mjs`'s "circ" score is ill-defined for petals (a petal through the centre reverses its angle), and several settings scored alike while their drawings (`pathsvg.mjs`) showed orbits, loops round an off-centre point, curly epicycles (a leftover 5° nutation on rubber) or petals. Draw before deciding.
+21. **Measure collisions before changing them.** `recoil.mjs` showed weight already worked (the lighter top moved more); only grip, balance and the plastic contact needed changes. A new torque at full physical strength (the floor's lever) was again several times too strong for these tops' gyroscopes (13–18° on plain hits), like `RIM_SURF` and `TIP_GYRO`. Counting rubber's grip in that lever tipped rubber flats 15° and undid their lower recoil; soft rubber gives instead of levering, so the lever leaves grip out.
+22. **Keep tuning values in one place, and prove a refactor changes nothing.** Every value is in `src/tuning.js` and overridable by name in Node. Moving them there was checked with `fingerprint.mjs`: the same hash before and after, for both collision models.
+23. **A shell trap:** in `X=1 && a > $X/f & b > $X/g & wait`, the first `&` sends the whole `X=1 && a` chain to the background, so `X` is unset for `b`, and its output went to `/g`. Set variables on their own line first.
+24. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
 
 ## Open problems (v1.3 + beta_physics)
 

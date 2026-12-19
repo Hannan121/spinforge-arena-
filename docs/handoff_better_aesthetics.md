@@ -1,6 +1,8 @@
 # Handoff to the better_aesthetics branch: designing parts for the pure-physics model
 
 > The full, current reference for what each part field does physically is [docs/physics/04-parts-and-stadiums.md](physics/04-parts-and-stadiums.md).
+>
+> **Since v1.3 (beta_physics):** every physics tuning value moved from `src/physics.js` to `src/tuning.js` ([docs/physics/07-tuning.md](physics/07-tuning.md)); if your branch edits constants at the top of `physics.js`, make the edit in `tuning.js` instead when merging. Part fields that now matter more: a flat tip's face radius `r` (a narrower face than Flat's 0.07 gets less gyroscopic stiffening: it acts part point), a tip's `mu` (above 0.5 it holds the floor in a hit, so rubber is thrown less), a ball tip (`kind: 'ball'`) feels half of every knock, and track height (`l`) levers a top over in hits. Flats now orbit when launched upright and run the flower when banked.
 
 From the `beta_physics` branch. You own part design: wheels, tips, tracks, rings and rival builds. `beta_physics` owns the physics. This file says what the physics now reads from a part, so that parts fight the way they look, and lists the parts and values this physics needs. Nothing here has to be copied blindly: the numbers are starting points, to be checked with the scripts at the end.
 

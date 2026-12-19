@@ -1,0 +1,161 @@
+# 07. Tuning: every value, what it does, and how to change it safely
+
+Every number that tunes the physics is in **`src/tuning.js`**, with a short comment. This page is the longer reference: each value's job, what moving it does, what it was measured against, and which script checks it. The parts' own numbers (tips, wheels, tracks) are in `src/content/` and belong to part design. Each stadium's shape is in `src/content/stadiums.js`.
+
+## How to tune
+
+1. **Edit the value in `src/tuning.js`.** Nothing else needs changing; `src/physics.js` imports it.
+2. **Or try it for one run without editing**, from the environment, by its own name (Node scripts only; the browser uses the file):
+   ```
+   TIP_GYRO=2 node scripts/physics/flatpath.mjs classic f
+   ```
+   A value that isn't a number stops the run with an error, so a typo can't pass silently.
+3. **Check with the scripts named for that value** (below, and the tool list in [05](05-testing-and-calibration.md)). Compare with the reference numbers at the end of this page. Always check the **Classic Bowl and the Pro Stadium** (steep walls expose lean problems: lesson 17 in [06](06-lessons-and-open-problems.md)), and whole lives (`life.mjs`), not just the first seconds.
+4. **A change that should alter nothing** (a refactor, a renamed value): `node scripts/physics/fingerprint.mjs` (and with `COLLIDE=stat`) must print the same number before and after.
+5. **Record what you learn** in [06](06-lessons-and-open-problems.md), and update this page and the comment in `tuning.js`.
+
+Old override names, renamed when everything moved to `tuning.js`: `WALL_F` is now `WALL_FRICTION`; `FRISE` is `FLAT_RISE`; `FLAT_ROLLC=0` is `FLAT_ROLL=0`; `RIMSCRAPE_K` (a divisor) is `RIM_SCRAPE` (the value itself, 0.03). `WALL_S`, the stadium wall's steepness, stays in `src/content/stadiums.js`.
+
+## Clocks, gravity, spin
+
+| Value | Now | What it does | Moving it |
+| --- | --- | --- | --- |
+| `G` | 18 | Gravity (world units per physics s²) | Sets orbit speeds and how hard slopes pull. Retunes almost everything |
+| `W0` | 60 | Full-power spin, rad per physics s. Spin `s` is a share of it | Sets the gyroscope's stiffness against everything. Kept low to read on screen and stay stable; the `*_SURF` and `*_GYRO` factors make up for it |
+| `SUB` | 1/480 | Physics substep (physics s) | Smaller is steadier and slower to run |
+| `TIME_SCALE` | 4 | Physics runs this much faster than the clock | 4 gives real speed (see [02](02-video-measurements.md)). **Changing it undid the round tips' calibration once** (lesson 11) |
+| `SPIN_LOSS` | 1/`TIME_SCALE` | Per-second spin losses are divided by it, so rounds last as long | Derived; don't set on its own |
+
+## The top's body
+
+| Value | Now | What it does |
+| --- | --- | --- |
+| `TRACK_H_K` | 0.0028 | World units per tenth of a mm of track height |
+| `COM_ABOVE_TRACK` | 0.04 | Centre of mass above the track. With the track, sets `l`, so how tall tops are for balance and `sCrit` |
+| `I1_SPIN_SHARE`, `I1_MASS` | 0.5, 0.012 | Tilt inertia `I1 = 0.5 I3 + 0.012 m` (a disc). Sets `sCrit` and the wobble rate |
+| `MU_SLIDE_BASE`, `MU_SLIDE_K` | 0.15, 0.8 | Tip sliding friction from its `mu`, unless its contact gives `slide` |
+| `AIR_I3`, `AIR_K`, `AIR_BASE` | 0.21, 4, 0.012 | Air drag as a torque: `(air × AIR_K × ω + AIR_BASE) × AIR_I3 / I3`. Heavier, rim-weighted tops lose less |
+
+## Launch
+
+| Value | Now | What it does |
+| --- | --- | --- |
+| `MAX_BANK` | 0.45 rad (26°) | Lean at a fully banked launch. **Decides flats' patterns:** upright orbits, banked flowers |
+| `LAUNCH_V`, `LAUNCH_V_BANK`, `PERFECT_V` | 0.6, 1.5, 1.06 | Throw speed `power × (0.6 + 1.5 × abs(bank))`, ×1.06 for a perfect rip |
+| `LAUNCH_S`, `LAUNCH_S_POWER`, `LAUNCH_S_BANK`, `PERFECT_S` | 0.62, 0.38, 0.1, 1.08 | Spin `(0.62 + 0.38 power)(1 − 0.1 × abs(bank))`, ×1.08 perfect |
+
+The computer rivals' launches (aim, bank, power per style) are in `src/ai.js`.
+
+## Real surface speed
+
+The game's tops spin 3.5–6 times too slowly for their size (to read on screen and keep the integration stable), so where spinning surfaces rub, friction feels a real top's surface speed, and spin given or taken there is measured against a real top's spin.
+
+| Value | Now | What it does | Checked by |
+| --- | --- | --- | --- |
+| `TIP_SURF` | 3.5 | Tips rolling and driving. In a bowl a round tip's rolling push is a fixed share of the speed a circle needs: above 1 tops climb out. At 6 Wide Ball spiralled out; 3.5 keeps it just under 1 | `settle.mjs`, `calib.mjs` |
+| `TIP_PATCH_SURF` | 8 | The spinning patch softening sliding (Contensou), round tips | `settle.mjs` |
+| `RIM_SURF` | 6 | Rims rubbing each other or the wall: a hit costs a few percent of spin, not half | `typematrix.mjs`, `calib.mjs` |
+
+## The tip on the floor
+
+| Value | Now | What it does | Moving it |
+| --- | --- | --- | --- |
+| `PATCH_SCRUB` | 0.1 | Share of the patch's scrub that reaches the spin | Main stamina dial for all tips. Check `life.mjs`, `settle.mjs` |
+| `SCRUB_TILT` | 2 | Scrub grows by (1 + 2 × tilt) | Leaning tops burn spin faster |
+| `RISE_K`, `RISE_FADE_S` | 0.13, 0.35 | Rising torque `0.13 × stab³ × rise × N × l`, fading below s 0.35. Also fades nutation damping | Stronger: round tips stand up faster but lose their loops (balls sink to the centre); weaker: they lean and wobble |
+| `FLAT_RISE` | 1 | Flats square up to the floor at this times their tip's `rise` | Tried 3–10 times, toward plumb: fixed Semi-Flat in Classic but not in Pro, and 10 killed the flower (06, lesson 19) |
+| `FLAT_ROLL` | 1 | 1: a flat edge's contact slips at real surface speed. 0: at the game's | **At 0 flats trip over their own edge** and die (lesson 1) |
+
+## Flat tips: the edge is a wheel
+
+| Value | Now | What it does | Checked by |
+| --- | --- | --- | --- |
+| `FLAT_GRIP` | 2.5 | Traction multiplier for the edge's drive | `life.mjs`, `calib.mjs` (laps a second) |
+| `FLAT_TOP` | 4.6 | Rolling speed cap for a Flat (units per physics s) | Lower: flats turn back before the wall (petals); higher: they ride the wall |
+| `FLAT_DRIVE_TO`, `FLAT_REF_R`, `FLAT_TOP_MU`, `FLAT_TOP_MU_K` | 0.7, 0.07, 0.8, 0.25 | Each flat's own cap: `FLAT_TOP × driveTo/0.7 × √(r/0.07) × (0.8 + 0.25 mu)`. `FLAT_REF_R` is also the face width that gets all of `TIP_GYRO` | |
+| `FLAT_WANT_V` | 0.5 | The drive pushes in full once this far from its rolling speed | |
+| `FLAT_SIDE` | 0.15 | Sideways grip across the rolling line, as a share of traction | At 1 flats snapped onto each new line; 0.15 carves arcs |
+| `FLAT_EDGE_IN` | 0.35 | Drive fades in as the tip comes onto its edge | 0: paths kink as the lean swings through upright |
+| `TIP_GYRO` | = `TIP_SURF` | A flat edge's tipping friction is divided by `1 + (TIP_GYRO − 1) × min(1, (r/0.07)²)` | `flatpath.mjs`, `lean.mjs`, `life.mjs` and `settle.mjs` in Classic **and Pro** |
+| `NUT_DAMP` | 20 | Flats' nutation dies at this rate per physics s, without adding spin | `lean.mjs` (n should be about 0), `spinloss.mjs` |
+
+What `TIP_GYRO` and `NUT_DAMP` did (Classic Bowl, `flatpath.mjs` and drawings from `pathsvg.mjs`):
+
+| Setting | Upright launch | Banked launch | Notes |
+| --- | --- | --- | --- |
+| v1.3 (both off) | Flower | Flower | Lean converged to 10–22° within 1 s whatever the bank; nutation 13–17° |
+| `NUT_DAMP` only | Sinks to the centre | Clean flower | The edge squared up to the floor, so no drive |
+| `TIP_GYRO` 2 | Flower | Flower | |
+| `TIP_GYRO` 3.5 (now) | **Orbit** (centre 0–5%, outer ring 74–98%) | **Flower** (centre 15%, ~15 passes per 10 s) | Spin falls gradually |
+| `TIP_GYRO` 5 | Orbit | Flower | Flats toppled on the Pro wall |
+| 6, applied to the normal force too | Orbit | Loops round an off-centre point | Slowing precession kills petals: leave the normal force alone |
+
+## Knocks and staggers
+
+| Value | Now | What it does |
+| --- | --- | --- |
+| `KICK_MAX`, `KICK_LOW` | 0.12, 0.25 rad | Most one hit can throw the axis over: 0.12 at full spin, up to 0.37 as the gauge empties |
+| `STAGGER_MIN`, `STAGGER_K`, `STAGGER_MAX` | 0.05, 8, 2.4 | A kick over 0.05 staggers for (kick − 0.05) × 8 physics s, at most 2.4 |
+| `STAGGER_GRIP`, `STAGGER_RISE`, `STAGGER_DRAIN` | 0.75, 0.1, 0.02 | While staggered: share of grip and rising kept, spin lost a second |
+| `SAG`, `SAG_S` | 3.7, 0.5 | Staggered below s 0.5, the top sags lower at up to 3.7 sin(lean) rad/s |
+| `BALL_STEADY` | 0.5 | Ball tips feel half of any knock (they roll and stand back up). A tall ball top went from 75% staggered by a side hit to 0% (`recoil.mjs`) |
+
+## The end of a spin
+
+| Value | Now | What it does |
+| --- | --- | --- |
+| `RIM_OUT_T`, `RIM_OUT_S` | 1.6 s, 0.3 | On its rim for 1.6 s below s 0.3: out |
+| `RIM_T_STG`, `RIM_S_STG` | 0.8 s, 0.45 | ...or, while staggered, 0.8 s below s 0.45 |
+| `FALL_TILT` | 1.3 rad (74°) | Leaning past this: fallen. Watch for tops reaching it at mid spin (a lean problem, not stamina) |
+| `RIM_MU`, `RIM_SCRAPE` | 0.32, 0.03 | The rim on the floor: friction, and spin the scraping takes |
+
+## Walls and pockets
+
+| Value | Now | What it does |
+| --- | --- | --- |
+| `WALL_FRICTION` | 0.02 | Rim grinding along the wall. Was mostly drain once the edge did the rolling |
+| `WALL_RIDE` | 3 | Slower than this outward, a top riding the wall is held, not bounced. **Anything charged per wall contact must use it** (lesson 7) |
+| `WALL_BOUNCE`, `WALL_BUMP_SPIN` | 1.45, 0.004 | A real wall hit: impulse factor (restitution 0.45), and spin taken per unit speed (÷ `RIM_SURF`) |
+| `POCKET_V` | 3 | How fast a top must head out to leave by a pocket |
+| `DASH_T`, `SKIRT_BITE_T` | 3, 0.35 | Wide Defense: longest dash, and how long after a touch a landing skirt bites |
+
+Each stadium's `hop` (outward speed that throws a top over its wall), wall height and floor shape are in `src/content/stadiums.js`, with `WALL_S` (0.55, the wall's steepness) at its top.
+
+## Collisions: the impulse model (the default)
+
+| Value | Now | What it does | Measured |
+| --- | --- | --- | --- |
+| `RIM_E` | 0.35 | Restitution, metal rims head-on (less with rubber) | |
+| `RIM_FRICTION` | 0.25 | Metal on metal as rims slide past | |
+| `RIM_STRIKE` | 0.03 | Share of real rim speed along the normal that becomes a shove | 0.15 threw attackers out on the first touch; 0.03 matches the old model's hard hits (lesson 9) |
+| `RIM_HOLD` | 0.45 | A defender's `def` takes up this much of a shove | |
+| `HOLD_MIN`, `DEF_MAX` | 0.3, 0.95 | Limits on how much the floor holds, and on total defense | |
+| `RIM_GRIP`, `TIP_GRIP_FROM` | 0.35, 0.5 | Grippy tips hold the floor: hold × (1 − 0.35 × clamp((mu − 0.5)/0.5)) | Rubber Flat thrown 1.37 against Flat's 1.69 (`recoil.mjs`) |
+| `FLOOR_LEVER` | 0.15 | The floor's hold, a force at the tip, levers the top over; tall tops more | At 1 every plain hit tipped tops 13–18°. Grip is left out of the lever (with it, rubber flats tipped 15°) |
+| `HIT_CAP` | 8.5 | Most speed one touch gives a top | |
+| `FACE_MAX`, `FACE_SPAN` | 1.1 rad, 0.03 rad | Steepest face angle, and the span a face's slope is read over | |
+| `UNDER`, `TRACK_R` | 90 (9 mm), 0.17 | Further apart in height than `UNDER`, the lower wheel meets the other's track, radius 0.17 or its extras. Once wrongly 3 mm (lesson 8) | `upper.mjs` |
+| `TRACK_E`, `TRACK_MU` | 0.1, 0.12 | Meeting the plastic track: soft, never a smash, no strike term | Tall top moved 0.17 and never staggered (was 0.45, always) |
+| `LIFT_SPAN` | 40 (4 mm) | A ramp this far below the other wheel gets fully under it (upper attack) | `upper.mjs`: 6/16 wins with a ramp, 1/16 without |
+
+The lighter top is moved more by the impulse itself (speed change = impulse × hold / mass). Nothing needed tuning for that.
+
+## Collisions: the older stat model (`COLLIDE=stat`)
+
+Kept for comparison: `RESTITUTION` 0.3, `REBOUND` 9, `REBOUND_V` 2, `REBOUND_GRIND` 2.5, `ABSORB_ROUND` 0.25, `MESH_SAVE` 0.35, `ABSORB` 0.02, `LIFT_K` 1.2, `LIFT_TIP` 0.5, `RIM_DAMP` 0.45, `KNOCK` 0.5, `KNOCK_SMASH` 1.0, `STRIKE` 2.9. Their meanings are in the comments in `tuning.js` and section 10 of [03](03-how-the-engine-works.md).
+
+## Reference numbers (beta_physics, December 2026)
+
+Compare a change against these. Medians and single runs vary; rerun before trusting a difference.
+
+| Script | Result |
+| --- | --- |
+| `life.mjs classic f,rf,sf` | Flat 24–36 s, Rubber Flat 18–22 s, Semi-Flat 31–34 s |
+| `life.mjs pro f,rf,sf` | Flat 21–25 s, Rubber Flat 17–18 s, Semi-Flat 34–39 s (one 8 s) |
+| `settle.mjs classic` | Ball 46 s, Wide Ball 34, Defense 57, Wide Defense 74, Sharp 49, Free Sharp 49, Flat 28 |
+| `flatpath.mjs classic f` | Bank 0: centre 5%, ring 74%, circ 1.00. Bank 1: centre 15%, 14.5 passes per 10 s. Worst 0.25 s spin drop 0.01–0.02 |
+| `recoil.mjs` | Heavy target 1.34, light 1.87; rubber 1.37, flat 1.69; tall ball 0% staggered; pass-under target 0.17 |
+| `typematrix.mjs 3 classic` | Attack beats stamina 80%, stamina beats defense 94%, defense beats attack 75%; balance 70/67/44; rivals 26–79% |
+| `typematrix.mjs 3 pro` | Attack 47/14/46/56; defense beats attack 86%; stamina beats defense 100%; Lumen 21% |
+| `calib.mjs classic` | Rubber flat 0.24 laps/s (AI banks, so it flowers), Flat 0.77; Ball and Wide Defense at the centre; hit gap 0.85 s |
+| `fingerprint.mjs` | -1686183306; with `COLLIDE=stat` -542592574 (with the values in this page) |

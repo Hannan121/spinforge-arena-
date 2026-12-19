@@ -15,6 +15,10 @@ All the physics runs headless in Node: no browser, no rendering. Every script im
 | `node scripts/physics/settle.mjs [stadium] [tips]` | Round tips launched with sideways speed: radius and net orbit per 10 s, so you can see whether they loop or sink to the centre | about 1 min |
 | `node scripts/physics/upper.mjs [stadium]` | Upper attack on and off, for a low attacker against a tall defender | about 1 min |
 | `node scripts/physics/flatpath.mjs [stadium] [tip] [wheel] [track] [aim]` | **A flat's pattern per launch:** for aims tan/mid/in and banks 0/0.5/1, share of time in the centre, centre passes per 10 s, share in the outer ring, how much it circles one way (circ), spin at 2/6/10 s and the worst 0.25 s spin drop. Orbit: centre near 0, circ near 1. Flower: centre 15%+, many passes | about 1 min |
+| `node scripts/physics/pathsvg.mjs [out.svg] [tip] [stadium] [banks] [seconds]` | **Draws** a top's paths for two aims and several banks, coloured by time, as an SVG to open in a browser. Look before trusting numbers: a flower's "circling" score is ill defined | seconds |
+| `node scripts/physics/lean.mjs [tip] [stadium] [seconds]` | A top's real lean (its angular momentum's tilt) and its nutation every 0.25 s, upright and banked. Launch lean should last; nutation should be near 0 | seconds |
+| `node scripts/physics/spinloss.mjs [tip] [stadium] [bank] [seconds] [wheel] [track]` | **Where the spin goes**, per line of `physics.js`, plus the untagged rest (see below) | seconds |
+| `node scripts/physics/fingerprint.mjs` | One number for the whole physics (seeded). Same before and after = behaviour unchanged. Run with `COLLIDE=stat` too | about 20 s |
 | `node scripts/physics/recoil.mjs [strikes]` | **One clean strike, measured,** for pairs that differ in weight, tip, height and pass-under: speed each top picks up, peak tilt, how often each staggers, smash share | seconds |
 | `python3 -I scripts/physics/track_video.py <frames> <start> <fps> [--red]` | Track tops in a new reference video (see 02) | depends |
 | `npm run build:offline` | Builds the one-file offline game, for playing a build anywhere | about 10 s |
@@ -48,7 +52,7 @@ All the physics runs headless in Node: no browser, no rendering. Every script im
 
 ## How to find where spin goes
 
-When a top dies too fast, measure each spin loss rather than guessing. That's how the flats' tripping bug was found (see 06). Copy `src` to a scratch folder and wrap each `addSpin(t, x)` in `moveTop` with a tagged version, summing `s` before minus after into a global per tag. Then run one top for a few seconds and print the totals. The sites are:
+When a top dies too fast, measure each spin loss rather than guessing. That's how the flats' tripping bug and the v1.3 flats' hidden stamina prop were found (see 06). **`node scripts/physics/spinloss.mjs` does it for you:** it copies `src` to a temporary folder, tags each `addSpin(t, x)`, runs one top and prints the losses per source line, the total, and the untagged rest. Doing it by hand: read the spin fresh (`spinRate(t) / W0`) before each call, not `t.s`, which is stale between calls and folds other losses into the tag. The sites are:
 
 | Tag | Spin loss from |
 | --- | --- |
@@ -61,7 +65,11 @@ When a top dies too fast, measure each spin loss rather than guessing. That's ho
 | `wallbump` | hitting the wall |
 | `wallfric` | the rim grinding along the wall |
 
-Also wrap `moveTop` to record the total. If the tags add up to less than the total, the rest is contact friction reaching the spin through `couple`.
+Also wrap `moveTop` to record the total. If the tags add up to less than the total, the rest is contact friction reaching the spin through `couple` (for flats, divided by `TIP_SURF`), and nutation damping.
+
+## Tuning values
+
+Every tuning value is in `src/tuning.js`; [07](07-tuning.md) explains each one, says which of these scripts checks it, and lists the reference numbers to compare against. Any value can be overridden for one Node run by its name: `TIP_GYRO=2 node scripts/physics/flatpath.mjs`.
 
 ## Testing in a browser
 
