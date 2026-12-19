@@ -109,8 +109,27 @@ const PATCH_SCRUB = 0.1; // how much of the patch's scrub reaches the spin (the 
 //    Contensou effect), so a top slightly too slow for its circle drifts in gently instead
 //    of dropping into the centre. (The patch sizes in content/tips.js are rough, so this
 //    factor is set on its own.)
-// Flat faces keep their own tuned edge drive (drive, driveTo in content/tips.js).
+// Flat faces keep their own tuned edge drive (drive, driveTo in content/tips.js), and meet a
+// real top's spin in three more ways:
+//  - their wide spinning face eases sliding at TIP_SURF too (a calm flat glides round the
+//    bowl instead of grinding to the centre);
+//  - the spin their edge's friction takes is divided by TIP_SURF, as the drive's is;
+//  - TIP_GYRO: friction at the edge leans a real top over (or squares it up) against several
+//    times this one's angular momentum, so its tipping torque is divided by TIP_GYRO (the same
+//    TIP_SURF; at 5 flats tipped over on the Pro Stadium's steep wall). Without it the
+//    edge squares the top up to the floor in a moment and its launch lean is gone: every
+//    flat ran the same flower, however it was launched. With it, the launch decides: set down
+//    upright, a flat rides its edge round the bowl (an orbit); banked, it keeps the lean and
+//    runs petals through the centre (the flower), settling into orbits as the lean fades.
+// (Round tips and points were calibrated without these; see docs/physics/06.)
 const TIP_SURF = 3.5, TIP_PATCH_SURF = 8;
+const TIP_GYRO = +(globalThis.process?.env?.TIP_GYRO ?? TIP_SURF);
+// Nutation: a top knocked off its spin axis cones about its angular momentum. A real top's
+// coning is tiny and fast and the tip's friction kills it in a moment; at this spin rate it
+// was 13-17 degrees and never died, swinging the flat edge's drive round many times a second.
+// A flat's axis is drawn back to its angular momentum at this rate (per physics second) while
+// it stands on its tip with spin to spare.
+const NUT_DAMP = +(globalThis.process?.env?.NUT_DAMP ?? 20);
 
 // How two tops' rims meet: 'impulse' (collideImpulse, the default) resolves each touch as a
 // real impulse where the outlines actually meet; 'stat' is the older shape-stat strike model
@@ -347,7 +366,7 @@ function omega(t, out) { return invI(t, t.Lx, t.Ly, t.Lz, out); }
 // points mostly round the spin and cancels out; only the share v / sqrt(v^2 + u^2) of the
 // full Coulomb force opposes sliding across it (the Contensou effect). That is why a wide,
 // fast-spinning flat glides and orbits the bowl, and a sharp point (tiny patch) grips.
-function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, surf = 1) {
+function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, surf = 1, gyro = 1, spinSurf = 1) {
   omega(t, _w);
   // velocity of the contact point
   let px = t.vx + _w[1] * rz - _w[2] * ry;
@@ -387,10 +406,14 @@ function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, su
     const jt = Math.min(vt / kt, mu * jn * vt / Math.sqrt(vt * vt + u * u));
     const jx = -tx * jt, jy = -ty * jt, jz = -tz * jt;
     t.vx += jx / t.m; t.vy += jy / t.m; t.vz += jz / t.m;
-    // r x J, with only `couple` of its part along the axis (the spin) applied
-    let ax = ry * jz - rz * jy, ay = rz * jx - rx * jz, az = rx * jy - ry * jx;
-    const along = (ax * t.ax + ay * t.ay + az * t.az) * (1 - couple);
-    t.Lx += ax - along * t.ax; t.Ly += ay - along * t.ay; t.Lz += az - along * t.az;
+    // r x J. Its part along the axis reaches the spin as `couple` of it (divided by spinSurf
+    // where it is measured against a real top's spin, as a flat edge's rolling is); its part
+    // across the axis, tipping the top, against `gyro` times this top's angular momentum
+    const ax = ry * jz - rz * jy, ay = rz * jx - rx * jz, az = rx * jy - ry * jx;
+    const al = ax * t.ax + ay * t.ay + az * t.az, k = 1 / gyro, ka = couple / spinSurf;
+    t.Lx += al * ka * t.ax + (ax - al * t.ax) * k;
+    t.Ly += al * ka * t.ay + (ay - al * t.ay) * k;
+    t.Lz += al * ka * t.az + (az - al * t.az) * k;
   }
   return jn;
 }
@@ -499,8 +522,8 @@ function moveTop(world, t, dt) {
     // knocked off balance, the tip skips and chatters instead of gripping
     const grip = t.stagger > 0 ? STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? STAGGER_RISE : 1;
     const round = g.kind === 'ball' && !g.free;
-    const surf = round || (g.kind === 'flat' && globalThis.process?.env?.FLAT_ROLLC !== '0') ? TIP_SURF : 1, patchSurf = round ? TIP_PATCH_SURF : 1;
-    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf);
+    const surf = round || (g.kind === 'flat' && globalThis.process?.env?.FLAT_ROLLC !== '0') ? TIP_SURF : 1, patchSurf = round ? TIP_PATCH_SURF : g.kind === 'flat' ? TIP_SURF : 1;
+    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf, g.kind === 'flat' ? TIP_GYRO : 1, g.kind === 'flat' ? surf : 1);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
       // Rising: a spinning tip slipping on the floor gets a friction torque that stands the
@@ -513,9 +536,10 @@ function moveTop(world, t, dt) {
       // The spinning patch scrubs the floor: a torque of mu N (2/3) a on the spin (a disc of
       // radius a). A wide rubber face burns spin, a fine point hardly any. While the patch is
       // also sliding across the floor, friction lines up with that slide instead, so a top
-      // racing round the bowl scrubs less (the other half of the Contensou effect).
+      // racing round the bowl scrubs less (the other half of the Contensou effect). (A flat
+      // face's scrub stays measured at this top's own patch speed, as its stamina was tuned.)
       const w = spinRate(t);
-      const u = Math.abs(wn) * patch * patchSurf;
+      const u = Math.abs(wn) * patch * (round ? patchSurf : 1);
       const scrub = t.muC * 0.667 * patch * PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
       const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * SPIN_LOSS * (1 + 2 * t.tilt));
       addSpin(t, -Math.sign(w) * dL / (t.I3 * W0));
@@ -658,6 +682,18 @@ function moveTop(world, t, dt) {
     t.az = t.az * c + crz * sn + kz * kd * (1 - c);
     const al = Math.hypot(t.ax, t.ay, t.az);
     t.ax /= al; t.ay /= al; t.az /= al;
+    // nutation dies away (NUT_DAMP) while it stands on its tip with spin to spare: the axis
+    // closes on the angular momentum, and the coning's share of it is lost (shrinking it so
+    // the spin about the axis stays as it was: damping a wobble never adds spin)
+    if (spinning && t.grounded && NUT_DAMP > 0 && g.kind === 'flat') {
+      const sg = kd < 0 ? -1 : 1, kk = Math.min(1, NUT_DAMP * dt * Math.min(1, t.s / 0.35));
+      const w0 = t.Lx * t.ax + t.Ly * t.ay + t.Lz * t.az;
+      t.ax += (sg * kx - t.ax) * kk; t.ay += (sg * ky - t.ay) * kk; t.az += (sg * kz - t.az) * kk;
+      const a2 = Math.hypot(t.ax, t.ay, t.az);
+      t.ax /= a2; t.ay /= a2; t.az /= a2;
+      const w1 = t.Lx * t.ax + t.Ly * t.ay + t.Lz * t.az;
+      if (Math.abs(w1) > 1e-9) { const f = Math.min(1, Math.abs(w0 / w1)); t.Lx *= f; t.Ly *= f; t.Lz *= f; }
+    }
   }
   t.spinAngle += Math.max(-32, Math.min(32, wa)) * dt;
   // where the wheel's outline has turned to (world angle of its theta = 0), at its true spin
