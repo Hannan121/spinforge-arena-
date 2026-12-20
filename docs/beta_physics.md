@@ -337,3 +337,22 @@ Work in progress, committed on `beta_physics`. The phone link stays on the last 
 | Wheel under a tall top, meeting its track: target moved / staggered | 0.45, 100% | 0.17, 0% |
 
 **Balance** (`typematrix.mjs 3`): Classic Bowl improved: the triangle holds, balance types do well in two of three, and rivals range 26–79% (v1.3: 18–87%). The Pro Stadium is mixed; see docs/physics/06.
+
+## Flats over their whole life (your request: not the flower all the time; they slow down; the launch decides flower or ellipse)
+
+- **Main is still v1.3,** already merged here. The previous step made the launch decide the pattern, but only for 6–9 s: at about half spin, upright orbits broke into petals (`scripts/physics/lifepath.mjs`, a new whole-life view).
+- **Cause:** righting toward the floor's normal left an orbiting flat leaning about 12° into the bowl. Once it slowed into the flat middle, that lean reversed its edge's drive.
+- **Fix (all in `src/tuning.js`):**
+  - flats right toward plumb, at 8× their tip's `rise` (`FLAT_RISE`, `FLAT_RISE_PLUMB`);
+  - the rolling cap falls with the spin below 90% (`FLAT_TOP_S`), so flats slow down and their orbits shrink;
+  - grippier faces get more gyroscopic stiffness (`TIP_GYRO_MU`); Rubber Flat curled and reversed its orbit without it;
+  - flat scrub doubled (`FLAT_SCRUB`) to keep solo lives as in v1.3 (slowing down saved spin).
+- **Result, Classic Bowl:**
+
+  | Flat | Upright launch | Banked launch |
+  | --- | --- | --- |
+  | Flat | Ellipses all life, speed 5.3 → 1.0 R/s | Petals about 12 s, then ellipses |
+  | Rubber Flat | Rides the wall first (1.15 laps a second), then ellipses | Petals 4–8 s, then ellipses |
+
+  Lives: Flat 28–31 s, Rubber Flat 22–23 s. Every flat is healthy in the Pro Stadium.
+- **Cost:** attack lost some punch. Balance types beat attack 94% in Classic (v1.3 100%, the previous step 70%). Details and what else was tried: docs/physics/06, lessons 25–28, and 07.

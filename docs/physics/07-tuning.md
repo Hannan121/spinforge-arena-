@@ -62,8 +62,10 @@ The game's tops spin 3.5–6 times too slowly for their size (to read on screen 
 | --- | --- | --- | --- |
 | `PATCH_SCRUB` | 0.1 | Share of the patch's scrub that reaches the spin | Main stamina dial for all tips. Check `life.mjs`, `settle.mjs` |
 | `SCRUB_TILT` | 2 | Scrub grows by (1 + 2 × tilt) | Leaning tops burn spin faster |
+| `FLAT_SCRUB` | 2 | Flat faces' scrub and spin drag multiplier: **the flats' stamina dial** | At 1, flats that slow down (`FLAT_TOP_S`) lived 1.5–2× longer and the Semi-Flat balance rivals beat everything. Check `life.mjs` in Classic and Pro, then `typematrix.mjs` |
 | `RISE_K`, `RISE_FADE_S` | 0.13, 0.35 | Rising torque `0.13 × stab³ × rise × N × l`, fading below s 0.35. Also fades nutation damping | Stronger: round tips stand up faster but lose their loops (balls sink to the centre); weaker: they lean and wobble |
-| `FLAT_RISE` | 1 | Flats square up to the floor at this times their tip's `rise` | Tried 3–10 times, toward plumb: fixed Semi-Flat in Classic but not in Pro, and 10 killed the flower (06, lesson 19) |
+| `FLAT_RISE` | 8 | Flat faces' righting, times their tip's `rise` | 4: the upright orbit still broke at half spin; 12+: a banked flat loses its lean (and its flower) almost at once. Check `lifepath.mjs` (06, lessons 25–26) |
+| `FLAT_RISE_PLUMB` | 1 | Flats right toward this blend of plumb (1) and the floor's normal (0) | Toward the normal, an orbiting flat leans into the bowl and its orbit breaks into petals once it slows into the flat middle (lesson 25) |
 | `FLAT_ROLL` | 1 | 1: a flat edge's contact slips at real surface speed. 0: at the game's | **At 0 flats trip over their own edge** and die (lesson 1) |
 
 ## Flat tips: the edge is a wheel
@@ -71,12 +73,15 @@ The game's tops spin 3.5–6 times too slowly for their size (to read on screen 
 | Value | Now | What it does | Checked by |
 | --- | --- | --- | --- |
 | `FLAT_GRIP` | 2.5 | Traction multiplier for the edge's drive | `life.mjs`, `calib.mjs` (laps a second) |
-| `FLAT_TOP` | 4.6 | Rolling speed cap for a Flat (units per physics s) | Lower: flats turn back before the wall (petals); higher: they ride the wall |
+| `FLAT_TOP` | 4.6 | Rolling speed cap for a Flat (units per physics s) | Lower: flats turn back before the wall (petals); higher: they ride the wall. 3 held the upright orbit by itself but 3.5 didn't (knife-edged) |
+| `FLAT_TOP_S` | 0.9 | Below this spin the cap falls with the spin: **flats slow down as they run down**, their orbits shrinking inward | 0: a fixed cap (v1.3), flats race to the end. 0.6 kept attack punch longer but broke the upright orbit again. `lifepath.mjs` shows speed per window |
 | `FLAT_DRIVE_TO`, `FLAT_REF_R`, `FLAT_TOP_MU`, `FLAT_TOP_MU_K` | 0.7, 0.07, 0.8, 0.25 | Each flat's own cap: `FLAT_TOP × driveTo/0.7 × √(r/0.07) × (0.8 + 0.25 mu)`. `FLAT_REF_R` is also the face width that gets all of `TIP_GYRO` | |
 | `FLAT_WANT_V` | 0.5 | The drive pushes in full once this far from its rolling speed | |
 | `FLAT_SIDE` | 0.15 | Sideways grip across the rolling line, as a share of traction | At 1 flats snapped onto each new line; 0.15 carves arcs |
 | `FLAT_EDGE_IN` | 0.35 | Drive fades in as the tip comes onto its edge | 0: paths kink as the lean swings through upright |
-| `TIP_GYRO` | = `TIP_SURF` | A flat edge's tipping friction is divided by `1 + (TIP_GYRO − 1) × min(1, (r/0.07)²)` | `flatpath.mjs`, `lean.mjs`, `life.mjs` and `settle.mjs` in Classic **and Pro** |
+| `TIP_GYRO` | 3.5 | A flat edge's tipping friction is divided by `1 + (TIP_GYRO − 1) × min(1, (r/0.07)²) × (μC/FLAT_REF_MU)^TIP_GYRO_MU` | `lifepath.mjs`, `flatpath.mjs`, `lean.mjs`, `life.mjs` and `settle.mjs` in Classic **and Pro**. 5–6 for every flat toppled them on the Pro wall |
+| `TIP_GYRO_MU`, `FLAT_REF_MU` | 2, 0.646 | More stiffness for a grippier face: Rubber Flat gets about 6, Flat 3.5 | 0: Rubber Flat curled in loops and reversed its orbit; 3: it died early in Pro (lesson 27) |
+| `TIP_GYRO_N` | 1 | The same division for the floor's push, which precesses the lean | 1.5–3 changed nothing useful; 6 turned the flower into loops round an off-centre point |
 | `NUT_DAMP` | 20 | Flats' nutation dies at this rate per physics s, without adding spin | `lean.mjs` (n should be about 0), `spinloss.mjs` |
 
 What `TIP_GYRO` and `NUT_DAMP` did (Classic Bowl, `flatpath.mjs` and drawings from `pathsvg.mjs`):
@@ -86,9 +91,10 @@ What `TIP_GYRO` and `NUT_DAMP` did (Classic Bowl, `flatpath.mjs` and drawings fr
 | v1.3 (both off) | Flower | Flower | Lean converged to 10–22° within 1 s whatever the bank; nutation 13–17° |
 | `NUT_DAMP` only | Sinks to the centre | Clean flower | The edge squared up to the floor, so no drive |
 | `TIP_GYRO` 2 | Flower | Flower | |
-| `TIP_GYRO` 3.5 (now) | **Orbit** (centre 0–5%, outer ring 74–98%) | **Flower** (centre 15%, ~15 passes per 10 s) | Spin falls gradually |
+| `TIP_GYRO` 3.5, righting toward the floor | Orbit for 6–9 s, **then petals** | Flower | The step before the current values |
 | `TIP_GYRO` 5 | Orbit | Flower | Flats toppled on the Pro wall |
 | 6, applied to the normal force too | Orbit | Loops round an off-centre point | Slowing precession kills petals: leave the normal force alone |
+| **Now:** `TIP_GYRO` 3.5 (× friction²), righting 8× toward plumb, cap following spin, `FLAT_SCRUB` 2 | **Ellipses all life**, slowing and shrinking inward (Flat: 0 centre passes; Rubber Flat rides the wall first) | **Flower** about 12 s (Flat), 4–8 s (Rubber Flat), then the same ellipses | Solo lives as v1.3; every flat healthy in Pro |
 
 ## Knocks and staggers
 
@@ -150,12 +156,13 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 
 | Script | Result |
 | --- | --- |
-| `life.mjs classic f,rf,sf` | Flat 24–36 s, Rubber Flat 18–22 s, Semi-Flat 31–34 s |
-| `life.mjs pro f,rf,sf` | Flat 21–25 s, Rubber Flat 17–18 s, Semi-Flat 34–39 s (one 8 s) |
-| `settle.mjs classic` | Ball 46 s, Wide Ball 34, Defense 57, Wide Defense 74, Sharp 49, Free Sharp 49, Flat 28 |
-| `flatpath.mjs classic f` | Bank 0: centre 5%, ring 74%, circ 1.00. Bank 1: centre 15%, 14.5 passes per 10 s. Worst 0.25 s spin drop 0.01–0.02 |
-| `recoil.mjs` | Heavy target 1.34, light 1.87; rubber 1.37, flat 1.69; tall ball 0% staggered; pass-under target 0.17 |
-| `typematrix.mjs 3 classic` | Attack beats stamina 80%, stamina beats defense 94%, defense beats attack 75%; balance 70/67/44; rivals 26–79% |
-| `typematrix.mjs 3 pro` | Attack 47/14/46/56; defense beats attack 86%; stamina beats defense 100%; Lumen 21% |
-| `calib.mjs classic` | Rubber flat 0.24 laps/s (AI banks, so it flowers), Flat 0.77; Ball and Wide Defense at the centre; hit gap 0.85 s |
-| `fingerprint.mjs` | -1686183306; with `COLLIDE=stat` -542592574 (with the values in this page) |
+| `life.mjs classic f,rf,sf` | Flat 28–31 s, Rubber Flat 22–23 s (1.15 laps a second), Semi-Flat 34–38 s |
+| `life.mjs pro f,rf,sf` | Flat 28–30 s, Rubber Flat 18–20 s, Semi-Flat 34–36 s |
+| `lifepath.mjs f classic 0,1 4` | Bank 0: circ 1.00 and no centre passes all life, speed 5.3 → 3.4 → 1.9 → 1.5 → 1.0 R/s. Bank 1: 13 passes per 10 s for about 12 s, then circling |
+| `settle.mjs classic` | Ball 46 s, Wide Ball 34, Defense 57, Wide Defense 74, Sharp 49, Free Sharp 49, Flat 36 |
+| `flatpath.mjs classic f` | Bank 0 and 0.5: centre 0%, circ 1.00. Bank 1: centre 12–21%, 6–12 passes per 10 s. Worst 0.25 s spin drop 0.01–0.02 |
+| `recoil.mjs` | Heavy target 1.30, light 1.85; rubber 1.20, flat 1.73; tall ball 0% staggered; pass-under target 0.15 |
+| `typematrix.mjs 3 classic` | Attack beats stamina 52%, stamina beats defense 72%, defense beats attack 81%; balance beats attack 94% |
+| `typematrix.mjs 3 pro` | Attack 53/22/39/9; defense beats attack 83%; stamina beats defense 100% |
+| `calib.mjs classic` | Rubber flat 1.14 laps/s, Flat 0.93; Ball and Wide Defense at the centre; hit gap 0.94 s |
+| `fingerprint.mjs` | -359521467; with `COLLIDE=stat` 1874255798 (with the values in this page) |
