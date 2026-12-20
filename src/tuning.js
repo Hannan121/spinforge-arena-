@@ -71,11 +71,21 @@ export const RIM_SURF = tune('RIM_SURF', 6);
 // ---------- the tip on the floor ----------
 export const PATCH_SCRUB = tune('PATCH_SCRUB', 0.1); // share of the patch's scrub reaching the spin
 export const SCRUB_TILT = tune('SCRUB_TILT', 2); // scrub grows by (1 + SCRUB_TILT * tilt in rad)
+// a flat face's scrub and spin drag, times this: its stamina dial. Flats that slow down as their
+// spin goes (FLAT_TOP_S) save the spin racing cost them, and lived 1.5-2x longer; at 2 their
+// solo lives match v1.3's again (scripts/physics/life.mjs, Classic and Pro)
+export const FLAT_SCRUB = tune('FLAT_SCRUB', 2);
 // rising (rise()): the friction torque that stands a top back up, RISE_K * stab^3 * rise * N * l,
 // fading out below RISE_FADE_S of spin (when a real top starts to wobble)
 export const RISE_K = tune('RISE_K', 0.13), RISE_FADE_S = tune('RISE_FADE_S', 0.35);
-// a flat face squares up to the floor at FLAT_RISE times its tip's own `rise`
-export const FLAT_RISE = tune('FLAT_RISE', 1);
+// a flat face's righting, at FLAT_RISE times its tip's own `rise`. At 8 an upright-launched
+// flat stays near plumb and keeps its orbit all its life; at 12+ a banked one loses its lean
+// (and its flower) at once; at 4 the upright orbit still broke at half spin
+export const FLAT_RISE = tune('FLAT_RISE', 8);
+// ...toward this blend of plumb (1) and the floor's normal under it (0). Toward the normal, a
+// flat orbiting on the slope leans into the bowl, and that lean flips its drive once it drifts
+// into the flat middle: the orbit broke into petals at half spin (docs/physics/06, lesson 25)
+export const FLAT_RISE_PLUMB = tune('FLAT_RISE_PLUMB', 1);
 // 1: a flat edge's contact slips at a real top's surface speed (TIP_SURF); 0: at the game's.
 // At 0 flats trip over their own edge (docs/physics/06, lesson 1)
 export const FLAT_ROLL = tune('FLAT_ROLL', 1);
@@ -88,6 +98,11 @@ export const FLAT_GRIP = tune('FLAT_GRIP', 2.5);
 export const FLAT_TOP = tune('FLAT_TOP', 4.6);
 export const FLAT_DRIVE_TO = tune('FLAT_DRIVE_TO', 0.7), FLAT_REF_R = tune('FLAT_REF_R', 0.07);
 export const FLAT_TOP_MU = tune('FLAT_TOP_MU', 0.8), FLAT_TOP_MU_K = tune('FLAT_TOP_MU_K', 0.25);
+// a real edge's rolling speed follows its spin: below FLAT_TOP_S of spin the cap falls in
+// proportion (0: a fixed cap, as in v1.3). So a flat slows down as its spin goes, its orbit
+// shrinking inward. At 0.6 (full speed longer) attack hit harder but the upright orbit broke
+// into petals again at half spin
+export const FLAT_TOP_S = tune('FLAT_TOP_S', 0.9);
 // the drive pushes in full once it is this far short of (or over) its rolling speed
 export const FLAT_WANT_V = tune('FLAT_WANT_V', 0.5);
 // sideways grip across the rolling line, as a share of traction (low: it carves smooth arcs)
@@ -97,9 +112,18 @@ export const FLAT_EDGE_IN = tune('FLAT_EDGE_IN', 0.35);
 // TIP_GYRO: a flat edge's friction tips a real top's angular momentum, several times these
 // tops', so its tipping torque is divided by 1 + (TIP_GYRO - 1) * min(1, (r / FLAT_REF_R)^2):
 // in full for a Flat-wide face, about 2 for Semi-Flat. Without it every launch ran the same
-// flower; at 5 flats toppled on the Pro wall; at 3.5 Semi-Flat did (hence the width scaling).
-// Checked by scripts/physics/flatpath.mjs, life.mjs, settle.mjs (Classic and Pro).
-export const TIP_GYRO = tune('TIP_GYRO', TIP_SURF);
+// flower; at 5-6 for every flat they toppled on the Pro wall (and one Extreme Flat stalled at
+// constant spin: docs/physics/06); at 3.5 for every width Semi-Flat toppled there.
+// Checked by scripts/physics/lifepath.mjs, flatpath.mjs, life.mjs, settle.mjs (Classic and Pro).
+export const TIP_GYRO = tune('TIP_GYRO', 3.5);
+// ...and more for a grippier face, whose edge friction tips it harder: times
+// (tip's sliding friction / Flat's, FLAT_REF_MU) ^ TIP_GYRO_MU: Rubber Flat gets about 6.
+// At 0 Rubber Flat curled in small loops and reversed its orbit; at 3 it died in Pro
+export const TIP_GYRO_MU = tune('TIP_GYRO_MU', 2), FLAT_REF_MU = tune('FLAT_REF_MU', 0.646);
+// TIP_GYRO_N: the same for the floor's push on a flat's tip, whose torque is what precesses
+// its lean (1: as in the game's own gyroscope). Real precession is several times slower, but
+// at 2-3 nothing improved and at 6 the flower turned into loops round an off-centre point
+export const TIP_GYRO_N = tune('TIP_GYRO_N', 1);
 // NUT_DAMP: a flat's nutation dies at this rate (per physics s, fading below RISE_FADE_S of
 // spin) without adding spin. Without it, a 13-17° wobble swung the edge's drive round
 // many times a second. Round tips don't get it: their stamina was tuned with the wobble.

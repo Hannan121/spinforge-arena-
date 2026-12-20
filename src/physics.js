@@ -26,9 +26,9 @@ import {
   G, W0, SUB, TIME_SCALE, SPIN_LOSS, MAX_BANK,
   TRACK_H_K, COM_ABOVE_TRACK, I1_SPIN_SHARE, I1_MASS, MU_SLIDE_BASE, MU_SLIDE_K, AIR_I3, AIR_K, AIR_BASE,
   LAUNCH_V, LAUNCH_V_BANK, PERFECT_V, LAUNCH_S, LAUNCH_S_POWER, LAUNCH_S_BANK, PERFECT_S,
-  TIP_SURF, TIP_PATCH_SURF, RIM_SURF, PATCH_SCRUB, SCRUB_TILT, RISE_K, RISE_FADE_S, FLAT_RISE, FLAT_ROLL,
-  FLAT_GRIP, FLAT_TOP, FLAT_DRIVE_TO, FLAT_REF_R, FLAT_TOP_MU, FLAT_TOP_MU_K, FLAT_WANT_V, FLAT_SIDE, FLAT_EDGE_IN,
-  TIP_GYRO, NUT_DAMP,
+  TIP_SURF, TIP_PATCH_SURF, RIM_SURF, PATCH_SCRUB, SCRUB_TILT, FLAT_SCRUB, RISE_K, RISE_FADE_S, FLAT_RISE, FLAT_RISE_PLUMB, FLAT_ROLL,
+  FLAT_GRIP, FLAT_TOP, FLAT_TOP_S, FLAT_DRIVE_TO, FLAT_REF_R, FLAT_TOP_MU, FLAT_TOP_MU_K, FLAT_WANT_V, FLAT_SIDE, FLAT_EDGE_IN,
+  TIP_GYRO, TIP_GYRO_MU, FLAT_REF_MU, TIP_GYRO_N, NUT_DAMP,
   KICK_MAX, KICK_LOW, STAGGER_MIN, STAGGER_K, STAGGER_MAX, STAGGER_GRIP, STAGGER_RISE, STAGGER_DRAIN, SAG, SAG_S, BALL_STEADY,
   RIM_OUT_T, RIM_OUT_S, RIM_T_STG, RIM_S_STG, FALL_TILT, RIM_MU, RIM_SCRAPE,
   WALL_FRICTION, WALL_RIDE, WALL_BOUNCE, WALL_BUMP_SPIN, POCKET_V, DASH_T, SKIRT_BITE_T,
@@ -250,7 +250,7 @@ function omega(t, out) { return invI(t, t.Lx, t.Ly, t.Lz, out); }
 // points mostly round the spin and cancels out; only the share v / sqrt(v^2 + u^2) of the
 // full Coulomb force opposes sliding across it (the Contensou effect). That is why a wide,
 // fast-spinning flat glides and orbits the bowl, and a sharp point (tiny patch) grips.
-function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, surf = 1, gyro = 1, spinSurf = 1) {
+function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, surf = 1, gyro = 1, spinSurf = 1, gyroN = 1) {
   omega(t, _w);
   // velocity of the contact point
   let px = t.vx + _w[1] * rz - _w[2] * ry;
@@ -266,7 +266,15 @@ function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, su
   invI(t, cx, cy, cz, _q);
   const kn = 1 / t.m + nx * (_q[1] * rz - _q[2] * ry) + ny * (_q[2] * rx - _q[0] * rz) + nz * (_q[0] * ry - _q[1] * rx);
   const jn = (target - vn) / kn;
-  impulse(t, rx, ry, rz, nx * jn, ny * jn, nz * jn);
+  if (gyroN === 1) impulse(t, rx, ry, rz, nx * jn, ny * jn, nz * jn);
+  else {
+    // the floor's push: its torque across the axis (precession) against gyroN times this
+    // top's angular momentum
+    t.vx += nx * jn / t.m; t.vy += ny * jn / t.m; t.vz += nz * jn / t.m;
+    const ax = (ry * nz - rz * ny) * jn, ay = (rz * nx - rx * nz) * jn, az = (rx * ny - ry * nx) * jn;
+    const al = ax * t.ax + ay * t.ay + az * t.az, k = 1 / gyroN;
+    t.Lx += al * t.ax + (ax - al * t.ax) * k; t.Ly += al * t.ay + (ay - al * t.ay) * k; t.Lz += al * t.az + (az - al * t.az) * k;
+  }
   // friction: stop the contact sliding, as far as mu * jn allows
   omega(t, _w);
   px = t.vx + _w[1] * rz - _w[2] * ry;
@@ -407,16 +415,22 @@ function moveTop(world, t, dt) {
     const grip = t.stagger > 0 ? STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? STAGGER_RISE : 1;
     const round = g.kind === 'ball' && !g.free;
     const surf = round || (g.kind === 'flat' && FLAT_ROLL) ? TIP_SURF : 1, patchSurf = round ? TIP_PATCH_SURF : g.kind === 'flat' ? TIP_SURF : 1;
-    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf, g.kind === 'flat' ? 1 + (TIP_GYRO - 1) * Math.min(1, (g.r / FLAT_REF_R) ** 2) : 1, g.kind === 'flat' ? surf : 1);
+    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf, g.kind === 'flat' ? 1 + (TIP_GYRO - 1) * Math.min(1, (g.r / FLAT_REF_R) ** 2) * (t.muC / FLAT_REF_MU) ** TIP_GYRO_MU : 1, g.kind === 'flat' ? surf : 1, g.kind === 'flat' ? TIP_GYRO_N : 1);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
       // Rising: a spinning tip slipping on the floor gets a friction torque that stands the
       // top up. Round, fine tips do it best; it fades as the spin dies, which is when a top
-      // starts to lean and wobble. A flat face squares up to the floor under it; a round tip
-      // rights itself toward plumb, so on a slope it still leans against the floor a little
-      // and rolls slowly round the bowl, spiralling in.
+      // starts to lean and wobble. A round tip rights itself toward plumb, so on a slope it
+      // still leans against the floor a little and rolls slowly round the bowl, spiralling in.
+      // A flat face does too (FLAT_RISE_PLUMB): upright on the slope, its edge then drives it
+      // round the bowl for its whole life (an orbit), while a banked launch keeps its lean a
+      // while and runs petals. Other contacts square up to the floor under them.
       if (g.kind === 'ball') rise(t, 0, 1, 0, (g.rise ?? 1) * holdUp * jTip);
-      else rise(t, fc.nx, fc.ny, fc.nz, (g.rise ?? 1) * holdUp * jTip * (g.kind === 'flat' ? FLAT_RISE : 1));
+      else if (g.kind === 'flat') {
+        // toward a blend of plumb and the floor's normal (FLAT_RISE_PLUMB)
+        const p = FLAT_RISE_PLUMB, ux = fc.nx * (1 - p), uy = fc.ny * (1 - p) + p, uz = fc.nz * (1 - p), ul = Math.hypot(ux, uy, uz);
+        rise(t, ux / ul, uy / ul, uz / ul, (g.rise ?? 1) * holdUp * jTip * FLAT_RISE);
+      } else rise(t, fc.nx, fc.ny, fc.nz, (g.rise ?? 1) * holdUp * jTip);
       // The spinning patch scrubs the floor: a torque of mu N (2/3) a on the spin (a disc of
       // radius a). A wide rubber face burns spin, a fine point hardly any. While the patch is
       // also sliding across the floor, friction lines up with that slide instead, so a top
@@ -425,7 +439,7 @@ function moveTop(world, t, dt) {
       const w = spinRate(t);
       const u = Math.abs(wn) * patch * (round ? patchSurf : 1);
       const scrub = t.muC * 0.667 * patch * PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
-      const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * SPIN_LOSS * (1 + SCRUB_TILT * t.tilt));
+      const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * (g.kind === 'flat' ? FLAT_SCRUB : 1) * SPIN_LOSS * (1 + SCRUB_TILT * t.tilt));
       addSpin(t, -Math.sign(w) * dL / (t.I3 * W0));
       // A flat face riding its edge is a wheel on the floor. Its edge touches off the axis
       // (to the side the top leans, or uphill on a slope, which an upright top leans against)
@@ -440,7 +454,7 @@ function moveTop(world, t, dt) {
         if (ol > 1e-4) {
           const dx = sig * oz / ol, dz = -sig * ox / ol;
           const vd = t.vx * dx + t.vz * dz;
-          const top = FLAT_TOP * (g.driveTo ?? FLAT_DRIVE_TO) / FLAT_DRIVE_TO * Math.sqrt(g.r / FLAT_REF_R) * (FLAT_TOP_MU + FLAT_TOP_MU_K * t.mu);
+          const top = FLAT_TOP * (g.driveTo ?? FLAT_DRIVE_TO) / FLAT_DRIVE_TO * Math.sqrt(g.r / FLAT_REF_R) * (FLAT_TOP_MU + FLAT_TOP_MU_K * t.mu) * (FLAT_TOP_S > 0 ? Math.min(1, t.s / FLAT_TOP_S) : 1);
           const vRoll = Math.min(top, Math.abs(spinRate(t)) * ol * TIP_SURF);
           const want = Math.max(-1, Math.min(1, (vRoll - vd) / FLAT_WANT_V));
           // (barely on its edge, the edge's direction is all but undefined: it drives in gently,
