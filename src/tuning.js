@@ -142,6 +142,8 @@ export const STAGGER_GRIP = tune('STAGGER_GRIP', 0.75), STAGGER_RISE = tune('STA
 export const SAG = tune('SAG', 3.7), SAG_S = tune('SAG_S', 0.5);
 // a ball tip rolls with a knock and stands back up: it feels BALL_STEADY of any knock
 export const BALL_STEADY = tune('BALL_STEADY', 0.5);
+// a ball race on the track (GB145) is an automatic balancer: a knock tips it over this much less
+export const BALANCER = tune('BALANCER', 0.3);
 
 // ---------- the end of a spin ----------
 // lying on its rim: out after RIM_OUT_T s below RIM_OUT_S of spin, or, while staggered, after
@@ -190,6 +192,10 @@ export const FACE_MAX = tune('FACE_MAX', 1.1), FACE_SPAN = tune('FACE_SPAN', 0.0
 export const UNDER = tune('UNDER', 90), TRACK_R = tune('TRACK_R', 0.17);
 // ...which is plastic, round and smooth: a soft touch (TRACK_E, TRACK_MU), never a smash
 export const TRACK_E = tune('TRACK_E', 0.1), TRACK_MU = tune('TRACK_MU', 0.12);
+// ...unless the track carries an extra there: a rubber band (R145) soaks the blow entirely
+// (BAND_E) and only half lifts; a free disc (ED145) turns with the touch, so it barely grips
+// (FREE_DISC_MU) and takes almost no spin
+export const BAND_E = tune('BAND_E', 0), FREE_DISC_MU = tune('FREE_DISC_MU', 0.02);
 // upper attack: a ramp LIFT_SPAN (tenths of a mm) or more below the other wheel gets fully under
 export const LIFT_SPAN = tune('LIFT_SPAN', 40);
 
@@ -207,3 +213,6 @@ export const RIM_DAMP = tune('RIM_DAMP', 0.45); // how much an all-rubber or pla
 // a hit's lever on the tilt, as a share of the wheel's radius, and a caught smash's extra
 export const KNOCK = tune('KNOCK', 0.5), KNOCK_SMASH = tune('KNOCK_SMASH', 1.0);
 export const STRIKE = tune('STRIKE', 2.9); // strength of a rim's strike
+// track extras a low attacker meets when it dives under the taller top's wheel (stat model):
+// a rubber band (R145) soaks this share of the blow, a free disc (ED145) lets this much drain through
+export const BAND_SOAK = tune('BAND_SOAK', 0.7), FREE_DISC_DRAIN = tune('FREE_DISC_DRAIN', 0.3);

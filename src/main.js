@@ -17,7 +17,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const view = createView($('c'));
 // wheels modelled in Blender: once one has loaded, show it if it's on screen in the garage
-loadModels(WHEELS, (w) => { if (screen === 'garage' && resolveBuild(editing()).parts.wheel.id === w.id) refreshGarage(); });
+loadModels([...WHEELS, ...RINGS], (w) => { const p = screen === 'garage' && resolveBuild(editing()).parts; if (p && (p.wheel.id === w.id || p.ring.id === w.id)) refreshGarage(); });
 const { scene, camera, renderer } = view;
 let audioReady = false;
 const input = createInput($('c'), () => {
@@ -1408,7 +1408,7 @@ function handleEvent(e) {
     sound.shift();
     sparks.emit(e.top.x, e.top.y + 0.1, e.top.z, 18, '#ffd27a', 2.2, 1);
     const who = e.top.side === 0 ? 'YOUR' : (match?.opp?.name ?? 'RIVAL').toUpperCase() + "'S";
-    if (!demo) toast(`${who} SHIELDS SPRING OUT`, 1500);
+    if (!demo) toast(e.top.stats?.pop?.reverse ? `${who} CLAWS DRAW IN` : `${who} SHIELDS SPRING OUT`, 1500);
   } else if (e.type === 'shift') {
     sound.shift();
     const who = e.top.side === 0 ? 'YOUR' : (match?.opp?.name ?? 'RIVAL').toUpperCase() + "'S";

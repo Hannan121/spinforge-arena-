@@ -1,0 +1,344 @@
+# Spinforge Arena, Series 3: the parts kept from the December 2026 image-model sheets, redrawn so
+# they can be built (see REVIEW_SERIES3.md for what was wrong and why these were kept). Same
+# conventions and primitives as spec.py; spec.all_assemblies() includes these.
+from spec import *  # noqa: F401,F403  (primitives, helpers, conventions)
+from spec import Sphere
+
+# =======================================================================================
+# SINGLE-PIECE WHEELS
+# =======================================================================================
+def P_paradox(u):
+    """Five heavy rounded lobes, each ending in a short sheer step: 72 deg a repeat."""
+    d = u * 72
+    if d > 62: return 0.9
+    return 0.9 + 0.1 * sin(min(1.0, d / 44) * pi / 2) ** 0.7 * (1 - ss(57, 62, d))
+
+def paradox():
+    R, H = 24.9, 14.6
+    out = Fn('24.9 * paradox(frac(a/72)); paradox: d = 72u; 0.9 + 0.1*sin(min(1, d/44)*90deg)^0.7*(1 - smoothstep(57, 62, d)) for d <= 62, else 0.9',
+             lambda a: R * P_paradox(frac(a / 72)))
+    def top(a, r):
+        k = (out(a) / R - 0.9) / 0.1
+        return 12.4 + 2.2 * k * ss(19.5, 22.5, r) - 1.2 * lin(out(a) - 1.5, out(a), r) ** 2
+    ops = [add(hub_collar(11.0)),
+           add(Revolve('Inner web', [(11.2, 4.0), (20.0, 4.0), (20.0, 7.2), (11.2, 7.2)])),
+           add(Polar('Heavy rim: five lobes, each ending in a sheer step', 0, 360, 19.4, out, 0.0,
+                     Fn('12.4 + 2.2*k*smoothstep(19.5, 22.5, r) - 1.2*edge^2, k = how far the lobe stands out (0..1)', top, 'ar'), step=0.4)),
+           cut(Revolve('Underside channel inside the rim', [(19.9, -0.1), (23.3, -0.1), (23.3, 10.2), (21.6, 11.4), (19.9, 10.2)]))]
+    for k in range(5):
+        c = 72 * k
+        ops.append(cut(Polar(f'Web window at {c + 36:g}', c + 16, c + 56, 14.2, 19.0, -0.1, 8.0)))
+        ops.append(add(local_poly(f'Keystone on lobe {c:g}', c + 52, [(19.6, -2.6), (23.6, -1.8), (23.6, 1.6), (19.6, 1.8)], 12.0, 14.0)))
+        ops.append(cut(Polar(f'Step groove on lobe {c:g}', c + 30, c + 50, 20.6, 21.2, 13.0, 15.0)))
+    return single('paradox', 'Paradox', R, ops, H, 'Balance: a heavy rim of five rounded lobes, each ending in a short sheer step. Round enough to defend and last, with five steps to hit with.',
+                  {'diameter': 49.8, 'height': 14.6},
+                  ['From "Paradox" on sheet WF-02: its open four-lobe cross is in the game already (Equinox), so it is redrawn as five heavy lobes.',
+                   'Five is odd: no two steps hit at once, and the rim is never more than 2.5 mm off round.'])
+
+def P_seraph(u):
+    d = u * 120
+    if d > 97 or d < 18: return 0.8
+    if d > 92: return 0.8 + 0.2 * (1 - ss(92, 97, d))
+    return 0.8 + 0.2 * sin(min(1.0, (d - 18) / 44) * pi / 2) ** 0.9
+
+def seraph():
+    R, H = 24.9, 15.2
+    TAN = 0.78  # tan 38 deg: the launch wedge under each head
+    out = Fn('24.9 * seraph(frac(a/120)); seraph: d = 120u; 0.8 outside 18..97; 0.8 + 0.2*sin(min(1, (d-18)/44)*90deg)^0.9 up to 92; sheer step 92..97',
+             lambda a: R * P_seraph(frac(a / 120)))
+    k = lambda a: (out(a) / R - 0.8) / 0.2
+    def top(a, r):
+        return 7.6 + 6.6 * k(a) ** 1.2 * ss(15.5, 21.5, r) - 1.4 * lin(out(a) - 1.4, out(a), r) ** 2
+    def bot(a, r):  # the launch wedge: the underside rises 38 deg toward the outer edge
+        return TAN * max(0.0, r - 20.4) * k(a)
+    ops = [add(hub_collar(11.4)),
+           add(Polar('Body with three launch heads', 0, 360, 11.2, out, Fn('0.78*(r - 20.4)*k: the 38 deg launch wedge under each head (k = how far the head stands out)', bot, 'ar'),
+                     Fn('7.6 + 6.6*k^1.2*smoothstep(15.5, 21.5, r) - 1.4*edge^2', top, 'ar'), step=0.5)),
+           underside('under the body', 13.8, 19.4, 5.6)]
+    for s in (0, 120, 240):
+        ops.append(add(local_poly(f'Dorsal fin on head {s + 60:g}', s + 62, [(14.0, -1.6), (22.6, -0.4), (22.6, 0.4), (14.0, 1.6)], 13.0, H)))
+        ops.append(cut(Polar(f'Head underside hollow at {s + 55:g}', s + 26, s + 90, 14.6, Fn('outline - 2.0', lambda a: out(a) - 2.0), -0.1, 7.4)))
+        ops.append(cut(Polar(f'Window between heads at {s + 108:g}', s + 98, s + 140, 14.2, 18.6, -0.1, H + 0.1)))
+    return single('seraph', 'Seraph', R, ops, H, 'Upper attack: three launch heads whose undersides rise 38 deg toward the edge, scooping under the other top and lifting it.',
+                  {'diameter': 49.8, 'height': 15.2},
+                  ['From "Valkyrie" on sheet 32, under an original name. The 38 deg is the wedge under each head (the sheet put it on the top face, where it can\'t reach under anything).'])
+
+# =======================================================================================
+# KRAKEN 4D: centrifugal claws. Three metal claws ride out along slots in the core's mid-plane.
+# Spinning fast, the pull of the spin holds them out against their springs: hooked claws reach
+# 27.7 mm. As spin fades below 35% the springs draw them in 3.4 mm, flush with the core's rim:
+# a compact, nearly round wheel for the finish. The reverse of Phalanx and Vari-Ares.
+# =======================================================================================
+def kraken():
+    RC, S = 23.6, 3.4
+    Z0, Z1, TOP = 3.0, 8.0, 10.2
+    def hook(y):  # in the claw's own frame: y across it, +y the leading side
+        if y < 4.6: return 0.75 * ((y + 6.4) / 11.0) ** 1.5
+        return 0.75 - 1.4 * (y - 4.6) / 1.8
+    head = [(22.3, -6.4)] + [(sqrt(RC * RC - y * y) + S + hook(y), y) for y in [-6.4 + 0.5 * i for i in range(23)] + [4.6, 5.2, 5.8, 6.4]] + [(22.3, 6.4)]
+    stem = [(17.9, -2.2), (22.5, -2.2), (22.5, 2.2), (17.9, 2.2)]
+    tstop = [(17.35, -4.2), (17.95, -4.2), (17.95, 4.2), (17.35, 4.2)]
+    core_out = RC
+    core_ops = [
+        add(hub_collar(12.2)),
+        add(Revolve('Core disc (rim r 23.6, edge rounded)', [(11.2, 0.0), (22.8, 0.0), (RC, 0.8), (RC, TOP - 0.8), (22.8, TOP), (11.2, TOP)])),
+        underside('under the hub', 13.8, 17.0, Z0 - 1.0),
+    ]
+    for c in (0, 120, 240):
+        core_ops.append(cut(local_poly(f'Claw slot along {c} (13.3 wide, open at the rim)', c, [(18.75, -6.65), (30.0, -6.65), (30.0, 6.65), (18.75, 6.65)], Z0, Z1)))
+        core_ops.append(cut(local_poly(f'Stem slot along {c}', c, [(13.9, -2.45), (22.6, -2.45), (22.6, 2.45), (13.9, 2.45)], Z0, Z1)))
+        core_ops.append(cut(local_poly(f'Stop pocket along {c} (the claw\'s 3.4 mm of travel)', c, [(13.9, -4.45), (18.0, -4.45), (18.0, 4.45), (13.9, 4.45)], Z0, Z1)))
+        core_ops.append(cut(Polar(f'Pocket over slot {c}', c - 16, c + 16, 14.0, 22.4, Z1 + 0.8, TOP + 0.1)))
+        core_ops.append(cut(Polar(f'Pocket under slot {c}', c - 16, c + 16, 14.0, 22.8, -0.1, Z0 - 1.0)))
+    for k, c in enumerate((60, 180, 300)):
+        core_ops.append(cut(Polar(f'Underside pocket at {c}', c - 38, c + 38, 14.0, 22.8, -0.1, 7.6)))
+        core_ops.append(cut(Polar(f'Top pocket at {c}', c - 38, c + 38, 14.0, 22.4, 8.8, TOP + 0.1)))
+    for c in (60, 180, 300):
+        def sp(a, c=c, off=0.0):
+            t = (a - (c - 40)) / 80.0
+            return 14.6 + 7.8 * t + off
+        core_ops.append(add(Polar(f'Tentacle ridge swirling from {c - 40} to {c + 40}', c - 40, c + 40, Fn('14.6 + 7.8*(a - a0)/80', sp), Fn('15.9 + 7.8*(a - a0)/80', lambda a, c=c: sp(a, c, 1.3)),
+                                  TOP - 0.1, Fn('12.2 - 1.2*((a - a0)/80)^2', lambda a, c=c: 12.2 - 1.2 * ((a - (c - 40)) / 80.0) ** 2), step=1.0)))
+    core_ops.append(cut(tri_mark('Index arrow', 0, 14.8, 16.8, 0.9, TOP - 0.5, TOP + 0.1)))
+    core = Part('core', 'Kraken 4D core: a round disc with three claw slots in its mid-plane', 'zamak', core_ops, obj='Core')
+    parts = {'core': core}
+    for k, c in enumerate((0, 120, 240)):
+        ops = [add(local_poly('Hooked claw head', c, head, Z0 + 0.2, Z1 - 0.2)),
+               add(local_poly('Stem', c, stem, Z0 + 0.5, Z1 - 0.5)),
+               add(local_poly('T-stop (holds it in the core)', c, tstop, Z0 + 0.5, Z1 - 0.5))]
+        parts[f'blade{k}'] = Part(f'blade{k}', f'Kraken 4D claw {k} (along {c} deg)', 'zamak_frame', ops, bevel=0.25, obj=f'Claw{k}')
+    out = {'core': Place(), **{f'blade{k}': Place(slide=0.0, slide_dir=c) for k, c in enumerate((0, 120, 240))}}
+    tin = {'core': Place(), **{f'blade{k}': Place(slide=-S, slide_dir=c) for k, c in enumerate((0, 120, 240))}}
+    modes = [
+        Mode('out', 'Above 35% spin: claws flung out', out, 12.2, 'The pull of the spin holds each claw out against its spring, T-stop on the pocket wall: three hooked claws reach 27.7 mm, sheer faces leading. Smash attack.'),
+        Mode('tucked', '35% spin and below: claws drawn in', tin, 12.2, 'The springs win as spin fades and draw the claws in 3.4 mm, flush with the 23.6 mm rim: a compact, nearly round wheel that keeps spinning.'),
+    ]
+    return Assembly('kraken4d', 'Kraken 4D', 'slide', parts, modes, spin=1, sheet_r=31.0,
+        summary='Centrifugal-claw 4D wheel: three hooked metal claws fling out while it spins fast and draw back in, flush with the rim, as spin fades.',
+        doc={'diameter_out': 55.4, 'diameter_in': 48.7, 'height': 12.2, 'travel': S},
+        game={'id': 'kraken4d', 'retract': 'at 35%'},
+        index=[('Claw slots / claws', [0, 120, 240]), ('Weight pockets', [60, 180, 300])],
+        notes=['The reverse of Phalanx and Vari-Ares, and the way the parts really move: the pull of the spin throws the claws out, and only springs can bring them back. The sheet\'s Kraken had them out at low spin, with nothing to hold them in at speed.',
+               'Each claw rides on a stem through a slot in the 0.75 mm wall between its stop pocket and its slot; its T-stop stops it at full reach. A spring (wire 0.4, coil dia 3.0) in the stop pocket pulls it in.'])
+
+# =======================================================================================
+# SOLARIS 4D: dual height. One core, one frame, worn two ways up. Side A up, the frame's
+# shallow dimples ride on the core's four peg tops: four wings stand high above the deck, sheer
+# faces leading. Turned over, its deep sockets drop right over the pegs and the frame lands on
+# the deck 2.4 mm lower, mirrored, so the long sloped backs lead: a low, round discus.
+# =======================================================================================
+def solaris():
+    DECK, PEG_R, PEG_H, T = 6.0, 17.0, 3.2, 5.0
+    PEGS = (0, 90, 180, 270)
+    def anvil_out(c):
+        return Fn(f'24.0 - 1.0*((a - {c})/13)^2 (a rounded anvil face)', lambda a: 24.0 - 1.0 * ((a - c) / 13.0) ** 2)
+    core_ops = [add(hub_collar(11.0)),
+                add(Revolve('Base disc (deck Z 6.0)', [(11.2, 0), (21.2, 0), (22.0, 0.8), (22.0, DECK), (11.2, DECK)])),
+                underside('under the deck', 14.0, 20.8, 4.4)]
+    for c in (45, 135, 225, 315):
+        core_ops.append(add(Polar(f'Anvil at {c}', c - 13, c + 13, 18.6, anvil_out(c), 0.0, Fn('10.4 - 0.9*((r - 22.4)/1.6)^2 outside r=22.4', lambda a, r: 10.4 - 0.9 * max(0.0, (r - 22.4) / 1.6) ** 2, 'ar'), step=0.5)))
+        core_ops.append(cut(Polar(f'Anvil hollow at {c}', c - 10, c + 10, 19.2, 22.8, -0.1, 8.8)))
+    core_ops += [add(cyl(f'Peg at {a} (dia 3.0, 3.2 tall)', PEG_R, a, 1.5, DECK - 0.1, DECK + PEG_H)) for a in PEGS]
+    core = Part('core', 'Solaris 4D core: four anvils, four pegs', 'zamak', core_ops, obj='Core')
+
+    def wing_out(c):
+        def f(a):
+            t = a - c
+            if t > 12: return 25.4 - 7.0 * ss(12, 18, t)
+            return 19.0 + 6.4 * sin(min(1.0, (t + 24) / 36) * pi / 2) ** 0.8
+        return Fn(f'wing {c - 24}..{c + 18}: 19.0 + 6.4*sin(min(1, (a - {c - 24})/36)*90deg)^0.8 (the long back), then a sheer step down from 25.4 at {c + 12}..{c + 18}', f)
+    def wing_top(c):
+        return Fn(f'1.8 + 3.2*smoothstep({c - 24}, {c + 6}, a): the wing top ramps up toward the sheer face', lambda a, r: 1.8 + (T - 1.8) * ss(c - 24, c + 6, a), 'ar')
+    frame_ops = [add(ring('Frame ring', FRAME_IN, 18.4, 0.0, 2.4))]
+    for c in PEGS:
+        frame_ops.append(add(Polar(f'Wing at {c} (sheer face leads on side A)', c - 24, c + 18, 18.0, wing_out(c), 0.0, wing_top(c), step=0.25)))
+        frame_ops.append(add(cyl(f'Socket boss at {c}', PEG_R, c, 3.0, 0.0, T)))
+        frame_ops.append(cut(cyl(f'Deep socket at {c} (side A, 3.3 deep)', PEG_R, c, 1.6, T - 3.3, T + 0.1)))
+        frame_ops.append(cut(cyl(f'Dimple at {c} (side B, 0.8 deep)', PEG_R, c, 1.6, -0.1, 0.8)))
+        frame_ops.append(cut(Polar(f'Wing underside hollow at {c}', c - 18, c + 8, 20.2, Fn('outline - 1.6', lambda a, c=c: wing_out(c)(a) - 1.6), -0.1, 1.2)))
+    frame_ops += [cut(Polar(f'Ring window at {a}', a - 16, a + 16, 14.4, 17.6, -0.1, 2.5)) for a in (45, 135, 225, 315)]
+    frame_ops.append(cut(tri_mark('Index arrow, side A', 0, 21.0, 23.4, 1.0, T - 0.5, T + 0.1)))
+    frame_ops.append(cut(tri_mark('Index arrow, side B', 0, 21.0, 23.4, 1.0, -0.1, 0.4)))
+    frame = Part('frame', 'Solaris 4D frame: four wings on a ring, worn either way up', 'zamak_frame', frame_ops, obj='Frame')
+    hi, lo = DECK + PEG_H - 0.8, DECK
+    modes = [
+        Mode('high', 'Mode A: High Smash (side A up)', {'core': Place(), 'frame': Place(z=hi)}, round(hi + T, 2),
+             'The side-B dimples ride on the four peg tops: the frame stands 2.4 mm clear of the deck, wings high over the anvils, each sheer face leading. Big, high smash hits.'),
+        Mode('low', 'Mode B: Low Discus (frame turned over)', {'core': Place(), 'frame': Place(flip=True, z=lo)}, 11.0,
+             'Turned over, the deep side-A sockets drop right over the pegs and the frame lands on the deck, 2.4 mm lower. Mirrored, the long sloped backs lead: blows glance off a low, round discus.'),
+    ]
+    return Assembly('solaris4d', 'Solaris 4D', '4d', {'core': core, 'frame': frame}, modes, spin=1,
+        summary='Dual-height 4D wheel: one frame of four wings on four pegs, high and sheer-faced one way up, low and sloped the other.',
+        doc={'diameter': 50.8, 'heights': {'high': round(hi + T, 2), 'low': 11.0}},
+        index=[('Core pegs / frame wings', list(PEGS)), ('Core anvils / frame ring windows', [45, 135, 225, 315])],
+        notes=['Pegs and wings sit at 0, 90, 180 and 270 deg, a set that maps onto itself when the frame is turned over, so it seats on the same pegs either way up.',
+               'Hyperion 4D (sheet 31) and Solaris 4D (sheet 4D-04) were the same idea twice, with heights that did not add up. Here: dimple 0.8 deep, peg 3.2 tall, so the frame rides 2.4 mm higher side A up.'])
+
+# =======================================================================================
+# SPIN TRACKS
+# =======================================================================================
+def r145():
+    h = 14.5
+    carrier = [add(Revolve('Band carrier with a groove for the band', [(6.5, 6.8), (9.4, 6.8), (9.4, 7.75), (8.6, 7.75), (8.6, 9.45), (9.4, 9.45), (9.4, 10.2), (6.5, 10.2)]))]
+    track_p = Part('track', 'R145 spin track', 'pc', track_ops(h, flutes=6) + carrier, bevel=0.12, obj='Track')
+    band = Part('band', 'R145 rubber band', 'rubber', [add(Revolve('NBR band, rounded outside (dia 22.6)', [(8.65, 7.85), (9.45, 7.85), (9.45, 7.3), (10.7, 7.3), (11.3, 7.9), (11.3, 9.3), (10.7, 9.9), (9.45, 9.9), (9.45, 9.35), (8.65, 9.35)]))], bevel=0.0, obj='Band')
+    return Assembly('r145', 'R145', 'track', {'track': track_p, 'band': band}, [Mode('as_built', 'As built', {'track': Place(), 'band': Place()}, h, '')],
+                    summary='Rubber-band track: an NBR band round the track under the wheel, dia 22.6. Low attackers that dive under the wheel hit rubber.',
+                    doc={'height': h, 'diameter': 22.6}, sheet_r=13)
+
+def gb145():
+    h = 14.5
+    housing = [add(Revolve('Race housing', [(6.5, 6.4), (12.6, 6.4), (13.2, 7.0), (13.2, 10.0), (12.6, 10.6), (6.5, 10.6)])),
+               cut(Revolve('Ball race (channel 3.0 x 3.0)', [(9.0, 7.0), (12.0, 7.0), (12.0, 10.0), (9.0, 10.0)]))]
+    housing += [cut(Polar(f'Sight window over the race at {a}', a - 14, a + 14, 9.6, 11.4, 9.9, 10.7)) for a in (0, 90, 180, 270)]
+    track_p = Part('track', 'GB145 spin track', 'pc', track_ops(h, flutes=6) + housing, bevel=0.12, obj='Track')
+    balls = Part('balls', 'GB145 steel balls (4, dia 2.8)', 'steel', [add(Sphere(f'Ball at {a}', (10.5 * cos(radians(a)), 10.5 * sin(radians(a)), 8.5), 1.4)) for a in (0, 90, 180, 270)], bevel=0.0, obj='Balls')
+    return Assembly('gb145', 'GB145', 'track', {'track': track_p, 'balls': balls}, [Mode('as_built', 'As built', {'track': Place(), 'balls': Place()}, h, '')],
+                    summary='Gravity-ball track: four steel balls free in a closed race, dia 26.4. Spinning, they roll to whichever side cancels a wobble, an automatic balancer.',
+                    doc={'height': h, 'diameter': 26.4}, sheet_r=14.5,
+                    notes=['The sheet put the balls in round pockets, where they cannot move. They run in a race here: 3.0 x 3.0 channel, balls dia 2.8, free to roll all the way round.'])
+
+def ed145():
+    h = 14.5
+    flange = [add(Revolve('Support flange under the disc', [(6.5, 6.4), (9.0, 6.4), (9.0, 7.2), (6.5, 7.2)]))]
+    track_p = Part('track', 'ED145 spin track', 'pc', track_ops(h, flutes=6) + flange, bevel=0.12, obj='Track')
+    def edge(a):
+        return 16.5 - 0.5 * (0.5 + 0.5 * cos(radians(a) * 12)) ** 2
+    disc_ops = [add(Polar('Free disc (bore 14.4, 12 scallops, dia 33.0)', 0, 360, 7.2, Fn('16.5 - 0.5*(0.5 + 0.5*cos(12a))^2 (12 scallops)', edge),
+                          Fn('7.3 + 0.9*((r - 10.5)/6), outside r=10.5: the underside rises outward', lambda a, r: 7.3 + 0.9 * lin(10.5, 16.5, r), 'ar'),
+                          Fn('9.0 - 0.5*((r - 14.5)/2)^2 outside r=14.5 (rounded edge)', lambda a, r: 9.0 - 0.5 * max(0.0, (r - 14.5) / 2.0) ** 2, 'ar'), step=0.5))]
+    disc_ops += [cut(Polar(f'Disc slot at {a}', a - 20, a + 20, 11.0, 12.8, 7.0, 9.2)) for a in (0, 120, 240)]
+    disc = Part('disc', 'ED145 free-spinning disc', 'pom', disc_ops, bevel=0.1, obj='Disc')
+    return Assembly('ed145', 'ED145', 'track', {'track': track_p, 'disc': disc}, [Mode('as_built', 'As built', {'track': Place(), 'disc': Place()}, h, '')],
+                    summary='Free-disc track: a dia 33.0 POM disc turns freely on the track under the wheel. A low hit meets a disc that is not spinning with the top: it glances off and steals no spin.',
+                    doc={'height': h, 'diameter': 33.0}, sheet_r=18,
+                    notes=['Retained between the support flange (r 9.0) and the grip collar (r 7.8), 0.4 mm clear of the shaft: it turns on its own.',
+                           'The sheet gave dia 33.0 in the top view and 23.0 in the elevation; 33.0 is drawn here.'])
+
+# =======================================================================================
+# PERFORMANCE TIPS
+# =======================================================================================
+def tip_coat_sharp():
+    h = 9.0
+    needle = Part('needle', 'Steel needle', 'steel', [add(Revolve('Steel needle, 90 deg included point', [(0, 0.0), (1.1, 1.1), (1.1, 4.7), (0, 4.7)], 48))], bevel=0.05, obj='Needle')
+    coat = Part('coat', 'NBR rubber coat', 'rubber', [add(Revolve('Rubber coat round the needle: its edge 0.78 mm up at r 3.0', [(1.2, 1.25), (3.0, 0.78), (3.5, 0.85), (3.6, 1.2), (3.6, 2.4), (1.2, 2.4)], 96))], bevel=0.0, obj='Coat')
+    body = [add(Revolve('Body: shoulder cone, ribbed band, neck', [(1.2, 2.45), (3.7, 2.45), (5.6, 4.4), (7.25, 4.4), (7.25, 6.4), (6.4, 6.9), (5.0, 6.9), (5.0, h - 2.7), (1.2, h - 2.7)], 96))]
+    body += [cut(rbox(f'Grip rib groove at {a}', a, 6.9, 7.6, 0.8, 4.6, 6.6)) for a in range(0, 360, 360 // 16)]
+    body += tip_top(h)
+    parts = {'body': Part('body', 'Coat Sharp body', 'pom', body, bevel=0.1, obj='Body'), 'needle': needle, 'coat': coat}
+    return Assembly('tip_cs', 'Coat Sharp (CS)', 'tip', parts, [Mode('as_built', 'As built', {k: Place() for k in parts}, h, '')],
+                    summary='A steel sharp in a rubber coat. Upright, only the point touches. Leaning 12 deg, the coat\'s edge grips the floor and pulls the top back upright.',
+                    doc={'diameter': 14.5, 'height': h, 'lean_to_grip_deg': 12.4}, sheet_r=13,
+                    notes=['The coat\'s lowest edge is 0.78 mm above the point at r 3.0, so it reaches the floor at a lean of atan(0.78/3.0) = 14.6 deg at its inner edge, 12.4 deg at r 3.5.',
+                           'The sheet recessed its rubber ring 6.4 mm up inside the body, where it could never touch the floor.'])
+
+def tip_eternal_wide_defense():
+    h = 9.1
+    def edge(a):
+        return 11.0 - 0.45 * (0.5 + 0.5 * cos(radians(a) * 20)) ** 2
+    body = [add(Revolve('Body: 30 deg cone to the point, flange, spindle, ribbed band, neck',
+                        [(0, 0), (3.4, 1.96), (4.8, 1.96), (4.8, 2.4), (3.6, 2.4), (3.6, 5.5), (7.25, 5.5), (7.25, 7.0), (6.4, 7.5), (5.0, 7.5), (5.0, h - 2.7), (0, h - 2.7)], 96))]
+    body += [cut(rbox(f'Grip rib groove at {a}', a, 6.9, 7.6, 0.8, 5.7, 6.9)) for a in range(0, 360, 360 // 16)]
+    body += tip_top(h)
+    saucer = [add(Polar('Free saucer (bore 7.6, dia 22.0, 20 scallops)', 0, 360, 3.8, Fn('11.0 - 0.45*(0.5 + 0.5*cos(20a))^2', edge),
+                        Fn('2.5 + 1.0*((r - 5)/6) outside r=5: the underside rises outward', lambda a, r: 2.5 + 1.0 * lin(5.0, 11.0, r), 'ar'),
+                        Fn('5.3 - 0.6*((r - 8.5)/2.5)^2 outside r=8.5 (rounded edge)', lambda a, r: 5.3 - 0.6 * max(0.0, (r - 8.5) / 2.5) ** 2, 'ar'), step=0.5))]
+    saucer += [cut(Polar(f'Curved slot at {a}', a - 45, a + 45, 8.2, 9.6, 2.4, 6.0)) for a in (0, 180)]
+    parts = {'body': Part('body', 'EWD body', 'pom', body, bevel=0.1, obj='Body'), 'saucer': Part('saucer', 'EWD free saucer', 'pom', saucer, bevel=0.1, obj='Saucer')}
+    return Assembly('tip_ewd', 'Eternal Wide Defense (EWD)', 'tip', parts, [Mode('as_built', 'As built', {k: Place() for k in parts}, h, '')],
+                    summary='Wide Defense whose saucer turns freely on a spindle: leaning onto it costs almost no spin.',
+                    doc={'diameter': 22.0, 'height': h, 'lean_to_saucer_deg': 17.6}, sheet_r=13,
+                    notes=['The saucer rests on the flange (r 4.8) with 0.1 mm clear, 0.2 mm clear of the spindle and 0.2 mm under the ribbed band, so it turns on its own.',
+                           'The sheet drew it as one solid part, with no gap for it to turn in.'])
+
+# =======================================================================================
+# ENERGY RINGS (polycarbonate). Z = 0 at the underside of the boss. The boss (dia 21.6) drops
+# into the wheel's 22.0 bore; the face bolt (M10) passes through the dia 10.2 hole and its head
+# seats on the raised bolt seat.
+# =======================================================================================
+def ring_part(id, name, mat, out, T, extras, summary, spin=1, holes=3, hole_a0=60.0, theme=''):
+    if not callable(out):
+        out = Fn(f'{out:g} (round)', lambda a, v=out: v)
+    ops = [add(Revolve('Boss into the wheel bore (dia 21.6) and bolt seat', [(5.1, 0.0), (10.8, 0.0), (10.8, 1.6), (7.8, T - 0.4), (5.1, T - 0.4)])),
+           add(Polar('Ring body', 0, 360, 10.6, out, 1.6, Fn(f'{T:g} - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded)', lambda a, r: T - 0.7 * lin(out(a) - 1.2, out(a), r) ** 2, 'ar'), step=0.5)),
+           cut(Revolve('Underside recess', [(11.4, 1.5), (14.6, 1.5), (15.2, 3.0), (11.4, 3.0)])),
+           cut(Revolve('Bolt-head recess', [(0.0, T - 0.9), (7.2, T - 0.9), (7.2, T + 0.1), (0.0, T + 0.1)]))]
+    ops += [cut(Polar(f'Window at {hole_a0 + k * 360 / holes:g}', hole_a0 + k * 360 / holes - 90 / holes, hole_a0 + k * 360 / holes + 90 / holes, 11.6, 14.2, -0.1, T + 0.1)) for k in range(holes)]
+    ops += extras
+    p = Part('ring', f'{name} energy ring', mat, ops, bevel=0.15, mirror=spin < 0, obj='Ring')
+    height = max([T] + [q.z1 for k, q in extras if k == 'add' and not callable(getattr(q, 'z1', None)) and getattr(q, 'z1', None) is not None])
+    return Assembly(id, name, 'ring', {'ring': p}, [Mode('as_built', 'As built', {'ring': Place()}, height, '')], spin=spin, summary=summary, sheet_r=20.5,
+                    doc={'theme': theme, 'thickness': T}, notes=(['Left spin: built right-spin, then mirrored.'] if spin < 0 else []))
+
+def rings():
+    L = []
+    # 01 Narwhal: three swept points and a horn crest
+    o = Fn('18.4*(0.84 + 0.5*(blade(frac(a/120)) - 0.68)): three swept points [shapes.js blade]', lambda a: 18.4 * (0.84 + 0.5 * (P_blade(frac(a / 120)) - 0.68)))
+    L.append(ring_part('er_narwhal', 'Narwhal', 'pc_cyan', o, 5.8, [add(local_poly('Horn crest at 90', 90, [(8.0, -1.6), (17.2, -0.3), (17.6, 0.0), (17.2, 0.3), (8.0, 1.6)], 5.0, 7.0)),
+                                                                    cut(Polar('Horn groove', 86, 94, 10.0, 15.0, 6.6, 7.1))],
+                       'Attack: three swept points, a horn crest standing 1.2 above the ring.', theme='horn crest'))
+    # 02 Plume: 24 swept feather serrations
+    o = Fn('17.3 + 0.95*frac(a/15)^1.6 (24 swept feathers, each ending in a step)', lambda a: 17.3 + 0.95 * frac(a / 15) ** 1.6)
+    ex = [cut(stadium(f'Feather barb at {a}', 15.8, a + 6, 3.8, 0.7, 35, 5.0, 5.6)) for a in range(0, 360, 15)]
+    L.append(ring_part('er_plume', 'Plume', 'pc_sapphire', o, 5.4, ex, 'Stamina: 24 swept feathers round a light ring.', holes=6, hole_a0=0, theme='swept feathers'))
+    # 03 Mane: 12 blocks
+    def mane(a):
+        d = frac(a / 30) * 30
+        return 18.5 - 0.8 * (1 - ss(0, 2.5, d)) - 0.8 * ss(27.5, 30, d)
+    ex = [add(Polar(f'Mane block at {a + 15}', a + 4, a + 26, 14.8, 17.6, 4.6, 6.3)) for a in range(0, 360, 30)]
+    L.append(ring_part('er_mane', 'Mane', 'pc_emerald', Fn('18.5 with a 0.8 deep notch every 30 deg (12 blocks)', mane), 5.8, ex, 'Defense: twelve raised blocks, a thick even ring.', holes=6, hole_a0=0, theme='mane blocks'))
+    # 04 Wyrmscale: 16 scales, left spin
+    o = Fn('17.6 + 0.85*frac(a/22.5)^0.8 (16 scales)', lambda a: 17.6 + 0.85 * frac(a / 22.5) ** 0.8)
+    ex = [cut(local_poly(f'Scale chevron at {a:g}', a + 11, [(14.6, -2.6), (16.6, 0.0), (14.6, 2.6), (15.2, 2.6), (17.2, 0.0), (15.2, -2.6)], 5.4, 6.1)) for a in [22.5 * i for i in range(16)]]
+    L.append(ring_part('er_wyrmscale', 'Wyrmscale', 'pc_violet', o, 6.0, ex, 'Left spin: sixteen overlapping scales.', spin=-1, holes=4, hole_a0=45, theme='serpent scales'))
+    # 05 Rampage: two horns
+    def ramp(a):
+        d = frac(a / 180) * 180
+        if d < 70: return 16.2 + 2.4 * ss(10, 60, d)
+        if d < 76: return 18.6 - 2.4 * ss(70, 76, d)
+        return 16.2 + 1.2 * sin(pi * lin(100, 160, d)) ** 2
+    ex = [add(Polar(f'Horn ridge {k}', 180 * k + 20, 180 * k + 68, Fn('outline - 2.4', lambda a: ramp(a) - 2.4), Fn('outline - 0.9', lambda a: ramp(a) - 0.9), 5.6, 7.0, step=0.5)) for k in (0, 1)]
+    L.append(ring_part('er_rampage', 'Rampage', 'pc_crimson', Fn('per 180: a horn rising 16.2 -> 18.6 over 10..60 deg, hooked step 70..76, then a low head bump', ramp), 6.4, ex,
+                       'Heavy smash: two great hooked horns.', holes=2, hole_a0=90, theme='two horns'))
+    # 06 Aquila: two serrated wings
+    def aq(a):
+        d = frac(a / 180) * 180
+        if d < 20 or d > 150: return 16.0
+        t = (d - 20) / 130
+        return 16.0 + 2.5 * sin(pi * t) ** 0.6 - 0.5 * frac(5 * t) * (t > 0.2)
+    ex = [cut(stadium(f'Wing feather slot {k}.{j}', 15.6, 180 * k + 45 + 22 * j, 3.4, 0.8, 30, 4.9, 5.6)) for k in (0, 1) for j in range(4)]
+    L.append(ring_part('er_aquila', 'Aquila', 'pc_amber', Fn('per 180: two wings 20..150 deg, 16.0 + 2.5*sin(pi t)^0.6 with five feather steps', aq), 5.5, ex,
+                       'Aero stamina: two spread wings, five feathers each.', holes=2, hole_a0=0, theme='spread wings'))
+    # 07 Warden: three heads, chain links between
+    def wd(a):
+        d = abs(((a + 60) % 120) - 60)
+        return 16.4 + 2.15 * (1 - ss(10, 18, d))
+    ex = [cut(stadium(f'Chain link at {a + 60 + j * 14:g}', 16.4, a + 46 + j * 14, 4.0, 1.6, 90, 5.6, 6.4)) for a in (0, 120, 240) for j in range(3)]
+    ex += [add(Polar(f'Head crest at {a}', a - 8, a + 8, 14.6, 17.4, 5.8, 7.0)) for a in (0, 120, 240)]
+    L.append(ring_part('er_warden', 'Warden', 'pc_orange', Fn('16.4, rising to 18.55 within 10..18 deg of each head (0/120/240)', wd), 6.3, ex,
+                       'Barrage: three heads on a chain.', holes=3, hole_a0=60, theme='three heads'))
+    # 08 Tide: six waves
+    o = Fn('17.35 + 1.0*sin(pi*frac(a/60))^1.5 shifted (six waves, steep fronts)', lambda a: 17.35 + 1.0 * sin(pi * frac(a / 60) ** 1.4) ** 1.5)
+    ex = []
+    for k in range(6):
+        c = 60 * k
+        ex.append(cut(Polar(f'Swirl groove from {c}', c, c + 46, Fn('14.8 + 2.4*(a - a0)/46', lambda a, c=c: 14.8 + 2.4 * (a - c) / 46), Fn('15.5 + 2.4*(a - a0)/46', lambda a, c=c: 15.5 + 2.4 * (a - c) / 46), 5.0, 5.8, step=1.0)))
+    L.append(ring_part('er_tide', 'Tide', 'pc_aqua', o, 5.6, ex, 'Wave defense: six rolling waves with swirl grooves.', holes=6, hole_a0=30, theme='waves'))
+    # 09 Swanwing: two long swept wings of fine feathers
+    def sw(a):
+        d = frac(a / 180) * 180
+        base = 16.6 + 1.7 * sin(pi * lin(0, 160, d)) ** 0.5
+        return base - 0.35 * frac(d / 13) * (d < 160)
+    L.append(ring_part('er_swanwing', 'Swanwing', 'pc_ice', Fn('per 180: 16.6 + 1.7*sin(pi*d/160)^0.5, fine feathers every 13 deg', sw), 5.5,
+                       [cut(stadium(f'Wing sweep {k}', 15.4, 180 * k + 80, 10.0, 0.7, 70, 5.0, 5.6)) for k in (0, 1)],
+                       'Deflection: two long swept wings of fine feathers.', holes=4, hole_a0=45, theme='swan wings'))
+    # 10 Nova: round, four stars
+    def star(cx, cy, r1, r0):
+        return [(cx + (r1 if i % 2 == 0 else r0) * cos(i * pi / 4), cy + (r1 if i % 2 == 0 else r0) * sin(i * pi / 4)) for i in range(8)]
+    ex = [add(Prism(f'Star at {a}', star(16.0 * cos(radians(a)), 16.0 * sin(radians(a)), 1.7, 0.6), 5.0, 5.8)) for a in (45, 135, 225, 315)]
+    ex += [cut(ring('Fine groove', 17.0, 17.4, 4.9, 5.4))]
+    L.append(ring_part('er_nova', 'Nova', 'pc_smoke', 18.2, 5.3, ex, 'Ultra stamina: a smooth round ring with four star marks.', holes=4, hole_a0=0, theme='four stars'))
+    return L
+
+def assemblies():
+    return [paradox(), seraph(), kraken(), solaris(), r145(), gb145(), ed145(), tip_coat_sharp(), tip_eternal_wide_defense()] + rings()

@@ -753,6 +753,8 @@ function slotRing(ri, ro, n, arc, y, mat, a0 = 0) {
 // group to add to, the extra's entry, and the track height and materials.
 // holes and slots through a part: matte and dark, so they read as openings
 const HOLE = new THREE.MeshStandardMaterial({ color: '#0d1016', roughness: 0.95, metalness: 0 });
+const RUBBER = new THREE.MeshStandardMaterial({ color: '#1c1c1f', roughness: 0.92, metalness: 0 });
+const POM = new THREE.MeshStandardMaterial({ color: '#e8e4da', roughness: 0.55, metalness: 0 });
 
 export const TRACK_EXTRAS = {
   wings(spinner, ex, { th, plastic, darkMetal }) {
@@ -801,6 +803,31 @@ export const TRACK_EXTRAS = {
       spinner.add(wgt);
     }
   },
+  band(spinner, ex, { th, plastic }) {
+    // a rubber band, rounded on the outside, in a groove round a plastic carrier ring
+    const y = TIP_H + th * 0.59, r = ex.r;
+    spinner.add(turned([[0.13, y - 0.028], [r * 0.83, y - 0.028], [r * 0.83, y + 0.028], [0.13, y + 0.028]], plastic, 48));
+    spinner.add(turned([[r * 0.76, y - 0.03], [r * 0.9, y - 0.038], [r, y - 0.02], [r, y + 0.02], [r * 0.9, y + 0.038], [r * 0.76, y + 0.03]], RUBBER, 64));
+  },
+  race(spinner, ex, { th, plastic, metal }) {
+    // a closed ring housing round the track, four steel balls showing through sight windows
+    const y = TIP_H + th * 0.59, r = ex.r, ro = r * 1.26;
+    spinner.add(turned([[0.13, y - 0.042], [ro * 0.96, y - 0.042], [ro, y - 0.03], [ro, y + 0.03], [ro * 0.96, y + 0.042], [0.13, y + 0.042]], plastic, 64));
+    spinner.add(slotRing(r * 0.9, r * 1.1, 4, 0.1, y + 0.043, HOLE));
+    const ball = new THREE.SphereGeometry(r * 0.13, 16, 10);
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4 + 0.125) * Math.PI * 2 + 0.05 * Math.PI * 2;
+      const m = new THREE.Mesh(ball, metal); m.position.set(Math.cos(a) * r, y + 0.03, -Math.sin(a) * r); spinner.add(m);
+    }
+  },
+  freedisc(spinner, ex, { th }) {
+    // a wide off-white disc with three slots, a free fit on the track (it turns on its own)
+    const y = TIP_H + th * 0.56, r = ex.r;
+    const d = turned([[0.14, -0.026], [r * 0.64, -0.026], [r, -0.004], [r, 0.012], [r * 0.95, 0.024], [0.14, 0.024]], POM, 72);
+    d.position.y = y;
+    spinner.add(d);
+    spinner.add(slotRing(r * 0.67, r * 0.78, 3, 0.11, y + 0.025, HOLE));
+  },
   claws(spinner, ex, { th, plastic, darkMetal }) {
     // counter-claws: three chunky blocks standing out round a ring high on the track,
     // chamfered all round, each with a hole through it
@@ -821,7 +848,7 @@ export const TRACK_EXTRAS = {
   },
 };
 
-// Wheels modelled in Blender (a wheel's `model` in content/wheels.js): each loads once, at
+// Wheels and energy rings modelled in Blender (a part's `model` in content/): each loads once, at
 // startup. Until it has (or if it can't), the wheel is drawn from its outline as usual.
 const MODELS = new Map();
 export async function loadModels(wheels, onLoad) {
@@ -1009,9 +1036,11 @@ export function buildTop(stats) {
     frame.userData.slide = !!w.frame.slide;
     if (w.pop) {
       // spring-out pieces: drawn at their tucked-in size until they spring out (k 0..1)
+      // (a reverse pop starts out and draws in: k counts the other way)
+      const kk = w.pop.reverse ? (k) => 1 - k : (k) => k;
       frame.userData.setOut = model
-        ? (k) => { const d = -(1 - k) * (w.model.slide ?? (1 - w.pop.tucked) * R); for (const { b, dx, dz } of blades) b.position.set(dx * d, 0, dz * d); }
-        : (k) => { const sc = w.pop.tucked + (1 - w.pop.tucked) * k; flipper.scale.set(sc, 1, sc); };
+        ? (k) => { const d = -(1 - kk(k)) * (w.model.slide ?? (1 - w.pop.tucked) * R); for (const { b, dx, dz } of blades) b.position.set(dx * d, 0, dz * d); }
+        : (k) => { const sc = w.pop.tucked + (1 - w.pop.tucked) * kk(k); flipper.scale.set(sc, 1, sc); };
       frame.userData.setOut(0);
     }
     spinner.add(frame);
@@ -1032,7 +1061,13 @@ export function buildTop(stats) {
   const modelTop = model ? (parts.mode?.top ?? parts.wheel.model.top) : null;
   const ringY = y0 + (modelTop != null ? modelTop * 0.7 : parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : parts.wheel.is4D ? 0.125 : (WHEEL_H + 0.012) * 0.42 - 0.006);
   // (a ringed wheel's energy ring sits inside its band, leaving the metal ring to show)
-  const ring = new THREE.Mesh(sculptRing(parts.ring.lobes, parts.wheel.ringed ? parts.wheel.radius * 0.6 : 0.42, stats.spin), toned(ringMat));
+  // an energy ring modelled in Blender from its blueprint (its `model`), once loaded; else sculpted
+  const ringModel = parts.ring.model && !parts.wheel.ringed ? MODELS.get(parts.ring.model.url) : null;
+  const ring = ringModel
+    ? modelPiece(ringModel, parts.ring.model.object ?? 'Ring', { Ring: toned(ringMat), Metal: toned(ringMat) })
+    : new THREE.Mesh(sculptRing(parts.ring.lobes, parts.wheel.ringed ? parts.wheel.radius * 0.6 : 0.42, stats.spin), toned(ringMat));
+  // (modelled for its own spin direction: mirrored onto a top that spins the other way)
+  if (ringModel && (parts.ring.spin ?? 1) !== stats.spin) ring.scale.z = -1;
   ring.position.y = ringY;
   spinner.add(ring);
   const boltTex = emblemTexture(parts.bolt);

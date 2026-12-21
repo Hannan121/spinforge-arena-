@@ -38,12 +38,15 @@ export function resolveBuild(build) {
   const { atk, def, sta } = rated(w);
   // (a workshop wheel's rev changes whenever its outline does)
   const key = `${wheel.id}${wheel.rev != null ? '~' + wheel.rev : ''}:${mode?.id ?? ''}`;
-  // spring-out pieces: tucked in to start with; `pop` is what the top becomes once they're out
+  // spring-out pieces: tucked in to start with; `pop` is what the top becomes once they're out.
+  // A `reverse` pop is the other way round: flung out by the spin to start with, drawn in at pop.at
   let pop = null;
+  const rev = !!wheel.pop?.reverse;
   if (wheel.pop) {
-    rim.frameScale = wheel.pop.tucked;
-    const out = { ...rim, frameScale: 1 };
-    pop = { at: wheel.pop.at, stats: { ...rated({ ...w, ...wheel.pop.stats }), rim: out, radius: wheel.radius, ...rimStats(out, key + ':out') } };
+    const tucked = { ...rim, frameScale: wheel.pop.tucked }, out = { ...rim, frameScale: 1 };
+    const after = rev ? tucked : out;
+    rim.frameScale = rev ? 1 : wheel.pop.tucked;
+    pop = { at: wheel.pop.at, reverse: rev, stats: { ...rated({ ...w, ...wheel.pop.stats }), rim: after, radius: wheel.radius * (rev ? rimReach(tucked) : 1), ...rimStats(after, key + (rev ? ':in' : ':out')) } };
   }
   return {
     parts: { bolt, ring, wheel, track, tip, mode, paint, setting },
@@ -51,12 +54,12 @@ export function resolveBuild(build) {
     weight,
     mass: weight / 42,
     // tucked in, the pieces don't reach the rim
-    radius: wheel.radius * (pop ? rimReach(rim) : 1),
+    radius: wheel.radius * (pop && !rev ? rimReach(rim) : 1),
     rEff: w.rEff,
     spinI: spinInertia(bolt, ring, wheel, track, w.rEff),
     air: w.air,
     rim,
-    ...rimStats(rim, key + (pop ? ':in' : '')),
+    ...rimStats(rim, key + (pop ? (rev ? ':out' : ':in') : '')),
     pop,
     steal: w.steal,
     // how far its striking faces ramp upward (0..1): a lower top's ramp lifts the other
@@ -66,6 +69,7 @@ export function resolveBuild(build) {
     // track extras the physics feels: wings smooth the air, claws reach down
     wings: extraCount(track, 'wings'),
     claws: extraCount(track, 'claws'),
+    band: extraCount(track, 'band'), freeDisc: extraCount(track, 'freedisc'), balancer: extraCount(track, 'race'),
     tip,
     type: classify(atk, def, sta),
   };
@@ -79,7 +83,9 @@ export function resolveBuild(build) {
 // Grams x world units squared; physics.js scales it to its own units.
 const TIP_G = 1.5; // the tip and its core
 const SHAFT_G = 1.3; // a plain track's own weight: the rest of a heavier one is its extras
-const EXTRA_K = { wings: () => 0.22, disc: (e) => e.r / Math.SQRT2, boost: (e) => 0.8 * e.r, claws: () => 0.25 };
+// (a free disc turns on its own, so it adds no spin inertia; a ball race's balls ride at its rim)
+const EXTRA_K = { wings: () => 0.22, disc: (e) => e.r / Math.SQRT2, boost: (e) => 0.8 * e.r, claws: () => 0.25,
+  band: (e) => 0.9 * e.r, race: (e) => e.r, freedisc: () => 0 };
 export function spinInertia(bolt, ring, wheel, track, rEff) {
   const kWheel = 0.72 * wheel.radius * Math.sqrt(rEff);
   let I = wheel.weight * kWheel ** 2 + ring.weight * 0.3 ** 2 + bolt.weight * 0.1 ** 2 + TIP_G * 0.04 ** 2;
