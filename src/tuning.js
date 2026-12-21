@@ -8,6 +8,13 @@
 //  - Before and after a change, run the scripts named next to it (docs/physics/05 lists them
 //    all, and docs/physics/07-tuning.md is the reference for every value below, with what it
 //    was measured against and what moving it does).
+//  - In the game, the hidden developer panel (src/devtools.js: tap the title logo or the
+//    "Paused" heading five times, then the developer password) edits every value live, on
+//    that device only. Its "Copy changes" JSON goes back in here with
+//    `node scripts/apply-tuning.mjs changes.json`.
+//  - Adding a value: define it here with tune('NAME', value) under its group, and read it in
+//    src/physics.js as P.NAME (not a plain import), so the panel can change it live. Its
+//    comment lines above become the panel's help text.
 //  - Units: "physics seconds" run TIME_SCALE times faster than the clock the player sees.
 //    Spin `s` is a share of W0. Lengths are world units (a stadium's radius R is 6).
 //
@@ -15,16 +22,38 @@
 // belong to part design, and each stadium's shape (src/content/stadiums.js).
 
 const env = globalThis.process?.env ?? {};
+// The live values. src/physics.js reads every value through P (P.G, P.TIP_GYRO...), so the
+// in-game developer panel (src/devtools.js) can change them while the game runs. The named
+// exports below are the values as the game started, for scripts and docs.
+export const P = {};
+export const DEFAULTS = {}; // each value as written in this file
+export const SECTIONS = []; // [{ title, names }], in this file's order, for the developer panel
+let section = null;
+const group = (title) => { section = { title, names: [] }; SECTIONS.push(section); };
 // a value, unless the environment (Node only) names a number for it
 const tune = (name, value) => {
+  DEFAULTS[name] = value;
+  section?.names.push(name);
   const v = env[name];
-  if (v === undefined || v === '') return value;
-  const n = Number(v);
-  if (!Number.isFinite(n)) throw new Error(`tuning: ${name}=${v} is not a number`);
+  let n = value;
+  if (v !== undefined && v !== '') {
+    n = Number(v);
+    if (!Number.isFinite(n)) throw new Error(`tuning: ${name}=${v} is not a number`);
+  }
+  P[name] = n;
   return n;
 };
+// Change one live value (the developer panel). Values that the physics reads each step take
+// effect at once; those read when a top is made or launched (its body, the launch) next round.
+export function setParam(name, value) {
+  if (!(name in DEFAULTS)) return false;
+  P[name] = value;
+  if (name === 'TIME_SCALE') P.SPIN_LOSS = 1 / value;
+  return true;
+}
 
 // ---------- clocks, gravity, spin ----------
+group('Clocks, gravity, spin');
 export const G = tune('G', 18); // gravity, world units / physics s^2
 export const W0 = tune('W0', 60); // rad/s (physics time) of a full-power rip; s is spin / W0
 export const SUB = tune('SUB', 1 / 480); // physics substep (physics s)
@@ -33,9 +62,11 @@ export const SUB = tune('SUB', 1 / 480); // physics substep (physics s)
 // long as a real one and a rubber flat laps the rim in under a second (docs/physics/02).
 // Changing it invalidates most calibration (docs/physics/06, lesson 11).
 export const TIME_SCALE = tune('TIME_SCALE', 4);
-export const SPIN_LOSS = 1 / TIME_SCALE; // per-second spin losses are divided by TIME_SCALE
+export const SPIN_LOSS = 1 / TIME_SCALE; // per-second spin losses are divided by TIME_SCALE (follows it)
+P.SPIN_LOSS = SPIN_LOSS;
 
 // ---------- the top's body (from the parts) ----------
+group("The top's body");
 export const TRACK_H_K = tune('TRACK_H_K', 0.0028); // world units per tenth of a mm of track
 export const COM_ABOVE_TRACK = tune('COM_ABOVE_TRACK', 0.04); // centre of mass above the track top
 // tilt inertia I1 = I1_SPIN_SHARE * I3 + m * I1_MASS (a flat, disc-like body); sets sCrit
@@ -49,6 +80,7 @@ export const AIR_K = tune('AIR_K', 4); // a part's `air` rating times this: drag
 export const AIR_BASE = tune('AIR_BASE', 0.012); // drag that doesn't depend on spin
 
 // ---------- launch ----------
+group('Launch');
 export const MAX_BANK = tune('MAX_BANK', 0.45); // radians of lean at a fully banked launch (26°)
 // throw speed = power * (LAUNCH_V + LAUNCH_V_BANK * |bank|), times PERFECT_V for a perfect rip
 export const LAUNCH_V = tune('LAUNCH_V', 0.6), LAUNCH_V_BANK = tune('LAUNCH_V_BANK', 1.5), PERFECT_V = tune('PERFECT_V', 1.06);
@@ -57,6 +89,7 @@ export const LAUNCH_S = tune('LAUNCH_S', 0.62), LAUNCH_S_POWER = tune('LAUNCH_S_
 export const LAUNCH_S_BANK = tune('LAUNCH_S_BANK', 0.1), PERFECT_S = tune('PERFECT_S', 1.08);
 
 // ---------- real surface speed (the game's tops spin 3.5-6x too slowly for their size) ----------
+group('Real surface speed');
 // Where a spinning surface rubs something, friction feels a real top's surface speed, and any
 // spin given or taken there is that much smaller a share of a real top's spin.
 // TIP_SURF: tips rolling and driving. In a bowl a round tip's rolling push is a fixed share of
@@ -69,6 +102,7 @@ export const TIP_PATCH_SURF = tune('TIP_PATCH_SURF', 8);
 export const RIM_SURF = tune('RIM_SURF', 6);
 
 // ---------- the tip on the floor ----------
+group('The tip on the floor');
 export const PATCH_SCRUB = tune('PATCH_SCRUB', 0.1); // share of the patch's scrub reaching the spin
 export const SCRUB_TILT = tune('SCRUB_TILT', 2); // scrub grows by (1 + SCRUB_TILT * tilt in rad)
 // a flat face's scrub and spin drag, times this: its stamina dial. Flats that slow down as their
@@ -91,6 +125,7 @@ export const FLAT_RISE_PLUMB = tune('FLAT_RISE_PLUMB', 1);
 export const FLAT_ROLL = tune('FLAT_ROLL', 1);
 
 // ---------- flat tips: the edge is a wheel ----------
+group('Flat tips: the edge is a wheel');
 // traction = drive * FLAT_GRIP * mu * normal impulse / m (content/tips.js has each drive)
 export const FLAT_GRIP = tune('FLAT_GRIP', 2.5);
 // rolling speed cap (units / physics s) for a Flat; each flat scales it by driveTo / FLAT_DRIVE_TO,
@@ -130,6 +165,7 @@ export const TIP_GYRO_N = tune('TIP_GYRO_N', 1);
 export const NUT_DAMP = tune('NUT_DAMP', 20);
 
 // ---------- knocks and staggers ----------
+group('Knocks and staggers');
 // the most one hit can throw the spin axis over (rad): KICK_MAX at full spin, plus KICK_LOW
 // more as the gauge empties
 export const KICK_MAX = tune('KICK_MAX', 0.12), KICK_LOW = tune('KICK_LOW', 0.25);
@@ -146,6 +182,7 @@ export const BALL_STEADY = tune('BALL_STEADY', 0.5);
 export const BALANCER = tune('BALANCER', 0.3);
 
 // ---------- the end of a spin ----------
+group('The end of a spin');
 // lying on its rim: out after RIM_OUT_T s below RIM_OUT_S of spin, or, while staggered, after
 // RIM_T_STG s below RIM_S_STG; any top leaning past FALL_TILT (rad) has fallen
 export const RIM_OUT_T = tune('RIM_OUT_T', 1.6), RIM_OUT_S = tune('RIM_OUT_S', 0.3);
@@ -155,6 +192,7 @@ export const RIM_MU = tune('RIM_MU', 0.32); // the wheel's rim on the floor
 export const RIM_SCRAPE = tune('RIM_SCRAPE', 0.03); // spin the rim scraping the floor takes
 
 // ---------- walls and pockets (each stadium's shape is in content/stadiums.js) ----------
+group('Walls and pockets');
 export const WALL_FRICTION = tune('WALL_FRICTION', 0.02); // rim grinding along the wall
 // slower than this outward (units / physics s), a top riding round the wall is held there, not
 // bounced (else it would be charged for a wall hit every substep: lesson 7)
@@ -164,10 +202,12 @@ export const WALL_BUMP_SPIN = tune('WALL_BUMP_SPIN', 0.004); // spin a wall hit 
 export const POCKET_V = tune('POCKET_V', 3); // how fast a top must head out to leave by a pocket
 
 // ---------- Wide Defense's skirt ----------
+group("Wide Defense's skirt");
 export const DASH_T = tune('DASH_T', 3); // longest dash after a hit (physics s)
 export const SKIRT_BITE_T = tune('SKIRT_BITE_T', 0.35); // after a touch, a landing skirt bites this long
 
 // ---------- collisions: the impulse model (collideImpulse, the default) ----------
+group('Collisions: the impulse model');
 export const RIM_E = tune('RIM_E', 0.35); // restitution of metal rims meeting head-on
 export const RIM_FRICTION = tune('RIM_FRICTION', 0.25); // metal on metal, rims sliding past
 // only this share of the rims' real surface speed along the normal becomes a shove (rims flex,
@@ -200,6 +240,7 @@ export const BAND_E = tune('BAND_E', 0), FREE_DISC_MU = tune('FREE_DISC_MU', 0.0
 export const LIFT_SPAN = tune('LIFT_SPAN', 40);
 
 // ---------- collisions: the older stat model (collide, COLLIDE = 'stat'), kept for comparison ----------
+group('Collisions: the older stat model (COLLIDE=stat)');
 export const COLLIDE_MODEL = env.COLLIDE ?? 'impulse'; // 'impulse' or 'stat'
 export const RESTITUTION = tune('RESTITUTION', 0.3);
 // spinning rims that touch spring apart: parting speed at full spin per unit of rim radius

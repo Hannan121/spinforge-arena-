@@ -5,11 +5,13 @@ import { profile } from './shapes.js';
 import { WHEEL_SLIDERS, WHEEL_DEFAULTS, TIP_SLIDERS, TIP_DEFAULTS, TIP_KINDS, makeWheel, makeTip, registerCustom, customSave, cleanWheelParams, cleanTipParams, cleanName, newId, rEffRange } from './workshop.js';
 import { STADIUMS } from './stadiums.js';
 import { CONTENT_PROBLEMS } from './content/index.js';
-import { createTop, createWorld, launch, step, judge, predictPath, gauge, MAX_BANK, leanDir } from './physics.js';
+import { createTop, createWorld, launch, step, judge, predictPath, gauge, leanDir } from './physics.js';
 import { aiLaunch, DIFFICULTY, styleFor } from './ai.js';
 import { createView, buildStadium, buildTop, buildMarker, createSparks, createTrail, createShockwaves, createPathLine, loadModels } from './render.js';
 import { sound, unlockAudio, createHum, playMusic, setVolume, audioSettings } from './audio.js';
 import { createInput } from './input.js';
+import { P } from './tuning.js';
+import { devTap, initDevtools } from './devtools.js';
 
 if (CONTENT_PROBLEMS.length) console.error('Problems in src/content (run npm run check):\n' + CONTENT_PROBLEMS.join('\n'));
 
@@ -1200,7 +1202,7 @@ function hoverTop(a, x, z, aim, bank, dt, axis = 'side') {
   const y = stadium.h(Math.hypot(x, z)) + 0.9 + Math.sin(performance.now() / 300) * 0.05;
   a.mesh.root.position.set(x, y, z);
   // bank: the launcher leans the top, the same lean the physics launches it with
-  const [ex, ez] = leanDir(a.top.stats.spin, aim, axis), th = bank * MAX_BANK;
+  const [ex, ez] = leanDir(a.top.stats.spin, aim, axis), th = bank * P.MAX_BANK;
   _axis.set(Math.sin(th) * ex, Math.cos(th), Math.sin(th) * ez);
   a.mesh.tilt.quaternion.setFromUnitVectors(_up, _axis);
   a.mesh.spinner.rotation.y -= dt * 1.5 * a.top.stats.spin;
@@ -1301,7 +1303,7 @@ function drawAngleMeter(v, axis = 'side') {
   g.strokeStyle = '#fff'; g.lineWidth = 4;
   g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6)); g.stroke();
   g.fillStyle = '#fff'; g.font = '700 22px Rajdhani, sans-serif'; g.textAlign = 'center';
-  const deg = Math.round(Math.abs(v) * MAX_BANK * 180 / Math.PI);
+  const deg = Math.round(Math.abs(v) * P.MAX_BANK * 180 / Math.PI);
   // on the side away from the needle, so it never crosses the number
   const word = axis === 'pitch' ? (v > 0 ? 'FWD' : 'BACK') : v > 0 ? 'R' : 'L';
   g.fillText(deg === 0 ? '0°' : deg + '° ' + word, cx - (v > 0 ? 1 : -1) * 52, cy - 22);
@@ -1515,7 +1517,7 @@ function endRun(res, early = false) {
     finish = !w ? 'Draw' : `${w.side === 0 ? 'Won' : 'Lost'}: ${FINISH[roundResult.finish].toLowerCase()}`;
   }
   const run = {
-    n: ++match.runNo, bank: Math.round(leanOf(pl.bank, pl.axis, t.stats.spin) * MAX_BANK * 180 / Math.PI), axis: pl.axis, power: Math.round(pl.power * 100), perfect: pl.perfect,
+    n: ++match.runNo, bank: Math.round(leanOf(pl.bank, pl.axis, t.stats.spin) * P.MAX_BANK * 180 / Math.PI), axis: pl.axis, power: Math.round(pl.power * 100), perfect: pl.perfect,
     life, top: rs.top, avgR: rs.n ? rs.sumR / rs.n / stadium.R : 0, maxR: rs.maxR / stadium.R, finish, build: buildLabel(match.playerBuild),
   };
   match.runs.unshift(run);
@@ -1603,6 +1605,10 @@ function setPaused(p) {
   input.flush();
 }
 $('btnResume').onclick = () => setPaused(false);
+// hidden: five quick taps on the logo or the "Paused" heading open the developer tuning (devtools.js)
+$('logo').addEventListener('click', devTap);
+$('pauseTitle').addEventListener('click', devTap);
+initDevtools();
 $('btnRestart').onclick = () => { setPaused(false); match.round--; startRound(); };
 $('btnPauseEndRun').onclick = () => { setPaused(false); if (screen === 'battle' && practice()) endRun(null, true); };
 $('btnQuit').onclick = () => {

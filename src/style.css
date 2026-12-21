@@ -366,3 +366,29 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
   #launchText { flex-basis: 100%; max-width: 560px; }
   #launch .touchBtns button { padding: 10px 20px; }
 }
+
+/* developer tuning (devtools.js): hidden, password only */
+.dev-badge { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: 60; font: 700 11px var(--body); letter-spacing: 0.08em; color: #111; background: #ffb000; border: 0; border-radius: 4px; padding: 2px 8px; opacity: 0.85; }
+.dev-panel { position: fixed; inset: 0; z-index: 70; overflow-y: auto; background: #07090f; color: #e8eeff; padding: 14px max(14px, env(safe-area-inset-right)) 40px max(14px, env(safe-area-inset-left)); font-family: var(--body); user-select: text; }
+.dev-panel h2 { display: inline-block; margin-right: 12px; }
+.dev-count { color: #ffb000; font-size: 13px; }
+.dev-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.dev-bar button, .dev-lock-box button { font: 600 14px var(--body); color: #e8eeff; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 7px 12px; }
+.dev-panel input[type=search], .dev-out { width: 100%; box-sizing: border-box; font: 15px var(--body); color: #fff; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.dev-out { font-family: ui-monospace, monospace; font-size: 12px; }
+.dev-list details { border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 6px 0; }
+.dev-list summary { font: 15px var(--head); letter-spacing: 0.04em; cursor: pointer; padding: 4px 0; }
+.dev-row { display: grid; grid-template-columns: 1fr 120px 32px; gap: 4px 8px; align-items: center; padding: 6px 4px; border-radius: 6px; }
+.dev-row.changed { background: rgba(255, 176, 0, 0.1); }
+.dev-name { font: 600 13px ui-monospace, monospace; overflow-wrap: anywhere; }
+.dev-def { display: block; font: 400 11px var(--body); color: #8b97b5; }
+.dev-row input { font: 15px var(--body); color: #fff; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 5px; padding: 6px; width: 100%; box-sizing: border-box; }
+.dev-row.changed input { border-color: #ffb000; }
+.dev-reset { font-size: 16px; color: #ffb000; background: none; border: 0; padding: 0; }
+.dev-note { grid-column: 1 / -1; margin: 0; font-size: 12px; line-height: 1.4; color: #9aa6c4; }
+.dev-foot { font-size: 12px; color: #8b97b5; }
+.dev-lock { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(0, 0, 0, 0.6); }
+.dev-lock-box { display: flex; flex-direction: column; gap: 8px; min-width: 260px; padding: 18px; background: #11151f; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 10px; }
+.dev-lock-box input { font: 16px var(--body); color: #fff; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; padding: 8px 10px; user-select: text; }
+.dev-msg { margin: 0; min-height: 1em; font-size: 13px; color: #ff7a45; }
+.dev-toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 90; background: #11151f; border: 1px solid #ffb000; border-radius: 8px; padding: 8px 14px; font: 14px var(--body); color: #e8eeff; }
