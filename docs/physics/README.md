@@ -24,7 +24,7 @@ The lab notebook those experiments came from, with every intermediate result, is
 | [06-lessons-and-open-problems.md](06-lessons-and-open-problems.md) | What was tried, what failed and why, mistakes worth not repeating, and what is unsolved |
 | [07-tuning.md](07-tuning.md) | Every tuning value in `src/tuning.js`: what it does, what moving it does, what it was measured against, which script checks it, and the reference numbers to compare with |
 
-**To change how the physics feels,** edit `src/tuning.js` (every value has a comment), or override a value by name for one Node run (`TIP_GYRO=2 node scripts/physics/flatpath.mjs`). Then check with the scripts [07](07-tuning.md) names, and record what you learned in [06](06-lessons-and-open-problems.md).
+**To change how the physics feels,** edit `src/tuning.js` (every value has a comment), override a value by name for one Node run (`TIP_GYRO=2 node scripts/physics/flatpath.mjs`), or use the hidden developer panel in the game (see [07](07-tuning.md)). Then check with the scripts [07](07-tuning.md) names, and record what you learned in [06](06-lessons-and-open-problems.md).
 
 ## The model in one page
 

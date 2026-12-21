@@ -22,6 +22,8 @@ All the physics runs headless in Node: no browser, no rendering. Every script im
 | `node scripts/physics/fingerprint.mjs` | One number for the whole physics (seeded). Same before and after = behaviour unchanged. Run with `COLLIDE=stat` too | about 20 s |
 | `node scripts/physics/recoil.mjs [strikes]` | **One clean strike, measured,** for pairs that differ in weight, tip, height, pass-under and track extras (R145, ED145, GB145): speed each top picks up, peak tilt, how often each staggers, smash share | seconds |
 | `python3 -I scripts/physics/track_video.py <frames> <start> <fps> [--red]` | Track tops in a new reference video (see 02) | depends |
+| `node scripts/apply-tuning.mjs <changes.json or JSON>` | Writes values (the developer panel's "Copy changes") into `src/tuning.js` | instant |
+| `node scripts/dev-password.mjs "<password>"` | Sets the in-game developer panel's password (its SHA-256 in `src/devtools.js`) | instant |
 | `npm run build:offline` | Builds the one-file offline game (`dist-offline/spinforge-arena-offline.html`), for playing a build anywhere. It prints how many files and models it embedded (25 models today); test it with the network blocked | about 10 s |
 
 ## Reading the numbers

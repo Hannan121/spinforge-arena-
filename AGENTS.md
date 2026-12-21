@@ -13,6 +13,6 @@ This project is on [Patch](https://patch.gg), where people publish and play brow
 ## This game's physics
 
 - **Read [docs/physics/README.md](docs/physics/README.md) before changing anything in `src/physics.js`.** It is the reference for people and agents: real-world physics, video measurements, how the engine works, parts, testing, lessons (what failed and why) and open problems.
-- **Every tuning value is in `src/tuning.js`**, explained in [docs/physics/07-tuning.md](docs/physics/07-tuning.md) with the script that checks it and the reference numbers. Tune there, not in `physics.js`. Any value can be overridden for one Node run by its name (`TIP_GYRO=2 node scripts/physics/flatpath.mjs`).
+- **Every tuning value is in `src/tuning.js`**, explained in [docs/physics/07-tuning.md](docs/physics/07-tuning.md) with the script that checks it and the reference numbers. Tune there, not in `physics.js`, and read a new value in `physics.js` as `P.NAME` so the in-game developer panel can change it. Any value can be overridden for one Node run by its name (`TIP_GYRO=2 node scripts/physics/flatpath.mjs`). The developer panel's password is the owner's: never print, guess or change it unless they ask.
 - **Measure with `scripts/physics/`** (listed in [05](docs/physics/05-testing-and-calibration.md)), and record what you learn in [06](docs/physics/06-lessons-and-open-problems.md).
 - Part design (wheels, tips, tracks, rivals in `src/content/`) belongs to the better_asthetics branch; see [docs/handoff_better_aesthetics.md](docs/handoff_better_aesthetics.md).

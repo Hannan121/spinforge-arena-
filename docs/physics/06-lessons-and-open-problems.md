@@ -32,6 +32,7 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
    - every tuning value moved to `src/tuning.js`, documented in [07](07-tuning.md), checked unchanged with `fingerprint.mjs` (lesson 22)
 13. **Flats over their whole life** (your request: not the flower all the time; slow down; the launch decides flower or ellipse): righting toward plumb (`FLAT_RISE` 8, `FLAT_RISE_PLUMB` 1), the rolling cap falling with the spin (`FLAT_TOP_S` 0.9), more gyroscopic stiffness for grippy faces (`TIP_GYRO_MU` 2), and a flat stamina dial (`FLAT_SCRUB` 2) to keep solo lives as before (lessons 25–28). New script: `lifepath.mjs`.
 14. **Pull request #2 (Series 3 parts) merged** into main and beta_physics: Kraken 4D, Solaris 4D, Paradox, Seraph, tracks R145 (rubber band), GB145 (ball race), ED145 (free disc), tips Coat Sharp and Eternal Wide Defense, ten rings, and the Wide Defense fix (lying on the saucer below `skirtOut` 0.27 finishes it: Wide Defense alone 74 s → 55 s). Its new numbers moved to `tuning.js` (`BAND_SOAK`, `FREE_DISC_DRAIN`, `BALANCER`), and the band and free disc were given an effect in the default impulse model too (`BAND_E`, `FREE_DISC_MU`); the PR had them in the stat model only.
+15. **The in-game developer panel:** `tuning.js` registers every value in a live object `P`, `physics.js` reads `P.NAME` (190 references; fingerprints unchanged, about 3% slower), and `src/devtools.js` edits them behind a hidden tap and a password. `scripts/apply-tuning.mjs` writes panel values back into `tuning.js`.
 
 ## Lessons
 
@@ -75,7 +76,8 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
 29. **Part effects must be wired into the model the game uses.** PR #2's rubber band and free disc acted only in the stat collision model, which the game no longer uses by default. Check new part fields in `collideImpulse` too.
 30. **A track's extras under the wheel are only met when a wheel passes under** (9 mm lower, `UNDER`). Against the 145 tracks the lowest track, T85, is 6 mm lower: the wheels meet rim to rim, so R145's band and ED145's disc never touch it in the impulse model (`recoil.mjs`: R145, ED145 and H145 alike). They work as described only against a wheel 9 mm lower (`UNDER=50 node scripts/physics/recoil.mjs`). Whether to add lower tracks, or let a band act on overlapping wheels, is part design.
 31. **The offline build missed every model once.** It swapped literal asset paths in the bundled code, but model paths are built at run time (`m('narwhal')`), so none of the 25 models were embedded, silently. It now puts every file in `window.SPINFORGE_ASSETS`, which `render.js` reads first, and prints how many it embedded. Check offline builds with the network blocked.
-32. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
+32. **Playwright clicks are slow under software rendering** (about 4 frames a second here): five clicks took longer than the panel's tap window. Send rapid taps with `element.click()` in `page.evaluate`, and keep tap windows generous for slow phones (3 s).
+33. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
 
 ## Open problems (v1.3 + beta_physics)
 

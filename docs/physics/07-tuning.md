@@ -4,7 +4,9 @@ Every number that tunes the physics is in **`src/tuning.js`**, with a short comm
 
 ## How to tune
 
-1. **Edit the value in `src/tuning.js`.** Nothing else needs changing; `src/physics.js` imports it.
+1. **Edit the value in `src/tuning.js`.** Nothing else needs changing; `src/physics.js` reads it (as `P.NAME`).
+   - **Or in the game**, with the hidden developer panel (`src/devtools.js`): tap the title's logo, or the "Paused" heading, five times quickly, and give the developer password. Every value is listed by section, with its comment from `tuning.js` as help, a search box, and a reset per value. Values the physics reads every step change at once; a top's body and the launch change from the next round. Changes are kept on that device only, and an orange DEV badge shows how many are active. **Copy changes** gives JSON; `node scripts/apply-tuning.mjs changes.json` (or the JSON as an argument) writes it into `tuning.js`. **Lock** asks for the password again next time. Change the password with `node scripts/dev-password.mjs "<new password>"`: only its SHA-256 is in the code. It keeps casual players out, not a determined one (the game runs on their device).
+   - **Adding a value:** define it with `tune('NAME', value)` under its `group(...)` in `tuning.js`, and read it in `physics.js` as `P.NAME`. A plain import would be a snapshot the panel can't change.
 2. **Or try it for one run without editing**, from the environment, by its own name (Node scripts only; the browser uses the file):
    ```
    TIP_GYRO=2 node scripts/physics/flatpath.mjs classic f
