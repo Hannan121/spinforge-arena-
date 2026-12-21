@@ -16,18 +16,22 @@ from shapely import union_all
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BP = os.path.dirname(HERE)
-ROOT = os.path.dirname(os.path.dirname(BP))
+ROOT = os.environ.get('SPINFORGE_ROOT') or os.path.dirname(os.path.dirname(BP))
 sys.path.insert(0, BP)
 import spec, build  # noqa: E402
 
-MAT_NAME = {'zamak': 'Metal', 'zamak_frame': 'Frame', 'pc_yellow': 'Plastic', 'pc': 'Plastic', 'rubber': 'Rubber', 'steel': 'Dark'}
+MAT_NAME = {'zamak': 'Metal', 'zamak_frame': 'Frame', 'pc_yellow': 'Plastic', 'pc': 'Plastic', 'rubber': 'Rubber', 'steel': 'Dark',
+            **{k: 'Ring' for k in spec.MATERIALS if k.startswith('pc_') and k != 'pc_yellow'}}   # energy rings: the game tints 'Ring'
 MM = 0.58 / 25.0      # world units per mm across: a 50 mm wheel is the game's 0.58 radius
 KZ = 0.40             # heights squeezed to the game's wheel thickness (15 mm -> 0.14)
 SAMPLES = 360
 # the drawn wheels the game uses, and the game's id for each
 WHEELS = {'quetzal4d': 'quetzal4d', 'vortex4d': 'vortex4d', 'aegis4d': 'aegis4d', 'cyclone4d': 'cyclone4d',
           'tempest4d': 'tempest4d', 'eclipse4d': 'eclipse4d', 'phalanx4d': 'phalanx4d', 'variares4d': 'variares4d',
-          'aerostrike': 'aerostrike', 'bastion': 'bastion', 'gyrodisc': 'gyrodisc'}
+          'aerostrike': 'aerostrike', 'bastion': 'bastion', 'gyrodisc': 'gyrodisc',
+          # Series 3
+          'paradox': 'paradox', 'seraph': 'seraph', 'kraken4d': 'kraken4d', 'solaris4d': 'solaris4d',
+          **{f'er_{r}': f'ring_{r}' for r in ('narwhal', 'plume', 'mane', 'wyrmscale', 'rampage', 'aquila', 'warden', 'tide', 'swanwing', 'nova')}}
 
 def plan(me):
     me.calc_loop_triangles()
@@ -108,8 +112,7 @@ def export(aid):
     info = {'radius': round(R * MM, 4), 'outlines': lines, 'modes': md, 'url': f'assets/models/{WHEELS[aid]}.glb',
             'objects': {pid: asm.parts[pid].obj for pid in built}, 'height': round(max(z[1] for z in zr.values()) * MM * KZ, 4)}
     if asm.kind == 'slide':
-        b0 = asm.modes[0].place.get('blade0')
-        info['slide'] = round(abs(b0.slide) * MM, 4)
+        info['slide'] = round(max(abs(m.place['blade0'].slide) for m in asm.modes) * MM, 4)
     print(f'{aid}: R {R:.2f} mm -> radius {R * MM:.3f}, {len(built)} objects -> {out}')
     return info
 

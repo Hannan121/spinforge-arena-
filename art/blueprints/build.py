@@ -115,8 +115,14 @@ def mesh_silhouette(p):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
 
+def mesh_sphere(p):
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=p.seg, v_segments=p.seg // 2, radius=p.r)
+    bmesh.ops.translate(bm, verts=bm.verts, vec=p.c)
+    return bm
+
 def prim_bmesh(p):
-    bm = {'revolve': mesh_revolve, 'polar': mesh_polar, 'prism': mesh_prism, 'silhouette': mesh_silhouette}[p.kind](p)
+    bm = {'revolve': mesh_revolve, 'polar': mesh_polar, 'prism': mesh_prism, 'silhouette': mesh_silhouette, 'sphere': mesh_sphere}[p.kind](p)
     if p.rot:
         bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.radians(p.rot), 3, 'Z'))
     return bm

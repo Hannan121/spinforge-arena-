@@ -322,7 +322,7 @@ def analyse(asm):
             md['checks'], md['ok'] = checks_slide(asm, mode, placed)
         elif len(placed) > 1:
             md['checks'], md['ok'] = checks_tip(asm, mode, placed)
-        if len(asm.modes) > 1 or asm.kind in ('4d', 'slide'):
+        if len(asm.modes) > 1 or asm.kind in ('4d', 'slide') or len(placed) > 1:
             use_sharp(objs, True)
             for view in ('top', 'elev'):
                 p = os.path.join(d, f'mode_{mode.id}_{view}.png')

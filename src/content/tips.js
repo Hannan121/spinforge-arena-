@@ -18,7 +18,8 @@
 //     that catches the floor when it leans; skirtMu, skirtCouple, skirtDrag: its grip, how
 //     much of that reaches the spin and the spin it scrapes off; skirtDrive: how hard its
 //     spinning edge throws the top along; skirtRise: how fast it props the top back up;
-//     skirtLow: the lowest spin it stays up at while it leans on the skirt.
+//     skirtLow: the lowest spin it stays up at while it leans on the skirt; skirtOut: lying on
+//     the skirt below this spin for a while finishes it (as lying on the rim below 0.3 does).
 //   slide: the tip's friction when it slides across the floor, if not the one its mu gives
 //     (0.15 + 0.8 mu): a fine hard point that skates when it's pushed.
 //   free (round tips): the point spins in its own casing, so its surface doesn't move with
@@ -132,7 +133,7 @@ export const TIPS = [
     // it is easier to push around than Wide Ball, and it skates round the bowl in slow loops
     contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.0041, couple: 0.18,
       skirt: 0.2, skirtH: 0.034, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.0015, skirtDrive: 0.3, skirtRise: 0.35,
-      skirtLow: 0.018, slide: 0.07 },
+      skirtLow: 0.03, skirtOut: 0.27, slide: 0.07 },
     // from the floor up: a shallow cone from the point out to a broad saucer with a
     // scalloped rim, two kidney-shaped balance cut-outs in its deck, and the boss that
     // seats in the track, with its three lugs
@@ -146,6 +147,41 @@ export const TIPS = [
       { ribs: [0.084, 0.014, 3], y: 0.1, w: 0.014 },
     ] },
     desc: 'A broad saucer with a scalloped rim on a shallow cone to a needle point. Spins on its point; knocked into a lean, the saucer\'s edge bites the floor and it dashes off until it stands up again.' },
+  // Series 3 (art/blueprints/series3.py, drawn from their blueprints)
+  { id: 'cs', name: 'Coat Sharp', short: 'CS', mu: 0.07, drag: 0.008, stab: 1.0, kb: -0.03, def: 0,
+    // a steel point in a rubber coat whose edge sits 0.78 mm up: upright only the point
+    // touches; leaning 12 degrees, the rubber edge grips the floor and stands the top back up
+    contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.012, a: 0.004, spinDrag: 0.0044, couple: 0.3,
+      skirt: 0.062, skirtH: 0.014, skirtMu: 1.2, skirtCouple: 0.3, skirtDrag: 0.008, skirtDrive: 0.12, skirtRise: 0.9 },
+    look: { color: '#e8e9ee', accent: '#1d1d20', accentRough: 0.9, parts: [
+      { cone: [0.02, 0.022], mat: 'metal' },
+      { cyl: [0.062, 0.05, 0.022], y: 0.031, mat: 'accent' },
+      { cyl: [0.13, 0.068, 0.032], y: 0.058 },
+      { cyl: [0.13, 0.13, 0.018], y: 0.083 },
+      { ribs: [0.13, 0.016, 20], y: 0.083, w: 0.012 },
+      { cyl: [0.09, 0.094, 0.028], y: 0.104 },
+      { ribs: [0.096, 0.006, 3], y: 0.117, w: 0.014 },
+    ] },
+    desc: 'A steel sharp in a rubber coat. Upright it is a sharp, spinning on in the centre. Knocked over a little, the coat\'s edge grips the floor and pulls it back upright.' },
+  { id: 'ewd', name: 'Eternal Wide Defense', short: 'EWD', mu: 0.14, drag: 0.007, stab: 0.9, kb: 0.05, def: 0.05,
+    // Wide Defense whose saucer turns on a spindle: leaning onto it costs almost no spin, and
+    // it keeps going on it to a lower spin. Its saucer turns with the floor, so it can't bite
+    // and dash the way Wide Defense's does
+    contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.0039, couple: 0.18,
+      skirt: 0.2, skirtH: 0.036, skirtMu: 0.4, skirtCouple: 0.01, skirtDrag: 0.0003, skirtDrive: 0.05, skirtRise: 0.3,
+      skirtLow: 0.025, skirtOut: 0.27, slide: 0.07 },
+    look: { color: '#ece8dc', parts: [
+      { cone: [0.07, 0.036] },
+      { cyl: [0.086, 0.086, 0.008], y: 0.04, mat: 'dark' },
+      { cyl: [0.2, 0.2, 0.022], y: 0.054 },
+      { ribs: [0.2, 0.02, 20], y: 0.054, w: 0.012 },
+      { slots: [0.15, 0.175, 2, 0.25], y: 0.0655, mat: 'dark' },
+      { cyl: [0.13, 0.13, 0.024], y: 0.08 },
+      { ribs: [0.13, 0.02, 16], y: 0.08, w: 0.01 },
+      { cyl: [0.09, 0.094, 0.02], y: 0.104 },
+      { ribs: [0.096, 0.006, 3], y: 0.117, w: 0.014 },
+    ] },
+    desc: 'Wide Defense whose broad saucer turns freely on a spindle: knocked over onto it, it barely loses spin and keeps turning on point and saucer longer than any other tip. It can\'t bite and dash off the way Wide Defense does.' },
   { id: 'shift4d', name: 'Shift 4D', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.52, kb: 0.04, def: 0,
     contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.046, edge: 0.018, spinDrag: 0.0026, couple: 0.15, drive: 0.22, driveTo: 0.7 },
     look: { color: '#ffb000', parts: [{ cyl: [0.1, 0.08, 0.06], y: 0.06, open: true, name: 'ring' }, { cone: [0.07, TIP_H], mat: 'metal' }] },

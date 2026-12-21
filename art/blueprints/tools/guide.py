@@ -33,6 +33,8 @@ def describe(kind, p):
     if p.kind == 'revolve':
         pts = ' '.join(f'({g(r)}, {g(z)})' for r, z in p.profile)
         out.append(f'**{sign} revolve** "{p.label}": turn the closed (r, z) profile {pts} a full 360 deg about Z ({p.seg} segments){rot}.')
+    elif p.kind == 'sphere':
+        out.append(f'**{sign} sphere** "{p.label}": radius {g(p.r)}, centre ({g(p.c[0])}, {g(p.c[1])}, {g(p.c[2])}) ({p.seg} segments){rot}.')
     elif p.kind == 'prism':
         pts = ' '.join(f'({x:.3f}, {y:.3f})' for x, y in p.pts)
         if len(p.pts) > 12:

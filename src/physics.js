@@ -55,6 +55,7 @@ const ABSORB_ROUND = 0.25, MESH_SAVE = 0.35, ABSORB = 0.02;
 // LIFT_K: how much of the shove's speed becomes lift; LIFT_TIP: how much of it tips the top.
 const LIFT_K = 1.2, LIFT_TIP = 0.5;
 const underLift = (lo, hi) => (hi.height - lo.height > UNDER ? 0 : (lo.upper ?? 0) * Math.max(0, Math.min(1, (hi.height - lo.height) / LIFT_SPAN)));
+const BAND_SOAK = 0.7, FREE_DISC_DRAIN = 0.3; // track extras a low attacker meets (collide)
 const RIM_DAMP = 0.45; // how much a rim that is all rubber or plastic damps a blow (strike)
 // Knocked off balance (see knock()): how long a lever every hit has on a top's tilt, as a
 // fraction of the wheel's radius, and how much more a caught smash has.
@@ -668,9 +669,12 @@ function moveTop(world, t, dt) {
   if (spinning) {
     // lying on the skirt of a wide tip counts too, more slowly, unless the skirt is one it
     // can rest on and keep spinning (skirtLow): that only ends when the spin is all but gone
-    t.rimT = t.onRim ? t.rimT + dt : t.onSkirt && !g.skirtLow ? t.rimT + dt * 0.5 : Math.max(0, t.rimT - dt * 2);
+    // ...but even a skirt it can rest on gives out in the end: lying on it below skirtOut
+    // (rather than RIM_OUT_S) finishes it, so a wide tip outlasts a fall but not forever
+    t.rimT = t.onRim ? t.rimT + dt : t.onSkirt ? t.rimT + dt * 0.5 : Math.max(0, t.rimT - dt * 2);
+    const outS = t.onSkirt && !t.onRim && g.skirtLow ? (g.skirtOut ?? RIM_OUT_S) : RIM_OUT_S;
     // a fast top scraping its rim recovers; a slow one lying on its rim is finished
-    if (t.s < (g.skirtLow ?? 0.035) || (t.rimT > 1.6 && t.s < RIM_OUT_S) || (t.stagger > 0 && t.onRim && t.rimT > RIM_T_STG && t.s < RIM_S_STG) || t.tilt > 1.3) {
+    if (t.s < (g.skirtLow ?? 0.035) || (t.rimT > 1.6 && t.s < outS) || (t.stagger > 0 && t.onRim && t.rimT > RIM_T_STG && t.s < RIM_S_STG) || t.tilt > 1.3) {
       t.state = 'asleep'; t.endT = world.t; t.endS = t.s;
       world.events.push({ type: 'sleep', top: t });
     }
@@ -761,6 +765,7 @@ function trackReach(S) {
     if (e.kind === 'disc' || e.kind === 'boost') r = Math.max(r, e.r);
     else if (e.kind === 'claws') r = Math.max(r, 0.3);
     else if (e.kind === 'wings') r = Math.max(r, 0.32);
+    else if (e.kind === 'band' || e.kind === 'race' || e.kind === 'freedisc') r = Math.max(r, e.r);
   }
   return r;
 }
@@ -934,7 +939,7 @@ function collide(world, a, b) {
   // a top lifted off the floor has no grip, and so no defense, until it lands
   // An upward ramp from below unweights the top it gets under in the same blow: that
   // share of its grip is gone too (upper attack, below)
-  const liftB = underLift(A, B), liftA = bLive ? underLift(B, A) : 0;
+  let liftB = underLift(A, B), liftA = bLive ? underLift(B, A) : 0;
   const grip = (t, D, lift) => t.airborne ? 1 : 1 - (1 - (1 - D * 0.45) * (1 - t.kb)) * (1 - lift);
   const holdA = grip(a, defA, liftA), holdB = grip(b, defB, liftB);
   const mA = ma / Math.max(0.3, holdA), mB = mb / Math.max(0.3, holdB);
@@ -946,6 +951,15 @@ function collide(world, a, b) {
   const jBase = Math.max(0, part) * (mA * mB / (mA + mB));
   const hA = strike(A, B, grind * effA);
   const hB = bLive ? strike(B, A, grind * effB) : NO_HIT;
+  // a low attacker that dives under the taller top's wheel meets its track: a rubber band
+  // (R145) soaks the blow and half the lift; a free disc (ED145) doesn't turn with the top,
+  // so the blow glances off it and takes almost no spin
+  const under = (hi, h) => {
+    if (hi.band) { h.power *= BAND_SOAK; h.recoil *= BAND_SOAK; h.drain *= 0.6; }
+    if (hi.freeDisc) { h.power *= 0.85; h.drain *= FREE_DISC_DRAIN; }
+  };
+  if (hd > 15 && bLive) { under(A, hB); if (A.band) liftA *= 0.5; }
+  if (hd < -15) { under(B, hA); if (B.band) liftB *= 0.5; }
   // a top that arrives fast lands its strike harder than one rubbing past
   const arrive = 0.55 + 0.45 * Math.min(2.4, Math.max(0, -vn) / 2);
   hA.power *= arrive; hA.recoil *= arrive; hB.power *= arrive; hB.recoil *= arrive;
@@ -1048,7 +1062,11 @@ function collide(world, a, b) {
 // floor instead of gripping, so it can't right itself, and it bleeds spin while it wobbles.
 // A fast top barely notices; one with less spin is knocked well off balance, and if that
 // puts its rim on the floor it may never get up.
+// a ball race on the track (GB145) is an automatic balancer: its balls roll round to the side
+// that cancels a wobble, so a knock tips the top over less
+const BALANCER = 0.3;
 export function knock(t, dLx, dLz) {
+  if (t.stats.balancer) { dLx *= 1 - BALANCER; dLz *= 1 - BALANCER; }
   let kick = Math.hypot(dLx, dLz) / (t.I3 * W0 * Math.max(t.s, 0.05));
   // no one hit flips a top that still has plenty of spin
   const most = KICK_MAX + KICK_LOW * (1 - gauge(t));
