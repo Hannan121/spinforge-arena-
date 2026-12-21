@@ -32,10 +32,12 @@ let html = readFileSync(join(OUT, 'index.html'), 'utf8');
 const embed = { 'assets/hdri/whiteStudio02/white_studio_02_1k.hdr': 'public/assets/hdri/whiteStudio02/white_studio_02_1k.hdr' };
 // and every wheel model (content/wheels.js `model`)
 for (const f of readdirSync('public/assets/models')) if (f.endsWith('.glb')) embed[`assets/models/${f}`] = `public/assets/models/${f}`;
-for (const [url, path] of Object.entries(embed)) {
-  if (!js.includes(url)) { console.warn(`not referenced any more: ${url}`); continue; }
-  js = js.split(url).join(`data:application/octet-stream;base64,${readFileSync(path).toString('base64')}`); // (split/join: no patterns)
-}
+// Every file goes in window.SPINFORGE_ASSETS (render.js assetUrl looks there first): model
+// paths are built at run time (content `m('narwhal')`), so they can't be found and swapped as
+// text in the code. (Swapping literal paths missed all 25 models once, silently.)
+const mapped = {};
+for (const [url, path] of Object.entries(embed)) mapped[url] = `data:application/octet-stream;base64,${readFileSync(path).toString('base64')}`;
+console.log(`files embedded: ${Object.keys(mapped).length} (${Object.keys(mapped).filter((k) => k.endsWith('.glb')).length} models)`);
 
 // the fonts: the Latin files from Google Fonts, embedded
 let fontCss = '';
@@ -64,7 +66,7 @@ html = html
 const safe = (s) => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
 html = html
   // (a function, so `$` patterns in the code aren't read as replacement patterns)
-  .replace('</head>', () => `<style>\n${fontCss}${css}</style>\n<script type="module">\n${safe(js)}\n</script>\n</head>`)
+  .replace('</head>', () => `<style>\n${fontCss}${css}</style>\n<script>\nwindow.SPINFORGE_ASSETS = Object.assign(window.SPINFORGE_ASSETS || {}, ${JSON.stringify(mapped)});\n</script>\n<script type="module">\n${safe(js)}\n</script>\n</head>`)
   .replace('<title>Spinforge Arena</title>', '<title>Spinforge Arena (offline)</title>');
 const out = join(OUT, 'spinforge-arena-offline.html');
 writeFileSync(out, html);

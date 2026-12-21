@@ -23,6 +23,10 @@ const CASES = [
   ['tall striker on tall target (H145 both, flat)', { ...STRIKER, track: 'h145' }, { ...base, wheel: 'talon', track: 'h145', tip: 'f' }],
   ['tall striker on tall target (H145 both, ball)', { ...STRIKER, track: 'h145' }, { ...base, wheel: 'talon', track: 'h145', tip: 'b' }],
   ['low striker under a tall one (T85 at T230)', STRIKER, { ...base, wheel: 'talon', track: 't230', tip: 'f' }],
+  ['low striker under H145 (plain track)', STRIKER, { ...base, wheel: 'talon', track: 'h145', tip: 'b' }],
+  ['low striker under R145 (rubber band)', STRIKER, { ...base, wheel: 'talon', track: 'r145', tip: 'b' }],
+  ['low striker under ED145 (free disc)', STRIKER, { ...base, wheel: 'talon', track: 'ed145', tip: 'b' }],
+  ['low striker under GB145 (ball race)', STRIKER, { ...base, wheel: 'talon', track: 'gb145', tip: 'b' }],
 ];
 const SPEED = +(process.env.SPEED || 2.2); // striker's approach, clock R per second
 for (const [name, sb, tb] of CASES) {

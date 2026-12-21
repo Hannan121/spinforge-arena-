@@ -142,13 +142,15 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `FACE_MAX`, `FACE_SPAN` | 1.1 rad, 0.03 rad | Steepest face angle, and the span a face's slope is read over | |
 | `UNDER`, `TRACK_R` | 90 (9 mm), 0.17 | Further apart in height than `UNDER`, the lower wheel meets the other's track, radius 0.17 or its extras. Once wrongly 3 mm (lesson 8) | `upper.mjs` |
 | `TRACK_E`, `TRACK_MU` | 0.1, 0.12 | Meeting the plastic track: soft, never a smash, no strike term | Tall top moved 0.17 and never staggered (was 0.45, always) |
+| `BAND_E`, `FREE_DISC_MU` | 0, 0.02 | A wheel passing under and meeting an R145 rubber band: no bounce; an ED145 free disc: almost no grip (it turns with the touch) | Only met by a wheel 9 mm lower (06, lesson 30) |
+| `BALANCER` | 0.3 | A GB145 ball race takes this share off every knock | `recoil.mjs` |
 | `LIFT_SPAN` | 40 (4 mm) | A ramp this far below the other wheel gets fully under it (upper attack) | `upper.mjs`: 6/16 wins with a ramp, 1/16 without |
 
 The lighter top is moved more by the impulse itself (speed change = impulse × hold / mass). Nothing needed tuning for that.
 
 ## Collisions: the older stat model (`COLLIDE=stat`)
 
-Kept for comparison: `RESTITUTION` 0.3, `REBOUND` 9, `REBOUND_V` 2, `REBOUND_GRIND` 2.5, `ABSORB_ROUND` 0.25, `MESH_SAVE` 0.35, `ABSORB` 0.02, `LIFT_K` 1.2, `LIFT_TIP` 0.5, `RIM_DAMP` 0.45, `KNOCK` 0.5, `KNOCK_SMASH` 1.0, `STRIKE` 2.9. Their meanings are in the comments in `tuning.js` and section 10 of [03](03-how-the-engine-works.md).
+Kept for comparison: `BAND_SOAK` 0.7 and `FREE_DISC_DRAIN` 0.3 (R145 and ED145 against a low attacker, PR #2), `RESTITUTION` 0.3, `REBOUND` 9, `REBOUND_V` 2, `REBOUND_GRIND` 2.5, `ABSORB_ROUND` 0.25, `MESH_SAVE` 0.35, `ABSORB` 0.02, `LIFT_K` 1.2, `LIFT_TIP` 0.5, `RIM_DAMP` 0.45, `KNOCK` 0.5, `KNOCK_SMASH` 1.0, `STRIKE` 2.9. Their meanings are in the comments in `tuning.js` and section 10 of [03](03-how-the-engine-works.md).
 
 ## Reference numbers (beta_physics, December 2026)
 
