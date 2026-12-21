@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { createTop } from '../src/physics.js';
 import { buildTop, loadModels } from '../src/render.js';
-import { DEFAULT_BUILD, WHEELS } from '../src/parts.js';
+import { DEFAULT_BUILD, WHEELS, RINGS } from '../src/parts.js';
 
 const q = new URLSearchParams(location.search);
 const build = { ...DEFAULT_BUILD };
@@ -21,7 +21,7 @@ const stats = createTop(build, 0).stats;
 let pending = 2; // the studio reflections and any modelled wheel
 const done = () => { if (--pending <= 0) { drawAll(); window.viewerReady = true; } };
 // once any modelled wheel has loaded, the tops are built again with it
-loadModels(WHEELS, null).then(() => { for (const p of panels) placeTop(p); done(); }, done);
+loadModels([...WHEELS, ...RINGS], null).then(() => { for (const p of panels) placeTop(p); done(); }, done);
 
 // the top for a panel: built from the build, spring-out pieces and bare views as asked
 function makeTop() {

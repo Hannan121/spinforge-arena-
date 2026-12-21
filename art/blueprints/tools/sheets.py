@@ -255,7 +255,7 @@ def parts_sheet(asm, d, no, total):
         v = d['views'][pid]
         part = asm.parts[pid]
         p = d['parts'][pid]
-        label = 'PART 1 · CORE' if pid == 'core' else 'PART 2 · ' + ('FRAME' if pid == 'frame' else (('BUMPER' if 'Bumper' in asm.parts[pid].obj else 'BLADE') + ' (x3, one per channel)') if pid.startswith('blade') else pid.upper())
+        label = 'PART 1 · CORE' if pid == 'core' else 'PART 2 · ' + ('FRAME' if pid == 'frame' else (('BUMPER' if 'Bumper' in asm.parts[pid].obj else 'CLAW' if 'Claw' in asm.parts[pid].obj else 'BLADE') + ' (x3, one per channel)') if pid.startswith('blade') else pid.upper())
         bg.add_patch(Rectangle((x0, 0.085), 0.484, 0.82, fill=False, lw=0.6, ec='#9aa6b4'))
         bg.text(x0 + 0.006, 0.895, label, fontsize=11, fontweight='bold', color=BLUE if pid != 'core' else INK, va='top')
         bg.text(x0 + 0.006, 0.874, f"{part.name}  ·  object '{part.obj}'  ·  {spec.MATERIALS[part.mat]['name']}  ·  {p['mass']:.2f} g  ·  Z {p['z'][0]:g} .. {p['z'][1]:g}",
@@ -339,7 +339,7 @@ def place_text(asm, mode):
         else:
             bits.append(f"{name}: rotate {p.rot:+.1f} deg about Z" + (', turned over (180 deg about X)' if p.flip else ', same face up') + f", local Z0 at {p.z:.2f}")
     if asm.kind == 'slide':
-        return ' · '.join(bits[:1]) + ' (all three ' + ('bumpers' if 'Bumper' in bits[0] else 'blades') + ' alike)'
+        return ' · '.join(bits[:1]) + ' (all three ' + ('bumpers' if 'Bumper' in bits[0] else 'claws' if 'Claw' in bits[0] else 'blades') + ' alike)'
     return 'PLACEMENT  ' + ' · '.join(bits) + ('  · pads move with the frame' if 'pads' in mode.place else '')
 
 def mark_frame_zero(ax, asm, mode, W):
@@ -362,25 +362,33 @@ def gallery_sheet(title, subtitle, items, no, total, views=('top', 'elev', 'sect
         x0 = 0.012 + i * cw
         pid = list(d['views'])[0]
         v = d['views'][pid]
-        p = d['parts'][pid]
+        md = list(d['modes'].values())[0]
+        if len(d['parts']) > 1 and 'top' in md:   # several parts: draw them assembled
+            v = {'top': md['top'], 'elev': md['elev'], 'iso': md['iso'], 'section': list(md['section'].values()), 'z': [md['zmin'], md['zmin'] + md['height']]}
         bg.add_patch(Rectangle((x0, 0.085), cw - 0.004, 0.82, fill=False, lw=0.6, ec='#9aa6b4'))
         bg.text(x0 + 0.005, 0.895, asm.name.upper(), fontsize=11, fontweight='bold', va='top')
         z0, z1 = v['z']
         rmax = max(pp['rmax'] for pp in d['parts'].values())
         bg.text(x0 + 0.005, 0.874, f"Ø {2 * rmax:.1f} · H {z1 - z0:.1f} · {d['mass_total']:.2f} g" + (f" (source {asm.doc['mass']} g)" if asm.doc.get('mass') else ''), fontsize=7.2, color='#36404d', va='top')
         yt = text_block(bg, x0 + 0.005, 0.856, cw - 0.012, [asm.summary], size=6.6, lh=0.0145)
-        y = yt - 0.004
+        y = yt - 0.02
         hw = cw - 0.012
-        tv_h = min(0.30, hw * 18 / 10.125)
-        plan_view(fig, [x0 + 0.004, y - tv_h, hw, tv_h], d, os.path.join(WORK, asm.id, v['top']['png']), v['top']['ext'], 'TOP VIEW', rmax=rmax)
+        # the top view, elevation and section share what height the column has (the
+        # three-quarter view takes the rest): a wide column draws them smaller, centred
+        e = v['elev']['ext']; se = sec_ext(d, z0, z1)
+        k = 18 / 10.125
+        need = lambda w: min(0.30, w * k) + w * k * (e[3] - e[2]) / (e[1] - e[0]) + w * k * (se[3] - se[2]) / (se[1] - se[0])
+        avail = y - 0.092 - (0.28 if n <= 3 else 0.2) - 0.09   # (the section's radius ticks hang below it; wide columns get a bigger three-quarter view)
+        hd = hw * min(1.0, avail / need(hw))
+        xd = x0 + 0.004 + (hw - hd) / 2
+        tv_h = min(0.30, hd * k)
+        plan_view(fig, [xd, y - tv_h, hd, tv_h], d, os.path.join(WORK, asm.id, v['top']['png']), v['top']['ext'], 'TOP VIEW', rmax=rmax)
         y -= tv_h + 0.02
-        e = v['elev']['ext']
-        eh = hw * 18 / 10.125 * (e[3] - e[2]) / (e[1] - e[0])
-        elev_view(fig, [x0 + 0.004, y - eh, hw, eh], os.path.join(WORK, asm.id, v['elev']['png']), e, 'ELEVATION', height=z1 - z0, rmax=rmax, z0=z0)
+        eh = hd * k * (e[3] - e[2]) / (e[1] - e[0])
+        elev_view(fig, [xd, y - eh, hd, eh], os.path.join(WORK, asm.id, v['elev']['png']), e, 'ELEVATION', height=z1 - z0, rmax=rmax, z0=z0)
         y -= eh + 0.022
-        se = sec_ext(d, z0, z1)
-        sh = hw * 18 / 10.125 * (se[3] - se[2]) / (se[1] - se[0])
-        section_view(fig, [x0 + 0.004, y - sh, hw, sh], v['section'], se, 'SECTION A-A', [(INK, '////')], ladder_polys=v['section'][0])
+        sh = hd * k * (se[3] - se[2]) / (se[1] - se[0])
+        section_view(fig, [xd, y - sh, hd, sh], v['section'], se, 'SECTION A-A', [(INK, '////'), ('#555', 'xxxx'), (BLUE, '\\\\\\\\')][:len(v['section'])], ladder_polys=v['section'][0])
         y -= sh + 0.012
         ih = max(0.06, y - 0.092)
         iso_axes(fig, [x0 + 0.004, y - ih, hw, ih], os.path.join(WORK, asm.id, v['iso']['png']))
@@ -470,6 +478,9 @@ def cover_sheet(entries, no, total, data):
         '- Tempest, Eclipse and Phalanx follow the game\'s own outlines (src/shapes.js) and mode turns, so a model built from these sheets fights the way it looks.',
         '- Phalanx and Vari-Ares blades slide 6.0 mm along parallel channels (a rigid blade cannot shrink).',
         '- Masses are computed from the model (Zamak-3 6.6 g/cm³, PC 1.2, POM 1.41). The source heights (14-15 mm) make wheels heavier than real ones; cores and frames are pocketed underneath to bring them down.',
+        '',
+        'SERIES 3 (December 2026)',
+        '- Kraken 4D, Solaris 4D, Paradox, Seraph, tracks R145, GB145, ED145, tips Coat Sharp and Eternal Wide Defense, and ten energy rings: the designs kept from the Series 3 image-model sheets, redrawn so they can be built. REVIEW_SERIES3.md lists what was wrong with those sheets (heights and diameters that did not add up, duplicates of parts already in the game) and why these were kept.',
     ], size=7.6)
     # contents
     x = 0.52
@@ -481,11 +492,11 @@ def cover_sheet(entries, no, total, data):
         bg.text(x + 0.4, yy, m, fontsize=7.0, va='top', color='#36404d', ha='left')
         yy -= 0.0285
     # a gallery strip of the 4D wheels
-    ids = [a for a in ['quetzal4d', 'vortex4d', 'aegis4d', 'cyclone4d', 'tempest4d', 'eclipse4d', 'phalanx4d', 'variares4d'] if a in data]
+    ids = [a for a in ['quetzal4d', 'vortex4d', 'aegis4d', 'cyclone4d', 'tempest4d', 'eclipse4d', 'phalanx4d', 'variares4d', 'kraken4d', 'solaris4d'] if a in data]
     for i, aid in enumerate(ids):
         md = list(data[aid]['modes'].values())[0]
-        iso_axes(fig, [0.015 + i * 0.061, 0.09, 0.06, 0.12], os.path.join(WORK, aid, md['iso']['png']))
-        bg.text(0.045 + i * 0.061, 0.085, spec.get(aid).name, fontsize=6.4, ha='center', va='top')
+        iso_axes(fig, [0.012 + i * 0.049, 0.09, 0.048, 0.1], os.path.join(WORK, aid, md['iso']['png']))
+        bg.text(0.036 + i * 0.049, 0.085, spec.get(aid).name, fontsize=5.8, ha='center', va='top')
     return fig
 
 # ------------------------------------------------------------------ main -----------------
@@ -498,13 +509,18 @@ def main():
         if os.path.exists(p):
             data[aid] = json.load(open(p))
     plan = []
-    for aid in ['quetzal4d', 'vortex4d', 'aegis4d', 'cyclone4d', 'tempest4d', 'eclipse4d', 'phalanx4d', 'variares4d']:
+    for aid in ['quetzal4d', 'vortex4d', 'aegis4d', 'cyclone4d', 'tempest4d', 'eclipse4d', 'phalanx4d', 'variares4d', 'kraken4d', 'solaris4d']:
         if aid in data:
             plan.append((f'{asms[aid].name}: parts', lambda a=aid: parts_sheet(asms[a], data[a], *nos[a + 'p']), aid + 'p', mass_str(data[aid], asms[aid])))
             plan.append((f'{asms[aid].name}: modes', lambda a=aid: modes_sheet(asms[a], data[a], *nos[a + 'm']), aid + 'm', ''))
     groups = [('Single-piece wheels: Aerostrike, Bastion', ['aerostrike', 'bastion'], 'wf1'), ('Single-piece wheels: Gyrodisc, Equinox', ['gyrodisc', 'equinox'], 'wf2'),
               ('Spin tracks: height series T85-T230', ['t85', 't105', 't125', 't145', 't230'], 'tr1'), ('Spin tracks: W105, D125, C145, BD145', ['w105', 'd125', 'c145', 'bd145'], 'tr2'),
-              ('Performance tips: Defense, Wide Defense', ['tip_d', 'tip_wd'], 'tp1')]
+              ('Performance tips: Defense, Wide Defense', ['tip_d', 'tip_wd'], 'tp1'),
+              ('Series 3 wheels: Paradox, Seraph', ['paradox', 'seraph'], 'wf3'),
+              ('Series 3 spin tracks: R145, GB145, ED145', ['r145', 'gb145', 'ed145'], 'tr3'),
+              ('Series 3 tips: Coat Sharp, Eternal Wide Defense', ['tip_cs', 'tip_ewd'], 'tp2'),
+              ('Energy rings I: Narwhal, Plume, Mane, Wyrmscale, Rampage', ['er_narwhal', 'er_plume', 'er_mane', 'er_wyrmscale', 'er_rampage'], 'er1'),
+              ('Energy rings II: Aquila, Warden, Tide, Swanwing, Nova', ['er_aquila', 'er_warden', 'er_tide', 'er_swanwing', 'er_nova'], 'er2')]
     for t, ids, key in groups:
         if all(i in data for i in ids):
             plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))

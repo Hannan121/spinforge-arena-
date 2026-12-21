@@ -39,6 +39,12 @@ MATERIALS = {
     'pom':    dict(name='POM (acetal), moulded', density=1.41e-3, color=(0.92, 0.90, 0.84), metallic=0.0, rough=0.5),
     'steel':  dict(name='Hardened steel', density=7.85e-3, color=(0.55, 0.57, 0.60), metallic=1.0, rough=0.2),
 }
+# Series 3 energy rings: polycarbonate, one tint each (same density as 'pc')
+for _k, _n, _c in [('cyan', 'cyan', (0.30, 0.85, 0.85)), ('sapphire', 'sapphire blue', (0.25, 0.42, 0.85)), ('emerald', 'emerald green', (0.25, 0.70, 0.40)),
+                   ('violet', 'amethyst violet', (0.58, 0.40, 0.85)), ('crimson', 'crimson red', (0.85, 0.22, 0.22)), ('amber', 'amber gold', (0.92, 0.72, 0.25)),
+                   ('orange', 'molten orange', (0.95, 0.52, 0.18)), ('aqua', 'aquamarine', (0.35, 0.80, 0.80)), ('ice', 'ice white', (0.85, 0.92, 0.96)),
+                   ('smoke', 'smoked charcoal', (0.32, 0.33, 0.36))]:
+    MATERIALS['pc_' + _k] = dict(name=f'Polycarbonate, translucent {_n}', density=1.2e-3, color=_c, metallic=0.0, rough=0.3)
 
 # ---------------------------------------------------------------------------------------
 # Small helpers
@@ -97,6 +103,11 @@ class Silhouette(Prim):
     """A flat outline with holes (lists of (x, y) loops: the first is the outside), extruded z0..z1."""
     def __init__(self, label, loops, z0, z1):
         self.kind, self.label, self.loops, self.z0, self.z1 = 'silhouette', label, loops, z0, z1
+
+class Sphere(Prim):
+    """A ball of radius r centred at c = (x, y, z)."""
+    def __init__(self, label, c, r, seg=24):
+        self.kind, self.label, self.c, self.r, self.seg = 'sphere', label, c, r, seg
 
 def ring(label, r0, r1, z0, z1, seg=144):
     return Revolve(label, [(r0, z0), (r1, z0), (r1, z1), (r0, z1)], seg)
@@ -934,8 +945,10 @@ def tip_shift_drop():
 
 # =======================================================================================
 def all_assemblies():
+    import series3
     return ([quetzal(), vortex(), aegis(), cyclone(), tempest(), eclipse(), phalanx(), vari_ares()] +
-            [aerostrike(), bastion(), gyrodisc(), equinox()] + tracks() + [tip_defense(), tip_wide_defense(), tip_shift_drop()])
+            [aerostrike(), bastion(), gyrodisc(), equinox()] + tracks() + [tip_defense(), tip_wide_defense(), tip_shift_drop()] +
+            series3.assemblies())
 
 def get(id):
     pool = all_assemblies() + game_wheels()

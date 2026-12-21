@@ -8,6 +8,10 @@
 //   { kind: 'disc', r, h, at }   a flat disc (r: radius, h: thickness, at: 0..1 up the track)
 //   { kind: 'boost', r, at }     a thick disc with weights set round its edge
 //   { kind: 'claws', n }         claws under the wheel: low attackers can't lift it, and get hit back
+//   { kind: 'band', r }          a rubber band: a low attacker's blow is soaked up, its lift halved
+//   { kind: 'race', r }          a ball race: an automatic balancer, knocks tip the top over less
+//   { kind: 'freedisc', r }      a disc that turns on its own: low hits glance off it and take
+//                                little spin (it adds no spin inertia, since it doesn't spin with the top)
 // New kinds are added in render.js (TRACK_EXTRAS) and, if they change how it fights,
 // resolveBuild (parts.js). Each extra's share of the track's weight counts toward the top's
 // spin inertia at its own radius (EXTRA_K in parts.js).
@@ -21,5 +25,9 @@ export const TRACKS = [
   { id: 'h145', name: 'H145', height: 145, weight: 1.6, atk: 0, def: 0.02, sta: 0.06, desc: 'Tall. Low attackers pass underneath its wheel.' },
   { id: 'c145', name: 'C145', height: 145, weight: 2, atk: 0.05, def: 0.02, sta: -0.01, extras: [{ kind: 'claws', n: 3 }], desc: 'Three claws under the wheel reach down: low attackers that dive under it get hit back instead of lifting it.' },
   { id: 'bd145', name: 'BD145', height: 145, weight: 3, atk: 0, def: 0.1, sta: 0.02, extras: [{ kind: 'boost', r: 0.33, at: 0.3 }], desc: 'A heavy boost disc: extra weight low down that soaks up hits, on a tall track that low attackers pass under.' },
+  // Series 3 (art/blueprints/series3.py, drawn from their blueprints)
+  { id: 'r145', name: 'R145', height: 145, weight: 2.2, atk: 0, def: 0.06, sta: 0.03, extras: [{ kind: 'band', r: 0.25 }], desc: 'A rubber band round the track under the wheel. A low attacker that dives underneath hits rubber: the blow is soaked up and it can only half lift the top.' },
+  { id: 'gb145', name: 'GB145', height: 145, weight: 3, atk: 0, def: 0.03, sta: 0.07, extras: [{ kind: 'race', r: 0.23 }], desc: 'Four steel balls free in a closed race. Spinning, they roll round to whichever side cancels a wobble, so knocks tip it over less, and their weight out at the race keeps it spinning.' },
+  { id: 'ed145', name: 'ED145', height: 145, weight: 2.6, atk: 0, def: 0.05, sta: 0.05, extras: [{ kind: 'freedisc', r: 0.36 }], desc: 'A wide disc that turns freely on the track under the wheel. A low hit meets a disc that isn\'t spinning with the top: it glances off and takes almost no spin.' },
   { id: 't230', name: 'T230', height: 230, weight: 2.2, atk: -0.04, def: 0, sta: 0.08, desc: 'The tallest track: almost every wheel passes under it. Top-heavy, so it topples sooner.' },
 ];
