@@ -130,7 +130,8 @@ Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`s
 
 1. **Broad phase:** the centres are closer than the two wheel radii added together.
 2. **Where each top is met.** Along the line between the centres, at world angle α, each top's edge is its real outline, turned to where its spin has taken it: `θ = spin × (α − rimPhase)`, radius `R = wheelRadius × rimR(rim, θ)`.
-   - If the two tracks differ by more than `UNDER` (90, 9 mm), the lower wheel passes under and meets the taller top's track instead: radius 0.17, or a disc, boost disc, claws (0.3) or wings (0.32) at their own radius.
+   - **Effective height gap:** track heights, plus each rim's height at the side facing the other as its top leans (`−R × (horizontal axis · direction to the other) × MM_PER_UNIT`: a top leaning away from the other lifts its near rim; leaning toward it lowers it; 10° lifts a wheel's rim about 3 mm), plus a rim wobble drawn once per touch (±`RIM_WOBBLE`, 1 mm).
+   - If that gap is more than `UNDER` (90, 9 mm), the lower wheel passes under and meets the taller top's track instead: radius 0.17, or a disc, boost disc, claws (0.3) or wings (0.32) at their own radius. A T85 wheel reaches an upright H145 top's track rarely; one leaning 16° away, about 60% of the time (`recoil.mjs`).
 3. **Overlap:** they touch if R_a + R_b exceeds the distance between them. They're pushed apart, by mass share.
 4. **Face angle.** Each surface's normal turns from straight out by `ψ = atan2(−dR/dα, R)`, read over `FACE_SPAN` (0.03 rad) and capped at `FACE_MAX` (1.1 rad). The contact normal is α + (ψa + ψb)/2.
    - A sheer leading face tilts it a lot; a round rim not at all.
@@ -149,7 +150,7 @@ Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`s
 8. **Friction** between the rims sliding past each other at full real speed (`RIM_SURF` × surface part), with `μ = RIM_FRICTION (0.25) + 0.6 × rubber`, capped at μ·jn.
    - **Same spin:** the rims race past each other (about 2ωR), so friction saturates and both lose spin.
    - **Opposite spin:** the rims run the same way, so the slip is only their difference. Friction drags the slower one along and holds the faster back: spin flows across (absorption, or "steal").
-9. **Upper attack.** If a top's wheel is lower than the other's, by up to `UNDER`, with full effect from `LIFT_SPAN` (40, 4 mm) lower, `upper × jn` of vertical impulse lifts the other top (the striker presses down).
+9. **Upper attack.** If a top's wheel is lower than the other's (by the effective gap above, so a ramp sometimes catches a top it isn't quite low enough for), by up to `UNDER`, with full effect from `LIFT_SPAN` (40, 4 mm) lower, `upper × jn` of vertical impulse lifts the other top (the striker presses down). The lifted top loses that share × `LIFT_UNWEIGHT` (1.5) of its grip for the touch, so the same blow pushes it further sideways (W105 Zephyr at H145: 2.0 against about 1.6).
 10. **Applying it** (`shove`): b gets +J at its contact, a gets −J.
     - Linear: J × hold / m.
     - Angular: r × J. Its part along the spin axis changes spin **divided by `RIM_SURF`**, because a real top's spin is that much bigger, so one hit costs a few percent, not half. Its part across the axis tips the top through `knock()`.

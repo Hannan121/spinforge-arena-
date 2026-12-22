@@ -5,7 +5,7 @@ Every number that tunes the physics is in **`src/tuning.js`**, with a short comm
 ## How to tune
 
 1. **Edit the value in `src/tuning.js`.** Nothing else needs changing; `src/physics.js` reads it (as `P.NAME`).
-   - **Or in the game**, with the hidden developer panel (`src/devtools.js`): tap the title's logo, or the "Paused" heading, five times quickly, and give the developer password. Every value is listed by section, with its comment from `tuning.js` as help, a search box, and a reset per value. Values the physics reads every step change at once; a top's body and the launch change from the next round. Changes are kept on that device only, and an orange DEV badge shows how many are active. **Copy changes** gives JSON; `node scripts/apply-tuning.mjs changes.json` (or the JSON as an argument) writes it into `tuning.js`. **Lock** asks for the password again next time. Change the password with `node scripts/dev-password.mjs "<new password>"`: only its SHA-256 is in the code. It keeps casual players out, not a determined one (the game runs on their device).
+   - **Or in the game**, with the hidden developer panel (`src/devtools.js`): tap the title's logo, or the "Paused" heading, five times quickly, and give the developer password. Every value is listed by section, with its comment from `tuning.js` as help, a search box, and a reset per value. Values the physics reads every step change at once; a top's body and the launch change from the next round. Changes are kept on that device only, and an orange DEV badge shows how many are active. Each setting shows its **name in plain words** (the third argument of `tune()`), with its code name and default underneath. **Copy changes** gives JSON; `node scripts/apply-tuning.mjs changes.json` (or the JSON as an argument) writes it into `tuning.js`. **Lock** asks for the password again next time. Change the password with `node scripts/dev-password.mjs "<new password>"`: only its SHA-256 is in the code. It keeps casual players out, not a determined one (the game runs on their device).
    - **Adding a value:** define it with `tune('NAME', value)` under its `group(...)` in `tuning.js`, and read it in `physics.js` as `P.NAME`. A plain import would be a snapshot the panel can't change.
 2. **Or try it for one run without editing**, from the environment, by its own name (Node scripts only; the browser uses the file):
    ```
@@ -43,7 +43,7 @@ Old override names, renamed when everything moved to `tuning.js`: `WALL_F` is no
 | Value | Now | What it does |
 | --- | --- | --- |
 | `MAX_BANK` | 0.45 rad (26°) | Lean at a fully banked launch. **Decides flats' patterns:** upright orbits, banked flowers |
-| `LAUNCH_V`, `LAUNCH_V_BANK`, `PERFECT_V` | 0.6, 1.5, 1.06 | Throw speed `power × (0.6 + 1.5 × abs(bank))`, ×1.06 for a perfect rip |
+| `LAUNCH_V`, `LAUNCH_V_BANK`, `PERFECT_V` | 0.6, 0.6, 1.06 | Throw speed `power × (0.6 + 0.6 × abs(bank))`, ×1.06 for a perfect rip. At 1.5 (3.5× a flat launch) a banked flat thrown along the bowl hit the wall leaning out, scraped its rim and was out in about 1.5 s |
 | `LAUNCH_S`, `LAUNCH_S_POWER`, `LAUNCH_S_BANK`, `PERFECT_S` | 0.62, 0.38, 0.1, 1.08 | Spin `(0.62 + 0.38 power)(1 − 0.1 × abs(bank))`, ×1.08 perfect |
 
 The computer rivals' launches (aim, bank, power per style) are in `src/ai.js`.
@@ -64,7 +64,7 @@ The game's tops spin 3.5–6 times too slowly for their size (to read on screen 
 | --- | --- | --- | --- |
 | `PATCH_SCRUB` | 0.1 | Share of the patch's scrub that reaches the spin | Main stamina dial for all tips. Check `life.mjs`, `settle.mjs` |
 | `SCRUB_TILT` | 2 | Scrub grows by (1 + 2 × tilt) | Leaning tops burn spin faster |
-| `FLAT_SCRUB` | 2 | Flat faces' scrub and spin drag multiplier: **the flats' stamina dial** | At 1, flats that slow down (`FLAT_TOP_S`) lived 1.5–2× longer and the Semi-Flat balance rivals beat everything. Check `life.mjs` in Classic and Pro, then `typematrix.mjs` |
+| `FLAT_SCRUB` | 1.5 | Flat faces' scrub and spin drag multiplier: **the flats' stamina dial** | 1: flats lived 1.5–2× longer (Flat 47 s) and Semi-Flat balance rivals beat everything; 2: Flat 30 s, too short for you; 1.5: Flat 36–38 s, Rubber Flat 24–28 s, Semi-Flat 42–46 s. Check `life.mjs` in Classic and Pro, then `typematrix.mjs` |
 | `RISE_K`, `RISE_FADE_S` | 0.13, 0.35 | Rising torque `0.13 × stab³ × rise × N × l`, fading below s 0.35. Also fades nutation damping | Stronger: round tips stand up faster but lose their loops (balls sink to the centre); weaker: they lean and wobble |
 | `FLAT_RISE` | 8 | Flat faces' righting, times their tip's `rise` | 4: the upright orbit still broke at half spin; 12+: a banked flat loses its lean (and its flower) almost at once. Check `lifepath.mjs` (06, lessons 25–26) |
 | `FLAT_RISE_PLUMB` | 1 | Flats right toward this blend of plumb (1) and the floor's normal (0) | Toward the normal, an orbiting flat leans into the bowl and its orbit breaks into petals once it slows into the flat middle (lesson 25) |
@@ -146,7 +146,10 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `TRACK_E`, `TRACK_MU` | 0.1, 0.12 | Meeting the plastic track: soft, never a smash, no strike term | Tall top moved 0.17 and never staggered (was 0.45, always) |
 | `BAND_E`, `FREE_DISC_MU` | 0, 0.02 | A wheel passing under and meeting an R145 rubber band: no bounce; an ED145 free disc: almost no grip (it turns with the touch) | Only met by a wheel 9 mm lower (06, lesson 30) |
 | `BALANCER` | 0.3 | A GB145 ball race takes this share off every knock | `recoil.mjs` |
-| `LIFT_SPAN` | 40 (4 mm) | A ramp this far below the other wheel gets fully under it (upper attack) | `upper.mjs`: 6/16 wins with a ramp, 1/16 without |
+| `LIFT_SPAN` | 40 (4 mm) | A ramp this far below the other wheel gets fully under it (upper attack) | `upper.mjs` (noisy: 0–6 of 16 wins with a ramp across runs) |
+| `RIM_WOBBLE` | 10 (1 mm) | Rims wobble up and down by up to this, drawn once per touch: the chance part of passing under and of an upper ramp catching | `recoil.mjs` (track and upper columns) |
+| `MM_PER_UNIT` | 33 | World unit in mm, to turn a top's lean into its rim's height (0 turns lean off) | |
+| `LIFT_UNWEIGHT` | 1.5 | A lifted top loses this much grip per unit of lift: the vertical part of an upper attack adds to the sideways push | `recoil.mjs`: upper attacker at H145 |
 
 The lighter top is moved more by the impulse itself (speed change = impulse × hold / mass). Nothing needed tuning for that.
 

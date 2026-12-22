@@ -77,9 +77,19 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
 30. **A track's extras under the wheel are only met when a wheel passes under** (9 mm lower, `UNDER`). Against the 145 tracks the lowest track, T85, is 6 mm lower: the wheels meet rim to rim, so R145's band and ED145's disc never touch it in the impulse model (`recoil.mjs`: R145, ED145 and H145 alike). They work as described only against a wheel 9 mm lower (`UNDER=50 node scripts/physics/recoil.mjs`). Whether to add lower tracks, or let a band act on overlapping wheels, is part design.
 31. **The offline build missed every model once.** It swapped literal asset paths in the bundled code, but model paths are built at run time (`m('narwhal')`), so none of the 25 models were embedded, silently. It now puts every file in `window.SPINFORGE_ASSETS`, which `render.js` reads first, and prints how many it embedded. Check offline builds with the network blocked.
 32. **Playwright clicks are slow under software rendering** (about 4 frames a second here): five clicks took longer than the panel's tap window. Send rapid taps with `element.click()` in `page.evaluate`, and keep tap windows generous for slow phones (3 s).
-33. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
+33. **A banked launch threw too hard.** `LAUNCH_V_BANK` 1.5 made a banked throw 3.5× a flat one: thrown along the bowl, a banked flat hit the wall leaning out (26° bank + 33° wall, past the rim's 39° clearance), scraped its rim (spin 0.78 → 0.39 in 0.5 s) and was out in about 1.5 s. Now 0.6.
+34. **Launch direction for flats: what was tried** (you asked: along the bowl → circle; toward the centre with a bank → flower, stronger with more bank). What decides the pattern today is the bank: up to half bank, circles from any direction; full bank, petals from any direction (`AIMS=all node scripts/physics/pathsvg.mjs`). The physics already links them in principle (a bank's lean is sideways to the throw: radial for a throw along the bowl, so the edge drives round; tangential for a throw at the centre, so it drives across), but the lean's direction doesn't survive:
+   - gravity precesses it round in about 1.6 s at full spin (game rate);
+   - slowing precession (`TIP_GYRO_N` 2.5–4) kept it, but then a throw along the bowl in the spin's natural direction rode the wall leaning out and died, the other way ran loops, and a throw at the centre crossed once and circled (the strong righting takes the lean away);
+   - letting the lean turn with the path like a wheel's steering made paths hug the wall with cusps;
+   - weaker righting with slow precession: no better.
+   So the mapping you described isn't reproduced yet (open problems).
+35. **Many test runs are noisy.** `upper.mjs` (16 random rounds) has read 6, 2, 1 and 0 wins with the same physics. Compare several runs, or more rounds.
+36. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
 
 ## Open problems (v1.3 + beta_physics)
+
+- **Launch direction should decide a flat's pattern** (along the bowl → circle; toward the centre with a bank → flower, stronger with more bank). Today the bank decides (lesson 34). Options: keep pure physics and keep looking (the lean's direction must survive precession and righting), or a declared launch-memory rule with its own settings in the developer panel.
 
 - **Flat launch patterns in the Pro Stadium:** its floor is flat in the middle, so flats run straight across and rebound off the wall whatever the launch. Orbit against flower shows clearly in bowl-shaped stadiums only.
 - **The rubber flat target (V2 wall riding at 1.3–1.6 laps a second):** `calib.mjs classic` now reads 1.14 laps a second (v1.3 0.82), riding the wall first and slowing later. Hit rhythm against Wide Defense is about 0.94 s in Classic, 0.57 s in Pro (target 0.6).
