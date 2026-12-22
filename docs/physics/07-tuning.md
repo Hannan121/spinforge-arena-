@@ -172,7 +172,7 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `HOLD_MIN`, `DEF_MAX` | 0.3, 0.95 | Limits on how much the floor holds, and on total defense | |
 | `RIM_GRIP`, `TIP_GRIP_FROM` | 0.35, 0.5 | Grippy tips hold the floor: hold × (1 − 0.35 × clamp((mu − 0.5)/0.5)) | Rubber Flat thrown 1.37 against Flat's 1.69 (`recoil.mjs`) |
 | `FLOOR_LEVER` | 0.15 | The floor's hold, a force at the tip, levers the top over; tall tops more | At 1 every plain hit tipped tops 13–18°. Grip is left out of the lever (with it, rubber flats tipped 15°) |
-| `HIT_CAP` | 8.5 | Most speed one touch gives a top | |
+| `HIT_CAP` | 12 | Most speed one touch gives a top (physics units/s; 12 is about 8 R/s on the clock, 1.6 m/s real) | At 8.5 it capped every hit from an attacker faster than about 8 R/s, so above that neither the attacker's weight nor its speed made any difference (`smash.mjs` table in lesson 61). At 12 both still count at the hardest hits seen in battle; ordinary hits (2–6 R/s) are untouched (`recoil.mjs` is the same) |
 | `FACE_MAX`, `FACE_SPAN` | 1.1 rad, 0.03 rad | Steepest face angle, and the span a face's slope is read over | |
 | `UNDER`, `TRACK_R` | 90 (9 mm), 0.17 | Further apart in height than `UNDER`, the lower wheel meets the other's track, radius 0.17 or its extras. Once wrongly 3 mm (lesson 8) | `upper.mjs` |
 | `TRACK_E`, `TRACK_MU` | 0.1, 0.12 | Meeting the plastic track: soft, never a smash, no strike term | Tall top moved 0.17 and never staggered (was 0.45, always) |
@@ -208,4 +208,4 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 | `recoil.mjs` | Heavy striker throws a light top 1.84, a light striker 1.37; tall top leaning 12° away: 25% of touches reach its track; upper attacker W105 at H145 pushes 2.0 |
 | `typematrix.mjs 3 classic` | Attack beats stamina 63–72% (2–4 ring-outs), defense beats attack 78–81%, stamina beats defense 67%, balance beats attack 67–70%; 4–8 ring-outs in all |
 | `typematrix.mjs 3 pro` (at `FLAT_TOP_POW` 1.5) | Attack 44/6/26/9; defense beats attack 81%; stamina beats defense 83% |
-| `fingerprint.mjs` | -694841587 (the values in this page; it uses random wobble draws seeded with the rest) |
+| `fingerprint.mjs` | -203674488 (the values in this page; it uses random wobble draws seeded with the rest) |

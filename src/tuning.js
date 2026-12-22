@@ -282,7 +282,7 @@ export const RIM_GRIP = tune('RIM_GRIP', 0.35, 'Hits: rubber tip grip absorbs th
 // (more for a tall one); only this share is felt (a real top's gyroscope is stiffer). At 1,
 // every plain hit tipped tops 13-18°. scripts/physics/recoil.mjs measures it
 export const FLOOR_LEVER = tune('FLOOR_LEVER', 0.15, 'Hits: tipping from the floor holding the tip');
-export const HIT_CAP = tune('HIT_CAP', 8.5, 'Hits: most speed one touch gives'); // most speed one touch can give a top
+export const HIT_CAP = tune('HIT_CAP', 12, 'Hits: most speed one touch gives'); // most speed one touch can give a top
 // the steepest a face can turn the contact (rad), and the span (rad) its slope is read over
 export const FACE_MAX = tune('FACE_MAX', 1.1, 'Hits: steepest blade face (radians)'), FACE_SPAN = tune('FACE_SPAN', 0.03, 'Hits: how blade slopes are read');
 // Track heights are tenths of a mm. Further apart than UNDER (a wheel's thickness, 9 mm) the
