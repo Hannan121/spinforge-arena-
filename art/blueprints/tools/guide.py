@@ -201,7 +201,7 @@ def main():
     L.append('')
     L += body
     out = os.path.join(BP, 'BUILD_GUIDE.md')
-    with open(out, 'w') as f:
+    with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(L))
     print('wrote', out, sum(len(x) for x in L), 'chars')
 

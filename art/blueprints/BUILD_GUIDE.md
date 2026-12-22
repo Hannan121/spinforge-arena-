@@ -120,6 +120,11 @@ Check every mode as the reference build did, with boolean INTERSECT on the unbev
 - [Pyre](#pyre) (single)
 - [Orbit](#orbit) (single)
 - [Bastion](#bastion) (single)
+- [T70](#t70) (track)
+- [Updraft](#updraft) (single)
+- [Metal Flat (MF)](#tip_mf) (tip)
+- [FR100](#fr100) (track)
+- [DS85](#ds85) (track)
 - [Talon](#g_talon) (single)
 - [Strix](#g_strix) (single)
 - [Zephyr](#g_zephyr) (single)
@@ -133,7 +138,7 @@ Check every mode as the reference build did, with boolean INTERSECT on the unbev
 
 Over-under stacked 4D wheel: a 4-block core and an open-centre frame with 4 sloped wings, re-seated by a stepped seat.
 
-Computed mass 57.29 g (source sheet 43.8 g).
+Computed mass 57.30 g (source sheet 43.8 g).
 
 > The mode change is a pure 45 deg turn of the frame. The 0.8 mm height change comes from which pockets the four tabs drop into, not from a different frame.
 
@@ -221,7 +226,7 @@ Expected when done: volume 5817 mm³, mass 38.39 g, Z 0 to 11.8, largest radius 
 #### Quetzal 4D frame: 4-wing sloped frame
 
 Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2864 mm³, mass 18.90 g, Z 0 to 7.8, largest radius 25.00 mm.
+Expected when done: volume 2865 mm³, mass 18.91 g, Z 0 to 7.8, largest radius 25.00 mm.
 
 1. **ADD revolve** "Frame ring (open centre)": turn the closed (r, z) profile (13.7, 1.2) (21, 1.2) (21, 3.8) (13.7, 3.8) a full 360 deg about Z (144 segments).
 2. **ADD polar sweep** "Sloped wing at 0": from -19 to 19 deg (one column every 0.5 deg, 2 across the radius); r_in = 18; r_out = min(25.0, 23.6 + arc distance from the leading end); z_bottom = 1.2; z_top = 5.4 at the leading end (-19 deg) rising linearly to 7.8 at the trailing end (19 deg).
@@ -3325,14 +3330,16 @@ Expected when done: volume 2132 mm³, mass 14.07 g, Z 0 to 5, largest radius 25.
 <a id="r145"></a>
 ### R145
 
-Rubber-band track: an NBR band round the track under the wheel, dia 22.6. Low attackers that dive under the wheel hit rubber.
+Rubber-skirt track, Mk II: an NBR band dia 39.8 round a carrier disc, right under the wheel's rim. An upper attack's ramp lands on rubber and lifts the top only half as much.
 
-Computed mass 2.27 g.
+Computed mass 4.27 g.
+
+> Mk II: the band was dia 22.6, under the middle of the wheel, where only a wheel 9 mm lower could reach it. At dia 39.8 it sits 2.2 mm under the rim of a 50 mm wheel.
 
 #### R145 spin track
 
 Object name **`Track`** · material **Polycarbonate, smoky translucent** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 1531 mm³, mass 1.84 g, Z 0 to 14.5, largest radius 9.40 mm.
+Expected when done: volume 2706 mm³, mass 3.25 g, Z 0 to 14.5, largest radius 17.60 mm.
 
 1. **ADD revolve** "Shaft": turn the closed (r, z) profile (4, 0) (6.8, 0) (6.8, 10.3) (4, 10.3) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Chamfered grip collar (dia 15.6)": turn the closed (r, z) profile (4, 10.25) (7.2, 10.25) (7.8, 10.85) (7.8, 12.7) (7.2, 13.3) (4, 13.3) a full 360 deg about Z (144 segments).
@@ -3358,14 +3365,20 @@ Expected when done: volume 1531 mm³, mass 1.84 g, Z 0 to 14.5, largest radius 9
 22. **CUT polar sweep** "Bayonet locking slot from 90": from 90 to 120 deg (one column every 1 deg, 2 across the radius); r_in = 5; r_out = 6; z_bottom = 1; z_top = 2.1.
 23. **CUT prism** "Bayonet entry slot at 270": outline (x, y) (-1.000, -5.000) (-1.000, -6.000) (1.000, -6.000) (1.000, -5.000), extruded Z -0.1 to 2.1.
 24. **CUT polar sweep** "Bayonet locking slot from 270": from 270 to 300 deg (one column every 1 deg, 2 across the radius); r_in = 5; r_out = 6; z_bottom = 1; z_top = 2.1.
-25. **ADD revolve** "Band carrier with a groove for the band": turn the closed (r, z) profile (6.5, 6.8) (9.4, 6.8) (9.4, 7.75) (8.6, 7.75) (8.6, 9.45) (9.4, 9.45) (9.4, 10.2) (6.5, 10.2) a full 360 deg about Z (144 segments).
+25. **ADD revolve** "Skirt carrier disc with a groove for the band": turn the closed (r, z) profile (6.5, 9) (17.6, 9) (17.6, 10) (16.8, 10) (16.8, 11.6) (17.6, 11.6) (17.6, 12.3) (6.5, 12.3) a full 360 deg about Z (144 segments).
+26. **CUT polar sweep** "Carrier window at 30": from 10 to 50 deg (one column every 1 deg, 2 across the radius); r_in = 9.6; r_out = 15.2; z_bottom = 8.9; z_top = 12.4.
+27. **CUT polar sweep** "Carrier window at 90": from 70 to 110 deg (one column every 1 deg, 2 across the radius); r_in = 9.6; r_out = 15.2; z_bottom = 8.9; z_top = 12.4.
+28. **CUT polar sweep** "Carrier window at 150": from 130 to 170 deg (one column every 1 deg, 2 across the radius); r_in = 9.6; r_out = 15.2; z_bottom = 8.9; z_top = 12.4.
+29. **CUT polar sweep** "Carrier window at 210": from 190 to 230 deg (one column every 1 deg, 2 across the radius); r_in = 9.6; r_out = 15.2; z_bottom = 8.9; z_top = 12.4.
+30. **CUT polar sweep** "Carrier window at 270": from 250 to 290 deg (one column every 1 deg, 2 across the radius); r_in = 9.6; r_out = 15.2; z_bottom = 8.9; z_top = 12.4.
+31. **CUT polar sweep** "Carrier window at 330": from 310 to 350 deg (one column every 1 deg, 2 across the radius); r_in = 9.6; r_out = 15.2; z_bottom = 8.9; z_top = 12.4.
 
-#### R145 rubber band
+#### R145 rubber skirt
 
 Object name **`Band`** · material **NBR rubber, Shore 70A** · bevel 0 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 357 mm³, mass 0.43 g, Z 7.3 to 9.9, largest radius 11.30 mm.
+Expected when done: volume 847 mm³, mass 1.02 g, Z 9.4 to 12.3, largest radius 19.90 mm.
 
-1. **ADD revolve** "NBR band, rounded outside (dia 22.6)": turn the closed (r, z) profile (8.65, 7.85) (9.45, 7.85) (9.45, 7.3) (10.7, 7.3) (11.3, 7.9) (11.3, 9.3) (10.7, 9.9) (9.45, 9.9) (9.45, 9.35) (8.65, 9.35) a full 360 deg about Z (144 segments).
+1. **ADD revolve** "NBR skirt band, rounded outside (dia 39.8)": turn the closed (r, z) profile (16.85, 10.05) (17.7, 10.05) (17.7, 9.4) (19.3, 9.4) (19.9, 10) (19.9, 11.7) (19.3, 12.3) (17.7, 12.3) (17.7, 11.55) (16.85, 11.55) a full 360 deg about Z (128 segments).
 
 <a id="gb145"></a>
 ### GB145
@@ -3425,12 +3438,12 @@ Expected when done: volume 45 mm³, mass 0.35 g, Z 7.1 to 9.9, largest radius 11
 <a id="ed145"></a>
 ### ED145
 
-Free-disc track: a dia 33.0 POM disc turns freely on the track under the wheel. A low hit meets a disc that is not spinning with the top: it glances off and steals no spin.
+Free-disc track, Mk II: a dia 43.2 POM disc turns freely on the track, out under the wheel's rim. An upper attack's ramp catches the disc, which turns away with it: the top is lifted less.
 
-Computed mass 2.65 g.
+Computed mass 3.45 g.
 
 > Retained between the support flange (r 9.0) and the grip collar (r 7.8), 0.4 mm clear of the shaft: it turns on its own.
-> The sheet gave dia 33.0 in the top view and 23.0 in the elevation; 33.0 is drawn here.
+> Mk II: dia 33.0 reached only a wheel passing right under. Three windows keep the wider disc light.
 
 #### ED145 spin track
 
@@ -3466,22 +3479,25 @@ Expected when done: volume 1240 mm³, mass 1.49 g, Z 0 to 14.5, largest radius 9
 #### ED145 free-spinning disc
 
 Object name **`Disc`** · material **POM (acetal), moulded** · bevel 0.1 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 820 mm³, mass 1.16 g, Z 7.3 to 9, largest radius 16.50 mm.
+Expected when done: volume 1388 mm³, mass 1.96 g, Z 7.3 to 9, largest radius 21.60 mm.
 
-1. **ADD polar sweep** "Free disc (bore 14.4, 12 scallops, dia 33.0)": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 7.2; r_out = 16.5 - 0.5*(0.5 + 0.5*cos(12a))^2 (12 scallops); z_bottom = 7.3 + 0.9*((r - 10.5)/6), outside r=10.5: the underside rises outward; z_top = 9.0 - 0.5*((r - 14.5)/2)^2 outside r=14.5 (rounded edge).
+1. **ADD polar sweep** "Free disc (bore 14.4, 16 scallops, dia 43.2)": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 7.2; r_out = 21.6 - 0.5*(0.5 + 0.5*cos(16a))^2 (16 scallops); z_bottom = 7.3 + 1.0*((r - 12)/9.6), outside r=12: the underside rises outward; z_top = 9.0 - 0.5*((r - 19.6)/2)^2 outside r=19.6 (rounded edge).
 
    r_out sampled (angle deg : radius mm) over one repeat:
    ```
-      0.00: 16.00     2.00: 16.04     4.00: 16.15     6.00: 16.29     8.00: 16.40    10.00: 16.47
-     12.00: 16.50    14.00: 16.50    16.00: 16.50    18.00: 16.50    20.00: 16.47    22.00: 16.40
-     24.00: 16.29    26.00: 16.15    28.00: 16.04    30.00: 16.00    32.00: 16.04    34.00: 16.15
-     36.00: 16.29    38.00: 16.40    40.00: 16.47    42.00: 16.50    44.00: 16.50    46.00: 16.50
-     48.00: 16.50    50.00: 16.47    52.00: 16.40    54.00: 16.29    56.00: 16.15    58.00: 16.04
-     60.00: 16.00
+      0.00: 21.10     2.00: 21.17     4.00: 21.34     6.00: 21.50     8.00: 21.58    10.00: 21.60
+     12.00: 21.60    14.00: 21.59    16.00: 21.53    18.00: 21.39    20.00: 21.21    22.00: 21.10
+     24.00: 21.14    26.00: 21.30    28.00: 21.47    30.00: 21.57    32.00: 21.60    34.00: 21.60
+     36.00: 21.60    38.00: 21.55    40.00: 21.43    42.00: 21.25    44.00: 21.12    46.00: 21.12
+     48.00: 21.25    50.00: 21.43    52.00: 21.55    54.00: 21.60    56.00: 21.60    58.00: 21.60
+     60.00: 21.57
    ```
 2. **CUT polar sweep** "Disc slot at 0": from -20 to 20 deg (one column every 1 deg, 2 across the radius); r_in = 11; r_out = 12.8; z_bottom = 7; z_top = 9.2.
 3. **CUT polar sweep** "Disc slot at 120": from 100 to 140 deg (one column every 1 deg, 2 across the radius); r_in = 11; r_out = 12.8; z_bottom = 7; z_top = 9.2.
 4. **CUT polar sweep** "Disc slot at 240": from 220 to 260 deg (one column every 1 deg, 2 across the radius); r_in = 11; r_out = 12.8; z_bottom = 7; z_top = 9.2.
+5. **CUT polar sweep** "Lightening window at 60": from 44 to 76 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.4; z_bottom = 7; z_top = 9.2.
+6. **CUT polar sweep** "Lightening window at 180": from 164 to 196 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.4; z_bottom = 7; z_top = 9.2.
+7. **CUT polar sweep** "Lightening window at 300": from 284 to 316 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.4; z_bottom = 7; z_top = 9.2.
 
 <a id="tip_cs"></a>
 ### Coat Sharp (CS)
@@ -4804,6 +4820,252 @@ Expected when done: volume 6297 mm³, mass 41.56 g, Z 0 to 15.2, largest radius 
 15. **CUT polar sweep** "Rim relief at 240": from 229 to 251 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 22.4; z_bottom = 5.6; z_top = 15.3.
 16. **CUT polar sweep** "Web window at 330": from 314 to 346 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19.4; z_bottom = -0.1; z_top = 7.5.
 17. **CUT polar sweep** "Rim relief at 300": from 289 to 311 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 22.4; z_bottom = 5.6; z_top = 15.3.
+
+<a id="t70"></a>
+### T70
+
+The lowest track, 7.0 mm: its wheel sits 3 mm under a T100 rim, where an upturned face gets fully under it.
+
+Computed mass 0.64 g.
+
+#### T70 spin track
+
+Object name **`Track`** · material **Polycarbonate, smoky translucent** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 530 mm³, mass 0.64 g, Z 0 to 7, largest radius 7.80 mm.
+
+1. **ADD revolve** "Shaft": turn the closed (r, z) profile (4, 0) (6.8, 0) (6.8, 2.8) (4, 2.8) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Chamfered grip collar (dia 15.6)": turn the closed (r, z) profile (4, 2.75) (7.2, 2.75) (7.8, 3.35) (7.8, 5.2) (7.2, 5.8) (4, 5.8) a full 360 deg about Z (144 segments).
+3. **ADD prism** "Anti-rotation tab at 0": outline (x, y) (5.000, -1.200) (6.800, -1.200) (6.800, 1.200) (5.000, 1.200), extruded Z 5.7 to 7.
+4. **ADD prism** "Anti-rotation tab at 180": outline (x, y) (-5.000, 1.200) (-6.800, 1.200) (-6.800, -1.200) (-5.000, -1.200), extruded Z 5.7 to 7.
+5. **CUT prism** "Collar grip rib groove at 0": outline (x, y) (7.400, -0.500) (8.400, -0.500) (8.400, 0.500) (7.400, 0.500), extruded Z 3.2 to 5.4.
+6. **CUT prism** "Collar grip rib groove at 45": outline (x, y) (5.586, 4.879) (6.293, 5.586) (5.586, 6.293) (4.879, 5.586), extruded Z 3.2 to 5.4.
+7. **CUT prism** "Collar grip rib groove at 90": outline (x, y) (0.500, 7.400) (0.500, 8.400) (-0.500, 8.400) (-0.500, 7.400), extruded Z 3.2 to 5.4.
+8. **CUT prism** "Collar grip rib groove at 135": outline (x, y) (-4.879, 5.586) (-5.586, 6.293) (-6.293, 5.586) (-5.586, 4.879), extruded Z 3.2 to 5.4.
+9. **CUT prism** "Collar grip rib groove at 180": outline (x, y) (-7.400, 0.500) (-8.400, 0.500) (-8.400, -0.500) (-7.400, -0.500), extruded Z 3.2 to 5.4.
+10. **CUT prism** "Collar grip rib groove at 225": outline (x, y) (-5.586, -4.879) (-6.293, -5.586) (-5.586, -6.293) (-4.879, -5.586), extruded Z 3.2 to 5.4.
+11. **CUT prism** "Collar grip rib groove at 270": outline (x, y) (-0.500, -7.400) (-0.500, -8.400) (0.500, -8.400) (0.500, -7.400), extruded Z 3.2 to 5.4.
+12. **CUT prism** "Collar grip rib groove at 315": outline (x, y) (4.879, -5.586) (5.586, -6.293) (6.293, -5.586) (5.586, -4.879), extruded Z 3.2 to 5.4.
+13. **CUT revolve** "M10 x 1.25 bore (minor dia 8.65)": turn the closed (r, z) profile (0, 2.9) (4.325, 2.9) (4.325, 7.1) (0, 7.1) a full 360 deg about Z (144 segments).
+14. **CUT revolve** "Bayonet socket (dia 10.6, 3.0 deep)": turn the closed (r, z) profile (0, -0.1) (5.3, -0.1) (5.3, 3) (0, 3) a full 360 deg about Z (144 segments).
+15. **CUT prism** "Bayonet entry slot at 90": outline (x, y) (1.000, 5.000) (1.000, 6.000) (-1.000, 6.000) (-1.000, 5.000), extruded Z -0.1 to 2.1.
+16. **CUT polar sweep** "Bayonet locking slot from 90": from 90 to 120 deg (one column every 1 deg, 2 across the radius); r_in = 5; r_out = 6; z_bottom = 1; z_top = 2.1.
+17. **CUT prism** "Bayonet entry slot at 270": outline (x, y) (-1.000, -5.000) (-1.000, -6.000) (1.000, -6.000) (1.000, -5.000), extruded Z -0.1 to 2.1.
+18. **CUT polar sweep** "Bayonet locking slot from 270": from 270 to 300 deg (one column every 1 deg, 2 across the radius); r_in = 5; r_out = 6; z_bottom = 1; z_top = 2.1.
+
+<a id="updraft"></a>
+### Updraft
+
+Upper attack, ring-out: four long, low wings whose undersides rise 45 deg to a thin scooping edge. On T70 it gets fully under a T100 rim and lifts the top off its tip.
+
+Computed mass 41.31 g.
+
+> Low and thin (11.0 mm), so its scooping edges reach under the catch lips of the Series 3.1 defenders.
+> Built for nothing but the lift: little smash between the wings, and its open wings cost it spin in the air.
+
+#### Updraft fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 6259 mm³, mass 41.31 g, Z 0 to 11, largest radius 24.60 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.1) (13, 10.6) (11, 10.6) a full 360 deg about Z (144 segments).
+2. **ADD polar sweep** "Low body with four scoop wings": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 11.2; r_out = 24.6 * updraft(frac(a/90)); updraft: d = 90u; 0.8 outside 10..80; 0.8 + 0.2*sin(min(1, (d-10)/62)*90deg)^1.1 up to 75; sheer tip 75..80; z_bottom = 1.0*(r - 18.0)*k: the 45 deg scoop under each wing (k = how far the wing stands out); z_top = 6.2 + 4.8*k^1.2*smoothstep(14.0, 19.5, r) - 1.6*edge^2.
+
+   r_out sampled (angle deg : radius mm) over one repeat:
+   ```
+      0.00: 19.68     2.00: 19.68     4.00: 19.68     6.00: 19.68     8.00: 19.68    10.00: 19.68
+     12.00: 19.86    14.00: 20.08    16.00: 20.30    18.00: 20.52    20.00: 20.75    22.00: 20.99
+     24.00: 21.22    26.00: 21.45    28.00: 21.68    30.00: 21.90    32.00: 22.12    34.00: 22.34
+     36.00: 22.55    38.00: 22.75    40.00: 22.95    42.00: 23.13    44.00: 23.31    46.00: 23.48
+     48.00: 23.64    50.00: 23.79    52.00: 23.92    54.00: 24.05    56.00: 24.16    58.00: 24.26
+     60.00: 24.35
+   ```
+3. **CUT revolve** "Underside recess: under the body": turn the closed (r, z) profile (13.6, -0.1) (17.4, -0.1) (17.4, 3.6) (13.6, 3.6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Wing underside hollow at 45": from 22 to 70 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = outline - 2.4; z_bottom = -0.1; z_top = 4.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     22.00: 18.59    24.00: 18.82    26.00: 19.05    28.00: 19.28    30.00: 19.50    32.00: 19.72
+     34.00: 19.94    36.00: 20.15    38.00: 20.35    40.00: 20.55    42.00: 20.73    44.00: 20.91
+     46.00: 21.08    48.00: 21.24    50.00: 21.39    52.00: 21.52    54.00: 21.65    56.00: 21.76
+     58.00: 21.86    60.00: 21.95    62.00: 22.03    64.00: 22.09    66.00: 22.14    68.00: 22.17
+     70.00: 22.19
+   ```
+5. **CUT polar sweep** "Window between wings at 85": from 79 to 98 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 18.2; z_bottom = -0.1; z_top = 11.1.
+6. **ADD prism** "Spine on wing 45": outline (x, y) (9.934, 10.766) (13.983, 17.248) (13.352, 17.740) (8.043, 12.244), extruded Z 9.6 to 11.
+7. **CUT polar sweep** "Wing underside hollow at 135": from 112 to 160 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = outline - 2.4; z_bottom = -0.1; z_top = 4.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    112.00: 18.59   114.00: 18.82   116.00: 19.05   118.00: 19.28   120.00: 19.50   122.00: 19.72
+    124.00: 19.94   126.00: 20.15   128.00: 20.35   130.00: 20.55   132.00: 20.73   134.00: 20.91
+    136.00: 21.08   138.00: 21.24   140.00: 21.39   142.00: 21.52   144.00: 21.65   146.00: 21.76
+    148.00: 21.86   150.00: 21.95   152.00: 22.03   154.00: 22.09   156.00: 22.14   158.00: 22.17
+    160.00: 22.19
+   ```
+8. **CUT polar sweep** "Window between wings at 175": from 169 to 188 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 18.2; z_bottom = -0.1; z_top = 11.1.
+9. **ADD prism** "Spine on wing 135": outline (x, y) (-10.766, 9.934) (-17.248, 13.983) (-17.740, 13.352) (-12.244, 8.043), extruded Z 9.6 to 11.
+10. **CUT polar sweep** "Wing underside hollow at 225": from 202 to 250 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = outline - 2.4; z_bottom = -0.1; z_top = 4.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    202.00: 18.59   204.00: 18.82   206.00: 19.05   208.00: 19.28   210.00: 19.50   212.00: 19.72
+    214.00: 19.94   216.00: 20.15   218.00: 20.35   220.00: 20.55   222.00: 20.73   224.00: 20.91
+    226.00: 21.08   228.00: 21.24   230.00: 21.39   232.00: 21.52   234.00: 21.65   236.00: 21.76
+    238.00: 21.86   240.00: 21.95   242.00: 22.03   244.00: 22.09   246.00: 22.14   248.00: 22.17
+    250.00: 22.19
+   ```
+11. **CUT polar sweep** "Window between wings at 265": from 259 to 278 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 18.2; z_bottom = -0.1; z_top = 11.1.
+12. **ADD prism** "Spine on wing 225": outline (x, y) (-9.934, -10.766) (-13.983, -17.248) (-13.352, -17.740) (-8.043, -12.244), extruded Z 9.6 to 11.
+13. **CUT polar sweep** "Wing underside hollow at 315": from 292 to 340 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = outline - 2.4; z_bottom = -0.1; z_top = 4.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    292.00: 18.59   294.00: 18.82   296.00: 19.05   298.00: 19.28   300.00: 19.50   302.00: 19.72
+    304.00: 19.94   306.00: 20.15   308.00: 20.35   310.00: 20.55   312.00: 20.73   314.00: 20.91
+    316.00: 21.08   318.00: 21.24   320.00: 21.39   322.00: 21.52   324.00: 21.65   326.00: 21.76
+    328.00: 21.86   330.00: 21.95   332.00: 22.03   334.00: 22.09   336.00: 22.14   338.00: 22.17
+    340.00: 22.19
+   ```
+14. **CUT polar sweep** "Window between wings at 355": from 349 to 368 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 18.2; z_bottom = -0.1; z_top = 11.1.
+15. **ADD prism** "Spine on wing 315": outline (x, y) (10.766, -9.934) (17.248, -13.983) (17.740, -13.352) (12.244, -8.043), extruded Z 9.6 to 11.
+
+<a id="tip_mf"></a>
+### Metal Flat (MF)
+
+A dia 6.0 steel flat face pressed into a POM collet. Steel grips the floor far less than plastic: it skates and holds a speed.
+
+Computed mass 1.07 g.
+
+> The insert stands 0.1 mm below the collet's lip, so only steel touches the floor, upright or riding its edge.
+
+#### Metal Flat body
+
+Object name **`Body`** · material **POM (acetal), moulded** · bevel 0.1 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 495 mm³, mass 0.70 g, Z 1.6 to 8.8, largest radius 7.25 mm.
+
+1. **ADD revolve** "Body: collet round the insert, shoulder cone, ribbed band, neck": turn the closed (r, z) profile (0, 1.6) (3.05, 1.6) (3.6, 1.6) (3.9, 1.9) (3.9, 3.4) (5.6, 4.4) (7.25, 4.4) (7.25, 6.4) (6.4, 6.9) (5, 6.9) (5, 6.1) (0, 6.1) a full 360 deg about Z (96 segments).
+2. **CUT revolve** "Pocket for the insert": turn the closed (r, z) profile (0, 1.5) (3.05, 1.5) (3.05, 3) (0, 3) a full 360 deg about Z (144 segments).
+3. **CUT prism** "Grip rib groove at 0": outline (x, y) (6.900, -0.400) (7.600, -0.400) (7.600, 0.400) (6.900, 0.400), extruded Z 4.6 to 6.6.
+4. **CUT prism** "Grip rib groove at 22": outline (x, y) (6.547, 2.214) (7.196, 2.476) (6.897, 3.218) (6.248, 2.956), extruded Z 4.6 to 6.6.
+5. **CUT prism** "Grip rib groove at 44": outline (x, y) (5.241, 4.505) (5.745, 4.992) (5.189, 5.567) (4.686, 5.081), extruded Z 4.6 to 6.6.
+6. **CUT prism** "Grip rib groove at 66": outline (x, y) (3.172, 6.141) (3.457, 6.780) (2.726, 7.106) (2.441, 6.466), extruded Z 4.6 to 6.6.
+7. **CUT prism** "Grip rib groove at 88": outline (x, y) (0.641, 6.882) (0.665, 7.581) (-0.135, 7.609) (-0.159, 6.910), extruded Z 4.6 to 6.6.
+8. **CUT prism** "Grip rib groove at 110": outline (x, y) (-1.984, 6.621) (-2.223, 7.278) (-2.975, 7.005) (-2.736, 6.347), extruded Z 4.6 to 6.6.
+9. **CUT prism** "Grip rib groove at 132": outline (x, y) (-4.320, 5.395) (-4.788, 5.916) (-5.383, 5.380) (-4.914, 4.860), extruded Z 4.6 to 6.6.
+10. **CUT prism** "Grip rib groove at 154": outline (x, y) (-6.026, 3.384) (-6.655, 3.691) (-7.006, 2.972) (-6.377, 2.665), extruded Z 4.6 to 6.6.
+11. **CUT prism** "Grip rib groove at 176": outline (x, y) (-6.855, 0.880) (-7.554, 0.929) (-7.609, 0.131) (-6.911, 0.082), extruded Z 4.6 to 6.6.
+12. **CUT prism** "Grip rib groove at 198": outline (x, y) (-6.686, -1.752) (-7.352, -1.968) (-7.104, -2.729) (-6.439, -2.513), extruded Z 4.6 to 6.6.
+13. **CUT prism** "Grip rib groove at 220": outline (x, y) (-5.543, -4.129) (-6.079, -4.579) (-5.565, -5.192) (-5.029, -4.742), extruded Z 4.6 to 6.6.
+14. **CUT prism** "Grip rib groove at 242": outline (x, y) (-3.593, -5.905) (-3.921, -6.523) (-3.215, -6.898) (-2.886, -6.280), extruded Z 4.6 to 6.6.
+15. **CUT prism** "Grip rib groove at 264": outline (x, y) (-1.119, -6.820) (-1.192, -7.517) (-0.397, -7.600) (-0.323, -6.904), extruded Z 4.6 to 6.6.
+16. **CUT prism** "Grip rib groove at 286": outline (x, y) (1.517, -6.743) (1.710, -7.416) (2.479, -7.195) (2.286, -6.522), extruded Z 4.6 to 6.6.
+17. **CUT prism** "Grip rib groove at 308": outline (x, y) (3.933, -5.684) (4.364, -6.235) (4.994, -5.743) (4.563, -5.191), extruded Z 4.6 to 6.6.
+18. **CUT prism** "Grip rib groove at 330": outline (x, y) (5.776, -3.796) (6.382, -4.146) (6.782, -3.454) (6.176, -3.104), extruded Z 4.6 to 6.6.
+19. **CUT prism** "Grip rib groove at 352": outline (x, y) (6.777, -1.356) (7.470, -1.454) (7.582, -0.662) (6.889, -0.564), extruded Z 4.6 to 6.6.
+20. **ADD revolve** "Bayonet boss (dia 10.2)": turn the closed (r, z) profile (3.6, 6) (5.1, 6) (5.1, 8.5) (4.8, 8.8) (3.6, 8.8) a full 360 deg about Z (144 segments).
+21. **ADD prism** "Bayonet lug at 90": outline (x, y) (0.900, 4.900) (0.900, 5.850) (-0.900, 5.850) (-0.900, 4.900), extruded Z 7.05 to 7.85.
+22. **ADD prism** "Bayonet lug at 270": outline (x, y) (-0.900, -4.900) (-0.900, -5.850) (0.900, -5.850) (0.900, -4.900), extruded Z 7.05 to 7.85.
+23. **CUT revolve** "Hollow core": turn the closed (r, z) profile (0, 4.6) (3.6, 4.6) (3.6, 8.9) (0, 8.9) a full 360 deg about Z (144 segments).
+
+#### Steel flat face
+
+Object name **`Face`** · material **Hardened steel** · bevel 0.05 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 48 mm³, mass 0.37 g, Z 0 to 1.7, largest radius 3.00 mm.
+
+1. **ADD revolve** "Steel face insert (dia 6.0 face, 0.2 chamfer)": turn the closed (r, z) profile (0, 0) (2.8, 0) (3, 0.2) (3, 1.7) (0, 1.7) a full 360 deg about Z (64 segments).
+
+<a id="fr100"></a>
+### FR100
+
+Free-ring track: a dia 28.4 POM ring turns freely low on a 10.0 mm track. Leaning about 32 deg, the top lands on the ring before its wheel's rim, and the ring rolls with the floor.
+
+Computed mass 1.82 g.
+
+> Held between the lower stop flange (r 8.2) and the upper bead (r 7.7), 0.1 mm clear of each and 0.4 mm clear of the shaft: it turns on its own.
+> Its edge sits 2.8 mm up the track, 14.2 mm out: it meets a flat floor at a lean of about 32 deg, before a 50 mm wheel on this track (37 deg).
+
+#### FR100 spin track
+
+Object name **`Track`** · material **Polycarbonate, smoky translucent** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 867 mm³, mass 1.04 g, Z 0 to 10, largest radius 8.20 mm.
+
+1. **ADD revolve** "Shaft": turn the closed (r, z) profile (4, 0) (6.8, 0) (6.8, 5.8) (4, 5.8) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Chamfered grip collar (dia 15.6)": turn the closed (r, z) profile (4, 5.75) (7.2, 5.75) (7.8, 6.35) (7.8, 8.2) (7.2, 8.8) (4, 8.8) a full 360 deg about Z (144 segments).
+3. **ADD prism** "Anti-rotation tab at 0": outline (x, y) (5.000, -1.200) (6.800, -1.200) (6.800, 1.200) (5.000, 1.200), extruded Z 8.7 to 10.
+4. **ADD prism** "Anti-rotation tab at 180": outline (x, y) (-5.000, 1.200) (-6.800, 1.200) (-6.800, -1.200) (-5.000, -1.200), extruded Z 8.7 to 10.
+5. **CUT prism** "Collar grip rib groove at 0": outline (x, y) (7.400, -0.500) (8.400, -0.500) (8.400, 0.500) (7.400, 0.500), extruded Z 6.2 to 8.4.
+6. **CUT prism** "Collar grip rib groove at 45": outline (x, y) (5.586, 4.879) (6.293, 5.586) (5.586, 6.293) (4.879, 5.586), extruded Z 6.2 to 8.4.
+7. **CUT prism** "Collar grip rib groove at 90": outline (x, y) (0.500, 7.400) (0.500, 8.400) (-0.500, 8.400) (-0.500, 7.400), extruded Z 6.2 to 8.4.
+8. **CUT prism** "Collar grip rib groove at 135": outline (x, y) (-4.879, 5.586) (-5.586, 6.293) (-6.293, 5.586) (-5.586, 4.879), extruded Z 6.2 to 8.4.
+9. **CUT prism** "Collar grip rib groove at 180": outline (x, y) (-7.400, 0.500) (-8.400, 0.500) (-8.400, -0.500) (-7.400, -0.500), extruded Z 6.2 to 8.4.
+10. **CUT prism** "Collar grip rib groove at 225": outline (x, y) (-5.586, -4.879) (-6.293, -5.586) (-5.586, -6.293) (-4.879, -5.586), extruded Z 6.2 to 8.4.
+11. **CUT prism** "Collar grip rib groove at 270": outline (x, y) (-0.500, -7.400) (-0.500, -8.400) (0.500, -8.400) (0.500, -7.400), extruded Z 6.2 to 8.4.
+12. **CUT prism** "Collar grip rib groove at 315": outline (x, y) (4.879, -5.586) (5.586, -6.293) (6.293, -5.586) (5.586, -4.879), extruded Z 6.2 to 8.4.
+13. **CUT revolve** "M10 x 1.25 bore (minor dia 8.65)": turn the closed (r, z) profile (0, 2.9) (4.325, 2.9) (4.325, 10.1) (0, 10.1) a full 360 deg about Z (144 segments).
+14. **CUT revolve** "Bayonet socket (dia 10.6, 3.0 deep)": turn the closed (r, z) profile (0, -0.1) (5.3, -0.1) (5.3, 3) (0, 3) a full 360 deg about Z (144 segments).
+15. **CUT prism** "Bayonet entry slot at 90": outline (x, y) (1.000, 5.000) (1.000, 6.000) (-1.000, 6.000) (-1.000, 5.000), extruded Z -0.1 to 2.1.
+16. **CUT polar sweep** "Bayonet locking slot from 90": from 90 to 120 deg (one column every 1 deg, 2 across the radius); r_in = 5; r_out = 6; z_bottom = 1; z_top = 2.1.
+17. **CUT prism** "Bayonet entry slot at 270": outline (x, y) (-1.000, -5.000) (-1.000, -6.000) (1.000, -6.000) (1.000, -5.000), extruded Z -0.1 to 2.1.
+18. **CUT polar sweep** "Bayonet locking slot from 270": from 270 to 300 deg (one column every 1 deg, 2 across the radius); r_in = 5; r_out = 6; z_bottom = 1; z_top = 2.1.
+19. **ADD revolve** "Lower stop flange": turn the closed (r, z) profile (6.5, 1) (8.2, 1) (8.2, 1.8) (6.5, 1.8) a full 360 deg about Z (144 segments).
+20. **ADD revolve** "Upper retaining bead": turn the closed (r, z) profile (6.5, 3.6) (7.7, 3.6) (7.7, 4.2) (6.5, 4.2) a full 360 deg about Z (144 segments).
+
+#### FR100 free skid ring
+
+Object name **`Ring`** · material **POM (acetal), moulded** · bevel 0.1 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 554 mm³, mass 0.78 g, Z 1.9 to 3.5, largest radius 14.20 mm.
+
+1. **ADD revolve** "Free skid ring (bore 14.4, dia 28.4, edge rounded where it meets the floor)": turn the closed (r, z) profile (7.2, 1.9) (13.4, 1.9) (14.2, 2.4) (14.2, 3) (13.6, 3.5) (7.2, 3.5) a full 360 deg about Z (128 segments).
+2. **CUT polar sweep** "Ring window at 45": from 23 to 67 deg (one column every 1 deg, 2 across the radius); r_in = 9; r_out = 12.2; z_bottom = 1.8; z_top = 3.6.
+3. **CUT polar sweep** "Ring window at 135": from 113 to 157 deg (one column every 1 deg, 2 across the radius); r_in = 9; r_out = 12.2; z_bottom = 1.8; z_top = 3.6.
+4. **CUT polar sweep** "Ring window at 225": from 203 to 247 deg (one column every 1 deg, 2 across the radius); r_in = 9; r_out = 12.2; z_bottom = 1.8; z_top = 3.6.
+5. **CUT polar sweep** "Ring window at 315": from 293 to 337 deg (one column every 1 deg, 2 across the radius); r_in = 9; r_out = 12.2; z_bottom = 1.8; z_top = 3.6.
+
+<a id="ds85"></a>
+### DS85
+
+Skid-disc track: a fixed dia 31.0 disc moulded just above the tip on an 8.5 mm track. Knocked or banked over about 23 deg, the disc scrapes the floor before the wheel's rim can.
+
+Computed mass 1.59 g.
+
+> The disc's rim is rounded underneath, so it scrapes rather than digs in; six gussets tie it to the shaft.
+
+#### DS85 spin track
+
+Object name **`Track`** · material **Polycarbonate, smoky translucent** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 1328 mm³, mass 1.59 g, Z 0 to 8.5, largest radius 15.50 mm.
+
+1. **ADD revolve** "Shaft": turn the closed (r, z) profile (4, 0) (6.8, 0) (6.8, 4.3) (4, 4.3) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Chamfered grip collar (dia 15.6)": turn the closed (r, z) profile (4, 4.25) (7.2, 4.25) (7.8, 4.85) (7.8, 6.7) (7.2, 7.3) (4, 7.3) a full 360 deg about Z (144 segments).
+3. **ADD prism** "Anti-rotation tab at 0": outline (x, y) (5.000, -1.200) (6.800, -1.200) (6.800, 1.200) (5.000, 1.200), extruded Z 7.2 to 8.5.
+4. **ADD prism** "Anti-rotation tab at 180": outline (x, y) (-5.000, 1.200) (-6.800, 1.200) (-6.800, -1.200) (-5.000, -1.200), extruded Z 7.2 to 8.5.
+5. **CUT prism** "Collar grip rib groove at 0": outline (x, y) (7.400, -0.500) (8.400, -0.500) (8.400, 0.500) (7.400, 0.500), extruded Z 4.7 to 6.9.
+6. **CUT prism** "Collar grip rib groove at 45": outline (x, y) (5.586, 4.879) (6.293, 5.586) (5.586, 6.293) (4.879, 5.586), extruded Z 4.7 to 6.9.
+7. **CUT prism** "Collar grip rib groove at 90": outline (x, y) (0.500, 7.400) (0.500, 8.400) (-0.500, 8.400) (-0.500, 7.400), extruded Z 4.7 to 6.9.
+8. **CUT prism** "Collar grip rib groove at 135": outline (x, y) (-4.879, 5.586) (-5.586, 6.293) (-6.293, 5.586) (-5.586, 4.879), extruded Z 4.7 to 6.9.
+9. **CUT prism** "Collar grip rib groove at 180": outline (x, y) (-7.400, 0.500) (-8.400, 0.500) (-8.400, -0.500) (-7.400, -0.500), extruded Z 4.7 to 6.9.
+10. **CUT prism** "Collar grip rib groove at 225": outline (x, y) (-5.586, -4.879) (-6.293, -5.586) (-5.586, -6.293) (-4.879, -5.586), extruded Z 4.7 to 6.9.
+11. **CUT prism** "Collar grip rib groove at 270": outline (x, y) (-0.500, -7.400) (-0.500, -8.400) (0.500, -8.400) (0.500, -7.400), extruded Z 4.7 to 6.9.
+12. **CUT prism** "Collar grip rib groove at 315": outline (x, y) (4.879, -5.586) (5.586, -6.293) (6.293, -5.586) (5.586, -4.879), extruded Z 4.7 to 6.9.
+13. **CUT revolve** "M10 x 1.25 bore (minor dia 8.65)": turn the closed (r, z) profile (0, 2.9) (4.325, 2.9) (4.325, 8.6) (0, 8.6) a full 360 deg about Z (144 segments).
+14. **CUT revolve** "Bayonet socket (dia 10.6, 3.0 deep)": turn the closed (r, z) profile (0, -0.1) (5.3, -0.1) (5.3, 3) (0, 3) a full 360 deg about Z (144 segments).
+15. **CUT prism** "Bayonet entry slot at 90": outline (x, y) (1.000, 5.000) (1.000, 6.000) (-1.000, 6.000) (-1.000, 5.000), extruded Z -0.1 to 2.1.
+16. **CUT polar sweep** "Bayonet locking slot from 90": from 90 to 120 deg (one column every 1 deg, 2 across the radius); r_in = 5; r_out = 6; z_bottom = 1; z_top = 2.1.
+17. **CUT prism** "Bayonet entry slot at 270": outline (x, y) (-1.000, -5.000) (-1.000, -6.000) (1.000, -6.000) (1.000, -5.000), extruded Z -0.1 to 2.1.
+18. **CUT polar sweep** "Bayonet locking slot from 270": from 270 to 300 deg (one column every 1 deg, 2 across the radius); r_in = 5; r_out = 6; z_bottom = 1; z_top = 2.1.
+19. **ADD polar sweep** "Skid disc (dia 31.0), rounded rim underneath where it scrapes": from 0 to 360 deg (one column every 1 deg, 15 across the radius); r_in = 6.5; r_out = 15.5; z_bottom = 0.4 + 0.6*((r - 13.5)/2)^2 outside r=13.5 (the rim rounds up); z_top = 1.8 - 0.5*((r - 13.5)/2)^2 outside r=13.5.
+20. **CUT polar sweep** "Disc window at 0": from -18 to 18 deg (one column every 1 deg, 2 across the radius); r_in = 8.6; r_out = 11.2; z_bottom = 0.3; z_top = 1.9.
+21. **CUT polar sweep** "Disc window at 60": from 42 to 78 deg (one column every 1 deg, 2 across the radius); r_in = 8.6; r_out = 11.2; z_bottom = 0.3; z_top = 1.9.
+22. **CUT polar sweep** "Disc window at 120": from 102 to 138 deg (one column every 1 deg, 2 across the radius); r_in = 8.6; r_out = 11.2; z_bottom = 0.3; z_top = 1.9.
+23. **CUT polar sweep** "Disc window at 180": from 162 to 198 deg (one column every 1 deg, 2 across the radius); r_in = 8.6; r_out = 11.2; z_bottom = 0.3; z_top = 1.9.
+24. **CUT polar sweep** "Disc window at 240": from 222 to 258 deg (one column every 1 deg, 2 across the radius); r_in = 8.6; r_out = 11.2; z_bottom = 0.3; z_top = 1.9.
+25. **CUT polar sweep** "Disc window at 300": from 282 to 318 deg (one column every 1 deg, 2 across the radius); r_in = 8.6; r_out = 11.2; z_bottom = 0.3; z_top = 1.9.
+26. **ADD prism** "Gusset at 30": outline (x, y) (5.966, 2.867) (8.044, 4.067) (7.544, 4.933) (5.466, 3.733), extruded Z 1.7 to 3.6.
+27. **ADD prism** "Gusset at 90": outline (x, y) (0.500, 6.600) (0.500, 9.000) (-0.500, 9.000) (-0.500, 6.600), extruded Z 1.7 to 3.6.
+28. **ADD prism** "Gusset at 150": outline (x, y) (-5.466, 3.733) (-7.544, 4.933) (-8.044, 4.067) (-5.966, 2.867), extruded Z 1.7 to 3.6.
+29. **ADD prism** "Gusset at 210": outline (x, y) (-5.966, -2.867) (-8.044, -4.067) (-7.544, -4.933) (-5.466, -3.733), extruded Z 1.7 to 3.6.
+30. **ADD prism** "Gusset at 270": outline (x, y) (-0.500, -6.600) (-0.500, -9.000) (0.500, -9.000) (0.500, -6.600), extruded Z 1.7 to 3.6.
+31. **ADD prism** "Gusset at 330": outline (x, y) (5.466, -3.733) (7.544, -4.933) (8.044, -4.067) (5.966, -2.867), extruded Z 1.7 to 3.6.
 
 <a id="g_talon"></a>
 ### Talon

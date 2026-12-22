@@ -25,8 +25,8 @@ BLUE = '#1d64c8'
 RED = '#c62828'
 GRID = '#dfe6ee'
 PAPER = '#fbfcfd'
-REV = 'Rev 2.0'
-DATE = '2026-12-14'
+REV = 'Rev 2.2'
+DATE = '2026-12-22'
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 7.5, 'axes.linewidth': 0.6})
 
 # ------------------------------------------------------------------ primitives ----------
@@ -601,6 +601,11 @@ def main():
                          note='Drawn from the game\'s outlines (src/shapes.js) at a real wheel\'s thickness; upward-ramped faces drawn as an undercut lip. Bench: Fang, Gale, the wheel, T85, Rubber Flat against the defense, stamina and balance rivals.'), f'gw{k}', ''))
     if 'tip_sd' in data:
         plan.append(('Performance tip: 4D Shift / Drop', lambda: states_sheet(asms['tip_sd'], data['tip_sd'], *nos['sd']), 'sd', ''))
+    # Series 3.2, after every earlier sheet so their numbers stay as they were
+    for t, ids, key in [('Series 3.2 ring-out kit: T70, Updraft', ['t70', 'updraft'], 'rk1'),
+                        ('Series 3.2 skid parts: Metal Flat, FR100, DS85', ['tip_mf', 'fr100', 'ds85'], 'sk1')]:
+        if all(i in data for i in ids):
+            plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
     total = len(plan) + 1
     nos = {'cover': (1, total)}
     for i, (t, f, key, m) in enumerate(plan):

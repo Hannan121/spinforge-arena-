@@ -345,6 +345,8 @@ def analyse(asm):
     print(f'{asm.id}: {data["mass_total"]} g, {time.time() - t0:.0f} s')
 
 if __name__ == '__main__':
-    ids = [a for a in sys.argv[1:] if not a.startswith('-')]
+    # run directly (python analyse.py ids) or inside Blender (blender -b -P analyse.py -- ids)
+    args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+    ids = [a for a in args if not a.startswith('-')]
     for asm in (spec.all_assemblies() if not ids else [spec.get(i) for i in ids]):
         analyse(asm)
