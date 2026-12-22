@@ -30,7 +30,7 @@ WHEELS = {'quetzal4d': 'quetzal4d', 'vortex4d': 'vortex4d', 'aegis4d': 'aegis4d'
           'tempest4d': 'tempest4d', 'eclipse4d': 'eclipse4d', 'phalanx4d': 'phalanx4d', 'variares4d': 'variares4d',
           'aerostrike': 'aerostrike', 'bastion': 'bastion', 'gyrodisc': 'gyrodisc', 'rampart': 'rampart', 'granite': 'granite', 'pyre': 'pyre', 'orbit': 'orbit',
           # Series 3
-          'paradox': 'paradox', 'seraph': 'seraph', 'kraken4d': 'kraken4d', 'solaris4d': 'solaris4d',
+          'paradox': 'paradox', 'seraph': 'seraph', 'updraft': 'updraft', 'kraken4d': 'kraken4d', 'solaris4d': 'solaris4d',
           **{f'er_{r}': f'ring_{r}' for r in ('narwhal', 'plume', 'mane', 'wyrmscale', 'rampage', 'aquila', 'warden', 'tide', 'swanwing', 'nova')}}
 
 def plan(me):

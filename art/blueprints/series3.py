@@ -341,7 +341,7 @@ def rings():
     return L
 
 def assemblies():
-    return [paradox(), seraph(), kraken(), solaris(), r145(), gb145(), ed145(), tip_coat_sharp(), tip_eternal_wide_defense()] + rings() + latch_assemblies()
+    return [paradox(), seraph(), kraken(), solaris(), r145(), gb145(), ed145(), tip_coat_sharp(), tip_eternal_wide_defense()] + rings() + latch_assemblies() + ringout_assemblies()
 
 # =======================================================================================
 # SERIES 3.1: LATCH POINTS. The smoothest defense and stamina wheels give an attacker nothing
@@ -483,3 +483,48 @@ def bastion2():
 
 def latch_assemblies():
     return [rampart2(), granite2(), pyre2(), orbit2(), bastion2()]
+
+# =======================================================================================
+# SERIES 3.2: THE RING-OUT KIT. Low defenders on T100 could not be rung out: an attacker on T85
+# is only 1.5 mm lower, so its upturned faces get barely under their rims (lesson 36). T70 puts
+# the attacker's wheel 3 mm under a T100 rim, and Updraft's faces are built to do nothing but
+# get under it: four long, low wings whose undersides rise 45 deg to a thin scooping edge.
+# Measured (scripts/ringoutbench.mjs, 16 rounds each against Monolith, Bastion, Sable, Lumen,
+# Citadel): a scoop this strong on T70 won 48% (43% by ring-out); on T85 or T100, 23%.
+# =======================================================================================
+def t70():
+    return track('t70', 'T70', 7.0, summary='The lowest track, 7.0 mm: its wheel sits 3 mm under a T100 rim, where an upturned face gets fully under it.',
+                 doc={'height': 7.0, 'game': 't70'})
+
+def P_updraft(u):
+    """Four long wings: a ramp from the root to a sheer tip, then open space to the next."""
+    d = u * 90
+    if d < 10 or d > 80: return 0.8
+    if d > 75: return 0.8 + 0.2 * (1 - ss(75, 80, d))
+    return 0.8 + 0.2 * sin(min(1.0, (d - 10) / 62) * pi / 2) ** 1.1
+
+def updraft():
+    R, H = 24.6, 11.0
+    TAN = 1.0  # tan 45 deg: the scoop under each wing
+    out = Fn('24.6 * updraft(frac(a/90)); updraft: d = 90u; 0.8 outside 10..80; 0.8 + 0.2*sin(min(1, (d-10)/62)*90deg)^1.1 up to 75; sheer tip 75..80',
+             lambda a: R * P_updraft(frac(a / 90)))
+    k = lambda a: (out(a) / R - 0.8) / 0.2
+    def bot(a, r):  # the scoop: the underside rises 45 deg toward the edge
+        return TAN * max(0.0, r - 18.0) * k(a)
+    def top(a, r):
+        return 6.2 + 4.8 * k(a) ** 1.2 * ss(14.0, 19.5, r) - 1.6 * lin(out(a) - 1.6, out(a), r) ** 2
+    ops = [add(hub_collar(10.6)),
+           add(Polar('Low body with four scoop wings', 0, 360, 11.2, out, Fn('1.0*(r - 18.0)*k: the 45 deg scoop under each wing (k = how far the wing stands out)', bot, 'ar'),
+                     Fn('6.2 + 4.8*k^1.2*smoothstep(14.0, 19.5, r) - 1.6*edge^2', top, 'ar'), step=0.5)),
+           underside('under the body', 13.6, 17.4, 3.6)]
+    for s in (0, 90, 180, 270):
+        ops.append(cut(Polar(f'Wing underside hollow at {s + 45:g}', s + 22, s + 70, 14.4, Fn('outline - 2.4', lambda a: out(a) - 2.4), -0.1, 4.6)))
+        ops.append(cut(Polar(f'Window between wings at {s + 85:g}', s + 79, s + 98, 13.8, 18.2, -0.1, H + 0.1)))
+        ops.append(add(local_poly(f'Spine on wing {s + 45:g}', s + 52, [(14.6, -1.2), (22.2, -0.4), (22.2, 0.4), (14.6, 1.2)], 9.6, H)))
+    return single('updraft', 'Updraft', R, ops, H, 'Upper attack, ring-out: four long, low wings whose undersides rise 45 deg to a thin scooping edge. On T70 it gets fully under a T100 rim and lifts the top off its tip.',
+                  {'diameter': 49.2, 'height': H, 'game_weight': 44, 'upper': 0.85},
+                  ['Low and thin (11.0 mm), so its scooping edges reach under the catch lips of the Series 3.1 defenders.',
+                   'Built for nothing but the lift: little smash between the wings, and its open wings cost it spin in the air.'])
+
+def ringout_assemblies():
+    return [t70(), updraft()]

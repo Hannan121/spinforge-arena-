@@ -17,6 +17,8 @@
 // spin inertia at its own radius (EXTRA_K in parts.js).
 
 export const TRACKS = [
+  // Series 3.2 (art/blueprints/series3.py): the ring-out kit's track
+  { id: 't70', name: 'T70', height: 70, weight: 1.1, atk: 0.06, def: 0, sta: -0.02, desc: 'The lowest track. Its wheel sits under almost every other top\'s, so an upturned face gets fully under a T100 defender\'s rim. The wheel rides close to the floor, so its rim scrapes sooner when it leans.' },
   { id: 't85', name: 'T85', height: 85, weight: 1.2, atk: 0.04, def: 0.02, sta: 0, desc: 'Low and stable. Hits upward into taller tops.' },
   { id: 't100', name: 'T100', height: 100, weight: 1.3, atk: 0.02, def: 0.02, sta: 0.02, desc: 'The standard height.' },
   { id: 'w105', name: 'W105', height: 105, weight: 1.9, atk: 0, def: 0.05, sta: 0.04, extras: [{ kind: 'wings', n: 3 }], desc: 'Three wings hold extra weight out from the shaft, so it keeps its spin a little longer.' },

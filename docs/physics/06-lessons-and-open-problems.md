@@ -37,6 +37,7 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
 
 17. **Solo times and the launcher memory** (your requests: real solo times, faster launches, physics or else a launcher memory; the branch tagged `physics-checkpoint-2026-12-22` locally before this, then beta_overhaul's Series 3.1 merged in): `SPIN_DRAIN` 0.55 on every per-second spin loss and on the friction routes into the spin, round tips' wobble damped (`NUT_DAMP_ROUND`), stamina dials per tip kind (`FLAT_SCRUB`, `ROUND_SCRUB`), throws 1.5× faster, and the launcher memory, and three spin leaks closed (lessons 40–44). New script: `solo.mjs`.
 
+18. **Series 3.2, the ring-out kit** (your request: resume wheels, tracks and tips; ring-outs first): T70, the lowest track, and Updraft, an upper attack wheel built for nothing but the lift (45 deg scoops, `upper` 0.85), drawn in `art/blueprints/series3.py` and built in Blender 5.0 on the owner's PC. New script: `scripts/ringoutbench.mjs` (lesson 46).
 ## Lessons
 
 1. **The game's tops spin 3.5–6× too slowly for their size, and every contact feels it.** That slowness is on purpose, for readability and integration stability. But wherever a spinning surface rubs something, the physics must use a real top's surface speed. Any spin given or taken there must be divided by the same factor, because a real top's angular momentum is that much bigger.
@@ -103,6 +104,7 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
    These were latent before; the lower spin drain let gains outweigh the losses.
 45. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
 
+46. **Ring-outs need the scoop and the height together** (`scripts/ringoutbench.mjs`, 16 rounds each against Monolith, Bastion, Sable, Lumen and Citadel). Against them, attackers lost only by being outspun, never rung out themselves. A lower track alone did nothing (Seraph T85 23%, T70 20%), nor did weight (50 g), a stronger tip drive (0.4: worse) or a tip that wasted less spin. A stronger scoop alone did little (`upper` 0.85 on T85 or T100: 23%). Together they won 48% (43% by ring-out): from 3 mm under a T100 rim the lift is 75% of full, and with `upper` 0.85 and a catch lip that is enough to free the defender from the floor (`LIFT_UNWEIGHT`). Updraft T70 RF, as drawn: 40% (34% ring-outs) against those five, 66% against stamina and attack rivals (Seraph T85 44%, Talon W105 41%). Sable (Equinox, T100, Semi-Flat) still beats it 15 of 16.
 ## Open problems (v1.3 + beta_physics)
 
 - **Launch direction decides a flat's pattern through the launcher memory** (07), not the physics alone (lesson 38). Flat matches the request; Rubber Flat circles along the bowl but loops near the middle instead of running clear petals from a banked throw at the centre.
@@ -117,7 +119,7 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
 - **Round tips and points** still have the old nutation; `TIP_GYRO` and `NUT_DAMP` would extend their spin times (Ball 46 s became 82 s), so they need a stamina re-tune before they get them.
 - **Extreme Flat in a tall stamina build** occasionally lands badly after a hop on the Pro wall and falls at mid spin (`settle.mjs pro xf` 16 s, v1.3 36 s; in attack builds it lives longer than in v1.3).
 - **R145 and ED145's extras never come into play** against today's tracks in the default model (lesson 30).
-- **Low defenders can't be rung out** (lesson 36): Monolith (Rampart, T100, Wide Ball) beats every attacker. A lower attack track (T70?) or a hit at the centre of mass that the floor grip can't hold would change that; both are part and physics design.
+- **Low defenders can't be rung out** (lesson 36; partly answered by T70 and Updraft, lesson 46: Monolith 7 of 16): Monolith (Rampart, T100, Wide Ball) beats every attacker. A lower attack track (T70?) or a hit at the centre of mass that the floor grip can't hold would change that; both are part and physics design.
 - **Balance types still beat attack about 98%** after Series 3.1.
 - **Balance** (`typematrix.mjs 3`), now about where v1.3 was (after PR #2 too: Classic attack 42/33/50/6, defense beats attack 81%, stamina beats defense 89%, balance beats attack 98%): in Classic Bowl attack beats stamina 52% (v1.3 70%), stamina beats defense 72% (67%), defense beats attack 81% (81%), but balance types beat attack 94% (100%). In the Pro Stadium attack is weak (22/39/9%). Attackers lose punch as they slow down; the balance rivals (Semi-Flat and Wide Defense tips) are hard for them. Fixing that is part and rival design (better_asthetics) or the AI's launches.
 

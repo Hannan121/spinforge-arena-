@@ -171,6 +171,12 @@ export const WHEELS = [
     atk: 0.86, def: 0.32, sta: 0.36, rEff: 0.95, air: 0.0036, contacts: 1, shape: drawn('seraph', 'wheel'), steal: 0, upper: 0.65,
     model: { url: DRAWN.seraph.url, core: 'Wheel', top: drawnTop('seraph') },
     desc: 'Three launch heads whose undersides rise 38 degrees toward the edge, each with a dorsal fin. From a low track it scoops under the other top and lifts it off its tip: the most upper attack of any wheel.' },
+  // Series 3.2, the ring-out kit (art/blueprints/series3.py): a wheel built for nothing but the
+  // lift, which pays off only from T70 (scripts/ringoutbench.mjs)
+  { id: 'updraft', name: 'Updraft', type: 'Attack', spin: 1, weight: 44, radius: DRAWN.updraft.radius,
+    atk: 0.9, def: 0.26, sta: 0.3, rEff: 0.92, air: 0.0042, contacts: 1, shape: drawn('updraft', 'wheel'), steal: 0, upper: 0.85,
+    model: { url: DRAWN.updraft.url, core: 'Wheel', top: drawnTop('updraft') },
+    desc: 'Four long, low wings whose undersides rise 45 degrees to a thin scooping edge. On T70 it gets right under a defender\'s rim and throws it out of the stadium. A track or two higher, the scoop barely reaches, and its open wings cost it spin.' },
   { id: 'kraken4d', name: 'Kraken 4D', type: '4D', spin: 1, weight: 46, radius: DRAWN.kraken4d.radius, is4D: true, rEff: 1.02,
     core: { shape: drawn('kraken4d', 'core'), n: 1 }, frame: { shape: drawn('kraken4d', 'blade0', 'blade1', 'blade2'), n: 1, slide: true }, hub: '#1f6f8b',
     model: { url: DRAWN.kraken4d.url, core: 'Core', blades: ['Claw0', 'Claw1', 'Claw2'], dirs: [0, 120, 240], slide: DRAWN.kraken4d.slide, top: drawnMode('kraken4d', 'out').top },

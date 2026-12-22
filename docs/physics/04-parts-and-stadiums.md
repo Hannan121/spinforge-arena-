@@ -27,6 +27,7 @@ This file is for anyone designing parts (the better_asthetics branch does that) 
 - **Defense:** near-round, shallow bumps, small gaps (high coverage, low depth): blows glance off with little recoil. Heavy, with `rEff` about 1. High `def` across the parts, and a gripping tip.
 - **Give attackers something to catch** (Series 3.1). A perfectly round defense or stamina rim leaves an attacker nothing to bite, and nothing gets rung out. Most should carry small catch points, as the real Earth, Flame and Thermal wheels do: a few low heads (1–3.5 mm proud) each with one sheer face, and a catch lip (`lip` above 1). Keep a few unique wheels smooth (Gyrodisc, Cyclone 4D). Weight is the other lever: 44 g rather than 47 lets a clean hit move a defender.
 - **Ring-outs depend on height first** (lesson 36): a defender on a track no taller than the attacker's gets little lift and meets it rim to rim at its centre of mass, so it is hard to ring out whatever its outline. Tall defenders (125–145) can be rung out.
+- **A ring-out attacker needs the scoop and the height together** (lesson 46): `upper` 0.8–0.9 on T70, 3 mm or more under the defender's track. Either alone does little. Updraft T70 is the reference.
 - **Stamina:** round, weight at the rim (high `rEff`), low `air`. A tip that is wide and pointed, so it has something to lean on late in the battle.
 - **Barrage:** many small protrusions.
 
