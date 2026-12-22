@@ -147,6 +147,7 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `BAND_E`, `FREE_DISC_MU` | 0, 0.02 | A wheel passing under and meeting an R145 rubber band: no bounce; an ED145 free disc: almost no grip (it turns with the touch) | Only met by a wheel 9 mm lower (06, lesson 30) |
 | `BALANCER` | 0.3 | A GB145 ball race takes this share off every knock | `recoil.mjs` |
 | `LIFT_SPAN` | 40 (4 mm) | A ramp this far below the other wheel gets fully under it (upper attack) | `upper.mjs`: 6/16 wins with a ramp, 1/16 without |
+| `LIP_MAX` | 2 | The most a wheel's `lip` can scale the lift it takes from an upper attack (lip 1: as every wheel did before; the Series 3.1 latch wheels 1.15–1.4) | `latchbench.mjs` against a tall defender |
 
 The lighter top is moved more by the impulse itself (speed change = impulse × hold / mass). Nothing needed tuning for that.
 

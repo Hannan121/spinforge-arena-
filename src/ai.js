@@ -20,9 +20,11 @@ export function aiLaunch(stats, stadium, style, diff = DIFFICULTY.pro) {
   switch (style) {
     case 'attack':
       r = rnd(0.5, 0.72) * R;
-      // dive in toward the middle, where stamina tops sit, leaning enough to loop back
+      // dive in toward the middle, where stamina tops sit, banked hard: a banked flat runs
+      // flower petals through the centre (docs/physics), so it meets them at speed instead of
+      // riding the wall and only reaching them once it has slowed down
       aim = toCentre + rnd(0.2, 0.75) * stats.spin * -1;
-      bank = rnd(0.3, 0.65);
+      bank = rnd(0.7, 1);
       power = rnd(0.82, 1);
       break;
     case 'defense':

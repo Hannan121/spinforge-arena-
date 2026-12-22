@@ -238,6 +238,10 @@ export const TRACK_E = tune('TRACK_E', 0.1), TRACK_MU = tune('TRACK_MU', 0.12);
 export const BAND_E = tune('BAND_E', 0), FREE_DISC_MU = tune('FREE_DISC_MU', 0.02);
 // upper attack: a ramp LIFT_SPAN (tenths of a mm) or more below the other wheel gets fully under
 export const LIFT_SPAN = tune('LIFT_SPAN', 40);
+// a wheel's `lip` (an overhanging rim edge, or heads, that an upturned face catches from
+// below) scales the lift it takes from an upper attack: 1 by default; above 1 it is caught
+// more, below 1 (a smooth sloping underside) the ramp slides off. LIP_MAX caps it
+export const LIP_MAX = tune('LIP_MAX', 2);
 
 // ---------- collisions: the older stat model (collide, COLLIDE = 'stat'), kept for comparison ----------
 group('Collisions: the older stat model (COLLIDE=stat)');

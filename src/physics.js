@@ -29,7 +29,7 @@ export { G, W0, MAX_BANK, TIME_SCALE };
 // How each tip touches the floor is in its entry in content/tips.js (contact). Why each
 // tuning value is what it is: src/tuning.js and docs/physics/07-tuning.md.
 // Stat model only (collide): upper attack by the impulse model's rule (UNDER, LIFT_SPAN).
-const underLift = (lo, hi) => (hi.height - lo.height > P.UNDER ? 0 : (lo.upper ?? 0) * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
+const underLift = (lo, hi) => (hi.height - lo.height > P.UNDER ? 0 : (lo.upper ?? 0) * Math.min(P.LIP_MAX, hi.lip ?? 1) * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
 
 // How two tops' rims meet: 'impulse' (collideImpulse, the default) resolves each touch as a
 // real impulse where the outlines actually meet; 'stat' is the older shape-stat strike model
@@ -783,7 +783,9 @@ function collideImpulse(world, a, b) {
   const Jx = nx * jn + tx * jt, Jz = nz * jn + tz * jt;
   // upper attack: a lower wheel whose striking faces ramp upward turns part of the shove
   // into a lift under the other top (and presses itself down into the floor)
-  const under = (lo, hi, L) => (hi.height - lo.height > P.UNDER ? 0 : L.upper * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
+  // (the taller wheel's lip: how much of an underside it gives the ramp to catch)
+  const lipOf = (S) => Math.min(P.LIP_MAX, S.lip ?? 1);
+  const under = (lo, hi, L) => (hi.height - lo.height > P.UNDER ? 0 : L.upper * lipOf(hi) * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
   const Jy = (under(A, B, A) - under(B, A, B)) * jn; // + lifts b
   // b takes +J at its contact, a takes -J
   shove(a, rax, ray, raz, -Jx, -Jy, -Jz, holdA, baseA);
