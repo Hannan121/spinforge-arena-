@@ -15,7 +15,7 @@
 import { P, DEFAULTS, SECTIONS, setParam } from './tuning.js';
 import tuningSource from './tuning.js?raw';
 
-const DEV_HASH = '95650600ca2e2bca6920d39a0d6799f3de8793f6c928043cf0406eecfabe494b';
+const DEV_HASH = 'c63590a33a51ab0df3babf79efc5349652e4d9e69505c776e2cb1df0461d8f33';
 const KEY = 'spinforge.dev';
 let state = { unlocked: false, values: {} };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
@@ -186,14 +186,19 @@ function askPassword() {
   const box = el('form', 'dev-lock-box');
   box.appendChild(el('h2', null, 'Developer'));
   const inp = el('input'); inp.type = 'password'; inp.placeholder = 'Password'; inp.autocomplete = 'off';
+  // (phone keyboards: no capitals, corrections or a trailing space slipped in)
+  inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false;
+  const show = el('label', 'dev-show'); const chk = el('input'); chk.type = 'checkbox';
+  chk.onchange = () => { inp.type = chk.checked ? 'text' : 'password'; };
+  show.append(chk, ' Show password');
   const msg = el('p', 'dev-msg', '');
   const ok = el('button', null, 'Unlock'); ok.type = 'submit';
   const cancel = el('button', null, 'Cancel'); cancel.type = 'button'; cancel.onclick = () => wrap.remove();
-  box.append(inp, msg, ok, cancel);
+  box.append(inp, show, msg, ok, cancel);
   box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') wrap.remove(); });
   box.onsubmit = async (e) => {
     e.preventDefault();
-    if ((await sha256(inp.value)) === DEV_HASH) { state.unlocked = true; save(); wrap.remove(); open(); }
+    if ((await sha256(inp.value.trim())) === DEV_HASH) { state.unlocked = true; save(); wrap.remove(); open(); }
     else { msg.textContent = 'Not that one.'; inp.value = ''; inp.focus(); }
   };
   wrap.appendChild(box);

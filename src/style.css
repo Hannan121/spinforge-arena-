@@ -392,3 +392,5 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
 .dev-lock-box input { font: 16px var(--body); color: #fff; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 6px; padding: 8px 10px; user-select: text; }
 .dev-msg { margin: 0; min-height: 1em; font-size: 13px; color: #ff7a45; }
 .dev-toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 90; background: #11151f; border: 1px solid #ffb000; border-radius: 8px; padding: 8px 14px; font: 14px var(--body); color: #e8eeff; }
+#logo, #pauseTitle { touch-action: manipulation; } /* five quick taps, not a double-tap zoom */
+.dev-show { font-size: 13px; color: #9aa6c4; display: flex; align-items: center; gap: 6px; }
