@@ -260,14 +260,16 @@ function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, su
   invI(t, cx, cy, cz, _q);
   const kn = 1 / t.m + nx * (_q[1] * rz - _q[2] * ry) + ny * (_q[2] * rx - _q[0] * rz) + nz * (_q[0] * ry - _q[1] * rx);
   const jn = (target - vn) / kn;
-  if (gyroN === 1) impulse(t, rx, ry, rz, nx * jn, ny * jn, nz * jn);
-  else {
+  {
     // the floor's push: its torque across the axis (precession) against gyroN times this
-    // top's angular momentum
+    // top's angular momentum. None of it goes into the spin: a floor pushing on a round tip or
+    // a flat face doesn't turn it (the contact point is found from the floor under the tip's
+    // base, so on a sharply curving wall the push misses the axis slightly, and that twist
+    // spun a racing top up for ever)
     t.vx += nx * jn / t.m; t.vy += ny * jn / t.m; t.vz += nz * jn / t.m;
     const ax = (ry * nz - rz * ny) * jn, ay = (rz * nx - rx * nz) * jn, az = (rx * ny - ry * nx) * jn;
     const al = ax * t.ax + ay * t.ay + az * t.az, k = 1 / gyroN;
-    t.Lx += al * t.ax + (ax - al * t.ax) * k; t.Ly += al * t.ay + (ay - al * t.ay) * k; t.Lz += al * t.az + (az - al * t.az) * k;
+    t.Lx += (ax - al * t.ax) * k; t.Ly += (ay - al * t.ay) * k; t.Lz += (az - al * t.az) * k;
   }
   // friction: stop the contact sliding, as far as mu * jn allows
   omega(t, _w);
@@ -296,7 +298,12 @@ function contact(t, rx, ry, rz, nx, ny, nz, depth, mu, dt, couple = 1, u = 0, su
     // where it is measured against a real top's spin, as a flat edge's rolling is); its part
     // across the axis, tipping the top, against `gyro` times this top's angular momentum
     const ax = ry * jz - rz * jy, ay = rz * jx - rx * jz, az = rx * jy - ry * jx;
-    const al = ax * t.ax + ay * t.ay + az * t.az, k = 1 / gyro, ka = couple / spinSurf;
+    // (friction with the floor can only slow the spin, never feed it: a top alone has no other
+    // energy than its spin, and the game's cheap edge drive would otherwise let floor or rim
+    // friction spin a racing top back up for ever)
+    let ka = couple / spinSurf;
+    const al = ax * t.ax + ay * t.ay + az * t.az, k = 1 / gyro;
+    if (al * (t.Lx * t.ax + t.Ly * t.ay + t.Lz * t.az) > 0) ka = 0;
     t.Lx += al * ka * t.ax + (ax - al * t.ax) * k;
     t.Ly += al * ka * t.ay + (ay - al * t.ay) * k;
     t.Lz += al * ka * t.az + (az - al * t.az) * k;
@@ -318,6 +325,11 @@ function rise(t, ux, uy, uz, strength) {
   if (el < 1e-6) return;
   const k = Math.min(el * Ll * 0.5, P.RISE_K * t.stab ** 3 * strength * t.l * Math.min(1, t.s / P.RISE_FADE_S)) / el;
   t.Lx += ex * k; t.Ly += ey * k; t.Lz += ez * k;
+  // (it turns the angular momentum, it doesn't add to it: a sideways push also lengthens the
+  // vector, which with the flats' strong righting fed a top enough spin to hover at
+  // RISE_FADE_S for ever)
+  const L2 = Math.hypot(t.Lx, t.Ly, t.Lz);
+  t.Lx *= Ll / L2; t.Ly *= Ll / L2; t.Lz *= Ll / L2;
 }
 
 function moveTop(world, t, dt) {

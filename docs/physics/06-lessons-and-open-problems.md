@@ -35,7 +35,7 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
 15. **The in-game developer panel:** `tuning.js` registers every value in a live object `P`, `physics.js` reads `P.NAME` (190 references; fingerprints unchanged, about 3% slower), and `src/devtools.js` edits them behind a hidden tap and a password. `scripts/apply-tuning.mjs` writes panel values back into `tuning.js`.
 16. **Series 3.1, latch points** (your request: give attackers something to catch, make ring-outs possible): Rampart, Bastion, Granite, Pyre and Orbit redrawn with small catch heads and a catch lip (sheets 31–33), lighter defenders (Rampart 44 g, Bastion 45 g, Granite 44 g, defense ratings 0.8–0.84), the `lip` field (`LIP_MAX`), and the rivals' attack launch banked hard (0.7–1) so flats cross the centre at speed (lessons 34–37). New script: `scripts/latchbench.mjs`.
 
-17. **Solo times and the launcher memory** (your requests: real solo times, faster launches, physics or else a launcher memory; the branch tagged `physics-checkpoint-2026-12-22` locally before this, then beta_overhaul's Series 3.1 merged in): `SPIN_DRAIN` 0.55 on every per-second spin loss and on the friction routes into the spin, round tips' wobble damped (`NUT_DAMP_ROUND`), stamina dials per tip kind (`FLAT_SCRUB`, `ROUND_SCRUB`), throws 1.5× faster, and the launcher memory (lessons 40–43). New script: `solo.mjs`.
+17. **Solo times and the launcher memory** (your requests: real solo times, faster launches, physics or else a launcher memory; the branch tagged `physics-checkpoint-2026-12-22` locally before this, then beta_overhaul's Series 3.1 merged in): `SPIN_DRAIN` 0.55 on every per-second spin loss and on the friction routes into the spin, round tips' wobble damped (`NUT_DAMP_ROUND`), stamina dials per tip kind (`FLAT_SCRUB`, `ROUND_SCRUB`), throws 1.5× faster, and the launcher memory, and three spin leaks closed (lessons 40–44). New script: `solo.mjs`.
 
 ## Lessons
 
@@ -96,11 +96,17 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
 41. **Throwing a top leaning out into the wall is a self-KO,** for a plain Flat with a full bank thrown along the bowl in its natural direction (26° + a 33° wall, past the rim's 39°), at any throw speed. The launcher memory's circle hold stops it climbing the wall, which also stopped banked Rubber Flats being thrown out over it.
 42. **Launcher memory: what worked and what didn't.** Worked: following the top's own motion (flower: keep going straight; circle: keep going round the way it is going), holding the circle to the launch radius, keeping the edge engaged while it remembers, and making the sideways grip follow the steered direction. Didn't: an explicit rotating petal line (loops to one side), circling the way it was thrown (fights the spin's natural direction), circling the way the edge drives (flips with the lean).
 43. **Tags don't reach GitHub from here:** `git push` of a tag reports "up to date" without sending it, and the API's ref write is refused by the proxy. Tags made here are local; the person adds them on GitHub.
-44. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
+44. **Three routes fed spin back in, so a top could spin for ever** (found with `solo.mjs`, whose 400 s cap marks a leak, and by measuring spin changes per site in a hovering run):
+   - floor and rim friction spinning a racing top back up: a top alone has no energy but its spin, so friction may now only slow the spin (`contact()`);
+   - the righting (`rise()`) adding a sideways push to the angular momentum also lengthened it; with the flats' 8× righting, that held tops at exactly `RISE_FADE_S` (0.35) for ever. It now turns the angular momentum without lengthening it;
+   - the floor's push: the contact point is found from the floor under the tip's base, so on the Pro Stadium's sharply curving wall the push missed the axis slightly and twisted the top up to speed (0.50 of spin gained in 40 s). The push no longer turns the spin.
+   These were latent before; the lower spin drain let gains outweigh the losses.
+45. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
 
 ## Open problems (v1.3 + beta_physics)
 
 - **Launch direction decides a flat's pattern through the launcher memory** (07), not the physics alone (lesson 38). Flat matches the request; Rubber Flat circles along the bowl but loops near the middle instead of running clear petals from a banked throw at the centre.
+- **In the Pro Stadium a fully banked Rubber Flat thrown along the bowl against its spin's direction climbs the steep wall, drags its rim and is out in about 4 s:** its rubber drive outruns the launcher memory's circle hold.
 - **The rubber flat's wall riding** (video 2) now shows only for an unbanked or along-the-bowl launch: the rivals bank hard at the centre, so `calib.mjs` reads about 0.14 laps a second.
 
 - **Flat launch patterns in the Pro Stadium:** its floor is flat in the middle, so flats run straight across and rebound off the wall whatever the launch. Orbit against flower shows clearly in bowl-shaped stadiums only.
