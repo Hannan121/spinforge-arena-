@@ -436,7 +436,7 @@ function moveTop(world, t, dt) {
       // A flat face does too (FLAT_RISE_PLUMB): upright on the slope, its edge then drives it
       // round the bowl for its whole life (an orbit), while a banked launch keeps its lean a
       // while and runs petals. Other contacts square up to the floor under them.
-      if (g.kind === 'ball') rise(t, 0, 1, 0, (g.rise ?? 1) * holdUp * jTip);
+      if (g.kind === 'ball') rise(t, 0, 1, 0, (g.rise ?? 1) * holdUp * jTip * P.BALL_RISE);
       else if (g.kind === 'flat') {
         // toward a blend of plumb and the floor's normal (FLAT_RISE_PLUMB)
         const p = P.FLAT_RISE_PLUMB, ux = fc.nx * (1 - p), uy = fc.ny * (1 - p) + p, uz = fc.nz * (1 - p), ul = Math.hypot(ux, uy, uz);
@@ -474,11 +474,13 @@ function moveTop(world, t, dt) {
           // the way it is going round, on the circle it was launched on. Fades over MEMORY_TIME and
           // as the spin goes.
           const mem = t.memory;
+          let memF = 0;
           if (mem && P.LAUNCH_MEMORY > 0 && (mem.flower > 0 || mem.circle > 0)) {
             if (mem.t0 == null) mem.t0 = world.t;
             const fade = Math.exp(-(world.t - mem.t0) / P.MEMORY_TIME) * Math.min(1, t.s / P.RISE_FADE_S) * P.LAUNCH_MEMORY;
             const sp = Math.hypot(t.vx, t.vz), rr = Math.hypot(t.x, t.z);
             const wF = Math.min(1, mem.flower * P.FLOWER_STEER * fade), wC = Math.min(1, mem.circle * P.CIRCLE_STEER * fade);
+            memF = Math.min(1, mem.flower * fade);
             if (wF > 0 && rr > 1e-3) {
               // flower (a "rush"): it drives in and out along the line through the middle, climbs
               // each side until the slope turns it back, and comes through the middle again; the edge's own drive turns each pass a
@@ -498,11 +500,16 @@ function moveTop(world, t, dt) {
               t.vx += uz * vt * kd; t.vz -= ux * vt * kd;
             }
             if (wC > 0 && rr > 1e-3) {
-              // round the bowl, the way it is going round, held to the circle it was launched
-              // on (steering back in if it drifts out, out if it drifts in: it doesn't climb the wall)
+              // round the bowl, the way it is going round, held to the widest circle it has run
+              // (a perpendicular launch circles the perimeter), up to CIRCLE_MAX_R: it steers back
+              // out if it drifts in, and in only gently beyond that (CIRCLE_IN: a strong drive aimed
+              // down the slope sends it across the bowl and over the far wall).
+              // (Holding the launch radius steered a fast flat that had swung wide straight back
+              // through the middle and over the far wall)
+              mem.r0 = Math.min(Math.max(mem.r0, rr), P.CIRCLE_MAX_R * world.st.R);
               let tx = -t.z / rr, tz = t.x / rr;
               if (t.vx * tx + t.vz * tz < 0) { tx = -tx; tz = -tz; }
-              const back = Math.max(-1, Math.min(1, (rr - mem.r0) / (P.CIRCLE_HOLD * world.st.R)));
+              const back = Math.max(-1, Math.min(P.CIRCLE_IN, (rr - mem.r0) / (P.CIRCLE_HOLD * world.st.R)));
               tx -= t.x / rr * back; tz -= t.z / rr * back;
               dx = dx * (1 - wC) + tx * wC; dz = dz * (1 - wC) + tz * wC;
             }
@@ -514,16 +521,19 @@ function moveTop(world, t, dt) {
           }
           if (Math.hypot(dx, dz) < 0.5) { /* no edge and no memory: nothing drives it */ } else {
           const vd = t.vx * dx + t.vz * dz;
-          const top = P.FLAT_TOP * (g.driveTo ?? P.FLAT_DRIVE_TO) / P.FLAT_DRIVE_TO * Math.sqrt(g.r / P.FLAT_REF_R) * (P.FLAT_TOP_MU + P.FLAT_TOP_MU_K * t.mu) * (P.FLAT_TOP_S > 0 ? Math.min(1, t.s / P.FLAT_TOP_S) : 1);
+          const top = P.FLAT_TOP * (g.driveTo ?? P.FLAT_DRIVE_TO) / P.FLAT_DRIVE_TO * Math.sqrt(g.r / P.FLAT_REF_R) * (P.FLAT_TOP_MU + P.FLAT_TOP_MU_K * t.mu) * (P.FLAT_TOP_S > 0 ? Math.min(1, t.s / P.FLAT_TOP_S) ** P.FLAT_TOP_POW : 1);
           const vRoll = Math.min(top, Math.abs(spinRate(t)) * ol * P.TIP_SURF);
           const want = Math.max(-1, Math.min(1, (vRoll - vd) / P.FLAT_WANT_V));
           const traction = g.drive * P.FLAT_GRIP * t.muC * grip * (jTip / t.m) * onEdge;
-          const dv = traction * want;
+          let dv = traction * want;
+          // (a rush builds its speed toward the middle and coasts out: on the way out a flower
+          // memory drives only FLOWER_OUT as hard, or it slams the wall each petal and tips over)
+          if (memF > 0 && t.vx * t.x + t.vz * t.z > 0 && dv > 0) dv *= 1 - memF * (1 - P.FLOWER_OUT);
           t.vx += dx * dv; t.vz += dz * dv;
           // (measured against a real top's spin, as the rolling is: TIP_SURF)
           // (work, not wear: not scaled by SPIN_DRAIN, or the drive and the tip's friction trade spin
           // and speed at a profit and a top can spin for ever)
-          if (dv > 0) addSpin(t, -Math.min(t.s, dv * t.m * ol * g.couple / P.TIME_SCALE / (t.I3 * P.W0 * P.TIP_SURF)));
+          if (dv > 0) addSpin(t, -Math.min(t.s, P.DRIVE_COST * dv * t.m * ol * g.couple / P.TIME_SCALE / (t.I3 * P.W0 * P.TIP_SURF)));
           // ...and like a tyre it grips sideways: sliding across its rolling line is held back,
           // so it carves round as the slope turns that line, instead of skidding off straight
           // (across the rolling line it drives along: the edge's, or the remembered one)
@@ -821,7 +831,9 @@ function collideImpulse(world, a, b) {
   const rax = cx - a.x, ray = cy - a.y, raz = cz - a.z;
   const rbx = cx - b.x, rby = cy - b.y, rbz = cz - b.z;
   // a defender's grip on the floor takes up part of a shove
-  const defA = Math.min(P.DEF_MAX, A.def + a.tipDef), defB = Math.min(P.DEF_MAX, B.def + b.tipDef);
+  // (the parts' defense ratings count HOLD_DEF of theirs: a wheel's rating is about its shape,
+  // which the outline already carries, not about gripping the floor)
+  const defA = Math.min(P.DEF_MAX, A.def * P.HOLD_DEF + a.tipDef), defB = Math.min(P.DEF_MAX, B.def * P.HOLD_DEF + b.tipDef);
   // (only so much: in a touch this short the floor can't hold a top back hard; and a top
   // lifted off the floor has nothing to hold on with)
   // (a grippy tip holds on harder: RIM_GRIP)

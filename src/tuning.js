@@ -119,8 +119,9 @@ export const PATCH_SCRUB = tune('PATCH_SCRUB', 0.1, 'Tip scrub: spin lost to the
 export const SCRUB_TILT = tune('SCRUB_TILT', 2, 'Tip scrub: extra when leaning'); // scrub grows by (1 + SCRUB_TILT * tilt in rad)
 // a flat face's scrub and spin drag, times this: its stamina dial. Flats that slow down as their
 // spin goes (FLAT_TOP_S) save the spin racing cost them, and lived 1.5-2x longer; at 2 their
-// solo lives match v1.3's again (scripts/physics/life.mjs, Classic and Pro)
-export const FLAT_SCRUB = tune('FLAT_SCRUB', 1, 'Flat tips: spin loss (stamina)');
+// solo lives match v1.3's again (scripts/physics/life.mjs, Classic and Pro). At FLAT_TOP 7.5,
+// 0.65 puts Flat at about 100 s and Rubber Flat at 64-70 s, the real solo times (solo.mjs)
+export const FLAT_SCRUB = tune('FLAT_SCRUB', 0.65, 'Flat tips: spin loss (stamina)');
 // ...and round tips' and points' (a wide ball scrubs much more than a fine point, by its patch)
 export const ROUND_SCRUB = tune('ROUND_SCRUB', 1, 'Round tips: spin loss (stamina)');
 // rising (rise()): the friction torque that stands a top back up, RISE_K * stab^3 * rise * N * l,
@@ -129,6 +130,8 @@ export const RISE_K = tune('RISE_K', 0.13, 'Righting strength (all tips)'), RISE
 // a flat face's righting, at FLAT_RISE times its tip's own `rise`. At 8 an upright-launched
 // flat stays near plumb and keeps its orbit all its life; at 12+ a banked one loses its lean
 // (and its flower) at once; at 4 the upright orbit still broke at half spin
+// round tips (ball, wide ball) right themselves toward plumb at BALL_RISE times their tip's `rise`
+export const BALL_RISE = tune('BALL_RISE', 2, 'Ball tips: righting strength');
 export const FLAT_RISE = tune('FLAT_RISE', 8, 'Flat tips: righting strength');
 // ...toward this blend of plumb (1) and the floor's normal under it (0). Toward the normal, a
 // flat orbiting on the slope leans into the bowl, and that lean flips its drive once it drifts
@@ -143,8 +146,12 @@ group('Flat tips: the edge is a wheel');
 // traction = drive * FLAT_GRIP * mu * normal impulse / m (content/tips.js has each drive)
 export const FLAT_GRIP = tune('FLAT_GRIP', 2.5, 'Flat tips: drive grip');
 // rolling speed cap (units / physics s) for a Flat; each flat scales it by driveTo / FLAT_DRIVE_TO,
-// sqrt(face radius / FLAT_REF_R) and (FLAT_TOP_MU + FLAT_TOP_MU_K * mu)
-export const FLAT_TOP = tune('FLAT_TOP', 4.6, 'Flat tips: top speed');
+// sqrt(face radius / FLAT_REF_R) and (FLAT_TOP_MU + FLAT_TOP_MU_K * mu). At 4.6 attackers hit a
+// stamina top in the centre at 0.8-1.1 m/s and never rang it out; real rubber flats lap the wall
+// at 1.3-1.6 laps a second (02, V2), 7.5 reaches that
+// share of the spin the drive's push costs it (traction x lever): a calibration dial, left at 1
+export const DRIVE_COST = tune('DRIVE_COST', 1, 'Flat tips: spin the drive costs (share)');
+export const FLAT_TOP = tune('FLAT_TOP', 7.5, 'Flat tips: top speed');
 export const FLAT_DRIVE_TO = tune('FLAT_DRIVE_TO', 0.7, 'Flat tips: reference drive speed'), FLAT_REF_R = tune('FLAT_REF_R', 0.07, 'Flat tips: reference face size');
 export const FLAT_TOP_MU = tune('FLAT_TOP_MU', 0.8, 'Flat tips: top speed base'), FLAT_TOP_MU_K = tune('FLAT_TOP_MU_K', 0.25, 'Flat tips: top speed from grip');
 // a real edge's rolling speed follows its spin: below FLAT_TOP_S of spin the cap falls in
@@ -152,6 +159,10 @@ export const FLAT_TOP_MU = tune('FLAT_TOP_MU', 0.8, 'Flat tips: top speed base')
 // shrinking inward. At 0.6 (full speed longer) attack hit harder but the upright orbit broke
 // into petals again at half spin
 export const FLAT_TOP_S = tune('FLAT_TOP_S', 0.9, 'Flat tips: slow down below this spin');
+// ...as (spin / FLAT_TOP_S) ^ FLAT_TOP_POW: above 1, a tired flat slows sooner while a fresh one
+// keeps its speed. At 1 the faster flats crashed into the Pro wall at half spin and fell (12 of
+// 36 Rubber Flat launches); 1.5 stopped all but 1, but tired attackers stopped beating stamina tops
+export const FLAT_TOP_POW = tune('FLAT_TOP_POW', 1.25, 'Flat tips: how fast they slow as spin falls');
 // the drive pushes in full once it is this far short of (or over) its rolling speed
 export const FLAT_WANT_V = tune('FLAT_WANT_V', 0.5, 'Flat tips: drive response');
 // sideways grip across the rolling line, as a share of traction (low: it carves smooth arcs)
@@ -191,7 +202,10 @@ export const LAUNCH_MEMORY = tune('LAUNCH_MEMORY', 1, 'Launcher memory: strength
 export const MEMORY_TIME = tune('MEMORY_TIME', 15, 'Launcher memory: how long it lasts (s, fades)');
 export const FLOWER_STEER = tune('FLOWER_STEER', 0.5, 'Launcher memory: flower, keep running through the centre');
 export const FLOWER_DAMP = tune('FLOWER_DAMP', 2, 'Launcher memory: flower, how fast circling motion dies (per s)');
+export const FLOWER_OUT = tune('FLOWER_OUT', 0, 'Launcher memory: flower, drive on the way out (share)');
 export const CIRCLE_STEER = tune('CIRCLE_STEER', 1, 'Launcher memory: circle, keep driving round the bowl');
+export const CIRCLE_MAX_R = tune('CIRCLE_MAX_R', 0.8, 'Launcher memory: circle, widest radius it holds (share of R)');
+export const CIRCLE_IN = tune('CIRCLE_IN', 0, 'Launcher memory: circle, most it steers inward');
 export const CIRCLE_HOLD = tune('CIRCLE_HOLD', 0.15, 'Launcher memory: circle, steer back within this share of R');
 export const MEMORY_PITCH = tune('MEMORY_PITCH', 1, 'Launcher memory: share for a forward-lean bank');
 
@@ -246,6 +260,7 @@ export const RIM_FRICTION = tune('RIM_FRICTION', 0.25, 'Hits: rim-on-rim frictio
 export const RIM_STRIKE = tune('RIM_STRIKE', 0.03, 'Hits: share of rim speed that shoves');
 // a defender's grip (def) takes up this much of a shove: hold = (1 - def * RIM_HOLD) * (1 - kb)
 export const RIM_HOLD = tune('RIM_HOLD', 0.45, 'Hits: defense grip absorbs this much');
+export const HOLD_DEF = tune('HOLD_DEF', 1, 'Hits: share of part defense ratings that grips the floor');
 export const HOLD_MIN = tune('HOLD_MIN', 0.3, 'Hits: least a top can be held'); // a touch is too short for the floor to hold more
 export const DEF_MAX = tune('DEF_MAX', 0.95, 'Hits: most defense allowed'); // the most a part's defense adds up to
 // a grippy tip holds the floor through a touch: the hold drops by up to RIM_GRIP, from nothing
