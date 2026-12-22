@@ -115,7 +115,8 @@ While it remembers, the edge stays engaged (upright in the flat middle a flat ha
 | `LAUNCH_MEMORY` | 1 | Strength. 0 = pure physics |
 | `MEMORY_TIME` | 15 s | How long it lasts (fades exponentially) |
 | `FLOWER_STEER` | 0.5 | How strongly a flower memory drives it in and out through the middle. At 1 it lost the physics' own sideways drift that fans the passes into petals, and made loops |
-| `FLOWER_DAMP` | 2 | How fast a flower memory takes away its motion round the bowl (per physics s), so it runs in and out through the middle instead of being slung into an orbit |
+| `FLOWER_DAMP` | 5 | How fast a flower memory takes away its motion round the bowl (per physics s), so it runs in and out through the middle instead of being slung into an orbit | At 2 with the faster flats (`FLAT_TOP` 7.5), a half-tilted Flat looped round the wall and Rubber Flat bunched to one side; 5 brings the petals back at full speed |
+| `FLOWER_TOP` | 1 | Share of the top speed while a flower memory steers | 0.6 also brought the petals back, but slows the rush; left at 1 |
 | `FLOWER_OUT` | 0 | Share of the drive on the way out from the middle: a rush builds its speed toward the centre and coasts out. At 1 a fully tilted Rubber Flat rushed at the centre in the Pro Stadium slammed the wall each petal, leaned further each time and flew out at 3.3 s |
 | `CIRCLE_STEER` | 1 | How strongly a circle memory keeps it driving round |
 | `CIRCLE_HOLD` | 0.15 | Steers back toward its circle within this share of R |
@@ -207,4 +208,4 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 | `recoil.mjs` | Heavy striker throws a light top 1.84, a light striker 1.37; tall top leaning 12° away: 25% of touches reach its track; upper attacker W105 at H145 pushes 2.0 |
 | `typematrix.mjs 3 classic` | Attack beats stamina 63–72% (2–4 ring-outs), defense beats attack 78–81%, stamina beats defense 67%, balance beats attack 67–70%; 4–8 ring-outs in all |
 | `typematrix.mjs 3 pro` (at `FLAT_TOP_POW` 1.5) | Attack 44/6/26/9; defense beats attack 81%; stamina beats defense 83% |
-| `fingerprint.mjs` | -953309972 (the values in this page; it uses random wobble draws seeded with the rest) |
+| `fingerprint.mjs` | -694841587 (the values in this page; it uses random wobble draws seeded with the rest) |
