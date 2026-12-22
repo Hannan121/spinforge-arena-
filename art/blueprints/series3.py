@@ -349,7 +349,7 @@ def rings():
     return L
 
 def assemblies():
-    return [paradox(), seraph(), kraken(), solaris(), r145(), gb145(), ed145(), tip_coat_sharp(), tip_eternal_wide_defense()] + rings() + latch_assemblies() + ringout_assemblies()
+    return [paradox(), seraph(), kraken(), solaris(), r145(), gb145(), ed145(), tip_coat_sharp(), tip_eternal_wide_defense()] + rings() + latch_assemblies() + ringout_assemblies() + series33_assemblies()
 
 # =======================================================================================
 # SERIES 3.1: LATCH POINTS. The smoothest defense and stamina wheels give an attacker nothing
@@ -590,3 +590,197 @@ def ds85():
 
 def skid_assemblies():
     return [tip_metal_flat(), fr100(), ds85()]
+
+# =======================================================================================
+# SERIES 3.3: METAL TIPS, A TRACK YOU SET, ARMOUR, SYMMETRIC STAMINA WHEELS, NEW RINGS.
+# Game sizes: 1 world unit = 25/0.58 mm across (43.1 mm), so a game r of 0.47 is 20.3 mm.
+# =======================================================================================
+def tip_metal_ball():
+    h = 8.8
+    ball = Part('ball', 'Steel ball (dia 6.4)', 'steel', [add(Sphere('Hardened steel ball, dia 6.4', (0.0, 0.0, 3.2), 3.2, 48))], bevel=0.0, obj='Ball')
+    body = [add(Revolve('Body: collet over the ball, shoulder cone, ribbed band, neck',
+                        [(0, 2.0), (3.0, 2.0), (3.9, 2.8), (3.9, 3.6), (5.6, 4.4), (7.25, 4.4), (7.25, 6.4), (6.4, 6.9), (5.0, 6.9), (5.0, h - 2.7), (0, h - 2.7)], 96)),
+            cut(Sphere('Ball seat (dia 6.5: 0.05 clear all round)', (0.0, 0.0, 3.2), 3.25, 48))]
+    body += [cut(rbox(f'Grip rib groove at {a}', a, 6.9, 7.6, 0.8, 4.6, 6.6)) for a in range(0, 360, 360 // 16)]
+    body += tip_top(h)
+    parts = {'body': Part('body', 'Metal Ball body', 'pom', body, bevel=0.1, obj='Body'), 'ball': ball}
+    return Assembly('tip_mb', 'Metal Ball (MB)', 'tip', parts, [Mode('as_built', 'As built', {k: Place() for k in parts}, h, '')],
+                    summary='A dia 6.4 hardened steel ball held in a POM collet. Twice a plastic ball\'s weight, low down, and steel grips the stadium far less: it rolls in wide, slow loops and scrubs off little spin.',
+                    doc={'diameter': 14.5, 'height': h, 'ball_diameter': 6.4, 'game': 'mb, 3.2 g'}, sheet_r=13,
+                    notes=['The collet closes to dia 6.0 at z 2.0, below the ball\'s equator (z 3.2): the ball is held, and turns in its seat.',
+                           'Steel ball 1.07 g of the tip\'s 3.2 g in the game; the rest is the collet and the weight the game gives a steel-cored tip.'])
+
+def tip_metal_sharp():
+    h = 9.0
+    needle = Part('needle', 'Steel point', 'steel', [add(Revolve('Hardened steel point, 77 deg included, tip radius 0.1', [(0, 0.0), (0.1, 0.02), (1.6, 2.0), (1.6, 4.6), (0, 4.6)], 48))], bevel=0.0, obj='Point')
+    body = [add(Revolve('Body round the point: shoulder cone, ribbed band, neck',
+                        [(1.65, 2.05), (3.0, 2.05), (5.6, 4.4), (7.25, 4.4), (7.25, 6.4), (6.4, 6.9), (5.0, 6.9), (5.0, h - 2.7), (0, h - 2.7), (0, 4.65), (1.65, 4.65)], 96))]
+    body += [cut(rbox(f'Grip rib groove at {a}', a, 6.9, 7.6, 0.8, 4.6, 6.6)) for a in range(0, 360, 360 // 16)]
+    body += tip_top(h, hollow=3.6)
+    parts = {'body': Part('body', 'Metal Sharp body', 'pom', body, bevel=0.1, obj='Body'), 'needle': needle}
+    return Assembly('tip_ms', 'Metal Sharp (MS)', 'tip', parts, [Mode('as_built', 'As built', {k: Place() for k in parts}, h, '')],
+                    summary='A hardened steel point pressed into a POM body: nearly twice a plastic sharp\'s weight and far smoother on the floor, so it settles in the centre and spins on longer.',
+                    doc={'diameter': 14.5, 'height': h, 'point_included_deg': 77, 'game': 'ms, 2.8 g'}, sheet_r=13,
+                    notes=['Only the steel touches: the body\'s cone starts 2.05 mm up, so it meets the floor at a lean of atan(2.05/3.0) = 34 deg, past where the wheel would.'])
+
+def tip_hollow_flat():
+    h = 8.8
+    body = [add(Revolve('Body: hollow flat face (dia 6.6, centre recess dia 3.6), shoulder cone, ribbed band, neck',
+                        [(1.8, 0.0), (3.1, 0.0), (3.3, 0.2), (3.3, 1.9), (3.9, 2.6), (5.6, 4.4), (7.25, 4.4), (7.25, 6.4), (6.4, 6.9), (5.0, 6.9), (5.0, h - 2.7), (0, h - 2.7), (0, 1.2), (1.8, 1.2)], 96))]
+    body += [cut(rbox(f'Grip rib groove at {a}', a, 6.9, 7.6, 0.8, 4.6, 6.6)) for a in range(0, 360, 360 // 16)]
+    body += tip_top(h, hollow=3.6)
+    return Assembly('tip_hf', 'Hollow Flat (HF)', 'tip', {'tip': Part('tip', 'Hollow Flat tip', 'pom', body, bevel=0.1, obj='Tip')},
+                    [Mode('as_built', 'As built', {'tip': Place()}, h, '')],
+                    summary='A flat face with a hollow centre: only a ring 1.5 mm wide touches the floor. It drives on its edge like a flat, but upright there is no patch in the middle to scrub, so it keeps more spin.',
+                    doc={'diameter': 14.5, 'height': h, 'face_diameter': 6.6, 'recess_diameter': 3.6, 'game': 'hf'}, sheet_r=13,
+                    notes=['The recess is 1.2 deep, so the floor never reaches into it, even riding the 0.2 chamfer.'])
+
+def vh():
+    # A base track 10.0 high and four risers 2.0 high that lock between it and the wheel. A screw
+    # jack that telescopes 8 mm cannot fit in a 10 mm track: the space it slides in is shorter than
+    # its travel. Risers stack the height instead, each keyed like the track's own top.
+    base_h = 10.0
+    base = Part('track', 'VH base track (10.0)', 'pc', track_ops(base_h), bevel=0.12, obj='Track')
+    seat = base_h - 1.2  # the collar's top, where the first riser (or the wheel) sits
+    def riser(i):
+        ops = [add(Revolve(f'Riser {i + 1}: ring 2.0 high (bore 9.2, dia 15.6), chamfered', [(4.6, 0.0), (7.2, 0.0), (7.8, 0.4), (7.8, 1.6), (7.2, 2.0), (4.6, 2.0)], 96))]
+        ops += [add(rbox(f'Riser {i + 1} tab at {a}', a, 5.0, 6.8, 2.4, 1.9, 3.2)) for a in (0, 180)]
+        ops += [cut(rbox(f'Riser {i + 1} tab socket at {a}', a, 4.9, 6.9, 2.6, -0.1, 1.3)) for a in (0, 180)]
+        ops += [cut(rbox(f'Riser {i + 1} grip groove at {a}', a, 7.4, 8.4, 0.9, 0.5, 1.5)) for a in range(22, 382, 45)]
+        return Part(f'riser{i + 1}', f'VH riser {i + 1}', 'pc', ops, bevel=0.1, obj=f'Riser{i + 1}')
+    parts = {'track': base, **{f'riser{i + 1}': riser(i) for i in range(4)}}
+    modes = []
+    for n in range(5):
+        place = {'track': Place()}
+        for i in range(4):
+            place[f'riser{i + 1}'] = Place(z=seat + 2.0 * i) if i < n else Place(hide=True)
+        modes.append(Mode(f'vh{100 + 20 * n}', f'VH{100 + 20 * n}', place, base_h + 2.0 * n, f'{n} riser{"s" if n != 1 else ""}'))
+    return Assembly('vh', 'VH', 'track', parts, modes,
+                    summary='A track you set: a 10.0 base and four 2.0 risers. Each riser keys onto the tabs below it and carries the same tabs on top, so the wheel locks on whatever the stack: VH100 to VH180.',
+                    doc={'height': '10.0 to 18.0', 'diameter': 15.6, 'game': 'vh, settings 100/120/140/160/180'}, sheet_r=12.5,
+                    notes=['Each riser\'s sockets (2.6 wide, 1.3 deep) take the 2.4 x 1.2 tabs below it, 0.1 clear all round, so the stack cannot turn.',
+                           'With risers the face bolt reaches less of the track\'s M10 bore: use the long face bolt for VH160 and VH180 (5.0 mm of thread left at VH180).',
+                           'Why not a screw jack: 8.0 mm of travel needs a slide longer than the 5.8 mm a 10.0 track has under its collar.'])
+
+def ar145():
+    h = 14.5
+    carrier = [add(Revolve('Armour carrier disc under the collar', [(6.5, 8.4), (13.6, 8.4), (14.0, 8.8), (14.0, 9.8), (13.6, 10.2), (6.5, 10.2)], 96))]
+    carrier += [cut(Polar(f'Carrier window at {a}', a - 18, a + 18, 8.6, 12.4, 8.3, 10.3)) for a in range(30, 390, 60)]
+    track_p = Part('track', 'AR145 spin track', 'pc', track_ops(h, flutes=6) + carrier, bevel=0.12, obj='Track')
+    def z1(a, r):
+        return 10.2 - 0.45 * (r - 14.05)
+    plates = []
+    for k in range(6):
+        c = 60 * k
+        plates.append(add(Polar(f'Armour plate at {c}: slopes down and out, 0.45 (24 deg)', c - 27, c + 27, 14.05, 20.3,
+                                Fn('top - 1.4', lambda a, r: z1(a, r) - 1.4, 'ar'), Fn('10.2 - 0.45*(r - 14.05) (24 deg down and out)', z1, 'ar'), step=1.0)))
+        plates.append(cut(Polar(f'Plate rib groove at {c}', c - 3, c + 3, 15.5, 19.6, Fn('top - 0.4', lambda a, r: z1(a, r) - 0.4, 'ar'), Fn('top + 0.1', lambda a, r: z1(a, r) + 0.1, 'ar'), step=1.0)))
+    armor = Part('armor', 'AR145 armour plates (6)', 'pa_gf', plates, bevel=0.15, obj='Armor')
+    return Assembly('ar145', 'AR145', 'track', {'track': track_p, 'armor': armor}, [Mode('as_built', 'As built', {'track': Place(), 'armor': Place()}, h, '')],
+                    summary='Armoured track: six glass-filled nylon plates round a carrier disc just under the wheel, each sloping down and out at 24 deg to dia 40.6. A low attacker\'s ramp meets a down-slope, so it barely lifts the top, and bounces off.',
+                    doc={'height': h, 'diameter': 40.6, 'game': 'ar145, armor r 0.47 n 6 at 0.72'}, sheet_r=22,
+                    notes=['Each plate hangs 0.05 clear of the carrier\'s rim and is screwed to it from below (two M1.4 at 40% and 60% of its arc, not modelled).',
+                           'The plates\' outer edge, 7.4 mm up, is 6 mm under a wheel\'s rim on this track: a ramp reaching under the rim lands on them.'])
+
+def P_kindle(u):
+    # one flame lobe: rises from the base circle and falls back exactly as it rose (symmetric)
+    return 0.9 + 0.1 * sin(pi * min(1.0, max(0.0, (u - 0.08) / 0.84))) ** 2.2
+
+def kindle():
+    R, H = 25.0, 12.3
+    out = Fn('25.0 * kindle(frac(a/120)); kindle(u) = 0.9 + 0.1*sin(pi*clamp((u - 0.08)/0.84))^2.2: three flame lobes, symmetric',
+             lambda a: R * P_kindle(frac(a / 120)))
+    k = lambda a: (out(a) / R - 0.9) / 0.1
+    def top(a, r):
+        return 6.0 + 5.4 * k(a) ** 1.5 * ss(15.0, 21.0, r) - 1.6 * lin(out(a) - 1.6, out(a), r) ** 2
+    def bot(a, r):  # a lens underneath: thinnest where the lobes taper away, both ways round
+        return (0.45 + 0.35 * (1 - k(a))) * max(0.0, r - 19.5)
+    ops = [add(hub_collar(11.0)),
+           add(Polar('Body with three symmetric flame lobes, tapered both ways', 0, 360, 11.2, out, Fn('(0.45 + 0.35*(1 - k))*(r - 19.5): the lens underneath', bot, 'ar'),
+                     Fn('6.0 + 5.4*k^1.5*smoothstep(15, 21, r) - 1.6*edge^2', top, 'ar'), step=0.5)),
+           underside('under the body', 13.8, 18.6, 3.4)]
+    for s in (0, 120, 240):
+        c = s + 60
+        # a crest along each lobe, swelling in the middle and pointed at both ends (w = sin(pi t))
+        w = lambda a, c=c: sin(pi * min(1.0, max(0.0, (a - c + 44) / 88)))
+        ops.append(add(Polar(f'Flame crest on lobe {c:g}', c - 44, c + 44, Fn('19.4 - 1.1*w', lambda a, w=w: 19.4 - 1.1 * w(a)), Fn('19.4 + 1.1*w', lambda a, w=w: 19.4 + 1.1 * w(a)),
+                             6.0, Fn('lobe top + 1.0*w (pointed both ends)', lambda a, r, w=w: top(a, r) + 1.0 * w(a), 'ar'), step=1.0)))
+        ops.append(cut(Polar(f'Window between lobes at {s:g}', s - 12, s + 12, 14.0, 18.0, -0.1, H + 0.1)))
+    return single('kindle', 'Kindle', R, ops, H, 'Stamina: three wide flame lobes that rise and fall the same both ways round, tapering to thin edges top and bottom. Smooth to the air and to blows whichever way it spins.',
+                  {'diameter': 50.0, 'height': H, 'game_weight': 42},
+                  ['Symmetric: each lobe\'s outline and thickness mirror about its centre, so it meets the air and other tops the same in either spin.',
+                   'The lens underneath thins every edge to 2.0 mm where the lobes taper away: little to drag, and nothing sheer for an attacker to catch.'])
+
+def P_isotherm(u):
+    return 0.88 + 0.12 * sin(pi * min(1.0, max(0.0, (u - 0.04) / 0.92))) ** 1.8
+
+def isotherm():
+    R, H = 25.0, 12.4
+    out = Fn('25.0 * isotherm(frac(a/180)); isotherm(u) = 0.88 + 0.12*sin(pi*clamp((u - 0.04)/0.92))^1.8: two long wings, symmetric',
+             lambda a: R * P_isotherm(frac(a / 180)))
+    k = lambda a: (out(a) / R - 0.88) / 0.12
+    def top(a, r):
+        return 5.8 + 5.0 * k(a) ** 1.4 * ss(15.0, 21.0, r) - 1.5 * lin(out(a) - 1.5, out(a), r) ** 2
+    def bot(a, r):
+        return (0.4 + 0.4 * (1 - k(a))) * max(0.0, r - 19.0)
+    ops = [add(hub_collar(10.6)),
+           add(Polar('Body with two long wings, tapered at both ends', 0, 360, 11.2, out, Fn('(0.4 + 0.4*(1 - k))*(r - 19.0): the lens underneath', bot, 'ar'),
+                     Fn('5.8 + 5.0*k^1.4*smoothstep(15, 21, r) - 1.5*edge^2', top, 'ar'), step=0.5)),
+           underside('under the body', 13.6, 18.2, 3.2)]
+    for s in (0, 180):
+        c = s + 90
+        # a keel along each wing: a thin ridge, pointed at both ends
+        ops.append(add(local_poly(f'Keel on wing {c:g}', c, [(15.0, 0.0), (18.5, -0.9), (22.6, 0.0), (18.5, 0.9)], 9.6, H)))
+        for sgn in (-1, 1):
+            ops.append(cut(stadium(f'Vent at {c + sgn * 34:g}', 17.2, c + sgn * 34, 5.0, 1.4, 0, -0.1, H + 0.1)))
+        ops.append(cut(Polar(f'Window between wings at {s:g}', s - 16, s + 16, 13.8, 17.6, -0.1, H + 0.1)))
+    return single('isotherm', 'Isotherm', R, ops, H, 'Stamina: two long wings, each tapering to a thin point at both ends, with a keel down its middle. Symmetric, so it is just as smooth spinning either way.',
+                  {'diameter': 50.0, 'height': H, 'game_weight': 40},
+                  ['Two wings put its weight out at the rim along one line; the keel and the wings\' tapered ends keep the air flowing over it.',
+                   'Its wings stand only 3.0 mm proud of the base circle, rising and falling over 165 deg: blows slide along them.'])
+
+def rings_s33():
+    L = []
+    # Corona: twelve sun rays, symmetric
+    def cor(a):
+        d = abs(frac(a / 30) - 0.5) * 2
+        return 17.1 + 1.4 * max(0.0, 1 - d / 0.55) ** 2.2
+    ex = [add(local_poly(f'Sun ray at {a}', a + 15, [(11.8, -1.1), (17.6, -0.25), (18.2, 0.0), (17.6, 0.25), (11.8, 1.1)], 5.2, 6.1)) for a in range(0, 360, 30)]
+    ex += [add(ring('Inner halo', 9.4, 10.4, 5.2, 6.1))]
+    L.append(ring_part('er_corona', 'Corona', 'pc_amber', Fn('17.1 + 1.4*max(0, 1 - d/0.55)^2.2, d = |frac(a/30) - 0.5|*2: twelve symmetric points', cor), 5.6, ex,
+                       'Twelve sun rays round a raised halo, the same both ways round: it suits any wheel.', holes=6, hole_a0=0, theme='sun rays'))
+    # Helix: three raised ribs spiralling out round a round ring
+    ex = []
+    for k in range(3):
+        c = 120 * k
+        ex.append(add(Polar(f'Helix rib from {c}', c, c + 100, Fn('11.6 + 5.4*(a - a0)/100', lambda a, c=c: 11.6 + 5.4 * (a - c) / 100), Fn('12.6 + 5.4*(a - a0)/100', lambda a, c=c: 12.6 + 5.4 * (a - c) / 100), 5.0, 6.2, step=1.0)))
+        ex.append(cut(Polar(f'Helix groove from {c + 14}', c + 14, c + 104, Fn('11.0 + 5.4*(a - a0)/90', lambda a, c=c: 11.0 + 5.4 * (a - c - 14) / 90), Fn('11.5 + 5.4*(a - a0)/90', lambda a, c=c: 11.5 + 5.4 * (a - c - 14) / 90), 4.9, 5.6, step=1.0)))
+    L.append(ring_part('er_helix', 'Helix', 'pc_violet', 18.0, 5.4, ex, 'Three ribs spiral out round a smooth, round ring.', holes=3, hole_a0=60, theme='spiral'))
+    # Facet: an octagon cut like a gem
+    Rc = 17.8
+    def fac(a):
+        dev = radians(frac(a / 45) * 45 - 22.5)
+        return Rc * cos(radians(22.5)) / cos(dev)
+    def crown(a, r):
+        dev = radians(frac(a / 45) * 45 - 22.5)
+        return 6.3 - 1.5 * lin(12.0, Rc * cos(radians(22.5)), r * cos(dev))
+    ex = [add(Polar('Faceted crown: eight flat facets sloping out', 0, 360, 11.6, Fn('outline - 0.4', lambda a: fac(a) - 0.4), 3.0, Fn('6.3 - 1.5*(distance to the side - 12)/(16.44 - 12)', crown, 'ar'), step=0.5))]
+    ex += [cut(local_poly(f'Diamond at {a + 22.5:g}', a + 22.5, [(12.4, 0.0), (14.0, -1.0), (15.6, 0.0), (14.0, 1.0)], 5.6, 6.5)) for a in range(0, 360, 45)]
+    f = ring_part('er_facet', 'Facet', 'pc_ice', Fn('17.8*cos(22.5)/cos(dev): an octagon, flat sides 16.44 out', fac), 4.9, ex,
+                  'An octagon cut like a gem: eight flat facets and eight diamond marks.', holes=4, hole_a0=0, theme='cut gem')
+    f.modes[0].height = 6.3  # the crown's peak, at its inner edge
+    L.append(f)
+    # Circuit: traces and nodes
+    ex = []
+    for k in range(6):
+        c = 60 * k
+        ex.append(cut(rbox(f'Trace out at {c}', c, 11.6, 15.0, 0.6, 5.0, 5.6)))
+        ex.append(cut(Polar(f'Trace round from {c}', c, c + 22, 14.7, 15.3, 5.0, 5.6, step=0.5)))
+        ex.append(add(cyl(f'Node at {c + 22}', 15.0, c + 22, 0.95, 5.0, 6.2, 20)))
+        ex.append(add(cyl(f'Pad at {c + 40}', 16.8, c + 40, 0.6, 5.0, 5.9, 16)))
+    ex += [cut(ring('Outer trace', 17.0, 17.4, 5.0, 5.6))]
+    L.append(ring_part('er_circuit', 'Circuit', 'pc_emerald', 17.9, 5.5, ex, 'A round ring etched with circuit traces, raised nodes where they end.', holes=6, hole_a0=30, theme='circuit'))
+    return L
+
+def series33_assemblies():
+    return [tip_metal_ball(), tip_metal_sharp(), tip_hollow_flat(), vh(), ar145(), kindle(), isotherm()] + rings_s33()

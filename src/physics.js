@@ -29,7 +29,7 @@ export { G, W0, MAX_BANK, TIME_SCALE };
 // How each tip touches the floor is in its entry in content/tips.js (contact). Why each
 // tuning value is what it is: src/tuning.js and docs/physics/07-tuning.md.
 // Stat model only (collide): upper attack by the impulse model's rule (UNDER, LIFT_SPAN).
-const underLift = (lo, hi) => (hi.height - lo.height > P.UNDER ? 0 : (lo.upper ?? 0) * Math.min(P.LIP_MAX, hi.lip ?? 1) * (hi.band ? P.BAND_LIFT : 1) * (hi.freeDisc ? P.FREE_DISC_LIFT : 1) * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
+const underLift = (lo, hi) => (hi.height - lo.height > P.UNDER ? 0 : (lo.upper ?? 0) * Math.min(P.LIP_MAX, hi.lip ?? 1) * (hi.band ? P.BAND_LIFT : 1) * (hi.freeDisc ? P.FREE_DISC_LIFT : 1) * (hi.armor ? P.ARMOR_LIFT : 1) * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
 
 // How two tops' rims meet: 'impulse' (collideImpulse, the default) resolves each touch as a
 // real impulse where the outlines actually meet; 'stat' is the older shape-stat strike model
@@ -59,7 +59,9 @@ export function createTop(build, side) {
   const tip = stats.tip;
   const m = stats.mass;
   const I3 = (stats.spinI / 42) * inertiaScale();
-  const l = TIP_H + trackH(stats.height) + P.COM_ABOVE_TRACK; // tip to centre of mass
+  // tip to centre of mass (a heavier tip, a metal one, pulls it down toward itself)
+  const l0 = TIP_H + trackH(stats.height) + P.COM_ABOVE_TRACK;
+  const l = l0 - Math.max(0, (stats.tipWeight ?? 1.5) - 1.5) * (l0 - TIP_H / 2) / stats.weight;
   const I1 = P.I1_SPIN_SHARE * I3 + m * P.I1_MASS; // a flat, disc-like body
   const geo = tip.contact;
   // below this spin a top can't hold itself up gyroscopically (the "fast top" limit,
@@ -784,7 +786,7 @@ function trackReach(S) {
     if (e.kind === 'disc' || e.kind === 'boost') r = Math.max(r, e.r);
     else if (e.kind === 'claws') r = Math.max(r, 0.3);
     else if (e.kind === 'wings') r = Math.max(r, 0.32);
-    else if (e.kind === 'band' || e.kind === 'race' || e.kind === 'freedisc') r = Math.max(r, e.r);
+    else if (e.kind === 'band' || e.kind === 'race' || e.kind === 'freedisc' || e.kind === 'armor') r = Math.max(r, e.r);
   }
   return r;
 }
@@ -854,7 +856,9 @@ function collideImpulse(world, a, b) {
   const lipOf = (S) => Math.min(P.LIP_MAX, S.lip ?? 1)
     // (Series 3.2: under the taller wheel's rim, R145's rubber skirt soaks the ramp's lift and
     // ED145's wide free disc turns with it, so the ramp slides off: BAND_LIFT, FREE_DISC_LIFT)
-    * (S.band ? P.BAND_LIFT : 1) * (S.freeDisc ? P.FREE_DISC_LIFT : 1);
+    * (S.band ? P.BAND_LIFT : 1) * (S.freeDisc ? P.FREE_DISC_LIFT : 1)
+    // (Series 3.3: AR145's plates slope down and out, the wrong way for a ramp: ARMOR_LIFT)
+    * (S.armor ? P.ARMOR_LIFT : 1);
   const under = (lo, hi, L, d) => (d > P.UNDER ? 0 : L.upper * lipOf(hi) * Math.max(0, Math.min(1, d / P.LIFT_SPAN)));
   const upA = under(A, B, A, -hd), upB = under(B, A, B, hd); // upA: a's ramp lifts b
   const tipGrip = (t) => 1 - P.RIM_GRIP * Math.max(0, Math.min(1, (t.mu - P.TIP_GRIP_FROM) / (1 - P.TIP_GRIP_FROM)));
@@ -890,7 +894,8 @@ function collideImpulse(world, a, b) {
   const rub = Math.max(A.steal ?? 0, bLive ? B.steal ?? 0 : 0);
   // (whose track: a rubber band on it soaks the blow, a free disc on it barely grips)
   const trackOf = hd > P.UNDER ? A : B;
-  const e = onTrack ? (trackOf.band ? P.BAND_E : P.TRACK_E) : P.RIM_E * (1 - 0.7 * rub);
+  // (armour plates are hard and stiff: the attacker bounces off them, ARMOR_E)
+  const e = onTrack ? (trackOf.band ? P.BAND_E : trackOf.armor ? P.ARMOR_E : P.TRACK_E) : P.RIM_E * (1 - 0.7 * rub);
   const mu = onTrack ? (trackOf.freeDisc ? P.FREE_DISC_MU : P.TRACK_MU) : P.RIM_FRICTION + 0.6 * rub;
   const kn = kAlong(a, rax, ray, raz, nx, 0, nz, holdA) + kAlong(b, rbx, rby, rbz, nx, 0, nz, holdB);
   let jn = -(1 + e) * vn / kn;
@@ -1009,6 +1014,7 @@ function collide(world, a, b) {
   const under = (hi, h) => {
     if (hi.band) { h.power *= P.BAND_SOAK; h.recoil *= P.BAND_SOAK; h.drain *= 0.6; }
     if (hi.freeDisc) { h.power *= 0.85; h.drain *= P.FREE_DISC_DRAIN; }
+    if (hi.armor) { h.power *= 0.8; h.recoil *= P.ARMOR_RECOIL; }
   };
   if (hd > 15 && bLive) { under(A, hB); if (A.band) liftA *= 0.5; }
   if (hd < -15) { under(B, hA); if (B.band) liftB *= 0.5; }

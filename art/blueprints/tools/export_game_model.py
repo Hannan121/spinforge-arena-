@@ -31,7 +31,9 @@ WHEELS = {'quetzal4d': 'quetzal4d', 'vortex4d': 'vortex4d', 'aegis4d': 'aegis4d'
           'aerostrike': 'aerostrike', 'bastion': 'bastion', 'gyrodisc': 'gyrodisc', 'rampart': 'rampart', 'granite': 'granite', 'pyre': 'pyre', 'orbit': 'orbit',
           # Series 3
           'paradox': 'paradox', 'seraph': 'seraph', 'updraft': 'updraft', 'kraken4d': 'kraken4d', 'solaris4d': 'solaris4d',
-          **{f'er_{r}': f'ring_{r}' for r in ('narwhal', 'plume', 'mane', 'wyrmscale', 'rampage', 'aquila', 'warden', 'tide', 'swanwing', 'nova')}}
+          # Series 3.3
+          'kindle': 'kindle', 'isotherm': 'isotherm',
+          **{f'er_{r}': f'ring_{r}' for r in ('narwhal', 'plume', 'mane', 'wyrmscale', 'rampage', 'aquila', 'warden', 'tide', 'swanwing', 'nova', 'corona', 'helix', 'facet', 'circuit')}}
 
 def plan(me):
     me.calc_loop_triangles()

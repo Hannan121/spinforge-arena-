@@ -274,6 +274,11 @@ export const BAND_E = tune('BAND_E', 0, 'Rubber band track (R145): bounciness'),
 // Series 3.2: both now sit out under the wheel's rim, where an upper attack's ramp lands from
 // below (4-9 mm lower): the share of the lift it still gets
 export const BAND_LIFT = tune('BAND_LIFT', 0.5, 'Rubber skirt (R145): lift an upper attack keeps'), FREE_DISC_LIFT = tune('FREE_DISC_LIFT', 0.65, 'Free disc (ED145): lift an upper attack keeps');
+// ARMOR_LIFT: AR145's plates slope down and out under the wheel, the wrong way for an upper
+// attack's ramp: the lift it gives is this share. ARMOR_E: how hard an attacker that meets the
+// plates bounces off them (hard plastic, against TRACK_E for a bare track). ARMOR_RECOIL: the
+// stat model's recoil on that attacker
+export const ARMOR_LIFT = tune('ARMOR_LIFT', 0.35, 'AR145 armour: lift share'), ARMOR_E = tune('ARMOR_E', 0.55, 'AR145 armour: bounce'), ARMOR_RECOIL = tune('ARMOR_RECOIL', 1.4, 'AR145 armour: recoil (stat model)');
 // upper attack: a ramp LIFT_SPAN (tenths of a mm) or more below the other wheel gets fully under
 export const LIFT_SPAN = tune('LIFT_SPAN', 40, 'Upper attack: height below needed for full lift (0.1 mm)');
 // how far the rims wobble up and down (tenths of a mm, drawn once per touch), and how many mm

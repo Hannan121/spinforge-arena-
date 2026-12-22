@@ -1,8 +1,9 @@
 # Part blueprints
 
-Accurate drawings and Blender build data for Spinforge Arena's parts: ten 4D wheels, eleven single-piece
-wheels, fifteen spin tracks, six performance tips and ten energy rings. Everything here comes from one file, `spec.py`
-(the Series 3 parts, 3.1's latch-point wheels and 3.2's ring-out and skid parts are in `series3.py`, which it includes).
+Accurate drawings and Blender build data for Spinforge Arena's parts: ten 4D wheels, thirteen single-piece
+wheels, seventeen spin tracks, nine performance tips and fourteen energy rings. Everything here comes from one file, `spec.py`
+(the Series 3 parts, 3.1's latch-point wheels, 3.2's ring-out and skid parts and 3.3's metal tips, VH, AR145, Kindle,
+Isotherm and four rings are in `series3.py`, which it includes).
 
 | File | What it is |
 | --- | --- |
@@ -21,7 +22,7 @@ here a mode can only **place** the same frame on the same core: turn it about th
 and set the height it seats at (or, for Phalanx and Vari-Ares, slide the blades along their channels).
 `tools/analyse.py` assembles every mode in Blender and checks it with boolean intersections of the real
 meshes: the parts share no volume, the frame rests on the core, and the frame is locked against turning.
-All 29 multi-part mode and state configurations pass (Blender 5.0.1, December 2026), and every assembly's height matches `spec.py`.
+All 36 multi-part mode and state configurations pass (a part a mode leaves off, `Place(hide=True)`, is not built into it) (Blender 5.0.1, December 2026), and every assembly's height matches `spec.py`.
 
 ## Build a model
 

@@ -57,7 +57,7 @@ const persist = () => {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify({ build, oppBuild, opts, camp, builds: library, custom: customSave(WHEELS, TIPS) })); } catch {}
 };
 
-const PART_KEYS = ['bolt', 'ring', 'wheel', 'mode', 'track', 'tip', 'tipSet', 'paint'];
+const PART_KEYS = ['bolt', 'ring', 'wheel', 'mode', 'track', 'trackSet', 'tip', 'tipSet', 'paint'];
 const sameBuild = (a, b) => PART_KEYS.every((k) => (a[k] ?? null) === (b[k] ?? null));
 const modeShort = (m) => m.name.replace(/ Mode$/, '');
 // "Talon T85RF", plus the 4D mode and the tip's setting if it has them
@@ -304,7 +304,7 @@ function startDemo() {
 // The garage edits one build: your top, or the custom opponent (gctx.target). Done goes
 // back to wherever it was opened from.
 const PART_LISTS = { bolt: BOLTS, ring: RINGS, wheel: WHEELS, track: TRACKS, tip: TIPS, paint: PAINTS };
-const PART_LABELS = { bolt: 'Face Bolt', ring: 'Energy Ring', wheel: 'Fusion Wheel', mode: '4D Mode', track: 'Spin Track', tip: 'Tip', tipSet: 'Tip Setting', paint: 'Colours' };
+const PART_LABELS = { bolt: 'Face Bolt', ring: 'Energy Ring', wheel: 'Fusion Wheel', mode: '4D Mode', track: 'Spin Track', trackSet: 'Track Height', tip: 'Tip', tipSet: 'Tip Setting', paint: 'Colours' };
 let gctx = { target: 'me', done: goTitle, label: 'Done' };
 const editing = () => (gctx.target === 'opp' ? oppBuild : build);
 function setEditing(b) { if (gctx.target === 'opp') oppBuild = b; else build = b; }
@@ -322,6 +322,13 @@ for (const key of PART_KEYS) {
       sound.flip();
       return;
     }
+    if (key === 'trackSet') {
+      const tr = byId(TRACKS, b.track);
+      if (!tr.settings) return;
+      b.trackSet = cycle(tr.settings, b.trackSet ?? tr.settings[0].id, d);
+      sound.flip();
+      return;
+    }
     if (key === 'tipSet') {
       const t = byId(TIPS, b.tip);
       if (!t.settings) return;
@@ -332,6 +339,7 @@ for (const key of PART_KEYS) {
     b[key] = cycle(PART_LISTS[key], b[key], d);
     if (key === 'wheel') { const w = byId(WHEELS, b.wheel); b.mode = w.is4D ? w.modes[0].id : null; }
     if (key === 'tip') { const t = byId(TIPS, b.tip); b.tipSet = t.settings ? t.settings[0].id : null; }
+    if (key === 'track') { const tr = byId(TRACKS, b.track); b.trackSet = tr.settings ? tr.settings[0].id : null; }
   });
 }
 fillRows('partRows', PART_KEYS);
@@ -371,7 +379,9 @@ function refreshGarage() {
   $('v_wheel').innerHTML = `${esc(p.wheel.name)}${s.spin < 0 ? '<small>LEFT</small>' : ''}${p.wheel.custom ? '<small>MINE</small>' : ''}`;
   $('v_mode').textContent = p.mode ? p.mode.name : '—';
   dim('mode', !!p.mode);
-  $('v_track').textContent = p.track.name;
+  $('v_track').textContent = byId(TRACKS, b.track).name;
+  $('v_trackSet').textContent = p.track.setting ? p.track.name : '—';
+  dim('trackSet', !!p.track.setting);
   $('v_tip').innerHTML = `${esc(p.tip.name)}${p.tip.is4D ? '<small>4D</small>' : ''}${p.tip.custom ? '<small>MINE</small>' : ''}`;
   $('v_tipSet').textContent = p.setting ? p.setting.name : '—';
   dim('tipSet', !!p.setting);
@@ -380,6 +390,7 @@ function refreshGarage() {
     bolt: 'Your emblem. Purely for style.', ring: p.ring.desc, wheel: p.wheel.desc,
     mode: p.mode ? `${p.mode.name}: ${p.mode.blurb} You can also switch modes before each launch.` : 'Only 4D wheels have modes.',
     track: p.track.desc, tip: p.tip.desc,
+    trackSet: p.track.setting ? `${p.track.name}: ${p.track.blurb}` : 'Only a track you can set (VH) has heights.',
     tipSet: p.setting ? `${p.setting.name}: ${p.setting.blurb}. You can also turn the dial before each launch.` : 'Only dial tips have settings.',
     paint: `${p.paint.name}: a colour scheme for the whole top. Looks only; it changes nothing in battle.`,
   };
@@ -1023,8 +1034,8 @@ function refreshTouchButtons() {
 function refreshPrelaunch() {
   if (!match) return;
   const p = resolveBuild(match.playerBuild).parts;
-  const canSetup = match.setups.length > 1, canMode = !!p.mode, canTip = !!p.setting;
-  $('prelaunch').hidden = lstep !== 'place' || (!canSetup && !canMode && !canTip);
+  const canSetup = match.setups.length > 1, canMode = !!p.mode, canTip = !!p.setting, canTrack = !!p.track.setting;
+  $('prelaunch').hidden = lstep !== 'place' || (!canSetup && !canMode && !canTip && !canTrack);
   const key = (k, b) => (touch() ? '' : `<small>${pad() ? b : k}</small>`);
   const su = match.setups[match.active];
   $('btnSetupSwap').hidden = !canSetup;
@@ -1033,6 +1044,8 @@ function refreshPrelaunch() {
   if (canMode) $('btnModeSwap').innerHTML = `4D mode: <b>${modeShort(p.mode)}</b>${key('M', 'Y')}`;
   $('btnTipSwap').hidden = !canTip;
   if (canTip) $('btnTipSwap').innerHTML = `Tip: <b>${p.setting.name}</b>${key('T', 'LT')}`;
+  $('btnTrackSwap').hidden = !canTrack;
+  if (canTrack) $('btnTrackSwap').innerHTML = `Height: <b>${p.track.name}</b>${key('H', canTip ? '' : 'LT')}`;
 }
 function replacePlayerActor(from) {
   disposeActor(actors[0]);
@@ -1063,6 +1076,16 @@ function swapTip() {
   sound.flip();
   toast(`TIP: ${byId(t.settings, b.tipSet).name.toUpperCase()}`);
 }
+// set a VH track to its next height
+function swapTrack() {
+  if (!match || lstep !== 'place') return;
+  const b = match.playerBuild, tr = byId(TRACKS, b.track);
+  if (!tr.settings) return;
+  b.trackSet = cycle(tr.settings, b.trackSet ?? tr.settings[0].id, 1);
+  replacePlayerActor(null);
+  sound.flip();
+  toast(`HEIGHT: ${byId(tr.settings, b.trackSet).name.toUpperCase()}`);
+}
 function swapSetup() {
   if (!match || lstep !== 'place' || match.setups.length < 2) return;
   match.active = 1 - match.active;
@@ -1073,6 +1096,7 @@ function swapSetup() {
 }
 $('btnModeSwap').addEventListener('click', (e) => { e.stopPropagation(); swapMode(); });
 $('btnTipSwap').addEventListener('click', (e) => { e.stopPropagation(); swapTip(); });
+$('btnTrackSwap').addEventListener('click', (e) => { e.stopPropagation(); swapTrack(); });
 $('btnSetupSwap').addEventListener('click', (e) => { e.stopPropagation(); swapSetup(); });
 let lockReq = false;
 $('btnLock').addEventListener('click', (e) => { e.stopPropagation(); lockReq = true; });
@@ -1117,7 +1141,9 @@ function updateLaunch(dt) {
   const ghost = actors[0];
   if (lstep === 'place') {
     if (input.pressed('mode')) swapMode();
-    if (input.pressed('tipSet')) swapTip();
+    // (the pad's tip button sets a VH track's height when the tip has no settings)
+    if (input.pressed('tipSet')) { if (byId(TIPS, match.playerBuild.tip).settings) swapTip(); else swapTrack(); }
+    if (input.pressed('height')) swapTrack();
     if (input.pressed('setup')) swapSetup();
     if (mouseMoved) { const p = surfacePointFromMouse(); if (p) { pl.x = p.x; pl.z = p.z; } }
     const mv = 4 * dt;
@@ -1684,7 +1710,7 @@ const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 // how high (the tip and track from the side, under the wheel)
 const FOCUS = {
   bolt: [0.98, 0.42, 0.5], ring: [0.84, 0.48, 0.5], wheel: [0.62, 0.56, 0.42], mode: [0.62, 0.56, 0.42],
-  track: [0.34, 0.38, 0.12], tip: [0.12, 0.3, 0.05], tipSet: [0.12, 0.3, 0.05], paint: [0.55, 0.85, 0.44],
+  track: [0.34, 0.38, 0.12], trackSet: [0.34, 0.38, 0.12], tip: [0.12, 0.3, 0.05], tipSet: [0.12, 0.3, 0.05], paint: [0.55, 0.85, 0.44],
   // the workshop: the whole wheel from above, so its outline shows, or the whole tip
   wsWheel: [0.62, 0.86, 0.9], wsTip: [0.16, 0.46, 0.14],
 };

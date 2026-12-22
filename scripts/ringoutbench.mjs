@@ -4,6 +4,7 @@
 // attacker's win and ring-out rates per defender and overall.
 //   node scripts/ringoutbench.mjs N ["wheel=talon track=t85 tip=rf; wheel=breaker track=t70 tip=hrf"]
 // Defenders: DEFS="monolith,bastion" picks from the list below. STADIUM=pro for another bowl.
+// STYLE=stamina launches the tested builds as another type (to bench a defender or stamina top).
 import { DEFAULT_BUILD, WHEELS, TIPS, TRACKS } from '../src/parts.js';
 import { STADIUMS } from '../src/stadiums.js';
 import { createTop, createWorld, launch, step, judge } from '../src/physics.js';
@@ -29,6 +30,8 @@ const ALL_DEFS = {
   ram145: { build: { ring: 'bastion', wheel: 'rampart', track: 'h145', tip: 'wd' }, style: 'defense' },
   ramR145: { build: { ring: 'bastion', wheel: 'rampart', track: 'r145', tip: 'wd' }, style: 'defense' },
   ramED145: { build: { ring: 'bastion', wheel: 'rampart', track: 'ed145', tip: 'wd' }, style: 'defense' },
+  ramAR145: { build: { ring: 'bastion', wheel: 'rampart', track: 'ar145', tip: 'wd' }, style: 'defense' },
+  ramVH180: { build: { ring: 'bastion', wheel: 'rampart', track: 'vh', trackSet: '180', tip: 'wd' }, style: 'defense' },
 };
 // MOD="wheel.strix.weight=50 tip.rf.contact.drive=0.4": try a part's value without editing content/
 const LISTS = { wheel: WHEELS, tip: TIPS, track: TRACKS };
@@ -51,7 +54,7 @@ for (const at of ATTACKERS) {
       const flip = i % 2 === 1;
       const a = createTop({ ...DEFAULT_BUILD, ring: 'gale', ...at }, flip ? 1 : 0);
       const d = createTop({ ...DEFAULT_BUILD, ...D.build }, flip ? 0 : 1);
-      launch(a, aiLaunch(a.stats, st, 'attack', DIFFICULTY.pro));
+      launch(a, aiLaunch(a.stats, st, process.env.STYLE || 'attack', DIFFICULTY.pro)); // STYLE=defense to launch the tested build as another type
       launch(d, aiLaunch(d.stats, st, D.style, DIFFICULTY.pro));
       const world = flip ? createWorld(st, d, a) : createWorld(st, a, d);
       let r = null;
