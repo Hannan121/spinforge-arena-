@@ -164,6 +164,13 @@ export function launch(top, { x, z, aim, bank, power, perfect, axis = 'side' }) 
   top.launchPower = power;
   top.plan = { x, z };
   top.needsSeat = true;
+  // Launcher memory (flat tips; P.LAUNCH_MEMORY): how the throw meets the bowl, kept for a while.
+  // toward: 0 thrown along the bowl, 1 straight at the centre; lean: the bank, a forward-lean
+  // bank counting MEMORY_PITCH of it. A banked throw at the centre remembers a flower, a
+  // banked throw along the bowl a circle, the more the harder it was banked.
+  const rl = Math.hypot(x, z), toward = rl > 1e-6 ? Math.max(0, -(dx * x + dz * z) / rl) : 0;
+  const lean = Math.abs(bank) * (axis === 'pitch' ? P.MEMORY_PITCH : 1);
+  top.memory = { flower: lean * toward, circle: lean * (1 - toward), r0: rl, t0: null };
 }
 
 // Where a top would go on its own for the first few seconds: the launch preview line.
@@ -402,7 +409,9 @@ function moveTop(world, t, dt) {
     const grip = t.stagger > 0 ? P.STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? P.STAGGER_RISE : 1;
     const round = g.kind === 'ball' && !g.free;
     const surf = round || (g.kind === 'flat' && P.FLAT_ROLL) ? P.TIP_SURF : 1, patchSurf = round ? P.TIP_PATCH_SURF : g.kind === 'flat' ? P.TIP_SURF : 1;
-    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple, Math.abs(wn) * patch * patchSurf, surf, g.kind === 'flat' ? 1 + (P.TIP_GYRO - 1) * Math.min(1, (g.r / P.FLAT_REF_R) ** 2) * (t.muC / P.FLAT_REF_MU) ** P.TIP_GYRO_MU : 1, g.kind === 'flat' ? surf : 1, g.kind === 'flat' ? P.TIP_GYRO_N : 1);
+    // (the share of the tip's friction torque that reaches the spin is a wear like the others:
+    // SPIN_DRAIN scales it too)
+    jTip = contact(t, cx - t.x, cy - t.y, cz - t.z, fc.nx, fc.ny, fc.nz, depth, t.muC * grip * (g.skate ?? 1), dt, g.couple * P.SPIN_DRAIN, Math.abs(wn) * patch * patchSurf, surf, g.kind === 'flat' ? 1 + (P.TIP_GYRO - 1) * Math.min(1, (g.r / P.FLAT_REF_R) ** 2) * (t.muC / P.FLAT_REF_MU) ** P.TIP_GYRO_MU : 1, g.kind === 'flat' ? surf : 1, g.kind === 'flat' ? P.TIP_GYRO_N : 1);
     // the contact's own friction on the spin (a bearing for the gyro ball)
     if (jTip > 0) {
       // Rising: a spinning tip slipping on the floor gets a friction torque that stands the
@@ -426,7 +435,7 @@ function moveTop(world, t, dt) {
       const w = spinRate(t);
       const u = Math.abs(wn) * patch * (round ? patchSurf : 1);
       const scrub = t.muC * 0.667 * patch * P.PATCH_SCRUB * (u > 1e-6 ? u / Math.hypot(u, lastSlip) : 1);
-      const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * (g.kind === 'flat' ? P.FLAT_SCRUB : 1) * P.SPIN_LOSS * (1 + P.SCRUB_TILT * t.tilt));
+      const dL = Math.min(Math.abs(w) * t.I3, jTip * (g.spinDrag + scrub) * (g.kind === 'flat' ? P.FLAT_SCRUB : P.ROUND_SCRUB) * P.SPIN_LOSS * (1 + P.SCRUB_TILT * t.tilt));
       addSpin(t, -Math.sign(w) * dL / (t.I3 * P.W0));
       // A flat face riding its edge is a wheel on the floor. Its edge touches off the axis
       // (to the side the top leans, or uphill on a slope, which an upright top leans against)
@@ -437,26 +446,64 @@ function moveTop(world, t, dt) {
       // the push is paid for in spin (as much of the edge's friction as reaches it: couple).
       if (g.kind === 'flat' && g.drive) {
         const sig = S.spin;
-        const ox = cx - bx, oz = cz - bz, ol = Math.hypot(ox, oz);
-        if (ol > 1e-4) {
-          const dx = sig * oz / ol, dz = -sig * ox / ol;
+        const ox = cx - bx, oz = cz - bz;
+        let ol = Math.hypot(ox, oz);
+        // (barely on its edge, the edge's direction is all but undefined: it drives in gently,
+        // so the path curves smoothly instead of kinking when the lean swings through upright)
+        let onEdge = P.FLAT_EDGE_IN > 0 ? Math.min(1, edgeQ / P.FLAT_EDGE_IN) ** 2 : 1;
+        let dx = ol > 1e-4 ? sig * oz / ol : 0, dz = ol > 1e-4 ? -sig * ox / ol : 0;
+        {
+          // Launcher memory: for a while after a banked launch the drive keeps the path the
+          // throw set up. Flower: it keeps running the way it is going (straight through the
+          // centre, the slope turning it back: petals). Circle: it keeps driving round the bowl
+          // the way it is going round, on the circle it was launched on. Fades over MEMORY_TIME and
+          // as the spin goes.
+          const mem = t.memory;
+          if (mem && P.LAUNCH_MEMORY > 0 && (mem.flower > 0 || mem.circle > 0)) {
+            if (mem.t0 == null) mem.t0 = world.t;
+            const fade = Math.exp(-(world.t - mem.t0) / P.MEMORY_TIME) * Math.min(1, t.s / P.RISE_FADE_S) * P.LAUNCH_MEMORY;
+            const sp = Math.hypot(t.vx, t.vz), rr = Math.hypot(t.x, t.z);
+            const wF = Math.min(1, mem.flower * P.FLOWER_STEER * fade), wC = Math.min(1, mem.circle * P.CIRCLE_STEER * fade);
+            if (wF > 0 && sp > 0.05) {
+              // flower: it keeps running the way it is going, straight through the centre, until
+              // the slope turns it back: petals, turned a little each time
+              dx = dx * (1 - wF) + t.vx / sp * wF; dz = dz * (1 - wF) + t.vz / sp * wF;
+            }
+            if (wC > 0 && rr > 1e-3) {
+              // round the bowl, the way it is going round, held to the circle it was launched
+              // on (steering back in if it drifts out, out if it drifts in: it doesn't climb the wall)
+              let tx = -t.z / rr, tz = t.x / rr;
+              if (t.vx * tx + t.vz * tz < 0) { tx = -tx; tz = -tz; }
+              const back = Math.max(-1, Math.min(1, (rr - mem.r0) / (P.CIRCLE_HOLD * world.st.R)));
+              tx -= t.x / rr * back; tz -= t.z / rr * back;
+              dx = dx * (1 - wC) + tx * wC; dz = dz * (1 - wC) + tz * wC;
+            }
+            const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+            // (while it remembers, it keeps riding its edge: upright in the flat middle a flat
+            // has no edge to drive with, and would stop there)
+            const w = Math.max(wF, wC);
+            onEdge = Math.max(onEdge, w); ol = Math.max(ol, g.r * w);
+          }
+          if (Math.hypot(dx, dz) < 0.5) { /* no edge and no memory: nothing drives it */ } else {
           const vd = t.vx * dx + t.vz * dz;
           const top = P.FLAT_TOP * (g.driveTo ?? P.FLAT_DRIVE_TO) / P.FLAT_DRIVE_TO * Math.sqrt(g.r / P.FLAT_REF_R) * (P.FLAT_TOP_MU + P.FLAT_TOP_MU_K * t.mu) * (P.FLAT_TOP_S > 0 ? Math.min(1, t.s / P.FLAT_TOP_S) : 1);
           const vRoll = Math.min(top, Math.abs(spinRate(t)) * ol * P.TIP_SURF);
           const want = Math.max(-1, Math.min(1, (vRoll - vd) / P.FLAT_WANT_V));
-          // (barely on its edge, the edge's direction is all but undefined: it drives in gently,
-          // so the path curves smoothly instead of kinking when the lean swings through upright)
-          const onEdge = P.FLAT_EDGE_IN > 0 ? Math.min(1, edgeQ / P.FLAT_EDGE_IN) ** 2 : 1;
           const traction = g.drive * P.FLAT_GRIP * t.muC * grip * (jTip / t.m) * onEdge;
           const dv = traction * want;
           t.vx += dx * dv; t.vz += dz * dv;
           // (measured against a real top's spin, as the rolling is: TIP_SURF)
-          if (dv > 0) addSpin(t, -Math.min(t.s, dv * t.m * ol * g.couple * P.SPIN_LOSS / (t.I3 * P.W0 * P.TIP_SURF)));
+          // (work, not wear: not scaled by SPIN_DRAIN, or the drive and the tip's friction trade spin
+          // and speed at a profit and a top can spin for ever)
+          if (dv > 0) addSpin(t, -Math.min(t.s, dv * t.m * ol * g.couple / P.TIME_SCALE / (t.I3 * P.W0 * P.TIP_SURF)));
           // ...and like a tyre it grips sideways: sliding across its rolling line is held back,
           // so it carves round as the slope turns that line, instead of skidding off straight
-          const vl = (t.vx * ox + t.vz * oz) / ol;
+          // (across the rolling line it drives along: the edge's, or the remembered one)
+          const lx = -sig * dz, lz = sig * dx;
+          const vl = t.vx * lx + t.vz * lz;
           const dl = Math.sign(vl) * Math.min(Math.abs(vl), traction * P.FLAT_SIDE);
-          t.vx -= ox / ol * dl; t.vz -= oz / ol * dl;
+          t.vx -= lx * dl; t.vz -= lz * dl;
+          }
         }
       }
     }
@@ -480,7 +527,7 @@ function moveTop(world, t, dt) {
         // spinning fast at that radius, a biting skirt throws the top off at speed: after a
         // knock that staggers it, or when a bump from the other top tips it onto the skirt
         const bite = t.dash > 0 || (world.t - t.hitT < P.SKIRT_BITE_T && t.s > 0.3);
-        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, bite ? g.skirtMu ?? 0.2 : 0.2, dt, g.skirtCouple ?? 0.4);
+        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, bite ? g.skirtMu ?? 0.2 : 0.2, dt, (g.skirtCouple ?? 0.4) * P.SPIN_DRAIN);
         if (j > 0) {
           t.onSkirt = true;
           const w = spinRate(t);
@@ -519,7 +566,7 @@ function moveTop(world, t, dt) {
       const dq = (fq.h - qy) * fq.ny;
       if (dq > -0.002) {
         t.onRim = true;
-        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, P.RIM_MU, dt, 0.5);
+        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, P.RIM_MU, dt, 0.5 * P.SPIN_DRAIN);
         // scraping metal on the floor eats spin fast
         if (j > 0) { const w = spinRate(t); addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * P.RIM_SCRAPE * P.SPIN_LOSS) / (t.I3 * P.W0)); }
       }
@@ -532,7 +579,7 @@ function moveTop(world, t, dt) {
     const ox = t.x + t.ax * up, oy = t.y + t.ay * up, oz = t.z + t.az * up;
     const fo = floorAt(st, ox, oz);
     const dq = (fo.h - (oy - cr)) * fo.ny;
-    if (dq > -0.002) contact(t, ox - fo.nx * cr - t.x, oy - fo.ny * cr - t.y, oz - fo.nz * cr - t.z, fo.nx, fo.ny, fo.nz, dq, P.RIM_MU, dt, 0.5);
+    if (dq > -0.002) contact(t, ox - fo.nx * cr - t.x, oy - fo.ny * cr - t.y, oz - fo.nz * cr - t.z, fo.nx, fo.ny, fo.nz, dq, P.RIM_MU, dt, 0.5 * P.SPIN_DRAIN);
   }
 
   // --- air drag on the spin ---
@@ -570,8 +617,9 @@ function moveTop(world, t, dt) {
     // nutation dies away (NUT_DAMP) while it stands on its tip with spin to spare: the axis
     // closes on the angular momentum, and the coning's share of it is lost (shrinking it so
     // the spin about the axis stays as it was: damping a wobble never adds spin)
-    if (spinning && t.grounded && P.NUT_DAMP > 0 && g.kind === 'flat') {
-      const sg = kd < 0 ? -1 : 1, kk = Math.min(1, P.NUT_DAMP * dt * Math.min(1, t.s / P.RISE_FADE_S));
+    const nd = g.kind === 'flat' ? 1 : P.NUT_DAMP_ROUND;
+    if (spinning && t.grounded && P.NUT_DAMP > 0 && nd > 0) {
+      const sg = kd < 0 ? -1 : 1, kk = Math.min(1, P.NUT_DAMP * nd * dt * Math.min(1, t.s / P.RISE_FADE_S));
       const w0 = t.Lx * t.ax + t.Ly * t.ay + t.Lz * t.az;
       t.ax += (sg * kx - t.ax) * kk; t.ay += (sg * ky - t.ay) * kk; t.az += (sg * kz - t.az) * kk;
       const a2 = Math.hypot(t.ax, t.ay, t.az);

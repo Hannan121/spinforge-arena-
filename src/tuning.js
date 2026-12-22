@@ -50,7 +50,7 @@ const tune = (name, value, label) => {
 export function setParam(name, value) {
   if (!(name in DEFAULTS)) return false;
   P[name] = value;
-  if (name === 'TIME_SCALE') P.SPIN_LOSS = 1 / value;
+  if (name === 'TIME_SCALE' || name === 'SPIN_DRAIN') P.SPIN_LOSS = P.SPIN_DRAIN / P.TIME_SCALE;
   return true;
 }
 
@@ -64,7 +64,11 @@ export const SUB = tune('SUB', 1 / 480, 'Physics step length (s)'); // physics s
 // long as a real one and a rubber flat laps the rim in under a second (docs/physics/02).
 // Changing it invalidates most calibration (docs/physics/06, lesson 11).
 export const TIME_SCALE = tune('TIME_SCALE', 4, 'Game speed vs real time');
-export const SPIN_LOSS = 1 / TIME_SCALE; // per-second spin losses are divided by TIME_SCALE (follows it)
+// Spin drain: every spin loss that runs per second (scrub, air, drive, rim, stagger) is
+// multiplied by this. Alone in a real stadium, stamina tops spin 2-3 minutes, a rubber flat
+// about a minute, balls in between (scripts/physics/solo.mjs). Hits are not scaled by it.
+export const SPIN_DRAIN = tune('SPIN_DRAIN', 0.55, 'Spin drain: all per-second spin losses ×');
+export const SPIN_LOSS = SPIN_DRAIN / TIME_SCALE; // per-second spin losses, per physics second (follows both)
 P.SPIN_LOSS = SPIN_LOSS;
 
 // ---------- the top's body (from the parts) ----------
@@ -85,7 +89,7 @@ export const AIR_BASE = tune('AIR_BASE', 0.012, 'Air drag: steady part'); // dra
 group('Launch');
 export const MAX_BANK = tune('MAX_BANK', 0.45, 'Lean of a fully banked launch (radians)'); // radians of lean at a fully banked launch (26°)
 // throw speed = power * (LAUNCH_V + LAUNCH_V_BANK * |bank|), times PERFECT_V for a perfect rip
-export const LAUNCH_V = tune('LAUNCH_V', 0.6, 'Throw speed of a flat launch'), LAUNCH_V_BANK = tune('LAUNCH_V_BANK', 0.6, 'Extra throw speed from banking'), PERFECT_V = tune('PERFECT_V', 1.06, 'Perfect rip: throw speed bonus');
+export const LAUNCH_V = tune('LAUNCH_V', 0.9, 'Throw speed of a flat launch'), LAUNCH_V_BANK = tune('LAUNCH_V_BANK', 0.9, 'Extra throw speed from banking'), PERFECT_V = tune('PERFECT_V', 1.06, 'Perfect rip: throw speed bonus');
 // spin = (LAUNCH_S + LAUNCH_S_POWER * power) * (1 - LAUNCH_S_BANK * |bank|), times PERFECT_S
 export const LAUNCH_S = tune('LAUNCH_S', 0.62, 'Launch spin at zero power'), LAUNCH_S_POWER = tune('LAUNCH_S_POWER', 0.38, 'Launch spin added by power');
 export const LAUNCH_S_BANK = tune('LAUNCH_S_BANK', 0.1, 'Spin lost by banking'), PERFECT_S = tune('PERFECT_S', 1.08, 'Perfect rip: spin bonus');
@@ -110,7 +114,9 @@ export const SCRUB_TILT = tune('SCRUB_TILT', 2, 'Tip scrub: extra when leaning')
 // a flat face's scrub and spin drag, times this: its stamina dial. Flats that slow down as their
 // spin goes (FLAT_TOP_S) save the spin racing cost them, and lived 1.5-2x longer; at 2 their
 // solo lives match v1.3's again (scripts/physics/life.mjs, Classic and Pro)
-export const FLAT_SCRUB = tune('FLAT_SCRUB', 1.5, 'Flat tips: spin loss (stamina)');
+export const FLAT_SCRUB = tune('FLAT_SCRUB', 1, 'Flat tips: spin loss (stamina)');
+// ...and round tips' and points' (a wide ball scrubs much more than a fine point, by its patch)
+export const ROUND_SCRUB = tune('ROUND_SCRUB', 1, 'Round tips: spin loss (stamina)');
 // rising (rise()): the friction torque that stands a top back up, RISE_K * stab^3 * rise * N * l,
 // fading out below RISE_FADE_S of spin (when a real top starts to wobble)
 export const RISE_K = tune('RISE_K', 0.13, 'Righting strength (all tips)'), RISE_FADE_S = tune('RISE_FADE_S', 0.35, 'Righting fades below this spin');
@@ -165,6 +171,22 @@ export const TIP_GYRO_N = tune('TIP_GYRO_N', 1, 'Flat tips: precession slowness'
 // spin) without adding spin. Without it, a 13-17° wobble swung the edge's drive round
 // many times a second. Round tips don't get it: their stamina was tuned with the wobble.
 export const NUT_DAMP = tune('NUT_DAMP', 20, 'Flat tips: wobble damping');
+// ...and this share of it for round tips and points: a ball's wobble lets its tip's friction
+// drain its spin (Wide Ball lost 0.33 of its spin that way in 30 s, more than scrub and air)
+export const NUT_DAMP_ROUND = tune('NUT_DAMP_ROUND', 0.03, 'Round tips: wobble damping (share of flats\')');
+
+// ---------- launcher memory (flat tips) ----------
+group('Launcher memory (flat tips)');
+// A declared rule on top of the physics, because the physics alone didn't make the launch
+// decide the pattern (docs/physics/06, lesson 38): for a while after launch, a flat's edge
+// drive keeps the path its throw set up. A banked throw at the centre runs flower petals (the
+// harder the bank, the stronger); a banked throw along the bowl circles. 0 turns it off.
+export const LAUNCH_MEMORY = tune('LAUNCH_MEMORY', 1, 'Launcher memory: strength (0 = pure physics)');
+export const MEMORY_TIME = tune('MEMORY_TIME', 15, 'Launcher memory: how long it lasts (s, fades)');
+export const FLOWER_STEER = tune('FLOWER_STEER', 1, 'Launcher memory: flower, keep running through the centre');
+export const CIRCLE_STEER = tune('CIRCLE_STEER', 1, 'Launcher memory: circle, keep driving round the bowl');
+export const CIRCLE_HOLD = tune('CIRCLE_HOLD', 0.15, 'Launcher memory: circle, steer back within this share of R');
+export const MEMORY_PITCH = tune('MEMORY_PITCH', 0.5, 'Launcher memory: share for a forward-lean bank');
 
 // ---------- knocks and staggers ----------
 group('Knocks and staggers');
