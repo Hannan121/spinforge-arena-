@@ -265,6 +265,8 @@ def build_assembly(asm, bevel=True):
         mc = get_coll(f'{asm.id} mode {mode.id}', root)
         placed = {}
         for pid, pl in mode.place.items():
+            if pl.hide:  # not in this mode (a VH riser left off)
+                continue
             src = built[pid]
             ob = bpy.data.objects.new(f'{asm.id}.{mode.id}.{asm.parts[pid].obj}', src.data)
             ob.matrix_world = placement_matrix(pl, zrange(src.data))

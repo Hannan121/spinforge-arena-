@@ -4,7 +4,7 @@
 
 import { PROFILES } from '../shapes.js';
 
-const KNOWN_EXTRAS = ['wings', 'disc', 'boost', 'claws', 'band', 'race', 'freedisc'];
+const KNOWN_EXTRAS = ['wings', 'disc', 'boost', 'claws', 'band', 'race', 'freedisc', 'skid', 'armor'];
 const STYLES = ['attack', 'defense', 'stamina', 'balance'];
 const SKILLS = ['rookie', 'pro', 'champion'];
 

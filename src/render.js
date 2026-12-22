@@ -578,7 +578,7 @@ function buildBolt(tex, { metal, dark }) {
 //    (the tallest), so the height is plain to see
 //  - a chamfered grip collar with eight ribs, and two locking tabs that key into the wheel
 // y = 0 is the top of the tip (TIP_H), th the top of the track.
-function buildTrack(th, height, plastic, dark, tipMat) {
+function buildTrack(th, height, plastic, dark, tipMat, vh = false) {
   const g = new THREE.Group();
   const add = (m) => { m.castShadow = true; g.add(m); return m; };
   const box = (w, h, d, mat, x, y, z, ry = 0) => { const m = add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat)); m.position.set(x, y, z); m.rotation.y = ry; return m; };
@@ -594,8 +594,23 @@ function buildTrack(th, height, plastic, dark, tipMat) {
   }
   // the body
   const top = th - 0.05; // where the grip collar starts
-  const body = height <= 90 ? 'collar' : height <= 112 ? 'stepped' : height <= 136 ? 'fluted' : height <= 160 ? 'column' : 'truss';
-  if (body === 'collar' || body === 'stepped') {
+  const body = vh ? 'risers' : height <= 90 ? 'collar' : height <= 112 ? 'stepped' : height <= 136 ? 'fluted' : height <= 160 ? 'column' : 'truss';
+  if (body === 'risers') {
+    // VH: a base track 100 high with risers (20 each) stacked between it and the grip collar,
+    // as its blueprint is: each a chamfered ring with grip grooves, keyed onto the one below
+    const base = trackH(100) - 0.05, rh = trackH(20);
+    add(turned([[0.001, 0.042], [0.128, 0.042], [0.128, base * 0.55], [0.15, base * 0.55 + 0.012], [0.15, base], [0.001, base]], plastic, 48));
+    const n = Math.round((top - base) / rh);
+    const groove = new THREE.BoxGeometry(0.012, rh * 0.5, 0.02);
+    for (let i = 0; i < n; i++) {
+      const y0 = base + i * rh;
+      add(turned([[0.001, y0], [0.15, y0], [0.162, y0 + rh * 0.2], [0.162, y0 + rh * 0.8], [0.15, y0 + rh], [0.001, y0 + rh]], plastic, 48));
+      for (let k = 0; k < 8; k++) {
+        const a = ((k + 0.5) / 8) * Math.PI * 2;
+        const m = add(new THREE.Mesh(groove, dark)); m.position.set(Math.cos(a) * 0.16, y0 + rh / 2, -Math.sin(a) * 0.16); m.rotation.y = a;
+      }
+    }
+  } else if (body === 'collar' || body === 'stepped') {
     const mid = body === 'stepped' ? [[0.128, 0.042], [0.128, top * 0.55], [0.15, top * 0.55 + 0.012], [0.15, top]] : [[0.13, 0.042], [0.13, top]];
     add(turned([[0.001, 0.042], ...mid, [0.001, top]], plastic, 48));
   } else if (body === 'fluted' || body === 'column') {
@@ -820,6 +835,20 @@ export const TRACK_EXTRAS = {
       const m = new THREE.Mesh(ball, metal); m.position.set(Math.cos(a) * r, y + 0.03, -Math.sin(a) * r); spinner.add(m);
     }
   },
+  skid(spinner, ex, { th, plastic }) {
+    // a ring or disc low on the track: a free ring in off-white POM on a thin hub, or a fixed
+    // disc moulded with the track, its rim rounded where it scrapes the floor
+    const y = TIP_H + th * ex.at, r = ex.r;
+    if (ex.free) {
+      const d = turned([[0.13, -0.016], [0.16, -0.02], [r * 0.82, -0.02], [r, -0.006], [r, 0.008], [r * 0.95, 0.018], [0.13, 0.018]], POM, 72);
+      d.position.y = y; spinner.add(d);
+      spinner.add(slotRing(r * 0.6, r * 0.78, 4, 0.12, y + 0.019, HOLE));
+    } else {
+      const d = turned([[0.13, -0.022], [r * 0.7, -0.022], [r - 0.012, -0.014], [r, 0.0], [r - 0.01, 0.016], [0.13, 0.02]], plastic, 72);
+      d.position.y = y; spinner.add(d);
+      spinner.add(slotRing(r * 0.55, r * 0.72, 6, 0.1, y + 0.021, HOLE));
+    }
+  },
   freedisc(spinner, ex, { th }) {
     // a wide off-white disc with three slots, a free fit on the track (it turns on its own)
     const y = TIP_H + th * 0.56, r = ex.r;
@@ -827,6 +856,25 @@ export const TRACK_EXTRAS = {
     d.position.y = y;
     spinner.add(d);
     spinner.add(slotRing(r * 0.67, r * 0.78, 3, 0.11, y + 0.025, HOLE));
+  },
+  armor(spinner, ex, { th, plastic, darkMetal }) {
+    // armour: a thick skirt just under the wheel, n heavy plates hung from it, each sloping down
+    // and out (so a ramp from below meets a down-slope), bolted on, with a dark gap between them
+    const y = TIP_H + th * ex.at, r = ex.r;
+    spinner.add(turned([[0.13, y - 0.03], [r * 0.6, y - 0.03], [r * 0.66, y], [r * 0.6, y + 0.03], [0.13, y + 0.03]], plastic, 72));
+    const n = ex.n, gap = 0.05, span = (Math.PI * 2) / n - gap;
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n) * Math.PI * 2 + gap / 2;
+      // one plate: a sloped band from (r * 0.58, top) down to (r, lower), turned through its arc
+      const plate = new THREE.LatheGeometry([[r * 0.56, y + 0.028], [r * 0.62, y + 0.03], [r * 0.98, y - 0.03], [r, y - 0.05], [r * 0.95, y - 0.058], [r * 0.58, y - 0.012]].map(([x, z]) => new THREE.Vector2(x, z)), 10, a0, span);
+      const m = new THREE.Mesh(toCreasedNormals(plate, 0.5), plastic); m.castShadow = true; spinner.add(m);
+      // two bolt heads on each plate
+      for (const f of [0.3, 0.7]) {
+        const ba = a0 + span * f, br = r * 0.78;
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.01, 10), darkMetal);
+        b.position.set(Math.sin(ba) * br, y + 0.012, Math.cos(ba) * br); spinner.add(b);
+      }
+    }
   },
   claws(spinner, ex, { th, plastic, darkMetal }) {
     // counter-claws: three chunky blocks standing out round a ring high on the track,
@@ -912,7 +960,7 @@ export function buildTop(stats) {
   const th = trackH(parts.track.height);
   // smoky, see-through moulded plastic, as real tracks are
   const trackMat = new THREE.MeshPhysicalMaterial({ color: paint.plastic ?? '#3a4150', roughness: 0.35, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.25, transparent: true, opacity: 0.9 });
-  const track = buildTrack(th, parts.track.height, trackMat, darkMetal, tipMat);
+  const track = buildTrack(th, parts.track.height, trackMat, darkMetal, tipMat, !!parts.track.vh);
   track.position.y = TIP_H;
   spinner.add(track);
   for (const ex of parts.track.extras ?? []) {

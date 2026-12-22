@@ -25,8 +25,8 @@ BLUE = '#1d64c8'
 RED = '#c62828'
 GRID = '#dfe6ee'
 PAPER = '#fbfcfd'
-REV = 'Rev 2.0'
-DATE = '2026-12-14'
+REV = 'Rev 2.3'
+DATE = '2026-12-22'
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 7.5, 'axes.linewidth': 0.6})
 
 # ------------------------------------------------------------------ primitives ----------
@@ -425,6 +425,38 @@ def states_sheet(asm, d, no, total):
     text_block(bg, x0 + 0.006, y + 0.01, 0.3, ['- ' + n for n in asm.notes], size=6.6, title='NOTES')
     return fig
 
+def heights_sheet(asm, d, no, total):
+    # one track at each of its heights (VH: a base and the risers stacked on it), then its parts
+    fig, bg = new_sheet(f'{asm.name.upper()}  ·  ONE TRACK, {len(asm.modes)} HEIGHTS', asm.summary, no, total, material='Polycarbonate, smoky translucent', mass=f"{d['mass_total']:.2f} g with every riser")
+    mids = list(d['modes'])
+    w = 0.655 / len(mids)
+    top = max(d['modes'][m]['zmin'] + d['modes'][m]['height'] for m in mids) + 1.5
+    for i, mid in enumerate(mids):
+        md = d['modes'][mid]; mode = asm.modes[i]
+        x0 = 0.012 + i * w
+        bg.add_patch(Rectangle((x0, 0.085), w - 0.004, 0.82, fill=False, lw=0.6, ec='#9aa6b4'))
+        bg.text(x0 + 0.006, 0.895, mode.name.upper(), fontsize=11, fontweight='bold', va='top')
+        polys = [md['section'][k] for k in md['section']]
+        se = [-d['W'], d['W'], -1.5, top]
+        section_view(fig, [x0 + 0.004, 0.36, w - 0.012, 0.5], polys, se, 'SECTION A-A', [(INK, '////'), (BLUE, '\\\\\\\\'), ('#555', 'xxxx'), (BLUE, '....'), (INK, '----')], ladder_polys=None)
+        iso_axes(fig, [x0 + 0.006, 0.17, w - 0.016, 0.17], os.path.join(WORK, asm.id, md['iso']['png']))
+        text_block(bg, x0 + 0.006, 0.16, w - 0.012, [mode.blurb, f"height {md['height']:g} mm"], size=6.6)
+    x0 = 0.68
+    bg.add_patch(Rectangle((x0, 0.085), 0.307, 0.82, fill=False, lw=0.6, ec='#9aa6b4'))
+    bg.text(x0 + 0.006, 0.895, 'THE PARTS', fontsize=11, fontweight='bold', va='top')
+    y = 0.87
+    for pid in list(d['views'])[:2]:
+        v = d['views'][pid]
+        iso_axes(fig, [x0 + 0.01, y - 0.17, 0.13, 0.17], os.path.join(WORK, asm.id, v['iso']['png']))
+        se = [-d['W'], d['W'], v['z'][0] - 1.0, v['z'][1] + 1.0]
+        section_view(fig, [x0 + 0.15, y - 0.17, 0.15, 0.17], v['section'], se, '', [(INK, '////')], ladder_polys=v['section'][0])
+        p = d['parts'][pid]
+        n = ' (x4, all alike)' if pid.startswith('riser') else ''
+        bg.text(x0 + 0.012, y - 0.005, f"{asm.parts[pid].name}{n} ({asm.parts[pid].obj}) · {p['mass']:.2f} g", fontsize=7, va='top', fontweight='bold')
+        y -= 0.205
+    text_block(bg, x0 + 0.006, y + 0.01, 0.3, ['- ' + n for n in asm.notes], size=6.6, title='NOTES')
+    return fig
+
 # ------------------------------------------------------------------ study sheets ---------
 STUDY = os.path.join(BP, 'reference', 'study.json')
 
@@ -601,6 +633,18 @@ def main():
                          note='Drawn from the game\'s outlines (src/shapes.js) at a real wheel\'s thickness; upward-ramped faces drawn as an undercut lip. Bench: Fang, Gale, the wheel, T85, Rubber Flat against the defense, stamina and balance rivals.'), f'gw{k}', ''))
     if 'tip_sd' in data:
         plan.append(('Performance tip: 4D Shift / Drop', lambda: states_sheet(asms['tip_sd'], data['tip_sd'], *nos['sd']), 'sd', ''))
+    # Series 3.2, after every earlier sheet so their numbers stay as they were
+    for t, ids, key in [('Series 3.2 ring-out kit: T70, Updraft', ['t70', 'updraft'], 'rk1'),
+                        ('Series 3.2 skid parts: Metal Flat, FR100, DS85', ['tip_mf', 'fr100', 'ds85'], 'sk1'),
+                        # Series 3.3
+                        ('Series 3.3 tips: Metal Ball, Metal Sharp, Hollow Flat', ['tip_mb', 'tip_ms', 'tip_hf'], 'mt1'),
+                        ('Series 3.3 stamina wheels: Kindle, Isotherm', ['kindle', 'isotherm'], 'sw1'),
+                        ('Series 3.3 armoured track: AR145', ['ar145'], 'ar1'),
+                        ('Energy rings III: Corona, Helix, Facet, Circuit', ['er_corona', 'er_helix', 'er_facet', 'er_circuit'], 'er3')]:
+        if all(i in data for i in ids):
+            plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
+    if 'vh' in data:
+        plan.append(('Series 3.3 spin track: VH, five heights', lambda: heights_sheet(asms['vh'], data['vh'], *nos['vh1']), 'vh1', ''))
     total = len(plan) + 1
     nos = {'cover': (1, total)}
     for i, (t, f, key, m) in enumerate(plan):

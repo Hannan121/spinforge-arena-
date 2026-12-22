@@ -37,6 +37,7 @@ MATERIALS = {
     'pc_yellow': dict(name='Polycarbonate, yellow (PC frame)', density=1.2e-3, color=(0.96, 0.74, 0.20), metallic=0.0, rough=0.4),
     'pc':     dict(name='Polycarbonate, smoky translucent', density=1.2e-3, color=(0.66, 0.74, 0.82), metallic=0.0, rough=0.35),
     'pom':    dict(name='POM (acetal), moulded', density=1.41e-3, color=(0.92, 0.90, 0.84), metallic=0.0, rough=0.5),
+    'pa_gf':  dict(name='Nylon PA66, 30% glass fibre, black (armour)', density=1.36e-3, color=(0.16, 0.17, 0.19), metallic=0.0, rough=0.55),
     'steel':  dict(name='Hardened steel', density=7.85e-3, color=(0.55, 0.57, 0.60), metallic=1.0, rough=0.2),
 }
 # Series 3 energy rings: polycarbonate, one tint each (same density as 'pc')

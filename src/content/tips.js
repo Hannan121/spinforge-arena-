@@ -42,6 +42,8 @@
 //     each arc of a turn long: balance holes)
 //   { swirl: [r, height, n, twist], y }   (n ridges round a band, each leaning round it by
 //     twist radians: curved grip ridges)
+// weight: grams (1.5 if left out). Metal tips are heavier: more of the top's weight, low down.
+//
 // mat: 'tip' (default, the tip's colour), 'metal', 'dark' or 'accent' (the look's accent
 // colour, with accentRough for its finish: an insert in another material, such as rubber).
 // name: a part that changes when a 4D tip shifts. BODY is the moulded body most tips share.
@@ -184,6 +186,36 @@ export const TIPS = [
       { ribs: [0.096, 0.006, 3], y: 0.117, w: 0.014 },
     ] },
     desc: 'Wide Defense whose broad saucer turns freely on a spindle: knocked over onto it, it barely loses spin and keeps turning on point and saucer longer than any other tip. It can\'t bite and dash off the way Wide Defense does.' },
+  // Series 3.2 (art/blueprints/series3.py): a steel flat
+  { id: 'mf', name: 'Metal Flat', short: 'MF', weight: 2.6, mu: 0.3, drag: 0.012, stab: 0.5, kb: -0.04, def: -0.02,
+    // a steel flat face: it grips the floor far less than plastic, so it skates and holds a
+    // speed instead of digging in; little scrub, so it keeps that speed a long time (the real
+    // metal flat circling a stadium's ridge for ever). Knocked, it slides away. Its low
+    // friction makes it outlast plastic flats: about 145 s alone, against Flat's 100
+    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.014, spinDrag: 0.0024, couple: 0.1, drive: 0.2, driveTo: 0.8, slide: 0.12 },
+    look: { accent: '#9aa3ad', accentRough: 0.25, parts: [...BODY, { cyl: [0.09, 0.08, 0.05], y: 0.046 }, { cyl: [0.08, 0.072, 0.021], y: 0.0105, mat: 'metal' }] },
+    desc: 'A steel flat face. It grips far less than plastic, so it skates round the stadium at a steady speed and keeps it a long time, holding a line round a ridge for ages. Knocked, it slides away instead of digging in.' },
+  // Series 3.3 (art/blueprints/series3.py): metal tips and a hollow flat
+  { id: 'mb', name: 'Metal Ball', short: 'MB', weight: 3.2, mu: 0.15, drag: 0.009, stab: 0.9, kb: 0.12, def: 0.08,
+    // a steel ball: heavy and low (it pulls the top's centre of mass down), and steel on the
+    // stadium's plastic grips far less than a plastic ball, so it rolls round the bowl in wide,
+    // slow loops and scrubs off much less spin. Pushed, it slides rather than digging in
+    contact: { kind: 'ball', rise: 0.3, r: 0.09, a: 0.045, spinDrag: 0.0019, couple: 0.1, slide: 0.14 },
+    look: { parts: [...BODY, { ball: 0.082, y: 0.082, mat: 'metal' }] },
+    desc: 'A steel ball: twice a plastic ball\'s weight, low down, and it grips the floor far less. It rolls round the bowl in wide, slow loops, scrubs off little spin, and is hard to topple. Pushed hard, it slides.' },
+  { id: 'ms', name: 'Metal Sharp', short: 'MS', weight: 2.8, mu: 0.04, drag: 0.006, stab: 1.0, kb: -0.04, def: -0.02,
+    // a hardened steel point: heavier than a plastic sharp and far smoother on the floor, so it
+    // spins on longer in the centre. It skates further when hit
+    contact: { kind: 'ball', rise: 0.14, skate: 0.25, r: 0.011, a: 0.0035, spinDrag: 0.0036, couple: 0.26, slide: 0.09 },
+    look: { parts: [...BODY, { cone: [0.09, 0.074], mat: 'metal' }] },
+    desc: 'A hardened steel point, nearly twice a plastic sharp\'s weight. It barely scrubs the floor, so it settles in the centre and spins on longer than Sharp. Hit, it skates away.' },
+  { id: 'hf', name: 'Hollow Flat', short: 'HF', mu: 0.5, drag: 0.013, stab: 0.52, kb: 0, def: 0,
+    // a flat face with a hollow centre: only a ring touches the floor. Upright it scrubs far less
+    // than a solid flat (no patch at the middle), so it keeps more spin; on its edge it drives as
+    // a flat does, so it still races round in flower patterns
+    contact: { kind: 'flat', rise: 0.06, th: 0.11, r: 0.075, a: 0.042, edge: 0.015, spinDrag: 0.0028, couple: 0.12, drive: 0.19, driveTo: 0.68 },
+    look: { parts: [...BODY, { cyl: [0.09, 0.082, 0.056], y: 0.043 }, { cyl: [0.082, 0.078, 0.015], y: 0.0075 }, { disc: [0.0, 0.05], y: 0.0005, mat: 'dark' }] },
+    desc: 'A flat face with a hollow centre: only a ring touches the floor. It races round in flower patterns like Flat, but upright it scrubs off far less spin, so it lasts longer.' },
   { id: 'shift4d', name: 'Shift 4D', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.52, kb: 0.04, def: 0,
     contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.046, edge: 0.018, spinDrag: 0.0026, couple: 0.15, drive: 0.22, driveTo: 0.7 },
     look: { color: '#ffb000', parts: [{ cyl: [0.1, 0.08, 0.06], y: 0.06, open: true, name: 'ring' }, { cone: [0.07, TIP_H], mat: 'metal' }] },

@@ -11,12 +11,15 @@ export { BOLTS, RINGS, WHEELS, TRACKS, TIPS, PAINTS, RIVALS };
 export const DRAFTS = new Map();
 export const byId = (list, id) => list.find((p) => p.id === id) ?? DRAFTS.get(id) ?? list[0];
 
-// Resolve a build ({bolt, ring, wheel, mode, track, tip, tipSet, paint}) into the numbers physics uses.
+// Resolve a build ({bolt, ring, wheel, mode, track, trackSet, tip, tipSet, paint}) into the numbers physics uses.
 export function resolveBuild(build) {
   const bolt = byId(BOLTS, build.bolt);
   const ring = byId(RINGS, build.ring);
   const wheel = byId(WHEELS, build.wheel);
-  const track = byId(TRACKS, build.track);
+  // a track with settings (a height you set, VH): the chosen one's height and name over its own
+  const trackPart = byId(TRACKS, build.track);
+  const tset = trackPart.settings ? (trackPart.settings.find((x) => x.id === build.trackSet) ?? trackPart.settings[0]) : null;
+  const track = tset ? { ...trackPart, ...tset, id: trackPart.id, setting: tset.id } : trackPart;
   // a tip with settings: the chosen one's stats and contact over the tip's own
   const tipPart = byId(TIPS, build.tip);
   const setting = tipPart.settings ? (tipPart.settings.find((x) => x.id === build.tipSet) ?? tipPart.settings[0]) : null;
@@ -27,7 +30,9 @@ export function resolveBuild(build) {
   const rim = mode
     ? { core: wheel.core, frame: wheel.frame, rot: -(mode.turn * Math.PI * 2) / wheel.frame.n, /* mirrored with the outlines (shapes.js) */ flip: !!mode.flip }
     : { shape: wheel.shape, n: wheel.contacts };
-  const weight = bolt.weight + ring.weight + wheel.weight + track.weight + TIP_G;
+  // (a tip's own weight: metal tips are heavier than the usual 1.5 g)
+  const tipW = tip.weight ?? TIP_G;
+  const weight = bolt.weight + ring.weight + wheel.weight + track.weight + tipW;
   // what the wheel's own numbers come to with the rest of the top
   const rated = (w) => ({
     atk: clamp01(w.atk + ring.atk + track.atk + tip.mu * 0.12),
@@ -56,7 +61,8 @@ export function resolveBuild(build) {
     // tucked in, the pieces don't reach the rim
     radius: wheel.radius * (pop && !rev ? rimReach(rim) : 1),
     rEff: w.rEff,
-    spinI: spinInertia(bolt, ring, wheel, track, w.rEff),
+    spinI: spinInertia(bolt, ring, wheel, track, w.rEff, tipW),
+    tipWeight: tipW,
     air: w.air,
     rim,
     ...rimStats(rim, key + (pop ? (rev ? ':out' : ':in') : '')),
@@ -71,7 +77,9 @@ export function resolveBuild(build) {
     // track extras the physics feels: wings smooth the air, claws reach down
     wings: extraCount(track, 'wings'),
     claws: extraCount(track, 'claws'),
-    band: extraCount(track, 'band'), freeDisc: extraCount(track, 'freedisc'), balancer: extraCount(track, 'race'),
+    band: extraCount(track, 'band'), freeDisc: extraCount(track, 'freedisc'), balancer: extraCount(track, 'race'), armor: extraCount(track, 'armor'),
+    // a skid ring or disc low on the track: { r, at, free } (it touches the floor when the top leans)
+    skid: (track.extras ?? []).find((e) => e.kind === 'skid') ?? null,
     tip,
     type: classify(atk, def, sta),
   };
@@ -86,11 +94,11 @@ export function resolveBuild(build) {
 const TIP_G = 1.5; // the tip and its core
 const SHAFT_G = 1.3; // a plain track's own weight: the rest of a heavier one is its extras
 // (a free disc turns on its own, so it adds no spin inertia; a ball race's balls ride at its rim)
-const EXTRA_K = { wings: () => 0.22, disc: (e) => e.r / Math.SQRT2, boost: (e) => 0.8 * e.r, claws: () => 0.25,
-  band: (e) => 0.9 * e.r, race: (e) => e.r, freedisc: () => 0 };
-export function spinInertia(bolt, ring, wheel, track, rEff) {
+const EXTRA_K = { wings: () => 0.22, disc: (e) => e.r / Math.SQRT2, boost: (e) => 0.8 * e.r, claws: () => 0.25, armor: (e) => 0.6 * e.r,
+  band: (e) => 0.9 * e.r, race: (e) => e.r, freedisc: () => 0, skid: (e) => (e.free ? 0 : e.r / Math.SQRT2) };
+export function spinInertia(bolt, ring, wheel, track, rEff, tipW = TIP_G) {
   const kWheel = 0.72 * wheel.radius * Math.sqrt(rEff);
-  let I = wheel.weight * kWheel ** 2 + ring.weight * 0.3 ** 2 + bolt.weight * 0.1 ** 2 + TIP_G * 0.04 ** 2;
+  let I = wheel.weight * kWheel ** 2 + ring.weight * 0.3 ** 2 + bolt.weight * 0.1 ** 2 + tipW * 0.04 ** 2;
   const shaft = Math.min(track.weight, SHAFT_G);
   I += shaft * 0.06 ** 2;
   // the rest of the track's weight: shared between its extras, or along a longer shaft
@@ -113,7 +121,9 @@ const extraCount = (track, kind) => (track.extras ?? []).filter((e) => e.kind ==
 // A short name for a build, e.g. "Talon T85RF"
 export function buildName(build) {
   const wheel = byId(WHEELS, build.wheel), track = byId(TRACKS, build.track), tip = byId(TIPS, build.tip);
-  return `${wheel.name} ${track.name}${tip.short}`;
+  // a track with settings is named by the one chosen (VH140)
+  const ts = track.settings && (track.settings.find((x) => x.id === build.trackSet) ?? track.settings[0]);
+  return `${wheel.name} ${ts?.name ?? track.name}${tip.short}`;
 }
 
 // A build with every part present, a 4D mode its wheel has and a setting its tip has (fills
@@ -126,6 +136,8 @@ export function cleanBuild(b = {}) {
   };
   const w = byId(WHEELS, out.wheel);
   out.mode = w.is4D ? (w.modes.find((m) => m.id === b.mode) ?? w.modes[0]).id : null;
+  const tr = byId(TRACKS, out.track);
+  out.trackSet = tr.settings ? (tr.settings.find((x) => x.id === b.trackSet) ?? tr.settings[0]).id : null;
   const t = byId(TIPS, out.tip);
   out.tipSet = t.settings ? (t.settings.find((x) => x.id === b.tipSet) ?? t.settings[0]).id : null;
   return out;

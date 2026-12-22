@@ -21,5 +21,10 @@ export const RINGS = [
   { id: 'warden', name: 'Warden', color: '#f2852e', weight: 3.7, atk: 0.05, def: 0.02, sta: 0, lobes: 3, model: m('warden'), desc: 'Three heads on a chain. Barrage.' },
   { id: 'tide', name: 'Tide', color: '#59cccc', weight: 3.5, atk: 0, def: 0.05, sta: 0.02, lobes: 6, model: m('tide'), desc: 'Six rolling waves with swirl grooves. Wave defense.' },
   { id: 'swanwing', name: 'Swanwing', color: '#dbe9f5', weight: 3.4, atk: 0.01, def: 0.04, sta: 0.03, lobes: 2, model: m('swanwing'), desc: 'Two long swept wings of fine feathers. Deflection.' },
+  // Series 3.3: rings round enough to sit on any wheel, each with its own pattern
+  { id: 'corona', name: 'Corona', color: '#ffb52e', weight: 3.4, atk: 0.02, def: 0.02, sta: 0.04, lobes: 12, model: m('corona'), desc: 'Twelve sun rays round a raised halo, the same both ways round: it suits any wheel. A little of everything.' },
+  { id: 'helix', name: 'Helix', color: '#b06bff', weight: 3.5, atk: 0.04, def: 0.01, sta: 0.03, lobes: 3, model: m('helix'), desc: 'Three ribs spiral out round a smooth, round ring. A little bite, a little stamina.' },
+  { id: 'facet', name: 'Facet', color: '#cfeaff', weight: 3.2, atk: 0, def: 0.05, sta: 0.03, lobes: 8, model: m('facet'), desc: 'An octagon cut like a gem: eight flat facets and eight diamond marks. Defense.' },
+  { id: 'circuit', name: 'Circuit', color: '#33e08a', weight: 3.5, atk: 0.01, def: 0.02, sta: 0.05, lobes: 6, model: m('circuit'), desc: 'A round ring etched with circuit traces and raised nodes. Stamina.' },
   { id: 'nova', name: 'Nova', color: '#52545c', weight: 3.5, atk: 0, def: 0.02, sta: 0.06, lobes: 8, model: m('nova'), desc: 'Smooth and round, with four star marks. Ultra stamina.' },
 ];

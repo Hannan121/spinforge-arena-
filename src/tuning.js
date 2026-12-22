@@ -249,6 +249,17 @@ export const POCKET_V = tune('POCKET_V', 3, 'Pocket: speed needed to leave'); //
 // ---------- Wide Defense's skirt ----------
 group("Wide Defense's skirt");
 export const DASH_T = tune('DASH_T', 3, 'Wide Defense: longest dash'); // longest dash after a hit (physics s)
+// a skid ring or disc low on a track (Series 3.2, extras { kind: 'skid' }): leaning far enough,
+// it touches down before the wheel's rim. A fixed disc scrapes and bites; a free ring turns with
+// the floor and props the top up for almost nothing
+export const SKID_MU = tune('SKID_MU', 0.45, 'Skid disc: friction on the floor');
+export const SKID_DRAG = tune('SKID_DRAG', 0.02, 'Skid disc: spin it scrapes off');
+export const SKID_DRIVE = tune('SKID_DRIVE', 0.25, 'Skid disc: lurch its spinning edge gives');
+export const SKID_FREE_MU = tune('SKID_FREE_MU', 0.12, 'Free skid ring: friction on the floor');
+export const SKID_FREE_DRAG = tune('SKID_FREE_DRAG', 0.0006, 'Free skid ring: spin it costs');
+export const SKID_RISE = tune('SKID_RISE', 0.3, 'Skid ring or disc: how fast it props the top up');
+// resting on a free skid ring it keeps turning, as on a free saucer (Eternal Wide Defense's skirtLow, skirtOut)
+export const SKID_FREE_LOW = tune('SKID_FREE_LOW', 0.025, 'Free skid ring: lowest spin it stays up at'), SKID_FREE_OUT = tune('SKID_FREE_OUT', 0.27, 'Free skid ring: out lying on it below this spin');
 export const SKIRT_BITE_T = tune('SKIRT_BITE_T', 0.35, 'Wide Defense: skirt bite time after a hit'); // after a touch, a landing skirt bites this long
 
 // ---------- collisions: the impulse model (collideImpulse, the default) ----------
@@ -282,6 +293,14 @@ export const TRACK_E = tune('TRACK_E', 0.1, 'Pass under: track bounciness'), TRA
 // (BAND_E) and only half lifts; a free disc (ED145) turns with the touch, so it barely grips
 // (FREE_DISC_MU) and takes almost no spin
 export const BAND_E = tune('BAND_E', 0, 'Rubber band track (R145): bounciness'), FREE_DISC_MU = tune('FREE_DISC_MU', 0.02, 'Free disc track (ED145): friction');
+// Series 3.2: both now sit out under the wheel's rim, where an upper attack's ramp lands from
+// below (4-9 mm lower): the share of the lift it still gets
+export const BAND_LIFT = tune('BAND_LIFT', 0.5, 'Rubber skirt (R145): lift an upper attack keeps'), FREE_DISC_LIFT = tune('FREE_DISC_LIFT', 0.65, 'Free disc (ED145): lift an upper attack keeps');
+// ARMOR_LIFT: AR145's plates slope down and out under the wheel, the wrong way for an upper
+// attack's ramp: the lift it gives is this share. ARMOR_E: how hard an attacker that meets the
+// plates bounces off them (hard plastic, against TRACK_E for a bare track). ARMOR_RECOIL: the
+// stat model's recoil on that attacker
+export const ARMOR_LIFT = tune('ARMOR_LIFT', 0.35, 'AR145 armour: lift share'), ARMOR_E = tune('ARMOR_E', 0.55, 'AR145 armour: bounce'), ARMOR_RECOIL = tune('ARMOR_RECOIL', 1.4, 'AR145 armour: recoil (stat model)');
 // upper attack: a ramp LIFT_SPAN (tenths of a mm) or more below the other wheel gets fully under
 export const LIFT_SPAN = tune('LIFT_SPAN', 40, 'Upper attack: height below needed for full lift (0.1 mm)');
 // how far the rims wobble up and down (tenths of a mm, drawn once per touch), and how many mm

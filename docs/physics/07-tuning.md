@@ -153,6 +153,9 @@ Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circle
 | `WALL_BOUNCE`, `WALL_BUMP_SPIN` | 1.45, 0.004 | A real wall hit: impulse factor (restitution 0.45), and spin taken per unit speed (÷ `RIM_SURF`) |
 | `POCKET_V` | 3 | How fast a top must head out to leave by a pocket |
 | `DASH_T`, `SKIRT_BITE_T` | 3, 0.35 | Wide Defense: longest dash, and how long after a touch a landing skirt bites |
+| `SKID_MU`, `SKID_DRAG`, `SKID_DRIVE` | 0.45, 0.02, 0.25 | A fixed skid disc on a track (DS85): its grip on the floor, the spin it scrapes off, and the lurch its spinning edge gives | `skidbattle` probe: DS85 on its disc 0.6% of a battle, on its rim 0.3% (T85: 0.9%) |
+| `SKID_FREE_MU`, `SKID_FREE_DRAG`, `SKID_RISE` | 0.12, 0.0006, 0.3 | A free skid ring (FR100): its grip, the spin it costs, and how fast a skid ring or disc props the top up | `solo.mjs`: FR100 catches the top in its last seconds; it never lies on its rim |
+| `SKID_FREE_LOW`, `SKID_FREE_OUT` | 0.025, 0.27 | Resting on a free skid ring, the top keeps turning, as on Eternal Wide Defense's free saucer (`skirtLow`, `skirtOut`) | as above |
 
 Each stadium's `hop` (outward speed that throws a top over its wall), wall height and floor shape are in `src/content/stadiums.js`, with `WALL_S` (0.55, the wall's steepness) at its top.
 
@@ -179,6 +182,8 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `MM_PER_UNIT` | 33 | World unit in mm, to turn a top's lean into its rim's height (0 turns lean off) | |
 | `LIFT_UNWEIGHT` | 1.5 | A lifted top loses this much grip per unit of lift: the vertical part of an upper attack adds to the sideways push | `recoil.mjs`: upper attacker at H145 |
 | `LIP_MAX` | 2 | The most a wheel's `lip` can scale the lift it takes from an upper attack (lip 1: as every wheel did before; the Series 3.1 latch wheels 1.15–1.4) | `latchbench.mjs` against a tall defender |
+| `BAND_LIFT`, `FREE_DISC_LIFT` | 0.5, 0.65 | The share of an upper attack's lift a taller top on R145 (rubber skirt) or ED145 (free disc) still takes | `ringoutbench.mjs` with `DEFS=ram145,ramR145,ramED145`: Seraph 7, 0, 1 of 24 |
+| `ARMOR_LIFT`, `ARMOR_E`, `ARMOR_RECOIL` | 0.35, 0.55, 1.4 | AR145's armour: the share of an upper attack's lift the taller top still takes, how hard an attacker that meets the plates bounces, and the stat model's recoil on it | `ringoutbench.mjs` with `DEFS=ram145,ramAR145`: Seraph 9 and 0 of 24, Updraft 14 and 0, Talon W105 14 and 9 |
 
 The lighter top is moved more by the impulse itself (speed change = impulse × hold / mass). Nothing needed tuning for that.
 
@@ -192,13 +197,14 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 
 | Script | Result |
 | --- | --- |
-| `solo.mjs` (Classic) | Stamina (Orbit Sharp, Orbit Wide Defense) 155–173 s; Defense 133–141 s; Ball 144–149 s, Wide Ball 134–141 s; Flat 94–103 s; Semi-Flat 125–133 s; Rubber Flat 64–70 s |
+| `solo.mjs` (Classic) | Stamina (Orbit Sharp, Orbit Wide Defense) 155–173 s; Defense 133–141 s; Ball 144–149 s, Wide Ball 134–141 s; Flat 94–103 s; Semi-Flat 125–133 s; Rubber Flat 64–70 s; Metal Flat 144–149 s; Hollow Flat 106–117 s; Metal Ball 174–175 s; Metal Sharp 183–192 s |
 | `solo.mjs pro` | Flat 85–89 s; Semi-Flat 124–132 s; Rubber Flat 41–56 s |
 | `AIMS=all AXIS=pitch pathsvg.mjs f classic 0,0.5,1 10` | Flat and Rubber Flat: petals through the middle from a tilted throw at the centre (half or full tilt); circles from a level throw or along the bowl; balls run petals from the push alone, smaller than the flats' |
 | early endings (launch alone for 10 s: Flat, Rubber Flat, Ball, Wide Ball; 3 aims × 3 banks × 4 spots; side and forward tilt) | Classic: none. Pro: 3 of 36 Rubber Flat launches per tilt direction, at 5–9 s |
 | `ringout.mjs 4` (Classic) | Attackers beat stamina tops 44/72 with 4 ring-outs, faster than `hop` at the wall (10.9) |
+| `ringoutbench.mjs 8 "wheel=updraft track=t70 tip=rf"` (after merging Series 3.2–3.3) | 43% against Monolith, Bastion, Sable, Lumen and Citadel, 40% by ring-out |
 | `ringout.mjs 4 pro` | 28/72, 6 ring-outs |
 | `recoil.mjs` | Heavy striker throws a light top 1.84, a light striker 1.37; tall top leaning 12° away: 25% of touches reach its track; upper attacker W105 at H145 pushes 2.0 |
-| `typematrix.mjs 3 classic` | Attack beats stamina 63% (4 ring-outs), defense beats attack 81%, stamina beats defense 67%, balance beats attack 67%; 8 ring-outs in all |
+| `typematrix.mjs 3 classic` | Attack beats stamina 63–72% (2–4 ring-outs), defense beats attack 78–81%, stamina beats defense 67%, balance beats attack 67–70%; 4–8 ring-outs in all |
 | `typematrix.mjs 3 pro` (at `FLAT_TOP_POW` 1.5) | Attack 44/6/26/9; defense beats attack 81%; stamina beats defense 83% |
 | `fingerprint.mjs` | -953309972 (the values in this page; it uses random wobble draws seeded with the rest) |
