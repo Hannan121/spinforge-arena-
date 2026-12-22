@@ -184,6 +184,14 @@ export const TIPS = [
       { ribs: [0.096, 0.006, 3], y: 0.117, w: 0.014 },
     ] },
     desc: 'Wide Defense whose broad saucer turns freely on a spindle: knocked over onto it, it barely loses spin and keeps turning on point and saucer longer than any other tip. It can\'t bite and dash off the way Wide Defense does.' },
+  // Series 3.2 (art/blueprints/series3.py): a steel flat
+  { id: 'mf', name: 'Metal Flat', short: 'MF', mu: 0.3, drag: 0.012, stab: 0.5, kb: -0.04, def: -0.02,
+    // a steel flat face: it grips the floor far less than plastic, so it skates and holds a
+    // speed instead of digging in; little scrub, so it keeps that speed a long time (the real
+    // metal flat circling a stadium's ridge for ever). Knocked, it slides away
+    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.014, spinDrag: 0.0024, couple: 0.1, drive: 0.2, driveTo: 0.8, slide: 0.12 },
+    look: { accent: '#9aa3ad', accentRough: 0.25, parts: [...BODY, { cyl: [0.09, 0.08, 0.05], y: 0.046 }, { cyl: [0.08, 0.072, 0.021], y: 0.0105, mat: 'metal' }] },
+    desc: 'A steel flat face. It grips far less than plastic, so it skates round the stadium at a steady speed and keeps it a long time, holding a line round a ridge for ages. Knocked, it slides away instead of digging in.' },
   { id: 'shift4d', name: 'Shift 4D', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.52, kb: 0.04, def: 0,
     contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.046, edge: 0.018, spinDrag: 0.0026, couple: 0.15, drive: 0.22, driveTo: 0.7 },
     look: { color: '#ffb000', parts: [{ cyl: [0.1, 0.08, 0.06], y: 0.06, open: true, name: 'ring' }, { cone: [0.07, TIP_H], mat: 'metal' }] },

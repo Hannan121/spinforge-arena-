@@ -820,6 +820,20 @@ export const TRACK_EXTRAS = {
       const m = new THREE.Mesh(ball, metal); m.position.set(Math.cos(a) * r, y + 0.03, -Math.sin(a) * r); spinner.add(m);
     }
   },
+  skid(spinner, ex, { th, plastic }) {
+    // a ring or disc low on the track: a free ring in off-white POM on a thin hub, or a fixed
+    // disc moulded with the track, its rim rounded where it scrapes the floor
+    const y = TIP_H + th * ex.at, r = ex.r;
+    if (ex.free) {
+      const d = turned([[0.13, -0.016], [0.16, -0.02], [r * 0.82, -0.02], [r, -0.006], [r, 0.008], [r * 0.95, 0.018], [0.13, 0.018]], POM, 72);
+      d.position.y = y; spinner.add(d);
+      spinner.add(slotRing(r * 0.6, r * 0.78, 4, 0.12, y + 0.019, HOLE));
+    } else {
+      const d = turned([[0.13, -0.022], [r * 0.7, -0.022], [r - 0.012, -0.014], [r, 0.0], [r - 0.01, 0.016], [0.13, 0.02]], plastic, 72);
+      d.position.y = y; spinner.add(d);
+      spinner.add(slotRing(r * 0.55, r * 0.72, 6, 0.1, y + 0.021, HOLE));
+    }
+  },
   freedisc(spinner, ex, { th }) {
     // a wide off-white disc with three slots, a free fit on the track (it turns on its own)
     const y = TIP_H + th * 0.56, r = ex.r;

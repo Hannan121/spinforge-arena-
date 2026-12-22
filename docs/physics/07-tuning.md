@@ -147,6 +147,9 @@ Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circle
 | `WALL_BOUNCE`, `WALL_BUMP_SPIN` | 1.45, 0.004 | A real wall hit: impulse factor (restitution 0.45), and spin taken per unit speed (÷ `RIM_SURF`) |
 | `POCKET_V` | 3 | How fast a top must head out to leave by a pocket |
 | `DASH_T`, `SKIRT_BITE_T` | 3, 0.35 | Wide Defense: longest dash, and how long after a touch a landing skirt bites |
+| `SKID_MU`, `SKID_DRAG`, `SKID_DRIVE` | 0.45, 0.02, 0.25 | A fixed skid disc on a track (DS85): its grip on the floor, the spin it scrapes off, and the lurch its spinning edge gives | `skidbattle` probe: DS85 on its disc 0.6% of a battle, on its rim 0.3% (T85: 0.9%) |
+| `SKID_FREE_MU`, `SKID_FREE_DRAG`, `SKID_RISE` | 0.12, 0.0006, 0.3 | A free skid ring (FR100): its grip, the spin it costs, and how fast a skid ring or disc props the top up | `solo.mjs`: FR100 catches the top in its last seconds; it never lies on its rim |
+| `SKID_FREE_LOW`, `SKID_FREE_OUT` | 0.025, 0.27 | Resting on a free skid ring, the top keeps turning, as on Eternal Wide Defense's free saucer (`skirtLow`, `skirtOut`) | as above |
 
 Each stadium's `hop` (outward speed that throws a top over its wall), wall height and floor shape are in `src/content/stadiums.js`, with `WALL_S` (0.55, the wall's steepness) at its top.
 

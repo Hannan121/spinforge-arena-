@@ -76,6 +76,7 @@ Measured (`scripts/physics/upper.mjs`): a low Talon W105 RF against a tall Rampa
     - within 9 mm, the wheels overlap, and a lower one with `upper` lifts
     - beyond 9 mm, the lower wheel meets the taller top's track: a small radius near its axis, so the taller top barely feels it and the lower one is struck at its rim (WBO's 85 against 230)
 - **Track `extras`** count for spin inertia at their own radius (wings 0.22, disc r/√2, boost disc 0.8r, claws 0.25). In a pass-under contact they're what gets hit (disc and boost disc r, claws 0.3, wings 0.32). Wings do nothing to the air.
+- **Skid ring or disc** (`{ kind: 'skid', r, at, free }`, Series 3.2): a ring or disc `at` (0..1) up the track, `r` out. Leaning far enough, its edge touches the floor before the wheel's rim (a contact like a tip's skirt, `S.skid` in `physics.js`). A fixed disc (DS85) scrapes spin (`SKID_DRAG`) and its spinning edge lurches the top along (`SKID_DRIVE`); a free ring (FR100) turns with the floor, costs almost nothing, and the top keeps turning on it at low spin (`SKID_FREE_LOW`, `SKID_FREE_OUT`). It touches at a lean of atan((tip height + at × track height) / r): DS85 about 23°, FR100 about 32°, a 50 mm wheel's rim 37°.
 - **Energy ring:** weight at radius 0.3 (inertia), plus rating bonuses (only `def` matters in fights).
 - **Face bolt:** weight at radius 0.1: mass with almost no inertia.
 

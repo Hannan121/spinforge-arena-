@@ -12,6 +12,9 @@
 //   { kind: 'race', r }          a ball race: an automatic balancer, knocks tip the top over less
 //   { kind: 'freedisc', r }      a disc that turns on its own: low hits glance off it and take
 //                                little spin (it adds no spin inertia, since it doesn't spin with the top)
+//   { kind: 'skid', r, at, free } a ring or disc low on the track (at: 0..1 up it) that touches the
+//                                floor when the top leans, before the wheel's rim: a fixed disc
+//                                scrapes and bites; a free one (free: true) turns with the floor
 // New kinds are added in render.js (TRACK_EXTRAS) and, if they change how it fights,
 // resolveBuild (parts.js). Each extra's share of the track's weight counts toward the top's
 // spin inertia at its own radius (EXTRA_K in parts.js).
@@ -31,5 +34,8 @@ export const TRACKS = [
   { id: 'r145', name: 'R145', height: 145, weight: 2.2, atk: 0, def: 0.06, sta: 0.03, extras: [{ kind: 'band', r: 0.25 }], desc: 'A rubber band round the track under the wheel. A low attacker that dives underneath hits rubber: the blow is soaked up and it can only half lift the top.' },
   { id: 'gb145', name: 'GB145', height: 145, weight: 3, atk: 0, def: 0.03, sta: 0.07, extras: [{ kind: 'race', r: 0.23 }], desc: 'Four steel balls free in a closed race. Spinning, they roll round to whichever side cancels a wobble, so knocks tip it over less, and their weight out at the race keeps it spinning.' },
   { id: 'ed145', name: 'ED145', height: 145, weight: 2.6, atk: 0, def: 0.05, sta: 0.05, extras: [{ kind: 'freedisc', r: 0.36 }], desc: 'A wide disc that turns freely on the track under the wheel. A low hit meets a disc that isn\'t spinning with the top: it glances off and takes almost no spin.' },
+  // Series 3.2 (art/blueprints/series3.py): skid tracks, felt by the physics' skid contact
+  { id: 'fr100', name: 'FR100', height: 100, weight: 2.0, atk: 0, def: 0.03, sta: 0.06, extras: [{ kind: 'skid', r: 0.33, at: 0.28, free: true }], desc: 'A wide ring turns freely low on the track. Leaning far, the top lands on the ring instead of its wheel\'s rim, and the ring rolls with the floor: it props the top back up for almost no spin.' },
+  { id: 'ds85', name: 'DS85', height: 85, weight: 2.3, atk: 0.04, def: 0.04, sta: -0.03, extras: [{ kind: 'skid', r: 0.36, at: 0.14 }], desc: 'A low attack track with a wide fixed disc just above the tip. Knocked or banked into a lean, the disc scrapes the floor: it stops the top going over, and its spinning edge bites and lurches it back into the fight, at a cost in spin.' },
   { id: 't230', name: 'T230', height: 230, weight: 2.2, atk: -0.04, def: 0, sta: 0.08, desc: 'The tallest track: almost every wheel passes under it. Top-heavy, so it topples sooner.' },
 ];

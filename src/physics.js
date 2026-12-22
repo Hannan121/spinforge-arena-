@@ -563,6 +563,42 @@ function moveTop(world, t, dt) {
     }
   }
 
+  // --- a skid ring or disc low on the track (Series 3.2): leaning far enough, its edge
+  // touches down before the wheel's rim does. A fixed disc scrapes the floor (spin) and its
+  // spinning edge bites and lurches the top along; a free-spinning ring turns with the floor,
+  // so it props the top back up for almost no spin ---
+  t.onSkid = false;
+  const sk = S.skid;
+  if (sk) {
+    const f2 = floorAt(st, t.x, t.z);
+    const d = f2.nx * t.ax + f2.ny * t.ay + f2.nz * t.az;
+    const px = f2.nx - d * t.ax, py = f2.ny - d * t.ay, pz = f2.nz - d * t.az;
+    const pl = Math.hypot(px, py, pz);
+    if (pl > 0.02) {
+      const up = TIP_H + sk.at * trackH(S.height) - t.l; // from the centre of mass down to it
+      const rx = t.ax * up - px / pl * sk.r, ry = t.ay * up - py / pl * sk.r, rz = t.az * up - pz / pl * sk.r;
+      const fq = floorAt(st, t.x + rx, t.z + rz);
+      const dq = (fq.h - (t.y + ry)) * fq.ny;
+      if (dq > -0.002) {
+        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, sk.free ? P.SKID_FREE_MU : P.SKID_MU, dt, (sk.free ? 0.01 : 0.4) * P.SPIN_DRAIN);
+        if (j > 0) {
+          t.onSkid = true;
+          const w = spinRate(t);
+          addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * (sk.free ? P.SKID_FREE_DRAG : P.SKID_DRAG) * P.SPIN_LOSS) / (t.I3 * P.W0));
+          const h = Math.hypot(t.ax, t.az);
+          if (h > 0.02) {
+            const ex = t.ax / h, ez = t.az / h, sig = S.spin;
+            if (!sk.free) {
+              const dv = P.SKID_DRIVE * Math.min(j / t.m, P.G * dt);
+              t.vx += (sig > 0 ? ez : -ez) * dv; t.vz += (sig > 0 ? -ex : ex) * dv;
+            }
+            tiltBy(t, -Math.min(Math.asin(Math.min(1, h)), P.SKID_RISE * Math.min(1, (t.s / 0.4) ** 2) * dt), Math.atan2(-ex, ez));
+          }
+        }
+      }
+    }
+  }
+
   // --- the wheel's rim, once it leans far enough to touch ---
   t.onRim = false;
   {
@@ -652,10 +688,13 @@ function moveTop(world, t, dt) {
     // can rest on and keep spinning (skirtLow): that only ends when the spin is all but gone
     // ...but even a skirt it can rest on gives out in the end: lying on it below skirtOut
     // (rather than RIM_OUT_S) finishes it, so a wide tip outlasts a fall but not forever
-    t.rimT = t.onRim ? t.rimT + dt : t.onSkirt ? t.rimT + dt * 0.5 : Math.max(0, t.rimT - dt * 2);
-    const outS = t.onSkirt && !t.onRim && g.skirtLow ? (g.skirtOut ?? P.RIM_OUT_S) : P.RIM_OUT_S;
+    // (a skid ring or disc on the track counts as a skirt does)
+    t.rimT = t.onRim ? t.rimT + dt : t.onSkirt || t.onSkid ? t.rimT + dt * 0.5 : Math.max(0, t.rimT - dt * 2);
+    // (a free skid ring on the track is one it can rest on too, as a free saucer is)
+    const onFree = t.onSkid && S.skid.free && !t.onRim;
+    const outS = t.onSkirt && !t.onRim && g.skirtLow ? (g.skirtOut ?? P.RIM_OUT_S) : onFree ? P.SKID_FREE_OUT : P.RIM_OUT_S;
     // a fast top scraping its rim recovers; a slow one lying on its rim is finished
-    if (t.s < (g.skirtLow ?? 0.035) || (t.rimT > P.RIM_OUT_T && t.s < outS) || (t.stagger > 0 && t.onRim && t.rimT > P.RIM_T_STG && t.s < P.RIM_S_STG) || t.tilt > P.FALL_TILT) {
+    if (t.s < (onFree ? P.SKID_FREE_LOW : g.skirtLow ?? 0.035) || (t.rimT > P.RIM_OUT_T && t.s < outS) || (t.stagger > 0 && t.onRim && t.rimT > P.RIM_T_STG && t.s < P.RIM_S_STG) || t.tilt > P.FALL_TILT) {
       t.state = 'asleep'; t.endT = world.t; t.endS = t.s;
       world.events.push({ type: 'sleep', top: t });
     }
@@ -663,7 +702,7 @@ function moveTop(world, t, dt) {
 
   // off the floor: nothing touches it, not the tip, a skirt or the rim (a lifted top has no
   // grip, and so no defense, until it lands)
-  t.airborne = !t.grounded && !t.onSkirt && !t.onRim;
+  t.airborne = !t.grounded && !t.onSkirt && !t.onSkid && !t.onRim;
 
   // walls, pockets and edges
   const r = Math.hypot(t.x, t.z);

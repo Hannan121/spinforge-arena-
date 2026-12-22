@@ -17,6 +17,12 @@ const BUILDS = [
   ['flat: Talon T85 Flat', { ...base, wheel: 'talon', track: 't85', tip: 'f' }, 'attack', '1.5-2 min (metal)'],
   ['flat: Talon T85 Semi-Flat', { ...base, wheel: 'talon', track: 't85', tip: 'sf' }, 'attack', ''],
   ['rubber flat: Talon W105 Rubber Flat', { ...base, wheel: 'talon', track: 'w105', tip: 'rf' }, 'attack', '1-1.15 min'],
+  // Series 3.2
+  ['metal flat: Talon T85 Metal Flat', { ...base, wheel: 'talon', track: 't85', tip: 'mf' }, 'attack', '1.5-2 min'],
+  ['free ring: Orbit FR100 Sharp', { ...base, ring: 'halo', wheel: 'orbit', track: 'fr100', tip: 's' }, 'stamina', ''],
+  ['plain: Orbit T100 Sharp', { ...base, ring: 'halo', wheel: 'orbit', track: 't100', tip: 's' }, 'stamina', ''],
+  ['skid disc: Talon DS85 Rubber Flat', { ...base, wheel: 'talon', track: 'ds85', tip: 'rf' }, 'attack', ''],
+  ['plain: Talon T85 Rubber Flat', { ...base, wheel: 'talon', track: 't85', tip: 'rf' }, 'attack', ''],
 ];
 const med = (a) => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 const life = (build, how, k) => {

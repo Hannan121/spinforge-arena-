@@ -228,6 +228,17 @@ export const POCKET_V = tune('POCKET_V', 3, 'Pocket: speed needed to leave'); //
 // ---------- Wide Defense's skirt ----------
 group("Wide Defense's skirt");
 export const DASH_T = tune('DASH_T', 3, 'Wide Defense: longest dash'); // longest dash after a hit (physics s)
+// a skid ring or disc low on a track (Series 3.2, extras { kind: 'skid' }): leaning far enough,
+// it touches down before the wheel's rim. A fixed disc scrapes and bites; a free ring turns with
+// the floor and props the top up for almost nothing
+export const SKID_MU = tune('SKID_MU', 0.45, 'Skid disc: friction on the floor');
+export const SKID_DRAG = tune('SKID_DRAG', 0.02, 'Skid disc: spin it scrapes off');
+export const SKID_DRIVE = tune('SKID_DRIVE', 0.25, 'Skid disc: lurch its spinning edge gives');
+export const SKID_FREE_MU = tune('SKID_FREE_MU', 0.12, 'Free skid ring: friction on the floor');
+export const SKID_FREE_DRAG = tune('SKID_FREE_DRAG', 0.0006, 'Free skid ring: spin it costs');
+export const SKID_RISE = tune('SKID_RISE', 0.3, 'Skid ring or disc: how fast it props the top up');
+// resting on a free skid ring it keeps turning, as on a free saucer (Eternal Wide Defense's skirtLow, skirtOut)
+export const SKID_FREE_LOW = tune('SKID_FREE_LOW', 0.025, 'Free skid ring: lowest spin it stays up at'), SKID_FREE_OUT = tune('SKID_FREE_OUT', 0.27, 'Free skid ring: out lying on it below this spin');
 export const SKIRT_BITE_T = tune('SKIRT_BITE_T', 0.35, 'Wide Defense: skirt bite time after a hit'); // after a touch, a landing skirt bites this long
 
 // ---------- collisions: the impulse model (collideImpulse, the default) ----------

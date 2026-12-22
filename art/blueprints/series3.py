@@ -527,4 +527,58 @@ def updraft():
                    'Built for nothing but the lift: little smash between the wings, and its open wings cost it spin in the air.'])
 
 def ringout_assemblies():
-    return [t70(), updraft()]
+    return [t70(), updraft()] + skid_assemblies()
+
+# =======================================================================================
+# SERIES 3.2: PARTS THE PHYSICS COULD USE BUT THE GAME DIDN'T HAVE (open problem 10).
+# Metal Flat: a steel face that skates and holds a speed. FR100 and DS85: a ring or disc low on
+# the track that touches the floor when the top leans, before the wheel's rim (the physics'
+# skid contact, extras { kind: 'skid' }): FR100's ring turns freely, DS85's disc is fixed.
+# Game sizes: 1 world unit = 25/0.58 mm across, so skid r 0.33 = 14.2 mm, 0.36 = 15.5 mm.
+# =======================================================================================
+def tip_metal_flat():
+    h = 8.8
+    face = Part('face', 'Steel flat face', 'steel', [add(Revolve('Steel face insert (dia 6.0 face, 0.2 chamfer)', [(0, 0.0), (2.8, 0.0), (3.0, 0.2), (3.0, 1.7), (0, 1.7)], 64))], bevel=0.05, obj='Face')
+    body = [add(Revolve('Body: collet round the insert, shoulder cone, ribbed band, neck',
+                        [(0, 1.6), (3.05, 1.6), (3.6, 1.6), (3.9, 1.9), (3.9, 3.4), (5.6, 4.4), (7.25, 4.4), (7.25, 6.4), (6.4, 6.9), (5.0, 6.9), (5.0, h - 2.7), (0, h - 2.7)], 96)),
+            cut(Revolve('Pocket for the insert', [(0, 1.5), (3.05, 1.5), (3.05, 3.0), (0, 3.0)]))]
+    body += [cut(rbox(f'Grip rib groove at {a}', a, 6.9, 7.6, 0.8, 4.6, 6.6)) for a in range(0, 360, 360 // 16)]
+    body += tip_top(h)
+    parts = {'body': Part('body', 'Metal Flat body', 'pom', body, bevel=0.1, obj='Body'), 'face': face}
+    return Assembly('tip_mf', 'Metal Flat (MF)', 'tip', parts, [Mode('as_built', 'As built', {k: Place() for k in parts}, h, '')],
+                    summary='A dia 6.0 steel flat face pressed into a POM collet. Steel grips the floor far less than plastic: it skates and holds a speed.',
+                    doc={'diameter': 14.5, 'height': h, 'face_diameter': 6.0, 'game': 'mf'}, sheet_r=13,
+                    notes=['The insert stands 0.1 mm below the collet\'s lip, so only steel touches the floor, upright or riding its edge.'])
+
+def fr100():
+    h = 10.0
+    stops = [add(Revolve('Lower stop flange', [(6.5, 1.0), (8.2, 1.0), (8.2, 1.8), (6.5, 1.8)])),
+             add(Revolve('Upper retaining bead', [(6.5, 3.6), (7.7, 3.6), (7.7, 4.2), (6.5, 4.2)]))]
+    track_p = Part('track', 'FR100 spin track', 'pc', track_ops(h) + stops, bevel=0.12, obj='Track')
+    ring_ops = [add(Revolve('Free skid ring (bore 14.4, dia 28.4, edge rounded where it meets the floor)',
+                            [(7.2, 1.9), (13.4, 1.9), (14.2, 2.4), (14.2, 3.0), (13.6, 3.5), (7.2, 3.5)], 128))]
+    ring_ops += [cut(Polar(f'Ring window at {a}', a - 22, a + 22, 9.0, 12.2, 1.8, 3.6)) for a in (45, 135, 225, 315)]
+    ring_p = Part('ring', 'FR100 free skid ring', 'pom', ring_ops, bevel=0.1, obj='Ring')
+    return Assembly('fr100', 'FR100', 'track', {'track': track_p, 'ring': ring_p}, [Mode('as_built', 'As built', {'track': Place(), 'ring': Place()}, h, '')],
+                    summary='Free-ring track: a dia 28.4 POM ring turns freely low on a 10.0 mm track. Leaning about 32 deg, the top lands on the ring before its wheel\'s rim, and the ring rolls with the floor.',
+                    doc={'height': h, 'diameter': 28.4, 'game': 'fr100, skid r 0.33 at 0.28, free'}, sheet_r=16,
+                    notes=['Held between the lower stop flange (r 8.2) and the upper bead (r 7.7), 0.1 mm clear of each and 0.4 mm clear of the shaft: it turns on its own.',
+                           'Its edge sits 2.8 mm up the track, 14.2 mm out: it meets a flat floor at a lean of about 32 deg, before a 50 mm wheel on this track (37 deg).'])
+
+def ds85():
+    h = 8.5
+    def top(a, r):
+        return 1.8 - 0.5 * max(0.0, (r - 13.5) / 2.0) ** 2
+    disc = [add(Polar('Skid disc (dia 31.0), rounded rim underneath where it scrapes', 0, 360, 6.5, 15.5,
+                      Fn('0.4 + 0.6*((r - 13.5)/2)^2 outside r=13.5 (the rim rounds up)', lambda a, r: 0.4 + 0.6 * max(0.0, (r - 13.5) / 2.0) ** 2, 'ar'),
+                      Fn('1.8 - 0.5*((r - 13.5)/2)^2 outside r=13.5', top, 'ar'), step=1.0))]
+    disc += [cut(Polar(f'Disc window at {a}', a - 18, a + 18, 8.6, 11.2, 0.3, 1.9)) for a in range(0, 360, 60)]
+    disc += [add(rbox(f'Gusset at {a}', a, 6.6, 9.0, 1.0, 1.7, 3.6)) for a in range(30, 390, 60)]
+    p = Part('track', 'DS85 spin track', 'pc', track_ops(h) + disc, bevel=0.12, obj='Track')
+    return Assembly('ds85', 'DS85', 'track', {'track': p}, [Mode('as_built', 'As built', {'track': Place()}, h, '')],
+                    summary='Skid-disc track: a fixed dia 31.0 disc moulded just above the tip on an 8.5 mm track. Knocked or banked over about 23 deg, the disc scrapes the floor before the wheel\'s rim can.',
+                    doc={'height': h, 'diameter': 31.0, 'game': 'ds85, skid r 0.36 at 0.14'}, sheet_r=17,
+                    notes=['The disc\'s rim is rounded underneath, so it scrapes rather than digs in; six gussets tie it to the shaft.'])
+
+def skid_assemblies():
+    return [tip_metal_flat(), fr100(), ds85()]

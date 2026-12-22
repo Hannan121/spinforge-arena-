@@ -72,6 +72,8 @@ export function resolveBuild(build) {
     wings: extraCount(track, 'wings'),
     claws: extraCount(track, 'claws'),
     band: extraCount(track, 'band'), freeDisc: extraCount(track, 'freedisc'), balancer: extraCount(track, 'race'),
+    // a skid ring or disc low on the track: { r, at, free } (it touches the floor when the top leans)
+    skid: (track.extras ?? []).find((e) => e.kind === 'skid') ?? null,
     tip,
     type: classify(atk, def, sta),
   };
@@ -87,7 +89,7 @@ const TIP_G = 1.5; // the tip and its core
 const SHAFT_G = 1.3; // a plain track's own weight: the rest of a heavier one is its extras
 // (a free disc turns on its own, so it adds no spin inertia; a ball race's balls ride at its rim)
 const EXTRA_K = { wings: () => 0.22, disc: (e) => e.r / Math.SQRT2, boost: (e) => 0.8 * e.r, claws: () => 0.25,
-  band: (e) => 0.9 * e.r, race: (e) => e.r, freedisc: () => 0 };
+  band: (e) => 0.9 * e.r, race: (e) => e.r, freedisc: () => 0, skid: (e) => (e.free ? 0 : e.r / Math.SQRT2) };
 export function spinInertia(bolt, ring, wheel, track, rEff) {
   const kWheel = 0.72 * wheel.radius * Math.sqrt(rEff);
   let I = wheel.weight * kWheel ** 2 + ring.weight * 0.3 ** 2 + bolt.weight * 0.1 ** 2 + TIP_G * 0.04 ** 2;
