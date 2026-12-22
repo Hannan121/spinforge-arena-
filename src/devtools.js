@@ -12,7 +12,7 @@
 // src/tuning.js, so values found here can be made the game's own.
 //
 // (This keeps casual players out, not a determined one: the game runs on their device.)
-import { P, DEFAULTS, SECTIONS, setParam } from './tuning.js';
+import { P, DEFAULTS, SECTIONS, LABELS, setParam } from './tuning.js';
 import tuningSource from './tuning.js?raw';
 
 const DEV_HASH = 'c63590a33a51ab0df3babf79efc5349652e4d9e69505c776e2cb1df0461d8f33';
@@ -108,7 +108,7 @@ function build() {
   head.appendChild(count);
   const bar = el('div', 'dev-bar');
   const btn = (label, fn) => { const b = el('button', null, label); b.onclick = fn; bar.appendChild(b); return b; };
-  const search = el('input'); search.type = 'search'; search.placeholder = 'Find a value (name or note)';
+  const search = el('input'); search.type = 'search'; search.placeholder = 'Find a setting (name, code or note)';
   const out = el('textarea', 'dev-out'); out.hidden = true; out.rows = 6;
   btn('Close', () => close());
   btn('Copy changes', async () => {
@@ -138,15 +138,15 @@ function build() {
     list.textContent = '';
     count.textContent = `${changed().length} changed`;
     for (const sec of SECTIONS) {
-      const names = sec.names.filter((n) => !q || n.toLowerCase().includes(q) || (NOTES[n] || '').toLowerCase().includes(q));
+      const names = sec.names.filter((n) => !q || n.toLowerCase().includes(q) || (LABELS[n] || '').toLowerCase().includes(q) || (NOTES[n] || '').toLowerCase().includes(q));
       if (!names.length) continue;
       const det = el('details'); det.open = !!q || names.some((n) => n in state.values);
       det.appendChild(el('summary', null, `${sec.title} (${names.length})`));
       for (const name of names) {
         const row = el('div', 'dev-row' + (name in state.values ? ' changed' : ''));
-        const lab = el('label', 'dev-name', name);
+        const lab = el('label', 'dev-name', LABELS[name] || name);
         const inp = el('input'); inp.type = 'number'; inp.step = 'any'; inp.inputMode = 'decimal'; inp.value = fmt(P[name]);
-        const def = el('span', 'dev-def', `default ${fmt(DEFAULTS[name])}`);
+        const def = el('span', 'dev-def', `${name} · default ${fmt(DEFAULTS[name])}`);
         const reset = el('button', 'dev-reset', '↺'); reset.title = 'Back to the default';
         reset.hidden = !(name in state.values);
         inp.onchange = () => {

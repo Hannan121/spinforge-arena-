@@ -716,8 +716,19 @@ function collideImpulse(world, a, b) {
   if (dist >= A.parts.wheel.radius + B.parts.wheel.radius) return;
   if (dist < 1e-6) { dx = 1; dz = 0; dist = 1e-6; }
   const alpha = Math.atan2(dz, dx);
-  // a much lower top's wheel meets the other top's track
-  const hd = A.height - B.height;
+  // How the wheels meet in height: each wheel's rim, at the side facing the other, rides
+  // higher or lower than its track height as the top leans (a top leaning away from the other
+  // lifts its near rim; leaning toward it, lowers it), plus a small wobble of the rims, drawn
+  // once per touch. A much lower wheel then passes under and meets the other's track; a
+  // slightly lower one gets its upward ramps under the other (upper attack). So a low top
+  // can hit a tall one's track when that top leans away (as after a hard banked launch), and
+  // an upper attacker sometimes catches a top it isn't quite low enough to get under.
+  const ux0 = dx / dist, uz0 = dz / dist, K = P.MM_PER_UNIT * 10; // world units to tenths of a mm
+  const rimA = -A.parts.wheel.radius * (a.ax * ux0 + a.az * uz0) * K;
+  const rimB = B.parts.wheel.radius * (b.ax * ux0 + b.az * uz0) * K;
+  if (world.touchT == null || world.t - world.touchT > 0.05 / P.TIME_SCALE) world.wobble = (Math.random() * 2 - 1) * P.RIM_WOBBLE;
+  world.touchT = world.t;
+  const hd = A.height + rimA - (B.height + rimB) + (world.wobble ?? 0);
   const ea = edgeAt(a, alpha, hd > P.UNDER), eb = edgeAt(b, alpha + Math.PI, hd < -P.UNDER);
   const overlap = ea.R + eb.R - dist;
   if (overlap <= 0) return;
@@ -738,11 +749,16 @@ function collideImpulse(world, a, b) {
   // (only so much: in a touch this short the floor can't hold a top back hard; and a top
   // lifted off the floor has nothing to hold on with)
   // (a grippy tip holds on harder: RIM_GRIP)
+  // an upper attack's ramp under the other top lifts it: its grip on the floor goes with it
+  // (LIFT_UNWEIGHT), so the same blow pushes it further sideways too
+  const under = (lo, hi, L, d) => (d > P.UNDER ? 0 : L.upper * Math.max(0, Math.min(1, d / P.LIFT_SPAN)));
+  const upA = under(A, B, A, -hd), upB = under(B, A, B, hd); // upA: a's ramp lifts b
   const tipGrip = (t) => 1 - P.RIM_GRIP * Math.max(0, Math.min(1, (t.mu - P.TIP_GRIP_FROM) / (1 - P.TIP_GRIP_FROM)));
   const baseA = a.grounded ? Math.max(P.HOLD_MIN, (1 - defA * P.RIM_HOLD) * (1 - a.kb)) : 1;
   const baseB = b.grounded ? Math.max(P.HOLD_MIN, (1 - defB * P.RIM_HOLD) * (1 - b.kb)) : 1;
-  const holdA = a.grounded ? Math.max(P.HOLD_MIN, baseA * tipGrip(a)) : 1;
-  const holdB = b.grounded ? Math.max(P.HOLD_MIN, baseB * tipGrip(b)) : 1;
+  const freed = (h, up) => h + (1 - h) * Math.min(1, up * P.LIFT_UNWEIGHT);
+  const holdA = freed(a.grounded ? Math.max(P.HOLD_MIN, baseA * tipGrip(a)) : 1, upB);
+  const holdB = freed(b.grounded ? Math.max(P.HOLD_MIN, baseB * tipGrip(b)) : 1, upA);
 
   // push them apart so they don't sink into each other
   const wa = bLive ? B.mass / (A.mass + B.mass) : 0.15;
@@ -783,8 +799,7 @@ function collideImpulse(world, a, b) {
   const Jx = nx * jn + tx * jt, Jz = nz * jn + tz * jt;
   // upper attack: a lower wheel whose striking faces ramp upward turns part of the shove
   // into a lift under the other top (and presses itself down into the floor)
-  const under = (lo, hi, L) => (hi.height - lo.height > P.UNDER ? 0 : L.upper * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
-  const Jy = (under(A, B, A) - under(B, A, B)) * jn; // + lifts b
+  const Jy = (upA - upB) * jn; // + lifts b
   // b takes +J at its contact, a takes -J
   shove(a, rax, ray, raz, -Jx, -Jy, -Jz, holdA, baseA);
   shove(b, rbx, rby, rbz, Jx, Jy, Jz, holdB, baseB);
@@ -799,7 +814,7 @@ function collideImpulse(world, a, b) {
     const big = Math.abs(ea.psi) > Math.abs(eb.psi) ? A : B;
     world.events.push({
       type: 'clash', a, b, strength, stole: A.spin !== B.spin && bLive,
-      kind: onTrack ? 'glance' : face > 0.5 && jn > 0.4 ? 'smash' : big.barrage > 0.5 ? 'barrage' : 'glance',
+      kind: onTrack ? 'glance' : face > 0.5 && jn > 0.4 ? 'smash' : big.barrage > 0.5 ? 'barrage' : 'glance', track: onTrack, upper: upA + upB,
       x: cx, z: cz, nx, nz,
     });
   }

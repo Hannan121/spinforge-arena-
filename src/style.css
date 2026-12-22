@@ -380,8 +380,8 @@ html, body { touch-action: none; -webkit-tap-highlight-color: transparent; -webk
 .dev-list summary { font: 15px var(--head); letter-spacing: 0.04em; cursor: pointer; padding: 4px 0; }
 .dev-row { display: grid; grid-template-columns: 1fr 120px 32px; gap: 4px 8px; align-items: center; padding: 6px 4px; border-radius: 6px; }
 .dev-row.changed { background: rgba(255, 176, 0, 0.1); }
-.dev-name { font: 600 13px ui-monospace, monospace; overflow-wrap: anywhere; }
-.dev-def { display: block; font: 400 11px var(--body); color: #8b97b5; }
+.dev-name { font: 600 15px var(--body); overflow-wrap: anywhere; }
+.dev-def { display: block; font: 400 11px ui-monospace, monospace; color: #8b97b5; }
 .dev-row input { font: 15px var(--body); color: #fff; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 5px; padding: 6px; width: 100%; box-sizing: border-box; }
 .dev-row.changed input { border-color: #ffb000; }
 .dev-reset { font-size: 16px; color: #ffb000; background: none; border: 0; padding: 0; }
