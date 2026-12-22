@@ -179,19 +179,17 @@ The lighter top is moved more by the impulse itself (speed change = impulse × h
 
 Kept for comparison: `BAND_SOAK` 0.7 and `FREE_DISC_DRAIN` 0.3 (R145 and ED145 against a low attacker, PR #2), `RESTITUTION` 0.3, `REBOUND` 9, `REBOUND_V` 2, `REBOUND_GRIND` 2.5, `ABSORB_ROUND` 0.25, `MESH_SAVE` 0.35, `ABSORB` 0.02, `LIFT_K` 1.2, `LIFT_TIP` 0.5, `RIM_DAMP` 0.45, `KNOCK` 0.5, `KNOCK_SMASH` 1.0, `STRIKE` 2.9. Their meanings are in the comments in `tuning.js` and section 10 of [03](03-how-the-engine-works.md).
 
-## Reference numbers (beta_physics, December 2026)
+## Reference numbers (beta_physics, 22 December 2026, after Series 3.1 and the launcher memory)
 
 Compare a change against these. Medians and single runs vary; rerun before trusting a difference.
 
 | Script | Result |
 | --- | --- |
-| `life.mjs classic f,rf,sf` | Flat 28–31 s, Rubber Flat 22–23 s (1.15 laps a second), Semi-Flat 34–38 s |
-| `life.mjs pro f,rf,sf` | Flat 28–30 s, Rubber Flat 18–20 s, Semi-Flat 34–36 s |
-| `lifepath.mjs f classic 0,1 4` | Bank 0: circ 1.00 and no centre passes all life, speed 5.3 → 3.4 → 1.9 → 1.5 → 1.0 R/s. Bank 1: 13 passes per 10 s for about 12 s, then circling |
-| `settle.mjs classic` | Ball 46 s, Wide Ball 34, Defense 57, Wide Defense 74, Sharp 49, Free Sharp 49, Flat 36 |
-| `flatpath.mjs classic f` | Bank 0 and 0.5: centre 0%, circ 1.00. Bank 1: centre 12–21%, 6–12 passes per 10 s. Worst 0.25 s spin drop 0.01–0.02 |
-| `recoil.mjs` | Heavy target 1.30, light 1.85; rubber 1.20, flat 1.73; tall ball 0% staggered; pass-under target 0.15 |
-| `typematrix.mjs 3 classic` | Attack beats stamina 52%, stamina beats defense 72%, defense beats attack 81%; balance beats attack 94% |
-| `typematrix.mjs 3 pro` | Attack 53/22/39/9; defense beats attack 83%; stamina beats defense 100% |
-| `calib.mjs classic` | Rubber flat 1.14 laps/s, Flat 0.93; Ball and Wide Defense at the centre; hit gap 0.94 s |
-| `fingerprint.mjs` | -359521467; with `COLLIDE=stat` 1874255798 (with the values in this page) |
+| `solo.mjs` (Classic) | Stamina (Orbit Sharp, Orbit Wide Defense) 158–178 s; Defense 135–140 s; Ball 144–149 s, Wide Ball 133–142 s; Flat 82–88 s; Semi-Flat 100–107 s; Rubber Flat 63–66 s |
+| `solo.mjs pro` | Stamina 159–176 s; balls 137–148 s; Flat 73–74 s; Rubber Flat 46 s |
+| `AIMS=all pathsvg.mjs f classic 0,0.5,1 10` | Flat: circles along the bowl (any bank); flower from a full bank at the centre; circles unbanked |
+| `recoil.mjs` | Heavy striker throws a light top 1.84, a light striker 1.37; tall top leaning 12° away: 25% of touches reach its track; upper attacker W105 at H145 pushes 2.0 |
+| `upper.mjs` | 5/16 wins with the ramp (noisy: 0–6 seen), 1/16 without |
+| `typematrix.mjs 3 classic` | Attack beats stamina 56%, defense beats attack 69%, stamina vs defense 50%, balance beats attack 85% |
+| `typematrix.mjs 3 pro` | Attack 48/14/35/7; defense beats attack 72%; stamina beats defense 72% |
+| `fingerprint.mjs` | 1968969219 (the values in this page; it uses random wobble draws seeded with the rest) |
