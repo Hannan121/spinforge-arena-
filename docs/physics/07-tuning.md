@@ -44,7 +44,7 @@ Old override names, renamed when everything moved to `tuning.js`: `WALL_F` is no
 | Value | Now | What it does |
 | --- | --- | --- |
 | `MAX_BANK` | 0.45 rad (26°) | Lean at a fully banked launch. **Decides flats' patterns:** upright orbits, banked flowers |
-| `LAUNCH_V`, `LAUNCH_V_BANK`, `PERFECT_V` | 0.9, 0.9, 1.06 | Throw speed `power × (0.9 + 0.9 × abs(bank))`, ×1.06 for a perfect rip (you asked for faster launches). `LAUNCH_V_BANK` 1.5 with 0.6 (3.5× a flat launch) killed banked flats thrown along the bowl on the wall; the launcher memory's circle hold now prevents that at any speed tested |
+| `PUSH_CM_MIN`, `PUSH_CM_MAX`, `PUSH_TIME`, `PUSH_BANK`, `PERFECT_V` | 7, 15, 0.4 s, 0, 1.06 | **The launch push:** the launcher carries the top along the launch direction 7 cm (no power) to 15 cm (full power) over `PUSH_TIME`, and it leaves at that speed (15 cm in 0.4 s: 0.375 m/s, about 3.5× the old throw). `PUSH_BANK` adds speed per unit of bank (0: a tilt doesn't throw harder). At 0.2 s (0.75 m/s) banked balls slammed into the wall leaning and fell within 5–7 s
 | `LAUNCH_S`, `LAUNCH_S_POWER`, `LAUNCH_S_BANK`, `PERFECT_S` | 0.62, 0.38, 0.1, 1.08 | Spin `(0.62 + 0.38 power)(1 − 0.1 × abs(bank))`, ×1.08 perfect |
 
 The computer rivals' launches (aim, bank, power per style) are in `src/ai.js`.
@@ -104,7 +104,7 @@ What `TIP_GYRO` and `NUT_DAMP` did (Classic Bowl, `flatpath.mjs` and drawings fr
 ## Launcher memory (flat tips)
 
 A declared rule on top of the physics: the physics alone didn't make the launch decide a flat's pattern (lesson 38 in [06](06-lessons-and-open-problems.md)). At launch it notes how directly the throw points at the centre (`toward`: 0 along the bowl, 1 straight in) and the bank (a forward-lean bank counts `MEMORY_PITCH` of it). For a while after, the flat's edge drive is steered:
-- **flower** (`bank × toward`): it keeps running the way it is going, straight through the centre, until the slope turns it back: petals;
+- **flower** (`bank × toward`, a "rush"): it drives in and out along the line through the middle (outward until the slope turns it back, then in and across), its motion round the bowl dies away (`FLOWER_DAMP`), and the edge's own drive turns each pass a little, so the passes fan into petals;
 - **circle** (`bank × (1 − toward)`): it keeps driving round the bowl the way it is going, held to the circle it was launched on (so it doesn't climb the wall: no ring-outs or rim scrapes from it).
 While it remembers, the edge stays engaged (upright in the flat middle a flat has no edge to drive with). Both fade over `MEMORY_TIME` and below `RISE_FADE_S` of spin; then the plain physics takes over.
 
@@ -112,10 +112,11 @@ While it remembers, the edge stays engaged (upright in the flat middle a flat ha
 | --- | --- | --- |
 | `LAUNCH_MEMORY` | 1 | Strength. 0 = pure physics |
 | `MEMORY_TIME` | 15 s | How long it lasts (fades exponentially) |
-| `FLOWER_STEER` | 1 | How strongly a flower memory keeps it running through the centre |
+| `FLOWER_STEER` | 0.5 | How strongly a flower memory drives it in and out through the middle. At 1 it lost the physics' own sideways drift that fans the passes into petals, and made loops |
+| `FLOWER_DAMP` | 2 | How fast a flower memory takes away its motion round the bowl (per physics s), so it runs in and out through the middle instead of being slung into an orbit |
 | `CIRCLE_STEER` | 1 | How strongly a circle memory keeps it driving round |
 | `CIRCLE_HOLD` | 0.15 | Steers back to its launch circle within this share of R |
-| `MEMORY_PITCH` | 0.5 | Share of a forward-lean bank (axis `pitch`) that counts |
+| `MEMORY_PITCH` | 1 | Share of a forward-lean bank (axis `pitch`) that counts. A forward tilt toward the centre is the real "rush" launch (your launch video): it counts in full |
 
 Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circles from any throw along the bowl, banked or not (after a loop or two when thrown against its spin's natural direction); runs flower petals from a fully banked throw at the centre, a weaker crossing at half bank; circles unbanked. Rubber Flat circles along the bowl in its natural direction, but loops near the middle rather than running clear petals when thrown at the centre (its grippy tip's friction outweighs the steer). What didn't work as a memory: an explicit rotating petal line (loops off to one side), circling the way the throw went (fights the spin's direction), circling the way the edge drives (flips with the lean).
 

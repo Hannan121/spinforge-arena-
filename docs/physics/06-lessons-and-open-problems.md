@@ -101,11 +101,14 @@ What was tried, what worked, what failed and why, and what is still unsolved. Re
    - the righting (`rise()`) adding a sideways push to the angular momentum also lengthened it; with the flats' 8× righting, that held tops at exactly `RISE_FADE_S` (0.35) for ever. It now turns the angular momentum without lengthening it;
    - the floor's push: the contact point is found from the floor under the tip's base, so on the Pro Stadium's sharply curving wall the push missed the axis slightly and twisted the top up to speed (0.50 of spin gained in 40 s). The push no longer turns the spin.
    These were latent before; the lower spin drain let gains outweigh the losses.
-45. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
+45. **Launches are pushes.** You push a real launcher 7–15 cm along the launch direction as you rip; the game used to drop the top with about 0.1 m/s. Now the push sets the release speed (`PUSH_*`). With it, a forward tilt toward the centre (the real "rush" launch in your launch video: Storm Pegasus on Rubber Flat rushes the centre in petals; a level launch circles the perimeter) gives the flower, and balls run long petals through the centre too, smaller than the flats', with no memory: the push and the bowl do it. A 0.2 s stroke (0.75 m/s) was too violent: banked balls hit the wall leaning and fell.
+46. **The flower memory had to drive in and out, not along.** Driving the way the top was going carried it round the wall; driving at the centre turned any sideways speed into an orbit; driving at the centre with damping trapped it in small loops in the middle; at full strength the passes lost the physics' sideways drift that fans them into petals. What works: in and out along the line through the middle, the way it is moving on it, at half strength, with its motion round the bowl damped.
+47. **A tooling trap:** `String.replace(x, str)` reads `$&`, `` $` `` and `$'` in `str` as patterns. Use a replacer function when inserting code. This broke the offline build's inlined script once.
 
 ## Open problems (v1.3 + beta_physics)
 
 - **Launch direction decides a flat's pattern through the launcher memory** (07), not the physics alone (lesson 38). Flat matches the request; Rubber Flat circles along the bowl but loops near the middle instead of running clear petals from a banked throw at the centre.
+- **The Pro Stadium's steep wall ends some fast or banked launches in 4–7 s** (balls banked along the bowl, some Rubber Flats even unbanked), and a fully forward-banked Wide Ball rushed at the centre falls at 7 s in Classic.
 - **In the Pro Stadium a fully banked Rubber Flat thrown along the bowl against its spin's direction climbs the steep wall, drags its rim and is out in about 4 s:** its rubber drive outruns the launcher memory's circle hold.
 - **The rubber flat's wall riding** (video 2) now shows only for an unbanked or along-the-bowl launch: the rivals bank hard at the centre, so `calib.mjs` reads about 0.14 laps a second.
 

@@ -88,8 +88,14 @@ export const AIR_BASE = tune('AIR_BASE', 0.012, 'Air drag: steady part'); // dra
 // ---------- launch ----------
 group('Launch');
 export const MAX_BANK = tune('MAX_BANK', 0.45, 'Lean of a fully banked launch (radians)'); // radians of lean at a fully banked launch (26°)
-// throw speed = power * (LAUNCH_V + LAUNCH_V_BANK * |bank|), times PERFECT_V for a perfect rip
-export const LAUNCH_V = tune('LAUNCH_V', 0.9, 'Throw speed of a flat launch'), LAUNCH_V_BANK = tune('LAUNCH_V_BANK', 0.9, 'Extra throw speed from banking'), PERFECT_V = tune('PERFECT_V', 1.06, 'Perfect rip: throw speed bonus');
+// The push: in a real launch the launcher is pushed along the launch direction as the cord is
+// ripped, PUSH_CM_MIN (at no power) to PUSH_CM_MAX (full power) centimetres over PUSH_TIME
+// seconds, and the top leaves it at that speed (15 cm in 0.4 s: 0.375 m/s; at 0.2 s, 0.75
+// m/s, banked balls slammed into the wall leaning and fell within seconds). A bank adds
+// PUSH_BANK of that per unit of bank (0: a tilt doesn't throw harder). PERFECT_V for a perfect rip.
+export const PUSH_CM_MIN = tune('PUSH_CM_MIN', 7, 'Launch push at no power (cm)'), PUSH_CM_MAX = tune('PUSH_CM_MAX', 15, 'Launch push at full power (cm)');
+export const PUSH_TIME = tune('PUSH_TIME', 0.4, 'Launch push: time the launcher takes (s)'), PUSH_BANK = tune('PUSH_BANK', 0, 'Launch push: extra per unit of bank');
+export const PERFECT_V = tune('PERFECT_V', 1.06, 'Perfect rip: throw speed bonus');
 // spin = (LAUNCH_S + LAUNCH_S_POWER * power) * (1 - LAUNCH_S_BANK * |bank|), times PERFECT_S
 export const LAUNCH_S = tune('LAUNCH_S', 0.62, 'Launch spin at zero power'), LAUNCH_S_POWER = tune('LAUNCH_S_POWER', 0.38, 'Launch spin added by power');
 export const LAUNCH_S_BANK = tune('LAUNCH_S_BANK', 0.1, 'Spin lost by banking'), PERFECT_S = tune('PERFECT_S', 1.08, 'Perfect rip: spin bonus');
@@ -183,10 +189,11 @@ group('Launcher memory (flat tips)');
 // harder the bank, the stronger); a banked throw along the bowl circles. 0 turns it off.
 export const LAUNCH_MEMORY = tune('LAUNCH_MEMORY', 1, 'Launcher memory: strength (0 = pure physics)');
 export const MEMORY_TIME = tune('MEMORY_TIME', 15, 'Launcher memory: how long it lasts (s, fades)');
-export const FLOWER_STEER = tune('FLOWER_STEER', 1, 'Launcher memory: flower, keep running through the centre');
+export const FLOWER_STEER = tune('FLOWER_STEER', 0.5, 'Launcher memory: flower, keep running through the centre');
+export const FLOWER_DAMP = tune('FLOWER_DAMP', 2, 'Launcher memory: flower, how fast circling motion dies (per s)');
 export const CIRCLE_STEER = tune('CIRCLE_STEER', 1, 'Launcher memory: circle, keep driving round the bowl');
 export const CIRCLE_HOLD = tune('CIRCLE_HOLD', 0.15, 'Launcher memory: circle, steer back within this share of R');
-export const MEMORY_PITCH = tune('MEMORY_PITCH', 0.5, 'Launcher memory: share for a forward-lean bank');
+export const MEMORY_PITCH = tune('MEMORY_PITCH', 1, 'Launcher memory: share for a forward-lean bank');
 
 // ---------- knocks and staggers ----------
 group('Knocks and staggers');

@@ -42,7 +42,7 @@ Built by `createTop(build)` from `resolveBuild(build)` in `parts.js`:
 - **`bank`** (−1 to 1) leans the axis by `bank × MAX_BANK` (0.45 rad, about 26°) toward `leanDir`:
   - `axis: 'side'`, positive: to the right of the aim for a right-spinner (left for a left-spinner). The spinning edge then drives the top on along the aim. Negative leans the other way: the edge drives against the throw, and the top checks and curls back.
   - `axis: 'pitch'`: forward along the aim (positive) or back. The edge then drives the top across its throw, so it curves to one side.
-- **Throw speed:** `power × (0.9 + 0.9|bank|)`, × 1.06 for a perfect rip.
+- **Launch push:** the launcher carries the top 7 cm (no power) to 15 cm (full power) along `aim` over 0.4 s (`PUSH_*` in 07), and the top leaves at that speed (0.375 m/s at full power), × 1.06 for a perfect rip. It lands on the chosen spot.
 - **Launcher memory** (flat tips): the launch also records how directly the throw points at the centre and how hard it is banked; for a while the flat's drive keeps a flower (banked at the centre) or a circle (banked along the bowl). See [07](07-tuning.md), "Launcher memory".
 - **Spin:** `s = (0.62 + 0.38·power) × (1 − 0.1|bank|)`, × 1.08 for perfect, with L along the axis. Every top gets the same spin rate whatever its inertia. A real launcher gives a fixed energy, so heavy tops really spin slower; that's not modelled yet (see 06).
 

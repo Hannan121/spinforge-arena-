@@ -154,7 +154,10 @@ export function launch(top, { x, z, aim, bank, power, perfect, axis = 'side' }) 
   const th = bank * P.MAX_BANK;
   top.ax = Math.sin(th) * ex; top.ay = Math.cos(th); top.az = Math.sin(th) * ez;
   const tilt = Math.abs(bank);
-  const speed = power * (P.LAUNCH_V + P.LAUNCH_V_BANK * tilt) * (perfect ? P.PERFECT_V : 1);
+  // pushed along the aim as the cord is ripped (PUSH_CM_*), at the launcher's speed: cm over
+  // PUSH_TIME clock seconds, in world units per physics second
+  const pushCm = P.PUSH_CM_MIN + (P.PUSH_CM_MAX - P.PUSH_CM_MIN) * power;
+  const speed = pushCm * 10 / P.MM_PER_UNIT / P.PUSH_TIME / P.TIME_SCALE * (1 + P.PUSH_BANK * tilt) * (perfect ? P.PERFECT_V : 1);
   top.vx = dx * speed; top.vz = dz * speed; top.vy = 0;
   const s = (P.LAUNCH_S + P.LAUNCH_S_POWER * power) * (1 - P.LAUNCH_S_BANK * tilt) * (perfect ? P.PERFECT_S : 1);
   const Lmag = -sig * top.I3 * P.W0 * s;
@@ -466,8 +469,8 @@ function moveTop(world, t, dt) {
         let dx = ol > 1e-4 ? sig * oz / ol : 0, dz = ol > 1e-4 ? -sig * ox / ol : 0;
         {
           // Launcher memory: for a while after a banked launch the drive keeps the path the
-          // throw set up. Flower: it keeps running the way it is going (straight through the
-          // centre, the slope turning it back: petals). Circle: it keeps driving round the bowl
+          // throw set up. Flower: it drives at the centre, through and back again (petals).
+          // Circle: it keeps driving round the bowl
           // the way it is going round, on the circle it was launched on. Fades over MEMORY_TIME and
           // as the spin goes.
           const mem = t.memory;
@@ -476,10 +479,23 @@ function moveTop(world, t, dt) {
             const fade = Math.exp(-(world.t - mem.t0) / P.MEMORY_TIME) * Math.min(1, t.s / P.RISE_FADE_S) * P.LAUNCH_MEMORY;
             const sp = Math.hypot(t.vx, t.vz), rr = Math.hypot(t.x, t.z);
             const wF = Math.min(1, mem.flower * P.FLOWER_STEER * fade), wC = Math.min(1, mem.circle * P.CIRCLE_STEER * fade);
-            if (wF > 0 && sp > 0.05) {
-              // flower: it keeps running the way it is going, straight through the centre, until
-              // the slope turns it back: petals, turned a little each time
-              dx = dx * (1 - wF) + t.vx / sp * wF; dz = dz * (1 - wF) + t.vz / sp * wF;
+            if (wF > 0 && rr > 1e-3) {
+              // flower (a "rush"): it drives in and out along the line through the middle, climbs
+              // each side until the slope turns it back, and comes through the middle again; the edge's own drive turns each pass a
+              // little, so the passes fan out into petals. (Right at the middle, where "at the
+              // centre" has no direction, it keeps the way it is going.)
+              const near = Math.min(1, rr / (0.1 * world.st.R));
+              const gx = sp > 0.05 ? t.vx / sp : 0, gz = sp > 0.05 ? t.vz / sp : 0;
+              // (along the line through the middle, the way it is moving on it: out until the
+              // slope turns it back, then in through the middle and across)
+              const out = t.vx * t.x + t.vz * t.z >= 0 ? 1 : -1;
+              const cx = out * t.x / rr * near + gx * (1 - near), cz = out * t.z / rr * near + gz * (1 - near);
+              dx = dx * (1 - wF) + cx * wF; dz = dz * (1 - wF) + cz * wF;
+              // ...and its motion round the bowl dies away (FLOWER_DAMP per physics second), so it
+              // runs in and out through the middle instead of being slung into an orbit
+              const ux = t.x / rr, uz = t.z / rr, vt = t.vz * ux - t.vx * uz;
+              const kd = Math.min(1, wF * P.FLOWER_DAMP * dt);
+              t.vx += uz * vt * kd; t.vz -= ux * vt * kd;
             }
             if (wC > 0 && rr > 1e-3) {
               // round the bowl, the way it is going round, held to the circle it was launched
