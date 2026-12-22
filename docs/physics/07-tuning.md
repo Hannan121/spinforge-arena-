@@ -26,7 +26,8 @@ Old override names, renamed when everything moved to `tuning.js`: `WALL_F` is no
 | `W0` | 60 | Full-power spin, rad per physics s. Spin `s` is a share of it | Sets the gyroscope's stiffness against everything. Kept low to read on screen and stay stable; the `*_SURF` and `*_GYRO` factors make up for it |
 | `SUB` | 1/480 | Physics substep (physics s) | Smaller is steadier and slower to run |
 | `TIME_SCALE` | 4 | Physics runs this much faster than the clock | 4 gives real speed (see [02](02-video-measurements.md)). **Changing it undid the round tips' calibration once** (lesson 11) |
-| `SPIN_LOSS` | 1/`TIME_SCALE` | Per-second spin losses are divided by it, so rounds last as long | Derived; don't set on its own |
+| `SPIN_DRAIN` | 0.55 | **Overall stamina dial.** Every per-second spin loss is multiplied by it: scrub, air, rim scraping, staggers, and the share of tip, rim and skirt friction torque that reaches the spin. Hits are not | Set from your real solo times (stamina tops 2–3 min, rubber flat 1–1.15 min, balls in between). `scripts/physics/solo.mjs` in Classic and Pro |
+| `SPIN_LOSS` | `SPIN_DRAIN`/`TIME_SCALE` | Per-second spin losses, per physics second | Derived; don't set on its own |
 
 ## The top's body
 
@@ -43,7 +44,7 @@ Old override names, renamed when everything moved to `tuning.js`: `WALL_F` is no
 | Value | Now | What it does |
 | --- | --- | --- |
 | `MAX_BANK` | 0.45 rad (26°) | Lean at a fully banked launch. **Decides flats' patterns:** upright orbits, banked flowers |
-| `LAUNCH_V`, `LAUNCH_V_BANK`, `PERFECT_V` | 0.6, 0.6, 1.06 | Throw speed `power × (0.6 + 0.6 × abs(bank))`, ×1.06 for a perfect rip. At 1.5 (3.5× a flat launch) a banked flat thrown along the bowl hit the wall leaning out, scraped its rim and was out in about 1.5 s |
+| `LAUNCH_V`, `LAUNCH_V_BANK`, `PERFECT_V` | 0.9, 0.9, 1.06 | Throw speed `power × (0.9 + 0.9 × abs(bank))`, ×1.06 for a perfect rip (you asked for faster launches). `LAUNCH_V_BANK` 1.5 with 0.6 (3.5× a flat launch) killed banked flats thrown along the bowl on the wall; the launcher memory's circle hold now prevents that at any speed tested |
 | `LAUNCH_S`, `LAUNCH_S_POWER`, `LAUNCH_S_BANK`, `PERFECT_S` | 0.62, 0.38, 0.1, 1.08 | Spin `(0.62 + 0.38 power)(1 − 0.1 × abs(bank))`, ×1.08 perfect |
 
 The computer rivals' launches (aim, bank, power per style) are in `src/ai.js`.
@@ -64,7 +65,8 @@ The game's tops spin 3.5–6 times too slowly for their size (to read on screen 
 | --- | --- | --- | --- |
 | `PATCH_SCRUB` | 0.1 | Share of the patch's scrub that reaches the spin | Main stamina dial for all tips. Check `life.mjs`, `settle.mjs` |
 | `SCRUB_TILT` | 2 | Scrub grows by (1 + 2 × tilt) | Leaning tops burn spin faster |
-| `FLAT_SCRUB` | 1.5 | Flat faces' scrub and spin drag multiplier: **the flats' stamina dial** | 1: flats lived 1.5–2× longer (Flat 47 s) and Semi-Flat balance rivals beat everything; 2: Flat 30 s, too short for you; 1.5: Flat 36–38 s, Rubber Flat 24–28 s, Semi-Flat 42–46 s. Check `life.mjs` in Classic and Pro, then `typematrix.mjs` |
+| `FLAT_SCRUB` | 1 | Flat faces' scrub and spin drag multiplier: the flats' own stamina dial, on top of `SPIN_DRAIN` | With `SPIN_DRAIN` 0.55: Flat 86–88 s, Rubber Flat 55–62 s, Semi-Flat 101–107 s (`solo.mjs`) |
+| `ROUND_SCRUB` | 1 | The same for round tips and points (a wide ball scrubs much more than a fine point) | 3 cut stamina tops to 75 s |
 | `RISE_K`, `RISE_FADE_S` | 0.13, 0.35 | Rising torque `0.13 × stab³ × rise × N × l`, fading below s 0.35. Also fades nutation damping | Stronger: round tips stand up faster but lose their loops (balls sink to the centre); weaker: they lean and wobble |
 | `FLAT_RISE` | 8 | Flat faces' righting, times their tip's `rise` | 4: the upright orbit still broke at half spin; 12+: a banked flat loses its lean (and its flower) almost at once. Check `lifepath.mjs` (06, lessons 25–26) |
 | `FLAT_RISE_PLUMB` | 1 | Flats right toward this blend of plumb (1) and the floor's normal (0) | Toward the normal, an orbiting flat leans into the bowl and its orbit breaks into petals once it slows into the flat middle (lesson 25) |
@@ -85,6 +87,7 @@ The game's tops spin 3.5–6 times too slowly for their size (to read on screen 
 | `TIP_GYRO_MU`, `FLAT_REF_MU` | 2, 0.646 | More stiffness for a grippier face: Rubber Flat gets about 6, Flat 3.5 | 0: Rubber Flat curled in loops and reversed its orbit; 3: it died early in Pro (lesson 27) |
 | `TIP_GYRO_N` | 1 | The same division for the floor's push, which precesses the lean | 1.5–3 changed nothing useful; 6 turned the flower into loops round an off-centre point |
 | `NUT_DAMP` | 20 | Flats' nutation dies at this rate per physics s, without adding spin | `lean.mjs` (n should be about 0), `spinloss.mjs` |
+| `NUT_DAMP_ROUND` | 0.03 | The share of that for round tips and points. Their wobble let the tip's friction drain the spin (Wide Ball lost 0.33 of its spin that way in 30 s, more than scrub and air: Wide Ball spun 51 s, Ball 82 s). Any damping at all stops it (0.01 and 1 give the same) | `solo.mjs`, `spinloss.mjs wb` |
 
 What `TIP_GYRO` and `NUT_DAMP` did (Classic Bowl, `flatpath.mjs` and drawings from `pathsvg.mjs`):
 
@@ -97,6 +100,24 @@ What `TIP_GYRO` and `NUT_DAMP` did (Classic Bowl, `flatpath.mjs` and drawings fr
 | `TIP_GYRO` 5 | Orbit | Flower | Flats toppled on the Pro wall |
 | 6, applied to the normal force too | Orbit | Loops round an off-centre point | Slowing precession kills petals: leave the normal force alone |
 | **Now:** `TIP_GYRO` 3.5 (× friction²), righting 8× toward plumb, cap following spin, `FLAT_SCRUB` 2 | **Ellipses all life**, slowing and shrinking inward (Flat: 0 centre passes; Rubber Flat rides the wall first) | **Flower** about 12 s (Flat), 4–8 s (Rubber Flat), then the same ellipses | Solo lives as v1.3; every flat healthy in Pro |
+
+## Launcher memory (flat tips)
+
+A declared rule on top of the physics: the physics alone didn't make the launch decide a flat's pattern (lesson 38 in [06](06-lessons-and-open-problems.md)). At launch it notes how directly the throw points at the centre (`toward`: 0 along the bowl, 1 straight in) and the bank (a forward-lean bank counts `MEMORY_PITCH` of it). For a while after, the flat's edge drive is steered:
+- **flower** (`bank × toward`): it keeps running the way it is going, straight through the centre, until the slope turns it back: petals;
+- **circle** (`bank × (1 − toward)`): it keeps driving round the bowl the way it is going, held to the circle it was launched on (so it doesn't climb the wall: no ring-outs or rim scrapes from it).
+While it remembers, the edge stays engaged (upright in the flat middle a flat has no edge to drive with). Both fade over `MEMORY_TIME` and below `RISE_FADE_S` of spin; then the plain physics takes over.
+
+| Value | Now | What it does |
+| --- | --- | --- |
+| `LAUNCH_MEMORY` | 1 | Strength. 0 = pure physics |
+| `MEMORY_TIME` | 15 s | How long it lasts (fades exponentially) |
+| `FLOWER_STEER` | 1 | How strongly a flower memory keeps it running through the centre |
+| `CIRCLE_STEER` | 1 | How strongly a circle memory keeps it driving round |
+| `CIRCLE_HOLD` | 0.15 | Steers back to its launch circle within this share of R |
+| `MEMORY_PITCH` | 0.5 | Share of a forward-lean bank (axis `pitch`) that counts |
+
+Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circles from any throw along the bowl, banked or not (after a loop or two when thrown against its spin's natural direction); runs flower petals from a fully banked throw at the centre, a weaker crossing at half bank; circles unbanked. Rubber Flat circles along the bowl in its natural direction, but loops near the middle rather than running clear petals when thrown at the centre (its grippy tip's friction outweighs the steer). What didn't work as a memory: an explicit rotating petal line (loops off to one side), circling the way the throw went (fights the spin's direction), circling the way the edge drives (flips with the lean).
 
 ## Knocks and staggers
 
