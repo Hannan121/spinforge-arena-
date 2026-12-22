@@ -29,7 +29,7 @@ export { G, W0, MAX_BANK, TIME_SCALE };
 // How each tip touches the floor is in its entry in content/tips.js (contact). Why each
 // tuning value is what it is: src/tuning.js and docs/physics/07-tuning.md.
 // Stat model only (collide): upper attack by the impulse model's rule (UNDER, LIFT_SPAN).
-const underLift = (lo, hi) => (hi.height - lo.height > P.UNDER ? 0 : (lo.upper ?? 0) * Math.min(P.LIP_MAX, hi.lip ?? 1) * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
+const underLift = (lo, hi) => (hi.height - lo.height > P.UNDER ? 0 : (lo.upper ?? 0) * Math.min(P.LIP_MAX, hi.lip ?? 1) * (hi.band ? P.BAND_LIFT : 1) * (hi.freeDisc ? P.FREE_DISC_LIFT : 1) * Math.max(0, Math.min(1, (hi.height - lo.height) / P.LIFT_SPAN)));
 
 // How two tops' rims meet: 'impulse' (collideImpulse, the default) resolves each touch as a
 // real impulse where the outlines actually meet; 'stat' is the older shape-stat strike model
@@ -851,7 +851,10 @@ function collideImpulse(world, a, b) {
   // an upper attack's ramp under the other top lifts it: its grip on the floor goes with it
   // (LIFT_UNWEIGHT), so the same blow pushes it further sideways too
   // (the taller wheel's lip: how much of an underside it gives the ramp to catch, LIP_MAX)
-  const lipOf = (S) => Math.min(P.LIP_MAX, S.lip ?? 1);
+  const lipOf = (S) => Math.min(P.LIP_MAX, S.lip ?? 1)
+    // (Series 3.2: under the taller wheel's rim, R145's rubber skirt soaks the ramp's lift and
+    // ED145's wide free disc turns with it, so the ramp slides off: BAND_LIFT, FREE_DISC_LIFT)
+    * (S.band ? P.BAND_LIFT : 1) * (S.freeDisc ? P.FREE_DISC_LIFT : 1);
   const under = (lo, hi, L, d) => (d > P.UNDER ? 0 : L.upper * lipOf(hi) * Math.max(0, Math.min(1, d / P.LIFT_SPAN)));
   const upA = under(A, B, A, -hd), upB = under(B, A, B, hd); // upA: a's ramp lifts b
   const tipGrip = (t) => 1 - P.RIM_GRIP * Math.max(0, Math.min(1, (t.mu - P.TIP_GRIP_FROM) / (1 - P.TIP_GRIP_FROM)));

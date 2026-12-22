@@ -25,6 +25,10 @@ const ALL_DEFS = {
   drift: { build: { ring: 'halo', wheel: 'orbit', track: 'h145', tip: 's' }, style: 'stamina' },
   kestrel: { build: { ring: 'gale', wheel: 'talon', track: 'w105', tip: 'f' }, style: 'attack' },
   coil: { build: { ring: 'ember', wheel: 'wyrm', track: 't100', tip: 'xf' }, style: 'attack' },
+  // a tall defender on each 145 track (R145 and ED145 against an upper attack)
+  ram145: { build: { ring: 'bastion', wheel: 'rampart', track: 'h145', tip: 'wd' }, style: 'defense' },
+  ramR145: { build: { ring: 'bastion', wheel: 'rampart', track: 'r145', tip: 'wd' }, style: 'defense' },
+  ramED145: { build: { ring: 'bastion', wheel: 'rampart', track: 'ed145', tip: 'wd' }, style: 'defense' },
 };
 // MOD="wheel.strix.weight=50 tip.rf.contact.drive=0.4": try a part's value without editing content/
 const LISTS = { wheel: WHEELS, tip: TIPS, track: TRACKS };

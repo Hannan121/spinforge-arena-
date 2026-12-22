@@ -175,6 +175,7 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `MM_PER_UNIT` | 33 | World unit in mm, to turn a top's lean into its rim's height (0 turns lean off) | |
 | `LIFT_UNWEIGHT` | 1.5 | A lifted top loses this much grip per unit of lift: the vertical part of an upper attack adds to the sideways push | `recoil.mjs`: upper attacker at H145 |
 | `LIP_MAX` | 2 | The most a wheel's `lip` can scale the lift it takes from an upper attack (lip 1: as every wheel did before; the Series 3.1 latch wheels 1.15–1.4) | `latchbench.mjs` against a tall defender |
+| `BAND_LIFT`, `FREE_DISC_LIFT` | 0.5, 0.65 | The share of an upper attack's lift a taller top on R145 (rubber skirt) or ED145 (free disc) still takes | `ringoutbench.mjs` with `DEFS=ram145,ramR145,ramED145`: Seraph 7, 0, 1 of 24 |
 
 The lighter top is moved more by the impulse itself (speed change = impulse × hold / mass). Nothing needed tuning for that.
 

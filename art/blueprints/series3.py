@@ -178,13 +178,18 @@ def solaris():
 # SPIN TRACKS
 # =======================================================================================
 def r145():
+    # Mk II (Series 3.2): the band moved out from dia 22.6 to dia 39.8, right under the wheel's rim,
+    # where an upper attack's ramp lands from below. Its first version sat where only a wheel
+    # passing right under (9 mm lower) could reach it, and no build is that low (lesson 30).
     h = 14.5
-    carrier = [add(Revolve('Band carrier with a groove for the band', [(6.5, 6.8), (9.4, 6.8), (9.4, 7.75), (8.6, 7.75), (8.6, 9.45), (9.4, 9.45), (9.4, 10.2), (6.5, 10.2)]))]
+    carrier = [add(Revolve('Skirt carrier disc with a groove for the band', [(6.5, 9.0), (17.6, 9.0), (17.6, 10.0), (16.8, 10.0), (16.8, 11.6), (17.6, 11.6), (17.6, 12.3), (6.5, 12.3)]))]
+    carrier += [cut(Polar(f'Carrier window at {a}', a - 20, a + 20, 9.6, 15.2, 8.9, 12.4)) for a in (30, 90, 150, 210, 270, 330)]
     track_p = Part('track', 'R145 spin track', 'pc', track_ops(h, flutes=6) + carrier, bevel=0.12, obj='Track')
-    band = Part('band', 'R145 rubber band', 'rubber', [add(Revolve('NBR band, rounded outside (dia 22.6)', [(8.65, 7.85), (9.45, 7.85), (9.45, 7.3), (10.7, 7.3), (11.3, 7.9), (11.3, 9.3), (10.7, 9.9), (9.45, 9.9), (9.45, 9.35), (8.65, 9.35)]))], bevel=0.0, obj='Band')
+    band = Part('band', 'R145 rubber skirt', 'rubber', [add(Revolve('NBR skirt band, rounded outside (dia 39.8)', [(16.85, 10.05), (17.7, 10.05), (17.7, 9.4), (19.3, 9.4), (19.9, 10.0), (19.9, 11.7), (19.3, 12.3), (17.7, 12.3), (17.7, 11.55), (16.85, 11.55)], 128))], bevel=0.0, obj='Band')
     return Assembly('r145', 'R145', 'track', {'track': track_p, 'band': band}, [Mode('as_built', 'As built', {'track': Place(), 'band': Place()}, h, '')],
-                    summary='Rubber-band track: an NBR band round the track under the wheel, dia 22.6. Low attackers that dive under the wheel hit rubber.',
-                    doc={'height': h, 'diameter': 22.6}, sheet_r=13)
+                    summary='Rubber-skirt track, Mk II: an NBR band dia 39.8 round a carrier disc, right under the wheel\'s rim. An upper attack\'s ramp lands on rubber and lifts the top only half as much.',
+                    doc={'height': h, 'diameter': 39.8, 'game': 'r145, band r 0.46'}, sheet_r=21,
+                    notes=['Mk II: the band was dia 22.6, under the middle of the wheel, where only a wheel 9 mm lower could reach it. At dia 39.8 it sits 2.2 mm under the rim of a 50 mm wheel.'])
 
 def gb145():
     h = 14.5
@@ -199,21 +204,24 @@ def gb145():
                     notes=['The sheet put the balls in round pockets, where they cannot move. They run in a race here: 3.0 x 3.0 channel, balls dia 2.8, free to roll all the way round.'])
 
 def ed145():
+    # Mk II (Series 3.2): the free disc widened from dia 33.0 to dia 43.2, out under the wheel's rim,
+    # so an upper attack's ramp catches it and it turns away with the ramp.
     h = 14.5
     flange = [add(Revolve('Support flange under the disc', [(6.5, 6.4), (9.0, 6.4), (9.0, 7.2), (6.5, 7.2)]))]
     track_p = Part('track', 'ED145 spin track', 'pc', track_ops(h, flutes=6) + flange, bevel=0.12, obj='Track')
     def edge(a):
-        return 16.5 - 0.5 * (0.5 + 0.5 * cos(radians(a) * 12)) ** 2
-    disc_ops = [add(Polar('Free disc (bore 14.4, 12 scallops, dia 33.0)', 0, 360, 7.2, Fn('16.5 - 0.5*(0.5 + 0.5*cos(12a))^2 (12 scallops)', edge),
-                          Fn('7.3 + 0.9*((r - 10.5)/6), outside r=10.5: the underside rises outward', lambda a, r: 7.3 + 0.9 * lin(10.5, 16.5, r), 'ar'),
-                          Fn('9.0 - 0.5*((r - 14.5)/2)^2 outside r=14.5 (rounded edge)', lambda a, r: 9.0 - 0.5 * max(0.0, (r - 14.5) / 2.0) ** 2, 'ar'), step=0.5))]
+        return 21.6 - 0.5 * (0.5 + 0.5 * cos(radians(a) * 16)) ** 2
+    disc_ops = [add(Polar('Free disc (bore 14.4, 16 scallops, dia 43.2)', 0, 360, 7.2, Fn('21.6 - 0.5*(0.5 + 0.5*cos(16a))^2 (16 scallops)', edge),
+                          Fn('7.3 + 1.0*((r - 12)/9.6), outside r=12: the underside rises outward', lambda a, r: 7.3 + 1.0 * lin(12.0, 21.6, r), 'ar'),
+                          Fn('9.0 - 0.5*((r - 19.6)/2)^2 outside r=19.6 (rounded edge)', lambda a, r: 9.0 - 0.5 * max(0.0, (r - 19.6) / 2.0) ** 2, 'ar'), step=0.5))]
     disc_ops += [cut(Polar(f'Disc slot at {a}', a - 20, a + 20, 11.0, 12.8, 7.0, 9.2)) for a in (0, 120, 240)]
+    disc_ops += [cut(Polar(f'Lightening window at {a}', a - 16, a + 16, 14.4, 18.4, 7.0, 9.2)) for a in (60, 180, 300)]
     disc = Part('disc', 'ED145 free-spinning disc', 'pom', disc_ops, bevel=0.1, obj='Disc')
     return Assembly('ed145', 'ED145', 'track', {'track': track_p, 'disc': disc}, [Mode('as_built', 'As built', {'track': Place(), 'disc': Place()}, h, '')],
-                    summary='Free-disc track: a dia 33.0 POM disc turns freely on the track under the wheel. A low hit meets a disc that is not spinning with the top: it glances off and steals no spin.',
-                    doc={'height': h, 'diameter': 33.0}, sheet_r=18,
+                    summary='Free-disc track, Mk II: a dia 43.2 POM disc turns freely on the track, out under the wheel\'s rim. An upper attack\'s ramp catches the disc, which turns away with it: the top is lifted less.',
+                    doc={'height': h, 'diameter': 43.2, 'game': 'ed145, freedisc r 0.5'}, sheet_r=23,
                     notes=['Retained between the support flange (r 9.0) and the grip collar (r 7.8), 0.4 mm clear of the shaft: it turns on its own.',
-                           'The sheet gave dia 33.0 in the top view and 23.0 in the elevation; 33.0 is drawn here.'])
+                           'Mk II: dia 33.0 reached only a wheel passing right under. Three windows keep the wider disc light.'])
 
 # =======================================================================================
 # PERFORMANCE TIPS

@@ -271,6 +271,9 @@ export const TRACK_E = tune('TRACK_E', 0.1, 'Pass under: track bounciness'), TRA
 // (BAND_E) and only half lifts; a free disc (ED145) turns with the touch, so it barely grips
 // (FREE_DISC_MU) and takes almost no spin
 export const BAND_E = tune('BAND_E', 0, 'Rubber band track (R145): bounciness'), FREE_DISC_MU = tune('FREE_DISC_MU', 0.02, 'Free disc track (ED145): friction');
+// Series 3.2: both now sit out under the wheel's rim, where an upper attack's ramp lands from
+// below (4-9 mm lower): the share of the lift it still gets
+export const BAND_LIFT = tune('BAND_LIFT', 0.5, 'Rubber skirt (R145): lift an upper attack keeps'), FREE_DISC_LIFT = tune('FREE_DISC_LIFT', 0.65, 'Free disc (ED145): lift an upper attack keeps');
 // upper attack: a ramp LIFT_SPAN (tenths of a mm) or more below the other wheel gets fully under
 export const LIFT_SPAN = tune('LIFT_SPAN', 40, 'Upper attack: height below needed for full lift (0.1 mm)');
 // how far the rims wobble up and down (tenths of a mm, drawn once per touch), and how many mm
