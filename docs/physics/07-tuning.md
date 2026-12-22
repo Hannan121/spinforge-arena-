@@ -150,6 +150,7 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `RIM_WOBBLE` | 10 (1 mm) | Rims wobble up and down by up to this, drawn once per touch: the chance part of passing under and of an upper ramp catching | `recoil.mjs` (track and upper columns) |
 | `MM_PER_UNIT` | 33 | World unit in mm, to turn a top's lean into its rim's height (0 turns lean off) | |
 | `LIFT_UNWEIGHT` | 1.5 | A lifted top loses this much grip per unit of lift: the vertical part of an upper attack adds to the sideways push | `recoil.mjs`: upper attacker at H145 |
+| `LIP_MAX` | 2 | The most a wheel's `lip` can scale the lift it takes from an upper attack (lip 1: as every wheel did before; the Series 3.1 latch wheels 1.15–1.4) | `latchbench.mjs` against a tall defender |
 
 The lighter top is moved more by the impulse itself (speed change = impulse × hold / mass). Nothing needed tuning for that.
 

@@ -78,7 +78,13 @@ def plan_polys(ob, sharp=True):
         if poly.area > 1e-6:
             tris.append(poly)
     bpy.data.meshes.remove(me)
-    u = unary_union(tris).buffer(0.002).buffer(-0.002).simplify(0.01)
+    # (snapped to a fine grid: fine serrations make slivers that can upset a plain union)
+    try:
+        u = unary_union(tris)
+    except Exception:
+        from shapely import union_all
+        u = union_all(tris, grid_size=1e-4)
+    u = u.buffer(0.002).buffer(-0.002).simplify(0.01)
     return geom_to_list(u)
 
 def geom_to_list(g):

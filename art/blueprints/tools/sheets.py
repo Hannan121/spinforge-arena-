@@ -499,6 +499,63 @@ def cover_sheet(entries, no, total, data):
         bg.text(0.036 + i * 0.049, 0.085, spec.get(aid).name, fontsize=5.8, ha='center', va='top')
     return fig
 
+# ------------------------------------------------------------------ latch points: before / after
+def latch_compare_sheet(no, total):
+    """Series 3.1: each smooth wheel's old outline against its new one, a magnified catch head
+    with its numbers, and the catch lip in section."""
+    import series3 as s3
+    from math import cos, sin, radians, pi
+    fig, bg = new_sheet('SERIES 3.1  ·  LATCH POINTS: BEFORE AND AFTER',
+                        'Smooth defense and stamina wheels redrawn with small catch heads (Earth, Flame and Thermal style) and a catch lip, so attackers can bite in smash and in upper attack.',
+                        no, total, material='Zamak-3 die-cast zinc', mass='see sheets 31-32')
+    fr = spec.frac
+    R57 = 0.57 / 0.58 * 25.0
+    old_bastion = lambda a: 23.4 + 1.6 * (0.5 + 0.5 * cos(radians(a) * 6)) ** 0.6 - 0.35 * (0.5 + 0.5 * cos(radians(a) * 72)) * spec.ss(0.35, 0.7, 0.5 + 0.5 * cos(radians(a) * 6))
+    rows = [
+        ('RAMPART', 'Defense · 47 g → 44 g · lip 1.4', lambda a: R57 * (0.985 + 0.015 * cos(radians(a) * 12)), lambda a: R57 * s3.P_rampart2(fr(a / 90)), 90, '4 Earth-style heads, 1.2 mm proud, each dropping sheer within 3° of turn; a beak on top'),
+        ('BASTION', 'Defense · 47 g → 45 g · lip 1.4', old_bastion, lambda a: s3.bastion2().parts['wheel'].ops[3][1].r_out(a), 60, '6 ribbed bulges, each ending in a 1.2 mm sheer step'),
+        ('GRANITE', 'Defense · 46 g → 44 g · lip 1.3', lambda a: 25.0 * spec.P_fin(0) * 0 + 25.0 * (lambda d: 0.89 if d > 87 else 0.89 + 0.11 * (d / 84) ** 0.8 * (1 - spec.ss(84, 87, d)))(fr(a / 90) * 90), lambda a: 25.0 * s3.P_granite2(fr(a / 90)), 90, 'a knuckle at each wing crest: hook face 2.8 mm deep'),
+        ('PYRE', 'Stamina · 42 g · lip 1.2', lambda a: R57 * (lambda u: 0.93 + 0.07 * (sin((u / 0.75) * pi / 2) ** 2 if u < 0.75 else 1 - spec.ss(0.75, 1, u)))(fr(a / 60)), lambda a: R57 * s3.P_pyre2(fr(a / 60)), 60, '6 Flame-style tips curling into 2.2 mm sheer hooks'),
+        ('ORBIT', 'Stamina · 36 g · lip 1.15', lambda a: 0.6 / 0.58 * 25.0 * (0.965 + 0.035 * cos(radians(a) * 8)), lambda a: 0.6 / 0.58 * 25.0 * s3.P_orbit2(fr(a / 90)), 90, '4 Thermal-style fins, 1.0 mm proud'),
+    ]
+    n = len(rows); cw = 0.976 / n
+    for i, (name, sub, old, new, per, what) in enumerate(rows):
+        x0 = 0.012 + i * cw
+        bg.add_patch(Rectangle((x0, 0.085), cw - 0.004, 0.82, fill=False, lw=0.6, ec='#9aa6b4'))
+        bg.text(x0 + 0.006, 0.895, name, fontsize=11, fontweight='bold', va='top')
+        bg.text(x0 + 0.006, 0.872, sub, fontsize=7.0, color='#36404d', va='top')
+        text_block(bg, x0 + 0.006, 0.852, cw - 0.014, [what], size=6.6, lh=0.0142)
+        # plan: old dashed, new blue
+        ax = fig.add_axes([x0 + 0.01, 0.48, cw - 0.022, (cw - 0.022) * 16 / 9])
+        A = [k * 0.25 for k in range(1441)]
+        for f, st, c, lw in ((old, (0, (3, 2)), '#7b8594', 0.8), (new, '-', BLUE, 1.2)):
+            xs = [f(a) * cos(radians(a)) for a in A]; ys = [f(a) * sin(radians(a)) for a in A]
+            ax.plot(xs, ys, ls=st, color=c, lw=lw)
+        ax.add_patch(plt.Circle((0, 0), 11.0, fill=False, lw=0.6, color=INK))
+        ax.set_aspect('equal'); ax.set_xlim(-28, 28); ax.set_ylim(-28, 28); ax.axis('off')
+        ax.text(0, -27.5, 'TOP: before (dashed) / after (blue)', ha='center', fontsize=6.2)
+        # magnified head: the rim along one repeat, radius against angle
+        ax2 = fig.add_axes([x0 + 0.03, 0.3, cw - 0.05, 0.14])
+        aa = [per * k / 400 for k in range(401)]
+        ax2.plot(aa, [old(a) for a in aa], ls=(0, (3, 2)), color='#7b8594', lw=0.8)
+        ax2.plot(aa, [new(a) for a in aa], color=BLUE, lw=1.3)
+        ax2.set_xlabel('deg CCW (one repeat)', fontsize=6); ax2.set_ylabel('rim radius, mm', fontsize=6)
+        ax2.tick_params(labelsize=5.5); ax2.grid(lw=0.3, color='#d5dbe3')
+        lo = min(new(a) for a in aa); hi = max(new(a) for a in aa)
+        ax2.set_title(f'ONE REPEAT, MAGNIFIED  (head {hi - lo:.1f} mm)', fontsize=6.6, fontweight='bold')
+        # catch lip section
+        ax3 = fig.add_axes([x0 + 0.03, 0.095, cw - 0.06, 0.13])
+        Rr = 10.0
+        poly = [(Rr - 4, 0), (Rr, 0), (Rr, s3.LIP_H), (Rr - s3.LIP_OUT, s3.LIP_H), (Rr - s3.LIP_OUT, 9.0), (Rr - 1.2, 10.2), (Rr - 4, 10.2)]
+        ax3.add_patch(plt.Polygon(poly, closed=True, fill=False, hatch='////', lw=0.8, ec=INK))
+        ax3.annotate('', xy=(Rr + 0.6, 0), xytext=(Rr + 0.6, s3.LIP_H), arrowprops=dict(arrowstyle='<->', lw=0.6, color=BLUE))
+        ax3.text(Rr + 0.9, s3.LIP_H / 2, f'{s3.LIP_H} tall, square underside', color=BLUE, fontsize=6, va='center')
+        ax3.annotate('', xy=(Rr - s3.LIP_OUT, s3.LIP_H + 1.2), xytext=(Rr, s3.LIP_H + 1.2), arrowprops=dict(arrowstyle='<->', lw=0.6, color=BLUE))
+        ax3.text(Rr + 0.4, s3.LIP_H + 2.6, f'lip {s3.LIP_OUT} proud of the wall', color=BLUE, fontsize=6, ha='left')
+        ax3.set_xlim(Rr - 5, Rr + 7); ax3.set_ylim(-0.5, 11); ax3.set_aspect('equal'); ax3.axis('off')
+        ax3.set_title('CATCH LIP, SECTION AT THE RIM', fontsize=6.4, fontweight='bold')
+    return fig
+
 # ------------------------------------------------------------------ main -----------------
 def main():
     os.makedirs(SHEETS, exist_ok=True)
@@ -513,17 +570,20 @@ def main():
         if aid in data:
             plan.append((f'{asms[aid].name}: parts', lambda a=aid: parts_sheet(asms[a], data[a], *nos[a + 'p']), aid + 'p', mass_str(data[aid], asms[aid])))
             plan.append((f'{asms[aid].name}: modes', lambda a=aid: modes_sheet(asms[a], data[a], *nos[a + 'm']), aid + 'm', ''))
-    groups = [('Single-piece wheels: Aerostrike, Bastion', ['aerostrike', 'bastion'], 'wf1'), ('Single-piece wheels: Gyrodisc, Equinox', ['gyrodisc', 'equinox'], 'wf2'),
+    groups = [('Single-piece wheels: Aerostrike, Gyrodisc, Equinox', ['aerostrike', 'gyrodisc', 'equinox'], 'wf1'),
               ('Spin tracks: height series T85-T230', ['t85', 't105', 't125', 't145', 't230'], 'tr1'), ('Spin tracks: W105, D125, C145, BD145', ['w105', 'd125', 'c145', 'bd145'], 'tr2'),
               ('Performance tips: Defense, Wide Defense', ['tip_d', 'tip_wd'], 'tp1'),
               ('Series 3 wheels: Paradox, Seraph', ['paradox', 'seraph'], 'wf3'),
               ('Series 3 spin tracks: R145, GB145, ED145', ['r145', 'gb145', 'ed145'], 'tr3'),
               ('Series 3 tips: Coat Sharp, Eternal Wide Defense', ['tip_cs', 'tip_ewd'], 'tp2'),
               ('Energy rings I: Narwhal, Plume, Mane, Wyrmscale, Rampage', ['er_narwhal', 'er_plume', 'er_mane', 'er_wyrmscale', 'er_rampage'], 'er1'),
-              ('Energy rings II: Aquila, Warden, Tide, Swanwing, Nova', ['er_aquila', 'er_warden', 'er_tide', 'er_swanwing', 'er_nova'], 'er2')]
+              ('Energy rings II: Aquila, Warden, Tide, Swanwing, Nova', ['er_aquila', 'er_warden', 'er_tide', 'er_swanwing', 'er_nova'], 'er2'),
+              ('Series 3.1 latch points I: Rampart, Bastion, Granite', ['rampart', 'bastion', 'granite'], 'lp1'),
+              ('Series 3.1 latch points II: Pyre, Orbit', ['pyre', 'orbit'], 'lp2')]
     for t, ids, key in groups:
         if all(i in data for i in ids):
             plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
+    plan.append(('Series 3.1 latch points: before and after', lambda: latch_compare_sheet(*nos['lpc']), 'lpc', ''))
     refs = ['ref_galaxy', 'ref_storm', 'ref_ray', 'ref_cyclone', 'ref_blitz', 'ref_variares']
     for k, ids in enumerate((refs[:3], refs[3:])):
         if all(os.path.exists(os.path.join(WORK, i, 'data.json')) for i in ids):

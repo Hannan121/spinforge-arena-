@@ -947,7 +947,7 @@ def tip_shift_drop():
 def all_assemblies():
     import series3
     return ([quetzal(), vortex(), aegis(), cyclone(), tempest(), eclipse(), phalanx(), vari_ares()] +
-            [aerostrike(), bastion(), gyrodisc(), equinox()] + tracks() + [tip_defense(), tip_wide_defense(), tip_shift_drop()] +
+            [aerostrike(), gyrodisc(), equinox()] + tracks() + [tip_defense(), tip_wide_defense(), tip_shift_drop()] +
             series3.assemblies())
 
 def get(id):

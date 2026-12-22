@@ -64,6 +64,8 @@ export function resolveBuild(build) {
     steal: w.steal,
     // how far its striking faces ramp upward (0..1): a lower top's ramp lifts the other
     upper: w.upper ?? 0,
+    // how much an upper attack from below catches on its underside (1: as most wheels)
+    lip: w.lip ?? 1,
     atk, def, sta,
     height: track.height,
     // track extras the physics feels: wings smooth the air, claws reach down

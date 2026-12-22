@@ -341,4 +341,145 @@ def rings():
     return L
 
 def assemblies():
-    return [paradox(), seraph(), kraken(), solaris(), r145(), gb145(), ed145(), tip_coat_sharp(), tip_eternal_wide_defense()] + rings()
+    return [paradox(), seraph(), kraken(), solaris(), r145(), gb145(), ed145(), tip_coat_sharp(), tip_eternal_wide_defense()] + rings() + latch_assemblies()
+
+# =======================================================================================
+# SERIES 3.1: LATCH POINTS. The smoothest defense and stamina wheels give an attacker nothing
+# to catch, so they are redrawn with small catch points, as the real Earth, Flame and Thermal
+# wheels have: low heads or hooks, each with one sheer face (smash attack can bite), and a
+# catch lip, the lowest 1.4 mm of the rim standing 0.5 mm proud of the wall above it with a
+# square underside (an upturned face catches it from below: the wheel's `lip` in the game).
+# Gyrodisc and Cyclone stay smooth. Several are made lighter, so a good hit can ring them out.
+# =======================================================================================
+LIP_H, LIP_OUT = 1.4, 0.5
+
+def latch_wheel(id, name, R, n, prof, prof_text, H, rim_in, base_top, head_top, web, collar, extras, summary, doc, notes, windows=0, win_r=(14.4, 18.6), win_span=30, channel=None):
+    per = 360.0 / n
+    out = Fn(f'{R:g} * ({prof_text}), u = frac(a/{per:g})  ({n} repeats)', lambda a: R * prof(frac(a / per)))
+    base = min(prof(i / 720) for i in range(720))
+    k = lambda a: max(0.0, (out(a) / R - base) / max(1e-6, 1 - base))
+    def top(a, r):
+        o = out(a) - LIP_OUT
+        return base_top + (head_top - base_top) * k(a) * ss(rim_in + 0.5, rim_in + 2.5, r) - 1.0 * lin(o - 1.3, o, r) ** 2
+    wall = Fn(f'outline - {LIP_OUT} (the wall stands back from the catch lip)', lambda a: out(a) - LIP_OUT)
+    ops = [add(hub_collar(collar)),
+           add(Revolve('Inner web', [(11.2, web[0]), (rim_in + 0.6, web[0]), (rim_in + 0.6, web[1]), (11.2, web[1])])),
+           add(Polar('Rim wall with the catch heads', 0, 360, rim_in, wall, LIP_H - 0.05,
+                     Fn(f'{base_top:g} rising to {head_top:g} on the heads (k = how far a head stands out), outer edge rounded', top, 'ar'), step=0.4)),
+           add(Polar(f'Catch lip: the lowest {LIP_H} mm, {LIP_OUT} mm proud of the wall, square underside', 0, 360, rim_in, out, 0.0, LIP_H, step=0.4))]
+    if channel:
+        ops.append(cut(Revolve('Underside channel inside the rim', [(channel[0], -0.1), (channel[1], -0.1), (channel[1], channel[2]), (channel[0], channel[2])])))
+    for j in range(windows):
+        c = j * 360.0 / windows + 180.0 / windows
+        ops.append(cut(Polar(f'Web window at {c:g}', c - win_span / 2, c + win_span / 2, win_r[0], win_r[1], -0.1, web[1] + 0.1)))
+    ops += extras(out, k)
+    a = single(id, name, R, ops, H, summary, doc, notes)
+    return a
+
+def P_rampart2(u):
+    d = u * 90
+    head = ss(50, 78, d) * (1 - ss(80, 83, d))
+    return 0.952 + 0.048 * head
+
+def rampart2():
+    R = 0.57 / 0.58 * 25.0
+    def extras(out, k):
+        ex = []
+        for j in range(4):
+            c = 90 * j
+            ex.append(add(local_poly(f'Beak on head {c + 70:g}', c + 72, [(19.4, -1.6), (23.0, -0.9), (23.6, 0.0), (23.0, 0.9), (19.4, 1.6)], 12.6, 14.6)))
+            ex.append(cut(stadium(f'Oval pocket at {c + 25:g}', 16.6, c + 25, 6.4, 2.6, 90, 3.6, 8.1)))
+        return ex
+    return latch_wheel('rampart', 'Rampart', R, 4, P_rampart2, '0.952 + 0.048*smoothstep(50, 78, d)*(1 - smoothstep(80, 83, d)), d = 90u: a smooth wall, then a head climbing 1.2 mm to a sheer face',
+                       14.6, 19.6, 12.4, 13.6, (4.2, 7.6), 11.4, extras,
+                       'Defense, Mk II: a heavy smooth wall with four low Earth-style heads (1.2 mm proud, one sheer face each, a beak on top) and a catch lip. Lighter: 44 g.',
+                       {'diameter': 2 * R, 'height': 14.6, 'game_weight': 44, 'lip': 1.4},
+                       ['Before: a plain ring, nothing to catch. Now four heads give a smash attack a sheer face to bite, and the catch lip gives an upper attack an edge to lift.',
+                        'Lighter (47 to 44 g) and a lower defense rating, so a clean hit can ring it out.'],
+                       channel=(20.2, 22.9, 10.6))
+
+def P_granite2(u):
+    d = u * 90
+    if d > 87: return 0.89 / 1.035
+    wing = 0.89 + 0.11 * (d / 84) ** 0.8 * (1 - ss(84, 87, d))
+    knuckle = 0.035 * ss(74, 81, d) * (1 - ss(84, 86.5, d))
+    return min(1.0, (wing + knuckle) / 1.035)
+
+def granite2():
+    R = 25.0
+    def extras(out, k):
+        ex = []
+        for j in range(4):
+            c = 90 * j
+            for m in range(3):
+                ex.append(cut(Polar(f'Wing rib groove {m} on wing {c:g}', c + 20 + 18 * m, c + 23 + 18 * m, 20.4, Fn('outline - 1.4', lambda a: out(a) - 1.4), 12.0, 15.0)))
+        return ex
+    return latch_wheel('granite', 'Granite', R, 4, P_granite2, 'slopeQuad with a knuckle: (0.89 + 0.11*(d/84)^0.8 + 0.035*smoothstep(74, 81, d)) / 1.035, sheer at 84..87, d = 90u',
+                       14.4, 19.2, 11.8, 14.4, (4.0, 7.6), 11.2, extras,
+                       'Defense, Mk II: four broad sloped wings, each ending in a Thermal-style knuckle and hook (a sheer face 2.8 mm deep), ribbed tops and a catch lip. Lighter: 44 g.',
+                       {'diameter': 2 * R, 'height': 14.4, 'game_weight': 44, 'lip': 1.3},
+                       ['Before: the wings sloped into tiny gaps and blows slid off. Now each crest ends in a knuckle with a sheer hook face for an attacker to catch.'],
+                       windows=4, win_span=22, channel=(19.8, 22.6, 9.4))
+
+def P_pyre2(u):
+    if u > 0.87: return 0.91
+    if u > 0.83: return 0.91 + 0.09 * (1 - ss(0.83, 0.87, u))
+    return 0.91 + 0.09 * sin(min(1.0, u / 0.8) * pi / 2) ** 2
+
+def pyre2():
+    R = 0.57 / 0.58 * 25.0
+    def extras(out, k):
+        ex = []
+        for j in range(6):
+            c = 60 * j
+            ex.append(cut(stadium(f'Flame slot on tip {c:g}', 20.6, c + 32, 5.6, 1.1, 62, 11.0, 14.0)))
+        return ex
+    return latch_wheel('pyre', 'Pyre', R, 6, P_pyre2, '0.91 + 0.09*sin(min(1, u/0.8)*90deg)^2, then a sheer hook 0.83..0.87: six flame tips each curling into a small hook',
+                       13.0, 19.4, 11.4, 13.0, (3.8, 7.2), 11.0, extras,
+                       'Stamina, Mk II: six Flame-style tips, each curling into a small hook with a sheer face (2.2 mm), flame slots on top, a catch lip. Weight still out at the rim.',
+                       {'diameter': 2 * R, 'height': 13.0, 'game_weight': 42, 'lip': 1.2},
+                       ['Before: soft flame tips that fell away smoothly. Now each ends in a sheer hook face, the way the real Flame wheel\'s points do.'],
+                       windows=6, win_span=22, channel=(20.0, 22.6, 9.2))
+
+def P_orbit2(u):
+    d = u * 90
+    return 0.96 + 0.04 * ss(58, 80, d) * (1 - ss(82, 84, d))
+
+def orbit2():
+    R = 0.60 / 0.58 * 25.0
+    def extras(out, k):
+        return [add(local_poly(f'Fin rib on fin {90 * j + 70:g}', 90 * j + 74, [(20.0, -0.7), (24.4, -0.5), (24.4, 0.5), (20.0, 0.7)], 10.6, 12.2)) for j in range(4)]
+    return latch_wheel('orbit', 'Orbit', R, 4, P_orbit2, '0.96 + 0.04*smoothstep(58, 80, d)*(1 - smoothstep(82, 84, d)), d = 90u: a flywheel rim with four Thermal-style fins',
+                       12.2, 20.6, 10.0, 11.2, (3.0, 6.8), 10.6, extras,
+                       'Stamina, Mk II: a thin flywheel with its weight at the rim, four low Thermal-style fins (1.0 mm, one sheer face each) and a catch lip. Light: 36 g, easy to push.',
+                       {'diameter': 2 * R, 'height': 12.2, 'game_weight': 36, 'lip': 1.15},
+                       ['Before: a plain round rim. Now four low fins give an attacker something to catch, without costing it much stamina.'],
+                       windows=4, win_span=50, win_r=(13.6, 19.8), channel=(21.2, 24.4, 8.0))
+
+def bastion2():
+    R, H = 25.0, 15.2
+    def bulge(a):
+        return 0.5 + 0.5 * cos(radians(a) * 6)
+    def out(a):
+        b = bulge(a)
+        rib = 0.35 * (0.5 + 0.5 * cos(radians(a) * 72)) * ss(0.35, 0.7, b)
+        # each bulge ends in a sheer step on its leading side: 1.2 mm
+        u = frac(a / 60)
+        step = 1.2 * ss(0.62, 0.8, u) * (1 - ss(0.82, 0.85, u))
+        return 22.6 + 1.6 * b ** 0.6 - rib + step
+    o = Fn('22.6 + 1.6*bulge^0.6 - 0.35*rib + 1.2*smoothstep(0.62, 0.8, u)*(1 - smoothstep(0.82, 0.85, u)), bulge = 0.5 + 0.5*cos(6a), u = frac(a/60): ribbed bulges, each ending in a 1.2 mm sheer step', out)
+    wall = Fn(f'outline - {LIP_OUT}', lambda a: out(a) - LIP_OUT)
+    ops = [add(hub_collar(12.0)),
+           add(Revolve('Inner web', [(11.2, 4.2), (20.5, 4.2), (20.5, 7.4), (11.2, 7.4)])),
+           add(Polar('Armour rim with 6 stepped bulges and ribs', 0, 360, 20.0, wall, LIP_H - 0.05, Fn('15.2 - 1.4*((r-22.5)/2)^2 outside r=22.5 (rounded crown)', lambda a, r: H - 1.4 * max(0, (r - 22.5) / 2.0) ** 2, 'ar'), step=0.25)),
+           add(Polar(f'Catch lip: the lowest {LIP_H} mm, {LIP_OUT} mm proud of the wall', 0, 360, 20.0, o, 0.0, LIP_H, step=0.25))]
+    ops.append(underside('inside the armour rim', 20.8, 23.0, 12.6))
+    for k in range(6):
+        ops.append(cut(Polar(f'Web window at {30+60*k}', 30 + 60 * k - 16, 30 + 60 * k + 16, 14.2, 19.4, -0.1, 7.5)))
+        ops.append(cut(Polar(f'Rim relief at {60*k}', 60 * k - 11, 60 * k + 11, 20.6, 22.4, 5.6, H + 0.1)))
+    return single('bastion', 'Bastion', R, ops, H, 'Defense, Mk II: a heavy armour rim with six ribbed bulges, each now ending in a 1.2 mm sheer step (Earth-style heads), and a catch lip. Lighter: 45 g.',
+                  {'diameter': 50.0, 'height': 15.2, 'game_weight': 45, 'lip': 1.4},
+                  ['Before: rounded bulges with nothing to catch. Each now ends in a small sheer step for a smash attack, and the catch lip gives an upper attack an edge to lift.'])
+
+def latch_assemblies():
+    return [rampart2(), granite2(), pyre2(), orbit2(), bastion2()]

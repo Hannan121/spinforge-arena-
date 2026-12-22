@@ -13,6 +13,7 @@ This file is for anyone designing parts (the better_asthetics branch does that) 
 | `air` | Air drag (a torque, so less effect on heavy, rim-weighted tops) |
 | `steal` | Rubber on the rim: more rim friction (grips, trades spin with opposite spinners) and less bounce |
 | `upper` (0–1, optional, per mode too) | How far the striking faces ramp upward. Lifts a taller top this wheel gets under |
+| `lip` (optional, default 1) | How much of an underside the wheel gives an upper attack to catch (a catch lip, low heads): it scales the lift this wheel takes when a lower wheel's ramp gets under it, up to `LIP_MAX`. Above 1: caught more (Rampart, Bastion 1.4, Granite 1.3, Pyre 1.2, Orbit 1.15). Below 1: a smooth sloping underside the ramp slides off |
 | `def` | With the ring's, track's and tip's: the floor grip that takes up part of a shove (`RIM_HOLD`) |
 | `atk`, `sta` | **No effect on fights** under the default model. Garage labels only (the stat model still reads them) |
 | `pop` | Frame pieces that spring out at a gauge reading, changing the outline and reach |
@@ -24,6 +25,8 @@ This file is for anyone designing parts (the better_asthetics branch does that) 
 - **Smash attacker:** a few deep protrusions with sheer or steeply climbing leading faces and open gaps in front of them, so the other rim meets a head, not a slope. Keep the weight up; light attackers recoil.
 - **Upper attacker:** wings whose striking faces curve **up** (`upper` 0.5–0.7), on a low track (85–105). It only works from below: the lift is full at 4 mm lower and zero beyond about 9 mm, where the wheel passes under. Covered smash points (wings curving into their gaps) trade smash for safety.
 - **Defense:** near-round, shallow bumps, small gaps (high coverage, low depth): blows glance off with little recoil. Heavy, with `rEff` about 1. High `def` across the parts, and a gripping tip.
+- **Give attackers something to catch** (Series 3.1). A perfectly round defense or stamina rim leaves an attacker nothing to bite, and nothing gets rung out. Most should carry small catch points, as the real Earth, Flame and Thermal wheels do: a few low heads (1–3.5 mm proud) each with one sheer face, and a catch lip (`lip` above 1). Keep a few unique wheels smooth (Gyrodisc, Cyclone 4D). Weight is the other lever: 44 g rather than 47 lets a clean hit move a defender.
+- **Ring-outs depend on height first** (lesson 36): a defender on a track no taller than the attacker's gets little lift and meets it rim to rim at its centre of mass, so it is hard to ring out whatever its outline. Tall defenders (125–145) can be rung out.
 - **Stamina:** round, weight at the rim (high `rEff`), low `air`. A tip that is wide and pointed, so it has something to lean on late in the battle.
 - **Barrage:** many small protrusions.
 

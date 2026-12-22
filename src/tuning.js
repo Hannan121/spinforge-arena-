@@ -246,6 +246,10 @@ export const RIM_WOBBLE = tune('RIM_WOBBLE', 10, 'Rim wobble per touch (0.1 mm):
 // a top lifted by an upper attack's ramp loses this much of its grip per unit of lift, so the
 // blow's sideways push moves it further (the vertical part adds to the horizontal)
 export const LIFT_UNWEIGHT = tune('LIFT_UNWEIGHT', 1.5, 'Upper attack: grip lost per lift (adds to push)');
+// a wheel's `lip` (an overhanging rim edge, or heads, that an upturned face catches from
+// below) scales the lift it takes from an upper attack: 1 by default; above 1 it is caught
+// more, below 1 (a smooth sloping underside) the ramp slides off. LIP_MAX caps it
+export const LIP_MAX = tune('LIP_MAX', 2, 'Upper attack: most a wheel lip can be caught');
 
 // ---------- collisions: the older stat model (collide, COLLIDE = 'stat'), kept for comparison ----------
 group('Collisions: the older stat model (COLLIDE=stat)');
