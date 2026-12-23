@@ -27,7 +27,7 @@ KZ = 0.40             # heights squeezed to the game's wheel thickness (15 mm ->
 SAMPLES = 360
 # the drawn wheels the game uses, and the game's id for each
 WHEELS = {'quetzal4d': 'quetzal4d', 'vortex4d': 'vortex4d', 'aegis4d': 'aegis4d', 'cyclone4d': 'cyclone4d',
-          'tempest4d': 'tempest4d', 'eclipse4d': 'eclipse4d', 'phalanx4d': 'phalanx4d', 'variares4d': 'variares4d',
+          'tempest4d': 'tempest4d', 'eclipse4d': 'eclipse4d', 'phalanx4d': 'phalanx4d', 'variares4d': 'variares4d', 'bulwark4d': 'bulwark4d',
           'aerostrike': 'aerostrike', 'bastion': 'bastion', 'gyrodisc': 'gyrodisc', 'rampart': 'rampart', 'granite': 'granite', 'pyre': 'pyre', 'orbit': 'orbit',
           # Series 3
           'paradox': 'paradox', 'seraph': 'seraph', 'updraft': 'updraft', 'kraken4d': 'kraken4d', 'solaris4d': 'solaris4d',
@@ -60,6 +60,18 @@ def outline(geom, R):
         out.append(round(r / R, 4))
     return out
 
+def spin_inertia(me, density):
+    """Mass (g) and spin inertia about Z (g mm^2) of a closed mesh in mm: signed tetrahedra
+    from the origin, each contributing V/10 * (a^2 + b^2 + c^2 + ab + ac + bc) in x and in y."""
+    me.calc_loop_triangles()
+    V = I = 0.0
+    for t in me.loop_triangles:
+        a, b, c = (me.vertices[i].co for i in t.vertices)
+        v = a.dot(b.cross(c)) / 6.0
+        V += v
+        I += v / 10.0 * sum(p * p + q * q + w * w + p * q + p * w + q * w for p, q, w in ((a.x, b.x, c.x), (a.y, b.y, c.y)))
+    return abs(V) * density, abs(I) * density
+
 def export(aid):
     asm = spec.get(aid)
     build.clear_scene()
@@ -69,10 +81,13 @@ def export(aid):
     R = max(max(math.hypot(v.co.x, v.co.y) for v in ob.data.vertices) for ob in built.values())
     lines = {}
     zr = {}
+    mass = inertia = 0.0
     for pid, ob in built.items():
+        m_, i_ = spin_inertia(ob.data, spec.MATERIALS[asm.parts[pid].mat]['density'])
+        mass += m_; inertia += i_
         g = plan(ob.data)
         o = outline(g, R)
-        if asm.parts[pid].mirror:
+        if asm.spin < 0:        # (the game mirrors a left-spin wheel's outlines itself)
             o = [o[(-i) % SAMPLES] for i in range(SAMPLES)]
         lines[pid] = o
         zs = [v.co.z for v in ob.data.vertices]
@@ -84,11 +99,11 @@ def export(aid):
     for pid, ob in built.items():
         ob.name = asm.parts[pid].obj
         me = ob.data
-        shift = -zc if pid in ('frame', 'pads') else 0.0
+        shift = -zc if pid == 'frame' or (pid == 'pads' and spec.pads_owner(asm) == 'frame') else 0.0
         me.transform(Matrix.Translation((0, 0, shift)))
         me.transform(Matrix.Diagonal((MM, MM, MM * KZ, 1.0)))
         me.materials.clear()
-        name = MAT_NAME[asm.parts[pid].mat]
+        name = 'Inlay' if pid == 'inlay' else MAT_NAME[asm.parts[pid].mat]   # an energy ring's inlay: its second colour
         me.materials.append(bpy.data.materials.get(name) or bpy.data.materials.new(name))
         for c in ob.users_collection:
             c.objects.unlink(ob)
@@ -110,12 +125,20 @@ def export(aid):
         if p is not None:
             turn = p.rot / 360.0 * (1 if asm.spin >= 0 else -1)
             e.update({'turn': round(turn, 5), 'flip': bool(p.flip), 'frameY': round((p.z + zc) * MM * KZ, 4)})
+        seat = asm.doc.get('ring_seat')
+        if isinstance(seat, dict):
+            seat = seat.get(m.id)
+        if seat is not None:
+            e['seat'] = round(seat * MM * KZ, 4)     # where the energy ring's body rests: the deck it nests on
         md[m.id] = e
     info = {'radius': round(R * MM, 4), 'outlines': lines, 'modes': md, 'url': f'assets/models/{WHEELS[aid]}.glb',
-            'objects': {pid: asm.parts[pid].obj for pid in built}, 'height': round(max(z[1] for z in zr.values()) * MM * KZ, 4)}
+            'objects': {pid: asm.parts[pid].obj for pid in built}, 'height': round(max(z[1] for z in zr.values()) * MM * KZ, 4),
+            # as the blueprint is drawn: its mass (g) and how far out it carries it, in the game's rEff
+            # (spin inertia = weight * (0.72 * radius)^2 * rEff, parts.js spinInertia)
+            'mass': round(mass, 1), 'rEff': round(inertia / mass / (0.72 * R) ** 2, 3)}
     if asm.kind == 'slide':
         info['slide'] = round(max(abs(m.place['blade0'].slide) for m in asm.modes) * MM, 4)
-    print(f'{aid}: R {R:.2f} mm -> radius {R * MM:.3f}, {len(built)} objects -> {out}')
+    print(f'{aid}: R {R:.2f} mm -> radius {R * MM:.3f}, {mass:.1f} g, rEff {info["rEff"]}, {len(built)} objects -> {out}')
     return info
 
 if __name__ == '__main__':

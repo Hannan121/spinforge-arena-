@@ -44,6 +44,12 @@ def describe(kind, p):
             out.append('```\n' + '\n'.join(' '.join(f'({x:.3f},{y:.3f})' for x, y in p.pts[i:i + 6]) for i in range(0, len(p.pts), 6)) + '\n```')
         else:
             out.append(f'**{sign} prism** "{p.label}": outline (x, y) {pts}, extruded Z {g(p.z0)} to {g(p.z1)}{rot}.')
+    elif p.kind == 'silhouette':
+        if sum(len(L) for L in p.loops) > 60:   # a traced outline: too long to list, it is in its trace file
+            loops = f'{len(p.loops)} loop(s), {sum(len(L) for L in p.loops)} points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them)'
+        else:
+            loops = '; '.join(f'loop {i + 1} ({"outside" if i == 0 else "hole"}): ' + ' '.join(f'({x:.3f},{y:.3f})' for x, y in L) for i, L in enumerate(p.loops))
+        out.append(f'**{sign} silhouette** "{p.label}": an outline with holes, extruded Z {g(p.z0)} to {g(p.z1)}{rot}. {loops}.')
     else:
         def side(v, what):
             if callable(v):
@@ -142,7 +148,7 @@ for left-spin parts.
 
 ## Modes are placements, never new parts
 
-A 4D wheel is a core and a frame (Eclipse also has rubber pads bonded to its frame). Each mode places the
+A 4D wheel is a core and a frame (Eclipse also has a rubber wheel, `CorePads`, bonded to its base under a metal upper frame). Each mode places the
 **same** frame mesh on the **same** core: `world = translate(0, 0, Z0) · rotateZ(rot) · flip?(frame)`, where
 flip = rotate 180° about the frame's own X axis inside its own height range (its plan view is mirrored).
 Use linked duplicates, one collection per mode (`<id> mode <mode>`). Phalanx and Vari-Ares blades
@@ -155,7 +161,7 @@ Check every mode as the reference build did, with boolean INTERSECT on the unbev
 
 ## Naming and export for the game
 
-- Objects: `Core`, `Frame`, `FramePads`, `Blade0`..`Blade2`, `Wheel`, `Track`, `Tip`, `Body`, `Needle`, `Sleeve`.
+- Objects: `Core`, `Frame`, `FramePads`, `CorePads`, `Blade0`..`Blade2`, `Wheel`, `Track`, `Tip`, `Body`, `Needle`, `Sleeve`.
 - The game (`src/render.js`, `modelPiece`) recolours model materials by name: name the core's metal
   **`Metal`**, the frame's metal **`Frame`**, any dark inset **`Dark`**. Rubber can stay `Rubber`.
 - Game units: a wheel's radius in `src/content/wheels.js` (`radius`, e.g. 0.58) corresponds to its largest

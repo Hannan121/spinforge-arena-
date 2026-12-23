@@ -48,7 +48,7 @@ for left-spin parts.
 
 ## Modes are placements, never new parts
 
-A 4D wheel is a core and a frame (Eclipse also has rubber pads bonded to its frame). Each mode places the
+A 4D wheel is a core and a frame (Eclipse also has a rubber wheel, `CorePads`, bonded to its base under a metal upper frame). Each mode places the
 **same** frame mesh on the **same** core: `world = translate(0, 0, Z0) · rotateZ(rot) · flip?(frame)`, where
 flip = rotate 180° about the frame's own X axis inside its own height range (its plan view is mirrored).
 Use linked duplicates, one collection per mode (`<id> mode <mode>`). Phalanx and Vari-Ares blades
@@ -61,7 +61,7 @@ Check every mode as the reference build did, with boolean INTERSECT on the unbev
 
 ## Naming and export for the game
 
-- Objects: `Core`, `Frame`, `FramePads`, `Blade0`..`Blade2`, `Wheel`, `Track`, `Tip`, `Body`, `Needle`, `Sleeve`.
+- Objects: `Core`, `Frame`, `FramePads`, `CorePads`, `Blade0`..`Blade2`, `Wheel`, `Track`, `Tip`, `Body`, `Needle`, `Sleeve`.
 - The game (`src/render.js`, `modelPiece`) recolours model materials by name: name the core's metal
   **`Metal`**, the frame's metal **`Frame`**, any dark inset **`Dark`**. Rubber can stay `Rubber`.
 - Game units: a wheel's radius in `src/content/wheels.js` (`radius`, e.g. 0.58) corresponds to its largest
@@ -136,6 +136,11 @@ Check every mode as the reference build did, with boolean INTERSECT on the unbev
 - [Helix](#er_helix) (ring)
 - [Facet](#er_facet) (ring)
 - [Circuit](#er_circuit) (ring)
+- [Talon](#talon) (single)
+- [Strix](#strix) (single)
+- [Hornet](#hornet) (single)
+- [Arbalest](#arbalest) (single)
+- [Bulwark 4D](#bulwark4d) (4d)
 - [Talon](#g_talon) (single)
 - [Strix](#g_strix) (single)
 - [Zephyr](#g_zephyr) (single)
@@ -149,7 +154,7 @@ Check every mode as the reference build did, with boolean INTERSECT on the unbev
 
 Over-under stacked 4D wheel: a 4-block core and an open-centre frame with 4 sloped wings, re-seated by a stepped seat.
 
-Computed mass 57.30 g (source sheet 43.8 g).
+Computed mass 59.79 g (source sheet 43.8 g).
 
 > The mode change is a pure 45 deg turn of the frame. The 0.8 mm height change comes from which pockets the four tabs drop into, not from a different frame.
 
@@ -158,7 +163,7 @@ Index angles (deg, as assembled): Frame tabs (4): 0, 90, 180, 270; Core upper se
 #### Quetzal 4D core: 4-block structural core
 
 Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 5817 mm³, mass 38.39 g, Z 0 to 11.8, largest radius 25.00 mm.
+Expected when done: volume 6194 mm³, mass 40.88 g, Z 0 to 11.8, largest radius 25.00 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 11.3) (13, 11.8) (11, 11.8) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Base plate (valley floor Z 3.6)": turn the closed (r, z) profile (11.2, 0) (20.7, 0) (21.5, 0.8) (21.5, 3.6) (11.2, 3.6) a full 360 deg about Z (144 segments).
@@ -217,10 +222,42 @@ Expected when done: volume 5817 mm³, mass 38.39 g, Z 0 to 11.8, largest radius 
 11. **CUT polar sweep** "Weight pocket in block 270": from 258 to 282 deg (one column every 1 deg, 2 across the radius); r_in = 19; r_out = 23.5; z_bottom = 3.6; z_top = 8.1.
 12. **CUT revolve** "Underside recess: under the deck": turn the closed (r, z) profile (14.2, -0.1) (20.6, -0.1) (20.6, 2.4) (14.2, 2.4) a full 360 deg about Z (144 segments).
 13. **CUT revolve** "Underside recess: deep, under the seat pockets": turn the closed (r, z) profile (14.2, -0.1) (17.6, -0.1) (17.6, 5.6) (14.2, 5.6) a full 360 deg about Z (144 segments).
-14. **CUT polar sweep** "Block underside hollow at 0": from -17 to 17 deg (one column every 1 deg, 2 across the radius); r_in = 18.4; r_out = 24; z_bottom = -0.1; z_top = 2.6.
-15. **CUT polar sweep** "Block underside hollow at 90": from 73 to 107 deg (one column every 1 deg, 2 across the radius); r_in = 18.4; r_out = 24; z_bottom = -0.1; z_top = 2.6.
-16. **CUT polar sweep** "Block underside hollow at 180": from 163 to 197 deg (one column every 1 deg, 2 across the radius); r_in = 18.4; r_out = 24; z_bottom = -0.1; z_top = 2.6.
-17. **CUT polar sweep** "Block underside hollow at 270": from 253 to 287 deg (one column every 1 deg, 2 across the radius); r_in = 18.4; r_out = 24; z_bottom = -0.1; z_top = 2.6.
+14. **CUT polar sweep** "Scoop: block 0 (2.8 at rim, to face 20 deg)": from 0 to 20 deg (one column every 0.5 deg, 15 across the radius); r_in = 19; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.8*((r - 19)/(outline - 19))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.00: 25.60     1.00: 25.60     2.00: 25.60     3.00: 25.60     4.00: 25.60     5.00: 25.60
+      6.00: 25.60     7.00: 25.60     8.00: 25.60     9.00: 25.60    10.00: 25.60    11.00: 25.60
+     12.00: 25.60    13.00: 25.60    14.00: 25.60    15.00: 25.60    16.00: 25.60    17.00: 25.60
+     18.00: 25.27    19.00: 24.84    20.00: 24.40
+   ```
+15. **CUT polar sweep** "Scoop: block 90 (2.8 at rim, to face 110 deg)": from 90 to 110 deg (one column every 0.5 deg, 15 across the radius); r_in = 19; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.8*((r - 19)/(outline - 19))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     90.00: 25.60    91.00: 25.60    92.00: 25.60    93.00: 25.60    94.00: 25.60    95.00: 25.60
+     96.00: 25.60    97.00: 25.60    98.00: 25.60    99.00: 25.60   100.00: 25.60   101.00: 25.60
+    102.00: 25.60   103.00: 25.60   104.00: 25.60   105.00: 25.60   106.00: 25.60   107.00: 25.60
+    108.00: 25.27   109.00: 24.84   110.00: 24.40
+   ```
+16. **CUT polar sweep** "Scoop: block 180 (2.8 at rim, to face 200 deg)": from 180 to 200 deg (one column every 0.5 deg, 15 across the radius); r_in = 19; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.8*((r - 19)/(outline - 19))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    180.00: 25.60   181.00: 25.60   182.00: 25.60   183.00: 25.60   184.00: 25.60   185.00: 25.60
+    186.00: 25.60   187.00: 25.60   188.00: 25.60   189.00: 25.60   190.00: 25.60   191.00: 25.60
+    192.00: 25.60   193.00: 25.60   194.00: 25.60   195.00: 25.60   196.00: 25.60   197.00: 25.60
+    198.00: 25.27   199.00: 24.84   200.00: 24.40
+   ```
+17. **CUT polar sweep** "Scoop: block 270 (2.8 at rim, to face 290 deg)": from 270 to 290 deg (one column every 0.5 deg, 15 across the radius); r_in = 19; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.8*((r - 19)/(outline - 19))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    270.00: 25.60   271.00: 25.60   272.00: 25.60   273.00: 25.60   274.00: 25.60   275.00: 25.60
+    276.00: 25.60   277.00: 25.60   278.00: 25.60   279.00: 25.60   280.00: 25.60   281.00: 25.60
+    282.00: 25.60   283.00: 25.60   284.00: 25.60   285.00: 25.60   286.00: 25.60   287.00: 25.60
+    288.00: 25.27   289.00: 24.84   290.00: 24.40
+   ```
 18. **CUT polar sweep** "Valley window at 45": from 29 to 61 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = 21; z_bottom = -0.1; z_top = 3.7.
 19. **CUT polar sweep** "Valley window at 135": from 119 to 151 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = 21; z_bottom = -0.1; z_top = 3.7.
 20. **CUT polar sweep** "Valley window at 225": from 209 to 241 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = 21; z_bottom = -0.1; z_top = 3.7.
@@ -367,213 +404,416 @@ Expected when done: volume 2865 mm³, mass 18.91 g, Z 0 to 7.8, largest radius 2
 <a id="vortex4d"></a>
 ### Vortex 4D
 
-Over-under 4D wheel: a 4-blade stepped-shelf core and a matching 4-blade open-centre frame.
+In-plane 4D wheel with a nested ring: four hooked talons on the core and four on a frame that is the thin cup wall, turned to pair them (smash) or space them (barrage).
 
-Computed mass 52.13 g.
+Computed mass 62.31 g.
 
-> Core and frame blades share one outline, so in Smash mode they stack into one double-height blade.
-> Barrage is the same frame turned 45 deg: 4 + 4 = 8 blades. The source sheet showed 8 new thin blades, which no turn of these parts can make.
+> Drawn with the hooks leading at the high angle, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer, scooped faces lead. Angles on the sheets are after the mirror.
+> Construction measured from the owner's reference wheel: the ring rests on a thin deck flush with the hub and sinks into a thin cup wall; the talons rise over the wall at their roots, fall away to the rim and are scooped underneath.
+> Each talon is a slab between two parallel edges that lean forward, 1.4 deg/mm to r 23 then 3.6 deg/mm: a hook. Neighbours lean alike, so every gap runs parallel.
+> Two key lugs, not four: with four, the smash and barrage notches would fall 6 deg apart and run into each other.
 
-Index angles (deg, as assembled): Frame tabs (4): 0, 90, 180, 270; Core upper seat pockets, 0.4 deep: 0, 90, 180, 270; Core lower seat pockets, 1.2 deep: 45, 135, 225, 315; Core blades: 0, 90, 180, 270; Frame blades: 0, 90, 180, 270.
+Index angles (deg, as assembled): Core talons: 0, 90, 180, 270; Frame talons (frame 0 deg): 0, 90, 180, 270; Frame key lugs: -22.5, -202.5; Core notches (smash): 13.4, -166.6; Core notches (barrage): -67.5, -247.5.
 
-#### Vortex 4D core: 4-blade stepped-shelf core
+#### Vortex 4D core: deck, base plate and four hooked talons
 
-Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 5553 mm³, mass 36.65 g, Z 0 to 11.4, largest radius 24.92 mm.
+Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6336 mm³, mass 41.82 g, Z 0 to 11.099, largest radius 26.22 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.9) (13, 11.4) (11, 11.4) a full 360 deg about Z (144 segments).
-2. **ADD revolve** "Base plate": turn the closed (r, z) profile (11.2, 0) (18.8, 0) (19.5, 0.7) (19.5, 3.4) (11.2, 3.4) a full 360 deg about Z (144 segments).
-3. **ADD revolve** "Seat deck (Z 7.6)": turn the closed (r, z) profile (11.2, 0) (18, 0) (18, 7.6) (11.2, 7.6) a full 360 deg about Z (144 segments).
-4. **ADD polar sweep** "Swept blade at 0": from -20 to 20 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.5; r_out = swept blade -20..20 deg: t=(a--20)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 16.6; z_bottom = 0; z_top = 7.6.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    -20.00: 18.00   -19.00: 18.04   -18.00: 18.11   -17.00: 18.19   -16.00: 18.30   -15.00: 18.42
-    -14.00: 18.55   -13.00: 18.69   -12.00: 18.84   -11.00: 19.01   -10.00: 19.18    -9.00: 19.36
-     -8.00: 19.55    -7.00: 19.75    -6.00: 19.95    -5.00: 20.16    -4.00: 20.38    -3.00: 20.61
-     -2.00: 20.85    -1.00: 21.09     0.00: 21.33     1.00: 21.59     2.00: 21.85     3.00: 22.11
-      4.00: 22.38     5.00: 22.66     6.00: 22.94     7.00: 23.23     8.00: 23.52     9.00: 23.82
-     10.00: 24.12    11.00: 24.43    12.00: 24.75    13.00: 24.92    14.00: 22.79    15.00: 19.62
-     16.00: 18.00    17.00: 18.00    18.00: 18.00    19.00: 18.00    20.00: 18.00
-   ```
-5. **ADD polar sweep** "Swept blade at 90": from 70 to 110 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.5; r_out = swept blade 70..110 deg: t=(a-70)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 16.6; z_bottom = 0; z_top = 7.6.
+1. **ADD revolve** "Core: hub and deck plate (the ring rests on it, Z 4.6)": turn the closed (r, z) profile (11, 0.5) (11.5, 0) (19.25, 0) (19.85, 0.6) (19.85, 4.6) (11.5, 4.6) (11, 4.1) a full 360 deg about Z (144 segments).
+2. **CUT revolve** "Core: engraved hub line (r 13.4..13.8, 0.3 deep)": turn the closed (r, z) profile (13.4, 4.3) (13.8, 4.3) (13.8, 4.7) (13.4, 4.7) a full 360 deg about Z (144 segments).
+3. **CUT polar sweep** "Core: deck window at 30": from 14 to 46 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-     70.00: 18.00    71.00: 18.04    72.00: 18.11    73.00: 18.19    74.00: 18.30    75.00: 18.42
-     76.00: 18.55    77.00: 18.69    78.00: 18.84    79.00: 19.01    80.00: 19.18    81.00: 19.36
-     82.00: 19.55    83.00: 19.75    84.00: 19.95    85.00: 20.16    86.00: 20.38    87.00: 20.61
-     88.00: 20.85    89.00: 21.09    90.00: 21.33    91.00: 21.59    92.00: 21.85    93.00: 22.11
-     94.00: 22.38    95.00: 22.66    96.00: 22.94    97.00: 23.23    98.00: 23.52    99.00: 23.82
-    100.00: 24.12   101.00: 24.43   102.00: 24.75   103.00: 24.92   104.00: 22.79   105.00: 19.62
-    106.00: 18.00   107.00: 18.00   108.00: 18.00   109.00: 18.00   110.00: 18.00
+     14.00: 15.94    15.00: 16.92    16.00: 17.28    17.00: 17.52    18.00: 17.69    19.00: 17.80
+     20.00: 17.87    21.00: 17.90    22.00: 17.90    23.00: 17.90    24.00: 17.90    25.00: 17.90
+     26.00: 17.90    27.00: 17.90    28.00: 17.90    29.00: 17.90    30.00: 17.90    31.00: 17.90
+     32.00: 17.90    33.00: 17.90    34.00: 17.90    35.00: 17.90    36.00: 17.90    37.00: 17.90
+     38.00: 17.90    39.00: 17.90    40.00: 17.87    41.00: 17.80    42.00: 17.69    43.00: 17.52
+     44.00: 17.28    45.00: 16.92    46.00: 15.94
    ```
-6. **ADD polar sweep** "Swept blade at 180": from 160 to 200 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.5; r_out = swept blade 160..200 deg: t=(a-160)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 16.6; z_bottom = 0; z_top = 7.6.
+4. **CUT polar sweep** "Core: deck window at 90": from 74 to 106 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-    160.00: 18.00   161.00: 18.04   162.00: 18.11   163.00: 18.19   164.00: 18.30   165.00: 18.42
-    166.00: 18.55   167.00: 18.69   168.00: 18.84   169.00: 19.01   170.00: 19.18   171.00: 19.36
-    172.00: 19.55   173.00: 19.75   174.00: 19.95   175.00: 20.16   176.00: 20.38   177.00: 20.61
-    178.00: 20.85   179.00: 21.09   180.00: 21.33   181.00: 21.59   182.00: 21.85   183.00: 22.11
-    184.00: 22.38   185.00: 22.66   186.00: 22.94   187.00: 23.23   188.00: 23.52   189.00: 23.82
-    190.00: 24.12   191.00: 24.43   192.00: 24.75   193.00: 24.92   194.00: 22.79   195.00: 19.62
-    196.00: 18.00   197.00: 18.00   198.00: 18.00   199.00: 18.00   200.00: 18.00
+     74.00: 15.94    75.00: 16.92    76.00: 17.28    77.00: 17.52    78.00: 17.69    79.00: 17.80
+     80.00: 17.87    81.00: 17.90    82.00: 17.90    83.00: 17.90    84.00: 17.90    85.00: 17.90
+     86.00: 17.90    87.00: 17.90    88.00: 17.90    89.00: 17.90    90.00: 17.90    91.00: 17.90
+     92.00: 17.90    93.00: 17.90    94.00: 17.90    95.00: 17.90    96.00: 17.90    97.00: 17.90
+     98.00: 17.90    99.00: 17.90   100.00: 17.87   101.00: 17.80   102.00: 17.69   103.00: 17.52
+    104.00: 17.28   105.00: 16.92   106.00: 15.94
    ```
-7. **ADD polar sweep** "Swept blade at 270": from 250 to 290 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.5; r_out = swept blade 250..290 deg: t=(a-250)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 16.6; z_bottom = 0; z_top = 7.6.
+5. **CUT polar sweep** "Core: deck window at 150": from 134 to 166 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-    250.00: 18.00   251.00: 18.04   252.00: 18.11   253.00: 18.19   254.00: 18.30   255.00: 18.42
-    256.00: 18.55   257.00: 18.69   258.00: 18.84   259.00: 19.01   260.00: 19.18   261.00: 19.36
-    262.00: 19.55   263.00: 19.75   264.00: 19.95   265.00: 20.16   266.00: 20.38   267.00: 20.61
-    268.00: 20.85   269.00: 21.09   270.00: 21.33   271.00: 21.59   272.00: 21.85   273.00: 22.11
-    274.00: 22.38   275.00: 22.66   276.00: 22.94   277.00: 23.23   278.00: 23.52   279.00: 23.82
-    280.00: 24.12   281.00: 24.43   282.00: 24.75   283.00: 24.92   284.00: 22.79   285.00: 19.62
-    286.00: 18.00   287.00: 18.00   288.00: 18.00   289.00: 18.00   290.00: 18.00
+    134.00: 15.94   135.00: 16.92   136.00: 17.28   137.00: 17.52   138.00: 17.69   139.00: 17.80
+    140.00: 17.87   141.00: 17.90   142.00: 17.90   143.00: 17.90   144.00: 17.90   145.00: 17.90
+    146.00: 17.90   147.00: 17.90   148.00: 17.90   149.00: 17.90   150.00: 17.90   151.00: 17.90
+    152.00: 17.90   153.00: 17.90   154.00: 17.90   155.00: 17.90   156.00: 17.90   157.00: 17.90
+    158.00: 17.90   159.00: 17.90   160.00: 17.87   161.00: 17.80   162.00: 17.69   163.00: 17.52
+    164.00: 17.28   165.00: 16.92   166.00: 15.94
    ```
-8. **CUT polar sweep** "Underside lightening pocket under blade 0": from -13 to 7 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = 22; z_bottom = -0.1; z_top = 5.6.
-9. **CUT polar sweep** "Underside lightening pocket under blade 90": from 77 to 97 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = 22; z_bottom = -0.1; z_top = 5.6.
-10. **CUT polar sweep** "Underside lightening pocket under blade 180": from 167 to 187 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = 22; z_bottom = -0.1; z_top = 5.6.
-11. **CUT polar sweep** "Underside lightening pocket under blade 270": from 257 to 277 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = 22; z_bottom = -0.1; z_top = 5.6.
-12. **CUT revolve** "Underside recess: under the deck": turn the closed (r, z) profile (14.2, -0.1) (17.6, -0.1) (17.6, 3.4) (14.2, 3.4) a full 360 deg about Z (144 segments).
-13. **CUT polar sweep** "Mode A (upper) seat pocket at 0 deg, 0.4 deep": from -4 to 4 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17; z_bottom = 7.2; z_top = 7.7.
-14. **CUT polar sweep** "Mode A (upper) seat pocket at 90 deg, 0.4 deep": from 86 to 94 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17; z_bottom = 7.2; z_top = 7.7.
-15. **CUT polar sweep** "Mode A (upper) seat pocket at 180 deg, 0.4 deep": from 176 to 184 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17; z_bottom = 7.2; z_top = 7.7.
-16. **CUT polar sweep** "Mode A (upper) seat pocket at 270 deg, 0.4 deep": from 266 to 274 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17; z_bottom = 7.2; z_top = 7.7.
-17. **CUT polar sweep** "Mode B (lower) seat pocket at 45 deg, 1.2 deep": from 41 to 49 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17; z_bottom = 6.4; z_top = 7.7.
-18. **CUT polar sweep** "Mode B (lower) seat pocket at 135 deg, 1.2 deep": from 131 to 139 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17; z_bottom = 6.4; z_top = 7.7.
-19. **CUT polar sweep** "Mode B (lower) seat pocket at 225 deg, 1.2 deep": from 221 to 229 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17; z_bottom = 6.4; z_top = 7.7.
-20. **CUT polar sweep** "Mode B (lower) seat pocket at 315 deg, 1.2 deep": from 311 to 319 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17; z_bottom = 6.4; z_top = 7.7.
-
-#### Vortex 4D frame: 4-blade swept open-centre frame
-
-Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2346 mm³, mass 15.48 g, Z 0 to 8, largest radius 24.92 mm.
-
-1. **ADD revolve** "Frame ring (open centre)": turn the closed (r, z) profile (13.7, 1.2) (20, 1.2) (20, 3.6) (13.7, 3.6) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Swept blade at 0": from -20 to 20 deg (one column every 0.5 deg, 2 across the radius); r_in = 18; r_out = swept blade -20..20 deg: t=(a--20)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 18.1; z_bottom = 1.2; z_top = 8.
+6. **CUT polar sweep** "Core: deck window at 210": from 194 to 226 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-    -20.00: 18.10   -19.00: 18.10   -18.00: 18.11   -17.00: 18.19   -16.00: 18.30   -15.00: 18.42
-    -14.00: 18.55   -13.00: 18.69   -12.00: 18.84   -11.00: 19.01   -10.00: 19.18    -9.00: 19.36
-     -8.00: 19.55    -7.00: 19.75    -6.00: 19.95    -5.00: 20.16    -4.00: 20.38    -3.00: 20.61
-     -2.00: 20.85    -1.00: 21.09     0.00: 21.33     1.00: 21.59     2.00: 21.85     3.00: 22.11
-      4.00: 22.38     5.00: 22.66     6.00: 22.94     7.00: 23.23     8.00: 23.52     9.00: 23.82
-     10.00: 24.12    11.00: 24.43    12.00: 24.75    13.00: 24.92    14.00: 22.79    15.00: 19.62
-     16.00: 18.10    17.00: 18.10    18.00: 18.10    19.00: 18.10    20.00: 18.10
+    194.00: 15.94   195.00: 16.92   196.00: 17.28   197.00: 17.52   198.00: 17.69   199.00: 17.80
+    200.00: 17.87   201.00: 17.90   202.00: 17.90   203.00: 17.90   204.00: 17.90   205.00: 17.90
+    206.00: 17.90   207.00: 17.90   208.00: 17.90   209.00: 17.90   210.00: 17.90   211.00: 17.90
+    212.00: 17.90   213.00: 17.90   214.00: 17.90   215.00: 17.90   216.00: 17.90   217.00: 17.90
+    218.00: 17.90   219.00: 17.90   220.00: 17.87   221.00: 17.80   222.00: 17.69   223.00: 17.52
+    224.00: 17.28   225.00: 16.92   226.00: 15.94
    ```
-3. **ADD polar sweep** "Blade skirt at 0 (hangs 0.8 below)": from -13 to 16.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 18.6; r_out = swept blade -20..20 deg: t=(a--20)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 18.7; z_bottom = 0.4; z_top = 1.3.
+7. **CUT polar sweep** "Core: deck window at 270": from 254 to 286 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-    -13.00: 18.70   -12.00: 18.84   -11.00: 19.01   -10.00: 19.18    -9.00: 19.36    -8.00: 19.55
-     -7.00: 19.75    -6.00: 19.95    -5.00: 20.16    -4.00: 20.38    -3.00: 20.61    -2.00: 20.85
-     -1.00: 21.09     0.00: 21.33     1.00: 21.59     2.00: 21.85     3.00: 22.11     4.00: 22.38
-      5.00: 22.66     6.00: 22.94     7.00: 23.23     8.00: 23.52     9.00: 23.82    10.00: 24.12
-     11.00: 24.43    12.00: 24.75    13.00: 24.92    14.00: 22.79    15.00: 19.62    16.00: 18.70
-     17.00: 18.70
+    254.00: 15.94   255.00: 16.92   256.00: 17.28   257.00: 17.52   258.00: 17.69   259.00: 17.80
+    260.00: 17.87   261.00: 17.90   262.00: 17.90   263.00: 17.90   264.00: 17.90   265.00: 17.90
+    266.00: 17.90   267.00: 17.90   268.00: 17.90   269.00: 17.90   270.00: 17.90   271.00: 17.90
+    272.00: 17.90   273.00: 17.90   274.00: 17.90   275.00: 17.90   276.00: 17.90   277.00: 17.90
+    278.00: 17.90   279.00: 17.90   280.00: 17.87   281.00: 17.80   282.00: 17.69   283.00: 17.52
+    284.00: 17.28   285.00: 16.92   286.00: 15.94
    ```
-4. **ADD polar sweep** "Swept blade at 90": from 70 to 110 deg (one column every 0.5 deg, 2 across the radius); r_in = 18; r_out = swept blade 70..110 deg: t=(a-70)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 18.1; z_bottom = 1.2; z_top = 8.
+8. **CUT polar sweep** "Core: deck window at 330": from 314 to 346 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-     70.00: 18.10    71.00: 18.10    72.00: 18.11    73.00: 18.19    74.00: 18.30    75.00: 18.42
-     76.00: 18.55    77.00: 18.69    78.00: 18.84    79.00: 19.01    80.00: 19.18    81.00: 19.36
-     82.00: 19.55    83.00: 19.75    84.00: 19.95    85.00: 20.16    86.00: 20.38    87.00: 20.61
-     88.00: 20.85    89.00: 21.09    90.00: 21.33    91.00: 21.59    92.00: 21.85    93.00: 22.11
-     94.00: 22.38    95.00: 22.66    96.00: 22.94    97.00: 23.23    98.00: 23.52    99.00: 23.82
-    100.00: 24.12   101.00: 24.43   102.00: 24.75   103.00: 24.92   104.00: 22.79   105.00: 19.62
-    106.00: 18.10   107.00: 18.10   108.00: 18.10   109.00: 18.10   110.00: 18.10
+    314.00: 15.94   315.00: 16.92   316.00: 17.28   317.00: 17.52   318.00: 17.69   319.00: 17.80
+    320.00: 17.87   321.00: 17.90   322.00: 17.90   323.00: 17.90   324.00: 17.90   325.00: 17.90
+    326.00: 17.90   327.00: 17.90   328.00: 17.90   329.00: 17.90   330.00: 17.90   331.00: 17.90
+    332.00: 17.90   333.00: 17.90   334.00: 17.90   335.00: 17.90   336.00: 17.90   337.00: 17.90
+    338.00: 17.90   339.00: 17.90   340.00: 17.87   341.00: 17.80   342.00: 17.69   343.00: 17.52
+    344.00: 17.28   345.00: 16.92   346.00: 15.94
    ```
-5. **ADD polar sweep** "Blade skirt at 90 (hangs 0.8 below)": from 77 to 106.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 18.6; r_out = swept blade 70..110 deg: t=(a-70)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 18.7; z_bottom = 0.4; z_top = 1.3.
+9. **ADD revolve** "Core base ring (r to 21.6, Z 0..3.6), chamfered": turn the closed (r, z) profile (19.8, 0) (21, 0) (21.6, 0.6) (21.6, 3.6) (19.8, 3.6) a full 360 deg about Z (144 segments).
+10. **ADD polar sweep** "Core talon at 0, part 1": from -17.21 to 21.69 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -17.5 + 0.28 + 1.4*(r - 20.2) and 35 deg ahead; r 20.2..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-     77.00: 18.70    78.00: 18.84    79.00: 19.01    80.00: 19.18    81.00: 19.36    82.00: 19.55
-     83.00: 19.75    84.00: 19.95    85.00: 20.16    86.00: 20.38    87.00: 20.61    88.00: 20.85
-     89.00: 21.09    90.00: 21.33    91.00: 21.59    92.00: 21.85    93.00: 22.11    94.00: 22.38
-     95.00: 22.66    96.00: 22.94    97.00: 23.23    98.00: 23.52    99.00: 23.82   100.00: 24.12
-    101.00: 24.43   102.00: 24.75   103.00: 24.92   104.00: 22.79   105.00: 19.62   106.00: 18.70
-    107.00: 18.70
+    -17.21: 20.22   -16.21: 20.92   -15.21: 21.64   -14.21: 22.35   -13.21: 23.00   -12.21: 23.00
+    -11.21: 23.00   -10.21: 23.00    -9.21: 23.00    -8.21: 23.00    -7.21: 23.00    -6.21: 23.00
+     -5.21: 23.00    -4.21: 23.00    -3.21: 23.00    -2.21: 23.00    -1.21: 23.00    -0.21: 23.00
+      0.79: 23.00     1.79: 23.00     2.79: 23.00     3.79: 23.00     4.79: 23.00     5.79: 23.00
+      6.79: 23.00     7.79: 23.00     8.79: 23.00     9.79: 23.00    10.79: 23.00    11.79: 23.00
+     12.79: 23.00    13.79: 23.00    14.79: 23.00    15.79: 23.00    16.79: 23.00    17.79: 23.00
+     18.79: 23.00    19.79: 23.00    20.79: 23.00    21.79: 23.08
    ```
-6. **ADD polar sweep** "Swept blade at 180": from 160 to 200 deg (one column every 0.5 deg, 2 across the radius); r_in = 18; r_out = swept blade 160..200 deg: t=(a-160)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 18.1; z_bottom = 1.2; z_top = 8.
+11. **ADD polar sweep** "Core talon at 0, part 2": from -13.47 to 33.21 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -17.5 + 4.02 + 3.6*(r - 22.95) and 35 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    160.00: 18.10   161.00: 18.10   162.00: 18.11   163.00: 18.19   164.00: 18.30   165.00: 18.42
-    166.00: 18.55   167.00: 18.69   168.00: 18.84   169.00: 19.01   170.00: 19.18   171.00: 19.36
-    172.00: 19.55   173.00: 19.75   174.00: 19.95   175.00: 20.16   176.00: 20.38   177.00: 20.61
-    178.00: 20.85   179.00: 21.09   180.00: 21.33   181.00: 21.59   182.00: 21.85   183.00: 22.11
-    184.00: 22.38   185.00: 22.66   186.00: 22.94   187.00: 23.23   188.00: 23.52   189.00: 23.82
-    190.00: 24.12   191.00: 24.43   192.00: 24.75   193.00: 24.92   194.00: 22.79   195.00: 19.62
-    196.00: 18.10   197.00: 18.10   198.00: 18.10   199.00: 18.10   200.00: 18.10
+    -13.47: 22.97   -11.47: 23.51    -9.47: 24.06    -7.47: 24.62    -5.47: 25.17    -3.47: 25.73
+     -1.47: 26.20     0.53: 26.20     2.53: 26.20     4.53: 26.20     6.53: 26.20     8.53: 26.20
+     10.53: 26.20    12.53: 26.20    14.53: 26.20    16.53: 26.20    18.53: 26.20    20.53: 26.20
+     22.53: 26.20    24.53: 26.20    26.53: 26.20    28.53: 26.20    30.53: 26.20    32.53: 26.20
    ```
-7. **ADD polar sweep** "Blade skirt at 180 (hangs 0.8 below)": from 167 to 196.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 18.6; r_out = swept blade 160..200 deg: t=(a-160)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 18.7; z_bottom = 0.4; z_top = 1.3.
+12. **CUT polar sweep** "Ridge line on talon 0, part 1": from 1.34 to 6.99 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 1.05 + 0.28 + 1.4*(r - 20.2) and 1.75 deg ahead; r 20.2..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    167.00: 18.70   168.00: 18.84   169.00: 19.01   170.00: 19.18   171.00: 19.36   172.00: 19.55
-    173.00: 19.75   174.00: 19.95   175.00: 20.16   176.00: 20.38   177.00: 20.61   178.00: 20.85
-    179.00: 21.09   180.00: 21.33   181.00: 21.59   182.00: 21.85   183.00: 22.11   184.00: 22.38
-    185.00: 22.66   186.00: 22.94   187.00: 23.23   188.00: 23.52   189.00: 23.82   190.00: 24.12
-    191.00: 24.43   192.00: 24.75   193.00: 24.92   194.00: 22.79   195.00: 19.62   196.00: 18.70
-    197.00: 18.70
+      1.34: 20.22     2.34: 20.92     3.34: 21.64     4.34: 22.35     5.34: 23.00     6.34: 23.00
+      7.34: 23.26
    ```
-8. **ADD polar sweep** "Swept blade at 270": from 250 to 290 deg (one column every 0.5 deg, 2 across the radius); r_in = 18; r_out = swept blade 250..290 deg: t=(a-250)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 18.1; z_bottom = 1.2; z_top = 8.
+13. **CUT polar sweep** "Ridge line on talon 0, part 2": from 5.08 to 18.51 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 1.05 + 4.02 + 3.6*(r - 22.95) and 1.75 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    250.00: 18.10   251.00: 18.10   252.00: 18.11   253.00: 18.19   254.00: 18.30   255.00: 18.42
-    256.00: 18.55   257.00: 18.69   258.00: 18.84   259.00: 19.01   260.00: 19.18   261.00: 19.36
-    262.00: 19.55   263.00: 19.75   264.00: 19.95   265.00: 20.16   266.00: 20.38   267.00: 20.61
-    268.00: 20.85   269.00: 21.09   270.00: 21.33   271.00: 21.59   272.00: 21.85   273.00: 22.11
-    274.00: 22.38   275.00: 22.66   276.00: 22.94   277.00: 23.23   278.00: 23.52   279.00: 23.82
-    280.00: 24.12   281.00: 24.43   282.00: 24.75   283.00: 24.92   284.00: 22.79   285.00: 19.62
-    286.00: 18.10   287.00: 18.10   288.00: 18.10   289.00: 18.10   290.00: 18.10
+      5.08: 22.97     6.08: 23.23     7.08: 23.51     8.08: 23.79     9.08: 24.06    10.08: 24.34
+     11.08: 24.62    12.08: 24.90    13.08: 25.18    14.08: 25.45    15.08: 25.73    16.08: 26.01
+     17.08: 26.20    18.08: 26.20
    ```
-9. **ADD polar sweep** "Blade skirt at 270 (hangs 0.8 below)": from 257 to 286.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 18.6; r_out = swept blade 250..290 deg: t=(a-250)/40; r = 18.0 + 7.0*(t/0.82)^1.5 for t<0.82, then 25.0 - 7.0*smoothstep(0.82, 0.90, t) (sheer hooked trailing face); never below 18.7; z_bottom = 0.4; z_top = 1.3.
+14. **ADD polar sweep** "Core talon at 90, part 1": from 72.79 to 111.69 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 72.5 + 0.28 + 1.4*(r - 20.2) and 35 deg ahead; r 20.2..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    257.00: 18.70   258.00: 18.84   259.00: 19.01   260.00: 19.18   261.00: 19.36   262.00: 19.55
-    263.00: 19.75   264.00: 19.95   265.00: 20.16   266.00: 20.38   267.00: 20.61   268.00: 20.85
-    269.00: 21.09   270.00: 21.33   271.00: 21.59   272.00: 21.85   273.00: 22.11   274.00: 22.38
-    275.00: 22.66   276.00: 22.94   277.00: 23.23   278.00: 23.52   279.00: 23.82   280.00: 24.12
-    281.00: 24.43   282.00: 24.75   283.00: 24.92   284.00: 22.79   285.00: 19.62   286.00: 18.70
-    287.00: 18.70
+     72.79: 20.22    73.79: 20.92    74.79: 21.64    75.79: 22.35    76.79: 23.00    77.79: 23.00
+     78.79: 23.00    79.79: 23.00    80.79: 23.00    81.79: 23.00    82.79: 23.00    83.79: 23.00
+     84.79: 23.00    85.79: 23.00    86.79: 23.00    87.79: 23.00    88.79: 23.00    89.79: 23.00
+     90.79: 23.00    91.79: 23.00    92.79: 23.00    93.79: 23.00    94.79: 23.00    95.79: 23.00
+     96.79: 23.00    97.79: 23.00    98.79: 23.00    99.79: 23.00   100.79: 23.00   101.79: 23.00
+    102.79: 23.00   103.79: 23.00   104.79: 23.00   105.79: 23.00   106.79: 23.00   107.79: 23.00
+    108.79: 23.00   109.79: 23.00   110.79: 23.00   111.79: 23.08
    ```
-10. **ADD polar sweep** "Locating tab at 0 deg (1.2 tall)": from -3.6 to 3.6 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 16.8; z_bottom = 0; z_top = 1.3.
-11. **ADD polar sweep** "Locating tab at 90 deg (1.2 tall)": from 86.4 to 93.6 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 16.8; z_bottom = 0; z_top = 1.3.
-12. **ADD polar sweep** "Locating tab at 180 deg (1.2 tall)": from 176.4 to 183.6 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 16.8; z_bottom = 0; z_top = 1.3.
-13. **ADD polar sweep** "Locating tab at 270 deg (1.2 tall)": from 266.4 to 273.6 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 16.8; z_bottom = 0; z_top = 1.3.
-14. **CUT polar sweep** "Ring window at 45": from 33 to 57 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 17.6; z_bottom = 1.1; z_top = 3.7.
-15. **CUT polar sweep** "Ring window at 135": from 123 to 147 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 17.6; z_bottom = 1.1; z_top = 3.7.
-16. **CUT polar sweep** "Ring window at 225": from 213 to 237 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 17.6; z_bottom = 1.1; z_top = 3.7.
-17. **CUT polar sweep** "Ring window at 315": from 303 to 327 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 17.6; z_bottom = 1.1; z_top = 3.7.
-18. **CUT prism** "Index arrow (frame 0 deg)": outline (x, y) (15.000, -0.800) (16.600, 0.000) (15.000, 0.800), extruded Z 3.2 to 3.7.
+15. **ADD polar sweep** "Core talon at 90, part 2": from 76.53 to 123.21 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 72.5 + 4.02 + 3.6*(r - 22.95) and 35 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     76.53: 22.97    78.53: 23.51    80.53: 24.06    82.53: 24.62    84.53: 25.18    86.53: 25.73
+     88.53: 26.20    90.53: 26.20    92.53: 26.20    94.53: 26.20    96.53: 26.20    98.53: 26.20
+    100.53: 26.20   102.53: 26.20   104.53: 26.20   106.53: 26.20   108.53: 26.20   110.53: 26.20
+    112.53: 26.20   114.53: 26.20   116.53: 26.20   118.53: 26.20   120.53: 26.20   122.53: 26.20
+   ```
+16. **CUT polar sweep** "Ridge line on talon 90, part 1": from 91.34 to 96.99 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 91.05 + 0.28 + 1.4*(r - 20.2) and 1.75 deg ahead; r 20.2..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     91.34: 20.22    92.34: 20.92    93.34: 21.64    94.34: 22.35    95.34: 23.00    96.34: 23.00
+     97.34: 23.26
+   ```
+17. **CUT polar sweep** "Ridge line on talon 90, part 2": from 95.08 to 108.51 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 91.05 + 4.02 + 3.6*(r - 22.95) and 1.75 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     95.08: 22.97    96.08: 23.23    97.08: 23.51    98.08: 23.79    99.08: 24.06   100.08: 24.34
+    101.08: 24.62   102.08: 24.90   103.08: 25.18   104.08: 25.45   105.08: 25.73   106.08: 26.01
+    107.08: 26.20   108.08: 26.20
+   ```
+18. **ADD polar sweep** "Core talon at 180, part 1": from 162.79 to 201.69 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 162.5 + 0.28 + 1.4*(r - 20.2) and 35 deg ahead; r 20.2..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    162.79: 20.22   163.79: 20.92   164.79: 21.64   165.79: 22.35   166.79: 23.00   167.79: 23.00
+    168.79: 23.00   169.79: 23.00   170.79: 23.00   171.79: 23.00   172.79: 23.00   173.79: 23.00
+    174.79: 23.00   175.79: 23.00   176.79: 23.00   177.79: 23.00   178.79: 23.00   179.79: 23.00
+    180.79: 23.00   181.79: 23.00   182.79: 23.00   183.79: 23.00   184.79: 23.00   185.79: 23.00
+    186.79: 23.00   187.79: 23.00   188.79: 23.00   189.79: 23.00   190.79: 23.00   191.79: 23.00
+    192.79: 23.00   193.79: 23.00   194.79: 23.00   195.79: 23.00   196.79: 23.00   197.79: 23.00
+    198.79: 23.00   199.79: 23.00   200.79: 23.00   201.79: 23.08
+   ```
+19. **ADD polar sweep** "Core talon at 180, part 2": from 166.53 to 213.21 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 162.5 + 4.02 + 3.6*(r - 22.95) and 35 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    166.53: 22.97   168.53: 23.51   170.53: 24.06   172.53: 24.62   174.53: 25.18   176.53: 25.73
+    178.53: 26.20   180.53: 26.20   182.53: 26.20   184.53: 26.20   186.53: 26.20   188.53: 26.20
+    190.53: 26.20   192.53: 26.20   194.53: 26.20   196.53: 26.20   198.53: 26.20   200.53: 26.20
+    202.53: 26.20   204.53: 26.20   206.53: 26.20   208.53: 26.20   210.53: 26.20   212.53: 26.20
+   ```
+20. **CUT polar sweep** "Ridge line on talon 180, part 1": from 181.34 to 186.99 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 181.05 + 0.28 + 1.4*(r - 20.2) and 1.75 deg ahead; r 20.2..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    181.34: 20.22   182.34: 20.92   183.34: 21.64   184.34: 22.35   185.34: 23.00   186.34: 23.00
+    187.34: 23.26
+   ```
+21. **CUT polar sweep** "Ridge line on talon 180, part 2": from 185.08 to 198.51 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 181.05 + 4.02 + 3.6*(r - 22.95) and 1.75 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    185.08: 22.97   186.08: 23.23   187.08: 23.51   188.08: 23.79   189.08: 24.06   190.08: 24.34
+    191.08: 24.62   192.08: 24.90   193.08: 25.18   194.08: 25.45   195.08: 25.73   196.08: 26.01
+    197.08: 26.20   198.08: 26.20
+   ```
+22. **ADD polar sweep** "Core talon at 270, part 1": from 252.79 to 291.69 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 252.5 + 0.28 + 1.4*(r - 20.2) and 35 deg ahead; r 20.2..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    252.79: 20.22   253.79: 20.92   254.79: 21.64   255.79: 22.35   256.79: 23.00   257.79: 23.00
+    258.79: 23.00   259.79: 23.00   260.79: 23.00   261.79: 23.00   262.79: 23.00   263.79: 23.00
+    264.79: 23.00   265.79: 23.00   266.79: 23.00   267.79: 23.00   268.79: 23.00   269.79: 23.00
+    270.79: 23.00   271.79: 23.00   272.79: 23.00   273.79: 23.00   274.79: 23.00   275.79: 23.00
+    276.79: 23.00   277.79: 23.00   278.79: 23.00   279.79: 23.00   280.79: 23.00   281.79: 23.00
+    282.79: 23.00   283.79: 23.00   284.79: 23.00   285.79: 23.00   286.79: 23.00   287.79: 23.00
+    288.79: 23.00   289.79: 23.00   290.79: 23.00   291.79: 23.08
+   ```
+23. **ADD polar sweep** "Core talon at 270, part 2": from 256.53 to 303.21 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 252.5 + 4.02 + 3.6*(r - 22.95) and 35 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    256.53: 22.97   258.53: 23.51   260.53: 24.06   262.53: 24.62   264.53: 25.17   266.53: 25.73
+    268.53: 26.20   270.53: 26.20   272.53: 26.20   274.53: 26.20   276.53: 26.20   278.53: 26.20
+    280.53: 26.20   282.53: 26.20   284.53: 26.20   286.53: 26.20   288.53: 26.20   290.53: 26.20
+    292.53: 26.20   294.53: 26.20   296.53: 26.20   298.53: 26.20   300.53: 26.20   302.53: 26.20
+   ```
+24. **CUT polar sweep** "Ridge line on talon 270, part 1": from 271.34 to 276.99 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 271.05 + 0.28 + 1.4*(r - 20.2) and 1.75 deg ahead; r 20.2..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    271.34: 20.22   272.34: 20.92   273.34: 21.64   274.34: 22.35   275.34: 23.00   276.34: 23.00
+    277.34: 23.26
+   ```
+25. **CUT polar sweep** "Ridge line on talon 270, part 2": from 275.08 to 288.51 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 271.05 + 4.02 + 3.6*(r - 22.95) and 1.75 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    275.08: 22.97   276.08: 23.23   277.08: 23.51   278.08: 23.79   279.08: 24.06   280.08: 24.34
+    281.08: 24.62   282.08: 24.90   283.08: 25.17   284.08: 25.45   285.08: 25.73   286.08: 26.01
+    287.08: 26.20   288.08: 26.20
+   ```
+26. **CUT prism** "Frame key notch at -13.4 deg": outline (x, y) (18.144, -5.608) (18.923, -5.793) (19.502, -3.361) (18.724, -3.176), extruded Z 3.6 to 4.7.
+27. **CUT prism** "Frame key notch at 166.6 deg": outline (x, y) (-18.144, 5.608) (-18.923, 5.793) (-19.502, 3.361) (-18.724, 3.176), extruded Z 3.6 to 4.7.
+28. **CUT prism** "Frame key notch at 67.5 deg": outline (x, y) (8.407, 17.029) (8.713, 17.768) (6.403, 18.725) (6.097, 17.986), extruded Z 3.6 to 4.7.
+29. **CUT prism** "Frame key notch at 247.5 deg": outline (x, y) (-8.407, -17.029) (-8.713, -17.768) (-6.403, -18.725) (-6.097, -17.986), extruded Z 3.6 to 4.7.
+30. **CUT revolve** "The cup: clear above the deck, inside r 18.7": turn the closed (r, z) profile (10.8, 4.6) (18.7, 4.6) (18.7, 10.6) (10.8, 10.6) a full 360 deg about Z (144 segments).
+
+#### Vortex 4D frame: the cup wall with four hooked talons
+
+Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 3105 mm³, mass 20.49 g, Z -4 to 6.597, largest radius 26.22 mm.
+
+1. **ADD revolve** "Frame: the thin cup wall the ring sinks into": turn the closed (r, z) profile (18.75, 0) (19.9, 0) (19.9, 4.4) (19.3, 5) (19.25, 5) (18.75, 4.5) a full 360 deg about Z (144 segments).
+2. **CUT revolve** "Frame: the thin cup wall the ring sinks into: engraved line round its top": turn the closed (r, z) profile (19.245, 4.7) (19.605, 4.7) (19.605, 5.1) (19.245, 5.1) a full 360 deg about Z (144 segments).
+3. **ADD polar sweep** "Frame talon at 0, part 1": from -17.84 to 21.69 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -17.5 + -0.35 + 1.4*(r - 19.75) and 35 deg ahead; r 19.75..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -17.84: 19.77   -16.84: 20.47   -15.84: 21.19   -14.84: 21.90   -13.84: 22.61   -12.84: 23.00
+    -11.84: 23.00   -10.84: 23.00    -9.84: 23.00    -8.84: 23.00    -7.84: 23.00    -6.84: 23.00
+     -5.84: 23.00    -4.84: 23.00    -3.84: 23.00    -2.84: 23.00    -1.84: 23.00    -0.84: 23.00
+      0.16: 23.00     1.16: 23.00     2.16: 23.00     3.16: 23.00     4.16: 23.00     5.16: 23.00
+      6.16: 23.00     7.16: 23.00     8.16: 23.00     9.16: 23.00    10.16: 23.00    11.16: 23.00
+     12.16: 23.00    13.16: 23.00    14.16: 23.00    15.16: 23.00    16.16: 23.00    17.16: 23.00
+     18.16: 23.00    19.16: 23.00    20.16: 23.00    21.16: 23.00    22.16: 23.35
+   ```
+4. **ADD polar sweep** "Frame talon at 0, part 2": from -13.47 to 33.21 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -17.5 + 4.02 + 3.6*(r - 22.95) and 35 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -13.47: 22.97   -11.47: 23.51    -9.47: 24.06    -7.47: 24.62    -5.47: 25.17    -3.47: 25.73
+     -1.47: 26.20     0.53: 26.20     2.53: 26.20     4.53: 26.20     6.53: 26.20     8.53: 26.20
+     10.53: 26.20    12.53: 26.20    14.53: 26.20    16.53: 26.20    18.53: 26.20    20.53: 26.20
+     22.53: 26.20    24.53: 26.20    26.53: 26.20    28.53: 26.20    30.53: 26.20    32.53: 26.20
+   ```
+5. **CUT polar sweep** "Ridge line on frame talon 0, part 1": from 0.71 to 6.99 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 1.05 + -0.35 + 1.4*(r - 19.75) and 1.75 deg ahead; r 19.75..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.71: 19.77     1.71: 20.47     2.71: 21.19     3.71: 21.90     4.71: 22.61     5.71: 23.00
+      6.71: 23.00
+   ```
+6. **CUT polar sweep** "Ridge line on frame talon 0, part 2": from 5.08 to 18.51 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 1.05 + 4.02 + 3.6*(r - 22.95) and 1.75 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      5.08: 22.97     6.08: 23.23     7.08: 23.51     8.08: 23.79     9.08: 24.06    10.08: 24.34
+     11.08: 24.62    12.08: 24.90    13.08: 25.18    14.08: 25.45    15.08: 25.73    16.08: 26.01
+     17.08: 26.20    18.08: 26.20
+   ```
+7. **ADD polar sweep** "Frame talon at 90, part 1": from 72.16 to 111.69 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 72.5 + -0.35 + 1.4*(r - 19.75) and 35 deg ahead; r 19.75..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     72.16: 19.77    73.16: 20.47    74.16: 21.19    75.16: 21.90    76.16: 22.61    77.16: 23.00
+     78.16: 23.00    79.16: 23.00    80.16: 23.00    81.16: 23.00    82.16: 23.00    83.16: 23.00
+     84.16: 23.00    85.16: 23.00    86.16: 23.00    87.16: 23.00    88.16: 23.00    89.16: 23.00
+     90.16: 23.00    91.16: 23.00    92.16: 23.00    93.16: 23.00    94.16: 23.00    95.16: 23.00
+     96.16: 23.00    97.16: 23.00    98.16: 23.00    99.16: 23.00   100.16: 23.00   101.16: 23.00
+    102.16: 23.00   103.16: 23.00   104.16: 23.00   105.16: 23.00   106.16: 23.00   107.16: 23.00
+    108.16: 23.00   109.16: 23.00   110.16: 23.00   111.16: 23.00   112.16: 23.35
+   ```
+8. **ADD polar sweep** "Frame talon at 90, part 2": from 76.53 to 123.21 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 72.5 + 4.02 + 3.6*(r - 22.95) and 35 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     76.53: 22.97    78.53: 23.51    80.53: 24.06    82.53: 24.62    84.53: 25.18    86.53: 25.73
+     88.53: 26.20    90.53: 26.20    92.53: 26.20    94.53: 26.20    96.53: 26.20    98.53: 26.20
+    100.53: 26.20   102.53: 26.20   104.53: 26.20   106.53: 26.20   108.53: 26.20   110.53: 26.20
+    112.53: 26.20   114.53: 26.20   116.53: 26.20   118.53: 26.20   120.53: 26.20   122.53: 26.20
+   ```
+9. **CUT polar sweep** "Ridge line on frame talon 90, part 1": from 90.71 to 96.99 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 91.05 + -0.35 + 1.4*(r - 19.75) and 1.75 deg ahead; r 19.75..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     90.71: 19.77    91.71: 20.47    92.71: 21.19    93.71: 21.90    94.71: 22.61    95.71: 23.00
+     96.71: 23.00
+   ```
+10. **CUT polar sweep** "Ridge line on frame talon 90, part 2": from 95.08 to 108.51 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 91.05 + 4.02 + 3.6*(r - 22.95) and 1.75 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     95.08: 22.97    96.08: 23.23    97.08: 23.51    98.08: 23.79    99.08: 24.06   100.08: 24.34
+    101.08: 24.62   102.08: 24.90   103.08: 25.18   104.08: 25.45   105.08: 25.73   106.08: 26.01
+    107.08: 26.20   108.08: 26.20
+   ```
+11. **ADD polar sweep** "Frame talon at 180, part 1": from 162.16 to 201.69 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 162.5 + -0.35 + 1.4*(r - 19.75) and 35 deg ahead; r 19.75..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    162.16: 19.77   163.16: 20.47   164.16: 21.19   165.16: 21.90   166.16: 22.61   167.16: 23.00
+    168.16: 23.00   169.16: 23.00   170.16: 23.00   171.16: 23.00   172.16: 23.00   173.16: 23.00
+    174.16: 23.00   175.16: 23.00   176.16: 23.00   177.16: 23.00   178.16: 23.00   179.16: 23.00
+    180.16: 23.00   181.16: 23.00   182.16: 23.00   183.16: 23.00   184.16: 23.00   185.16: 23.00
+    186.16: 23.00   187.16: 23.00   188.16: 23.00   189.16: 23.00   190.16: 23.00   191.16: 23.00
+    192.16: 23.00   193.16: 23.00   194.16: 23.00   195.16: 23.00   196.16: 23.00   197.16: 23.00
+    198.16: 23.00   199.16: 23.00   200.16: 23.00   201.16: 23.00   202.16: 23.35
+   ```
+12. **ADD polar sweep** "Frame talon at 180, part 2": from 166.53 to 213.21 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 162.5 + 4.02 + 3.6*(r - 22.95) and 35 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    166.53: 22.97   168.53: 23.51   170.53: 24.06   172.53: 24.62   174.53: 25.18   176.53: 25.73
+    178.53: 26.20   180.53: 26.20   182.53: 26.20   184.53: 26.20   186.53: 26.20   188.53: 26.20
+    190.53: 26.20   192.53: 26.20   194.53: 26.20   196.53: 26.20   198.53: 26.20   200.53: 26.20
+    202.53: 26.20   204.53: 26.20   206.53: 26.20   208.53: 26.20   210.53: 26.20   212.53: 26.20
+   ```
+13. **CUT polar sweep** "Ridge line on frame talon 180, part 1": from 180.71 to 186.99 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 181.05 + -0.35 + 1.4*(r - 19.75) and 1.75 deg ahead; r 19.75..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    180.71: 19.77   181.71: 20.47   182.71: 21.19   183.71: 21.90   184.71: 22.61   185.71: 23.00
+    186.71: 23.00
+   ```
+14. **CUT polar sweep** "Ridge line on frame talon 180, part 2": from 185.08 to 198.51 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 181.05 + 4.02 + 3.6*(r - 22.95) and 1.75 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    185.08: 22.97   186.08: 23.23   187.08: 23.51   188.08: 23.79   189.08: 24.06   190.08: 24.34
+    191.08: 24.62   192.08: 24.90   193.08: 25.18   194.08: 25.45   195.08: 25.73   196.08: 26.01
+    197.08: 26.20   198.08: 26.20
+   ```
+15. **ADD polar sweep** "Frame talon at 270, part 1": from 252.16 to 291.69 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 252.5 + -0.35 + 1.4*(r - 19.75) and 35 deg ahead; r 19.75..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    252.16: 19.77   253.16: 20.47   254.16: 21.19   255.16: 21.90   256.16: 22.61   257.16: 23.00
+    258.16: 23.00   259.16: 23.00   260.16: 23.00   261.16: 23.00   262.16: 23.00   263.16: 23.00
+    264.16: 23.00   265.16: 23.00   266.16: 23.00   267.16: 23.00   268.16: 23.00   269.16: 23.00
+    270.16: 23.00   271.16: 23.00   272.16: 23.00   273.16: 23.00   274.16: 23.00   275.16: 23.00
+    276.16: 23.00   277.16: 23.00   278.16: 23.00   279.16: 23.00   280.16: 23.00   281.16: 23.00
+    282.16: 23.00   283.16: 23.00   284.16: 23.00   285.16: 23.00   286.16: 23.00   287.16: 23.00
+    288.16: 23.00   289.16: 23.00   290.16: 23.00   291.16: 23.00   292.16: 23.35
+   ```
+16. **ADD polar sweep** "Frame talon at 270, part 2": from 256.53 to 303.21 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 252.5 + 4.02 + 3.6*(r - 22.95) and 35 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    256.53: 22.97   258.53: 23.51   260.53: 24.06   262.53: 24.62   264.53: 25.17   266.53: 25.73
+    268.53: 26.20   270.53: 26.20   272.53: 26.20   274.53: 26.20   276.53: 26.20   278.53: 26.20
+    280.53: 26.20   282.53: 26.20   284.53: 26.20   286.53: 26.20   288.53: 26.20   290.53: 26.20
+    292.53: 26.20   294.53: 26.20   296.53: 26.20   298.53: 26.20   300.53: 26.20   302.53: 26.20
+   ```
+17. **CUT polar sweep** "Ridge line on frame talon 270, part 1": from 270.71 to 276.99 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 271.05 + -0.35 + 1.4*(r - 19.75) and 1.75 deg ahead; r 19.75..23; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    270.71: 19.77   271.71: 20.47   272.71: 21.19   273.71: 21.90   274.71: 22.61   275.71: 23.00
+    276.71: 23.00
+   ```
+18. **CUT polar sweep** "Ridge line on frame talon 270, part 2": from 275.08 to 288.51 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 271.05 + 4.02 + 3.6*(r - 22.95) and 1.75 deg ahead; r 22.95..26.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    275.08: 22.97   276.08: 23.23   277.08: 23.51   278.08: 23.79   279.08: 24.06   280.08: 24.34
+    281.08: 24.62   282.08: 24.90   283.08: 25.17   284.08: 25.45   285.08: 25.73   286.08: 26.01
+    287.08: 26.20   288.08: 26.20
+   ```
+19. **ADD prism** "Key lug at 22.5 (under the wall)": outline (x, y) (18.029, 6.385) (18.491, 6.577) (17.725, 8.424) (17.263, 8.233), extruded Z -0.9 to 0.1.
+20. **ADD prism** "Key lug at 202.5 (under the wall)": outline (x, y) (-18.029, -6.385) (-18.491, -6.577) (-17.725, -8.424) (-17.263, -8.233), extruded Z -0.9 to 0.1.
+21. **CUT prism** "Index arrow (frame 0 deg)": outline (x, y) (18.900, -0.500) (19.700, 0.000) (18.900, 0.500), extruded Z 4.7 to 5.1.
 
 #### Modes
 
 | Mode | Part | Rotate about Z | Turned over | Local Z0 placed at | Slide | Expected height | Checks |
 |---|---|---|---|---|---|---|---|
-| Mode A: Smash (0 deg, stacked) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 15.2 (spec 15.2) | passed |
-| Mode A: Smash (0 deg, stacked) | Frame | +0.00 deg | no | 7.2 | +0 mm along 0 deg | 15.2 (spec 15.2) | passed |
-| Mode B: Barrage (45 deg, dropped seat) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 14.4 (spec 14.4) | passed |
-| Mode B: Barrage (45 deg, dropped seat) | Frame | +45.00 deg | no | 6.4 | +0 mm along 0 deg | 14.4 (spec 14.4) | passed |
+| Mode A: Smash (frame at -35.9 deg) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 11.197 (spec 11.2) | passed |
+| Mode A: Smash (frame at -35.9 deg) | Frame | +35.90 deg | no | 4.6 | +0 mm along 0 deg | 11.197 (spec 11.2) | passed |
+| Mode B: Barrage (frame at 45 deg) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 11.197 (spec 11.2) | passed |
+| Mode B: Barrage (frame at 45 deg) | Frame | -45.00 deg | no | 4.6 | +0 mm along 0 deg | 11.197 (spec 11.2) | passed |
 
-- **Mode A: Smash (0 deg, stacked)**: Frame blades stand exactly on the core blades: four double-thick (15.2 mm) swept smash wings.
-  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 6.918; locked (frame turned +1.5 deg overlaps) = 1.061; locked (frame turned -1.5 deg overlaps) = 1.061
-- **Mode B: Barrage (45 deg, dropped seat)**: Frame turned 45 deg: its four blades drop 0.8 mm between the core blades, 8 blades in all, alternating high and low.
-  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 20.543; locked (frame turned +1.5 deg overlaps) = 3.183; locked (frame turned -1.5 deg overlaps) = 3.183
+- **Mode A: Smash (frame at -35.9 deg)**: Each frame talon closes up right behind a core talon: four long double talons, wide gaps between, two sheer hooked faces on each. Big single hits.
+  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 6.268; locked (frame turned +1.5 deg overlaps) = 0.231; locked (frame turned -1.5 deg overlaps) = 33.851
+- **Mode B: Barrage (frame at 45 deg)**: Frame turned so its talons sit midway between the core's: eight even hooked talons. Many quick hits.
+  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 6.268; locked (frame turned +1.5 deg overlaps) = 0.231; locked (frame turned -1.5 deg overlaps) = 0.231
 
 <a id="aegis4d"></a>
 ### Aegis 4D
 
 Over-under reversible 4D wheel: a 6-peg core and a frame of six asymmetric armour blocks, worn either face up.
 
-Computed mass 60.72 g.
+Computed mass 59.26 g.
 
 > Sockets and dimples are at 0, 60 ... 300 deg, a set that maps onto itself when mirrored, so the frame seats on the same six pegs either way up.
 > The source sheet gave 6 pegs but 8 sockets (cannot seat) and a different diameter per mode (a rigid part keeps its diameter when turned over). Both are corrected here: 6 sockets, 51.2 mm both ways.
@@ -658,10 +898,10 @@ Expected when done: volume 4887 mm³, mass 32.26 g, Z 0 to 11, largest radius 22
 #### Aegis 4D frame: reversible armour / fang frame
 
 Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 4313 mm³, mass 28.46 g, Z 0 to 8.5, largest radius 25.60 mm.
+Expected when done: volume 4090 mm³, mass 27.00 g, Z 0 to 8.5, largest radius 25.60 mm.
 
 1. **ADD revolve** "Frame ring (side B face at Z 0)": turn the closed (r, z) profile (13.7, 0) (19.5, 0) (19.5, 3) (13.7, 3) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Armour block at 30 (ramp leads, fangs trail)": from 4 to 56 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 4..56 deg, t=(a-4)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 1.2*((r - 22.5)/3.1)^2 for r > 22.5 (rounded armour edge on side A), else 8.5.
+2. **ADD polar sweep** "Armour block at 30 (ramp leads, fangs trail)": from 4 to 56 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 4..56 deg, t=(a-4)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 2.6*((r - 21.5)/4.1)^1.6 for r > 21.5 (rounded armour edge on side A: turned over in Counter, the fangs' upper-attack scoop), else 8.5.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -671,7 +911,7 @@ Expected when done: volume 4313 mm³, mass 28.46 g, Z 0 to 8.5, largest radius 2
      40.00: 25.60    42.00: 25.60    44.00: 25.60    46.00: 24.49    48.00: 24.95    50.00: 25.42
      52.00: 24.68    54.00: 25.14    56.00: 25.60
    ```
-3. **ADD polar sweep** "Armour block at 90 (ramp leads, fangs trail)": from 64 to 116 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 64..116 deg, t=(a-64)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 1.2*((r - 22.5)/3.1)^2 for r > 22.5 (rounded armour edge on side A), else 8.5.
+3. **ADD polar sweep** "Armour block at 90 (ramp leads, fangs trail)": from 64 to 116 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 64..116 deg, t=(a-64)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 2.6*((r - 21.5)/4.1)^1.6 for r > 21.5 (rounded armour edge on side A: turned over in Counter, the fangs' upper-attack scoop), else 8.5.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -681,7 +921,7 @@ Expected when done: volume 4313 mm³, mass 28.46 g, Z 0 to 8.5, largest radius 2
     100.00: 25.60   102.00: 25.60   104.00: 25.60   106.00: 24.49   108.00: 24.95   110.00: 25.42
     112.00: 24.68   114.00: 25.14   116.00: 25.60
    ```
-4. **ADD polar sweep** "Armour block at 150 (ramp leads, fangs trail)": from 124 to 176 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 124..176 deg, t=(a-124)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 1.2*((r - 22.5)/3.1)^2 for r > 22.5 (rounded armour edge on side A), else 8.5.
+4. **ADD polar sweep** "Armour block at 150 (ramp leads, fangs trail)": from 124 to 176 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 124..176 deg, t=(a-124)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 2.6*((r - 21.5)/4.1)^1.6 for r > 21.5 (rounded armour edge on side A: turned over in Counter, the fangs' upper-attack scoop), else 8.5.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -691,7 +931,7 @@ Expected when done: volume 4313 mm³, mass 28.46 g, Z 0 to 8.5, largest radius 2
     160.00: 25.60   162.00: 25.60   164.00: 25.60   166.00: 24.49   168.00: 24.95   170.00: 25.42
     172.00: 24.68   174.00: 25.14   176.00: 25.60
    ```
-5. **ADD polar sweep** "Armour block at 210 (ramp leads, fangs trail)": from 184 to 236 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 184..236 deg, t=(a-184)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 1.2*((r - 22.5)/3.1)^2 for r > 22.5 (rounded armour edge on side A), else 8.5.
+5. **ADD polar sweep** "Armour block at 210 (ramp leads, fangs trail)": from 184 to 236 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 184..236 deg, t=(a-184)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 2.6*((r - 21.5)/4.1)^1.6 for r > 21.5 (rounded armour edge on side A: turned over in Counter, the fangs' upper-attack scoop), else 8.5.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -701,7 +941,7 @@ Expected when done: volume 4313 mm³, mass 28.46 g, Z 0 to 8.5, largest radius 2
     220.00: 25.60   222.00: 25.60   224.00: 25.60   226.00: 24.49   228.00: 24.95   230.00: 25.42
     232.00: 24.68   234.00: 25.14   236.00: 25.60
    ```
-6. **ADD polar sweep** "Armour block at 270 (ramp leads, fangs trail)": from 244 to 296 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 244..296 deg, t=(a-244)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 1.2*((r - 22.5)/3.1)^2 for r > 22.5 (rounded armour edge on side A), else 8.5.
+6. **ADD polar sweep** "Armour block at 270 (ramp leads, fangs trail)": from 244 to 296 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 244..296 deg, t=(a-244)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 2.6*((r - 21.5)/4.1)^1.6 for r > 21.5 (rounded armour edge on side A: turned over in Counter, the fangs' upper-attack scoop), else 8.5.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -711,7 +951,7 @@ Expected when done: volume 4313 mm³, mass 28.46 g, Z 0 to 8.5, largest radius 2
     280.00: 25.60   282.00: 25.60   284.00: 25.60   286.00: 24.49   288.00: 24.95   290.00: 25.42
     292.00: 24.68   294.00: 25.14   296.00: 25.60
    ```
-7. **ADD polar sweep** "Armour block at 330 (ramp leads, fangs trail)": from 304 to 356 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 304..356 deg, t=(a-304)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 1.2*((r - 22.5)/3.1)^2 for r > 22.5 (rounded armour edge on side A), else 8.5.
+7. **ADD polar sweep** "Armour block at 330 (ramp leads, fangs trail)": from 304 to 356 deg (one column every 0.25 deg, 15 across the radius); r_in = 19; r_out = block 304..356 deg, t=(a-304)/52: ramp 21.5 + 4.1*smoothstep(0, 0.55, t) for t<0.8; then two sawtooth fangs 24.4 + 1.2*frac((t-0.8)/0.1), sheer faces trailing; z_bottom = 0; z_top = 8.5 - 2.6*((r - 21.5)/4.1)^1.6 for r > 21.5 (rounded armour edge on side A: turned over in Counter, the fangs' upper-attack scoop), else 8.5.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -935,7 +1175,7 @@ Expected when done: volume 4313 mm³, mass 28.46 g, Z 0 to 8.5, largest radius 2
 
 Stamina/balance 4D wheel: a vented discus core with three fins, and a three-shutter frame that closes or opens the vents.
 
-Computed mass 57.91 g.
+Computed mass 61.11 g.
 
 > Both modes keep the round 49.0 mm rim: a turned part cannot grow scoops beyond the core. What changes is airflow (vents shut or open) and the height of the frame.
 
@@ -944,7 +1184,7 @@ Index angles (deg, as assembled): Core vents: 0, 120, 240; Core fins: 60, 180, 3
 #### Cyclone 4D core: 3-vent discus core with 3 fins
 
 Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 7101 mm³, mass 46.87 g, Z 0 to 9.5, largest radius 24.50 mm.
+Expected when done: volume 7587 mm³, mass 50.07 g, Z 0 to 9.5, largest radius 24.50 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 9) (13, 9.5) (11, 9.5) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Discus body with flywheel rim": turn the closed (r, z) profile (11.2, 0) (23, 0) (24.5, 1.5) (24.5, 8.5) (23.8, 9.5) (21.6, 9.5) (21.6, 7) (11.2, 7) a full 360 deg about Z (144 segments).
@@ -954,7 +1194,7 @@ Expected when done: volume 7101 mm³, mass 46.87 g, Z 0 to 9.5, largest radius 2
 6. **ADD polar sweep** "Stabiliser fin at 60 (top flush at Z 9.5)": from 48.5 to 71.5 deg (one column every 1 deg, 2 across the radius); r_in = 15.2; r_out = 20.4; z_bottom = 6.9; z_top = 9.5.
 7. **ADD polar sweep** "Stabiliser fin at 180 (top flush at Z 9.5)": from 168.5 to 191.5 deg (one column every 1 deg, 2 across the radius); r_in = 15.2; r_out = 20.4; z_bottom = 6.9; z_top = 9.5.
 8. **ADD polar sweep** "Stabiliser fin at 300 (top flush at Z 9.5)": from 288.5 to 311.5 deg (one column every 1 deg, 2 across the radius); r_in = 15.2; r_out = 20.4; z_bottom = 6.9; z_top = 9.5.
-9. **CUT revolve** "Underside recess: under the deck (deck 2.5 thick)": turn the closed (r, z) profile (14.4, -0.1) (21, -0.1) (21, 4.5) (14.4, 4.5) a full 360 deg about Z (144 segments).
+9. **CUT revolve** "Underside recess: under the deck (deck 3.4 thick)": turn the closed (r, z) profile (14.4, -0.1) (21, -0.1) (21, 3.6) (14.4, 3.6) a full 360 deg about Z (144 segments).
 10. **CUT revolve** "Underside recess: inside the flywheel rim": turn the closed (r, z) profile (22.2, -0.1) (23.8, -0.1) (23.8, 5.5) (22.2, 5.5) a full 360 deg about Z (144 segments).
 
 #### Cyclone 4D frame: 3-shutter open-centre plate
@@ -988,389 +1228,863 @@ Expected when done: volume 1672 mm³, mass 11.04 g, Z 0 to 2.5, largest radius 2
 <a id="tempest4d"></a>
 ### Tempest 4D
 
-In-plane 4D wheel (as in the game): an open ring core with three pairs of fins and a ring frame whose three fins drop into the gaps.
+In-plane 4D wheel with a nested ring: three pairs of zigzag lightning bolts on the core and three on a frame that is the thin cup wall.
 
-In the game: id `tempest4d`, radius `0.58`, core `pairCore`, frame `ringFrame`, turns `{'assault': '25/120', 'barrage': '75/120'}`.
+In the game: id `tempest4d`, turns `{'assault': '25/120', 'barrage': '75/120'}`.
 
-Computed mass 44.98 g (source sheet 43.72 g).
+Computed mass 55.66 g.
 
-> Core fin A spans 0..26 deg and fin B 50..76 deg of every 120. The frame fin spans 1.5..24.5 deg of its own 120: 23 deg, filling the 24 deg gap with 0.5 deg to spare each side.
-> The source sheet asked for a 60 deg shift; that leaves nine separate fins. The 1-2-1-2 pattern needs the frame fin to close up behind fin B, which is 50 deg on (25 -> 75), as the game does.
-> Fin outlines are the game's own (src/shapes.js fin / pairCore / ringFrame), so the model fights the way it looks.
+> Drawn with the bolts leading at the high angle, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer, scooped faces lead. Angles on the sheets are after the mirror.
+> Each bolt leans forward 2.6 deg/mm to r 22.9, then back 2.2 deg/mm: a zigzag. Neighbours zigzag alike, so the 0.5 deg gaps run parallel.
+> Same turns as before (25 and 75 deg of each 120), so the modes play as they did.
 
-Index angles (deg, as assembled): Core fin A (per pair): 0, 120, 240; Core fin B: 50, 170, 290; Frame fins (frame 0 deg): 1.5, 121.5, 241.5; Frame key lugs: 13, 133, 253; Core key notches (assault): 38, 158, 278; Core key notches (barrage): 88, 208, 328.
+Index angles (deg, as assembled): Core bolt A (per pair): 0, -120, -240; Core bolt B: -50, -170, -290; Frame bolts (frame 0 deg): -1.5, -121.5, -241.5; Frame key lugs: -13, -133, -253; Core notches (assault): -38, -158, -278; Core notches (barrage): -88, -208, -328.
 
-#### Tempest 4D core: open ring core with three pairs of fins
+#### Tempest 4D core: deck, base plate and three pairs of lightning bolts
 
-Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 4908 mm³, mass 32.39 g, Z 0 to 9, largest radius 25.00 mm.
+Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6587 mm³, mass 43.47 g, Z 0 to 11.104, largest radius 26.02 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 7.5) (13, 8) (11, 8) a full 360 deg about Z (144 segments).
-2. **ADD revolve** "Outer band with a step for the frame ring": turn the closed (r, z) profile (15.5, 0) (18, 0) (18, 2.7) (16.4, 2.7) (16.4, 8.6) (16, 9) (15.5, 9) a full 360 deg about Z (144 segments).
-3. **ADD prism** "Spoke at 60": outline (x, y) (8.232, 10.258) (9.632, 12.683) (6.168, 14.683) (4.768, 12.258), extruded Z 0 to 5.
-4. **ADD prism** "Spoke at 180": outline (x, y) (-13.000, 2.000) (-15.800, 2.000) (-15.800, -2.000) (-13.000, -2.000), extruded Z 0 to 5.
-5. **ADD prism** "Spoke at 300": outline (x, y) (4.768, -12.258) (6.168, -14.683) (9.632, -12.683) (8.232, -10.258), extruded Z 0 to 5.
-6. **ADD polar sweep** "Fin A at 0..26 deg": from 0 to 26 deg (one column every 0.25 deg, 15 across the radius); r_in = 18.05; r_out = 25.0 * fin((a - 0)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = H*(0.7 + 0.3*sqrt(1 - ((rho - 0.42)/0.62)^2)), rho = (r - 18.05)/(25.0 - 18.05), H = 9.0: a crowned fin.
+1. **ADD revolve** "Core: hub and deck plate (the ring rests on it, Z 4.6)": turn the closed (r, z) profile (11, 0.5) (11.5, 0) (19.25, 0) (19.85, 0.6) (19.85, 4.6) (11.5, 4.6) (11, 4.1) a full 360 deg about Z (144 segments).
+2. **CUT revolve** "Core: engraved hub line (r 13.4..13.8, 0.3 deep)": turn the closed (r, z) profile (13.4, 4.3) (13.8, 4.3) (13.8, 4.7) (13.4, 4.7) a full 360 deg about Z (144 segments).
+3. **CUT polar sweep** "Core: deck window at 30": from 14 to 46 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-      0.00: 22.00     1.00: 22.10     2.00: 22.26     3.00: 22.43     4.00: 22.62     5.00: 22.82
-      6.00: 23.03     7.00: 23.23     8.00: 23.44     9.00: 23.64    10.00: 23.84    11.00: 24.02
-     12.00: 24.20    13.00: 24.36    14.00: 24.51    15.00: 24.64    16.00: 24.75    17.00: 24.84
-     18.00: 24.91    19.00: 24.96    20.00: 24.99    21.00: 24.99    22.00: 24.59    23.00: 23.84
-     24.00: 22.99    25.00: 22.29    26.00: 22.00
+     14.00: 15.94    15.00: 16.92    16.00: 17.28    17.00: 17.52    18.00: 17.69    19.00: 17.80
+     20.00: 17.87    21.00: 17.90    22.00: 17.90    23.00: 17.90    24.00: 17.90    25.00: 17.90
+     26.00: 17.90    27.00: 17.90    28.00: 17.90    29.00: 17.90    30.00: 17.90    31.00: 17.90
+     32.00: 17.90    33.00: 17.90    34.00: 17.90    35.00: 17.90    36.00: 17.90    37.00: 17.90
+     38.00: 17.90    39.00: 17.90    40.00: 17.87    41.00: 17.80    42.00: 17.69    43.00: 17.52
+     44.00: 17.28    45.00: 16.92    46.00: 15.94
    ```
-7. **ADD polar sweep** "Fin root at 0": from 0 to 26 deg (one column every 1 deg, 2 across the radius); r_in = 17.6; r_out = 18.3; z_bottom = 0; z_top = 2.7.
-8. **CUT polar sweep** "Fin underside hollow at 0": from 3 to 21 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -0.1; z_top = 4.8.
-9. **ADD polar sweep** "Fin B at 50..76 deg": from 50 to 76 deg (one column every 0.25 deg, 15 across the radius); r_in = 18.05; r_out = 25.0 * fin((a - 50)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = H*(0.7 + 0.3*sqrt(1 - ((rho - 0.42)/0.62)^2)), rho = (r - 18.05)/(25.0 - 18.05), H = 9.0: a crowned fin.
+4. **CUT polar sweep** "Core: deck window at 90": from 74 to 106 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-     50.00: 22.00    51.00: 22.10    52.00: 22.26    53.00: 22.43    54.00: 22.62    55.00: 22.82
-     56.00: 23.03    57.00: 23.23    58.00: 23.44    59.00: 23.64    60.00: 23.84    61.00: 24.02
-     62.00: 24.20    63.00: 24.36    64.00: 24.51    65.00: 24.64    66.00: 24.75    67.00: 24.84
-     68.00: 24.91    69.00: 24.96    70.00: 24.99    71.00: 24.99    72.00: 24.59    73.00: 23.84
-     74.00: 22.99    75.00: 22.29    76.00: 22.00
+     74.00: 15.94    75.00: 16.92    76.00: 17.28    77.00: 17.52    78.00: 17.69    79.00: 17.80
+     80.00: 17.87    81.00: 17.90    82.00: 17.90    83.00: 17.90    84.00: 17.90    85.00: 17.90
+     86.00: 17.90    87.00: 17.90    88.00: 17.90    89.00: 17.90    90.00: 17.90    91.00: 17.90
+     92.00: 17.90    93.00: 17.90    94.00: 17.90    95.00: 17.90    96.00: 17.90    97.00: 17.90
+     98.00: 17.90    99.00: 17.90   100.00: 17.87   101.00: 17.80   102.00: 17.69   103.00: 17.52
+    104.00: 17.28   105.00: 16.92   106.00: 15.94
    ```
-10. **ADD polar sweep** "Fin root at 50": from 50 to 76 deg (one column every 1 deg, 2 across the radius); r_in = 17.6; r_out = 18.3; z_bottom = 0; z_top = 2.7.
-11. **CUT polar sweep** "Fin underside hollow at 50": from 53 to 71 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -0.1; z_top = 4.8.
-12. **ADD polar sweep** "Fin A at 120..146 deg": from 120 to 146 deg (one column every 0.25 deg, 15 across the radius); r_in = 18.05; r_out = 25.0 * fin((a - 120)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = H*(0.7 + 0.3*sqrt(1 - ((rho - 0.42)/0.62)^2)), rho = (r - 18.05)/(25.0 - 18.05), H = 9.0: a crowned fin.
+5. **CUT polar sweep** "Core: deck window at 150": from 134 to 166 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-    120.00: 22.00   121.00: 22.10   122.00: 22.26   123.00: 22.43   124.00: 22.62   125.00: 22.82
-    126.00: 23.03   127.00: 23.23   128.00: 23.44   129.00: 23.64   130.00: 23.84   131.00: 24.02
-    132.00: 24.20   133.00: 24.36   134.00: 24.51   135.00: 24.64   136.00: 24.75   137.00: 24.84
-    138.00: 24.91   139.00: 24.96   140.00: 24.99   141.00: 24.99   142.00: 24.59   143.00: 23.84
-    144.00: 22.99   145.00: 22.29   146.00: 22.00
+    134.00: 15.94   135.00: 16.92   136.00: 17.28   137.00: 17.52   138.00: 17.69   139.00: 17.80
+    140.00: 17.87   141.00: 17.90   142.00: 17.90   143.00: 17.90   144.00: 17.90   145.00: 17.90
+    146.00: 17.90   147.00: 17.90   148.00: 17.90   149.00: 17.90   150.00: 17.90   151.00: 17.90
+    152.00: 17.90   153.00: 17.90   154.00: 17.90   155.00: 17.90   156.00: 17.90   157.00: 17.90
+    158.00: 17.90   159.00: 17.90   160.00: 17.87   161.00: 17.80   162.00: 17.69   163.00: 17.52
+    164.00: 17.28   165.00: 16.92   166.00: 15.94
    ```
-13. **ADD polar sweep** "Fin root at 120": from 120 to 146 deg (one column every 1 deg, 2 across the radius); r_in = 17.6; r_out = 18.3; z_bottom = 0; z_top = 2.7.
-14. **CUT polar sweep** "Fin underside hollow at 120": from 123 to 141 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -0.1; z_top = 4.8.
-15. **ADD polar sweep** "Fin B at 170..196 deg": from 170 to 196 deg (one column every 0.25 deg, 15 across the radius); r_in = 18.05; r_out = 25.0 * fin((a - 170)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = H*(0.7 + 0.3*sqrt(1 - ((rho - 0.42)/0.62)^2)), rho = (r - 18.05)/(25.0 - 18.05), H = 9.0: a crowned fin.
+6. **CUT polar sweep** "Core: deck window at 210": from 194 to 226 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-    170.00: 22.00   171.00: 22.10   172.00: 22.26   173.00: 22.43   174.00: 22.62   175.00: 22.82
-    176.00: 23.03   177.00: 23.23   178.00: 23.44   179.00: 23.64   180.00: 23.84   181.00: 24.02
-    182.00: 24.20   183.00: 24.36   184.00: 24.51   185.00: 24.64   186.00: 24.75   187.00: 24.84
-    188.00: 24.91   189.00: 24.96   190.00: 24.99   191.00: 24.99   192.00: 24.59   193.00: 23.84
-    194.00: 22.99   195.00: 22.29   196.00: 22.00
+    194.00: 15.94   195.00: 16.92   196.00: 17.28   197.00: 17.52   198.00: 17.69   199.00: 17.80
+    200.00: 17.87   201.00: 17.90   202.00: 17.90   203.00: 17.90   204.00: 17.90   205.00: 17.90
+    206.00: 17.90   207.00: 17.90   208.00: 17.90   209.00: 17.90   210.00: 17.90   211.00: 17.90
+    212.00: 17.90   213.00: 17.90   214.00: 17.90   215.00: 17.90   216.00: 17.90   217.00: 17.90
+    218.00: 17.90   219.00: 17.90   220.00: 17.87   221.00: 17.80   222.00: 17.69   223.00: 17.52
+    224.00: 17.28   225.00: 16.92   226.00: 15.94
    ```
-16. **ADD polar sweep** "Fin root at 170": from 170 to 196 deg (one column every 1 deg, 2 across the radius); r_in = 17.6; r_out = 18.3; z_bottom = 0; z_top = 2.7.
-17. **CUT polar sweep** "Fin underside hollow at 170": from 173 to 191 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -0.1; z_top = 4.8.
-18. **ADD polar sweep** "Fin A at 240..266 deg": from 240 to 266 deg (one column every 0.25 deg, 15 across the radius); r_in = 18.05; r_out = 25.0 * fin((a - 240)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = H*(0.7 + 0.3*sqrt(1 - ((rho - 0.42)/0.62)^2)), rho = (r - 18.05)/(25.0 - 18.05), H = 9.0: a crowned fin.
+7. **CUT polar sweep** "Core: deck window at 270": from 254 to 286 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-    240.00: 22.00   241.00: 22.10   242.00: 22.26   243.00: 22.43   244.00: 22.62   245.00: 22.82
-    246.00: 23.03   247.00: 23.23   248.00: 23.44   249.00: 23.64   250.00: 23.84   251.00: 24.02
-    252.00: 24.20   253.00: 24.36   254.00: 24.51   255.00: 24.64   256.00: 24.75   257.00: 24.84
-    258.00: 24.91   259.00: 24.96   260.00: 24.99   261.00: 24.99   262.00: 24.59   263.00: 23.84
-    264.00: 22.99   265.00: 22.29   266.00: 22.00
+    254.00: 15.94   255.00: 16.92   256.00: 17.28   257.00: 17.52   258.00: 17.69   259.00: 17.80
+    260.00: 17.87   261.00: 17.90   262.00: 17.90   263.00: 17.90   264.00: 17.90   265.00: 17.90
+    266.00: 17.90   267.00: 17.90   268.00: 17.90   269.00: 17.90   270.00: 17.90   271.00: 17.90
+    272.00: 17.90   273.00: 17.90   274.00: 17.90   275.00: 17.90   276.00: 17.90   277.00: 17.90
+    278.00: 17.90   279.00: 17.90   280.00: 17.87   281.00: 17.80   282.00: 17.69   283.00: 17.52
+    284.00: 17.28   285.00: 16.92   286.00: 15.94
    ```
-19. **ADD polar sweep** "Fin root at 240": from 240 to 266 deg (one column every 1 deg, 2 across the radius); r_in = 17.6; r_out = 18.3; z_bottom = 0; z_top = 2.7.
-20. **CUT polar sweep** "Fin underside hollow at 240": from 243 to 261 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -0.1; z_top = 4.8.
-21. **ADD polar sweep** "Fin B at 290..316 deg": from 290 to 316 deg (one column every 0.25 deg, 15 across the radius); r_in = 18.05; r_out = 25.0 * fin((a - 290)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = H*(0.7 + 0.3*sqrt(1 - ((rho - 0.42)/0.62)^2)), rho = (r - 18.05)/(25.0 - 18.05), H = 9.0: a crowned fin.
+8. **CUT polar sweep** "Core: deck window at 330": from 314 to 346 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 4.7.
 
    r_out sampled (angle deg : radius mm):
    ```
-    290.00: 22.00   291.00: 22.10   292.00: 22.26   293.00: 22.43   294.00: 22.62   295.00: 22.82
-    296.00: 23.03   297.00: 23.23   298.00: 23.44   299.00: 23.64   300.00: 23.84   301.00: 24.02
-    302.00: 24.20   303.00: 24.36   304.00: 24.51   305.00: 24.64   306.00: 24.75   307.00: 24.84
-    308.00: 24.91   309.00: 24.96   310.00: 24.99   311.00: 24.99   312.00: 24.59   313.00: 23.84
-    314.00: 22.99   315.00: 22.29   316.00: 22.00
+    314.00: 15.94   315.00: 16.92   316.00: 17.28   317.00: 17.52   318.00: 17.69   319.00: 17.80
+    320.00: 17.87   321.00: 17.90   322.00: 17.90   323.00: 17.90   324.00: 17.90   325.00: 17.90
+    326.00: 17.90   327.00: 17.90   328.00: 17.90   329.00: 17.90   330.00: 17.90   331.00: 17.90
+    332.00: 17.90   333.00: 17.90   334.00: 17.90   335.00: 17.90   336.00: 17.90   337.00: 17.90
+    338.00: 17.90   339.00: 17.90   340.00: 17.87   341.00: 17.80   342.00: 17.69   343.00: 17.52
+    344.00: 17.28   345.00: 16.92   346.00: 15.94
    ```
-22. **ADD polar sweep** "Fin root at 290": from 290 to 316 deg (one column every 1 deg, 2 across the radius); r_in = 17.6; r_out = 18.3; z_bottom = 0; z_top = 2.7.
-23. **CUT polar sweep** "Fin underside hollow at 290": from 293 to 311 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -0.1; z_top = 4.8.
-24. **CUT prism** "Frame key notch at 38.0 deg": outline (x, y) (13.119, 8.790) (13.710, 9.252) (12.294, 11.065) (11.703, 10.603), extruded Z 2.6 to 9.1.
-25. **CUT prism** "Frame key notch at 158.0 deg": outline (x, y) (-14.172, 6.966) (-14.868, 7.247) (-15.729, 5.115) (-15.034, 4.834), extruded Z 2.6 to 9.1.
-26. **CUT prism** "Frame key notch at 278.0 deg": outline (x, y) (1.053, -15.757) (1.158, -16.499) (3.435, -16.179) (3.331, -15.437), extruded Z 2.6 to 9.1.
-27. **CUT prism** "Frame key notch at 88.0 deg": outline (x, y) (1.699, 15.700) (1.725, 16.450) (-0.573, 16.530) (-0.600, 15.781), extruded Z 2.6 to 9.1.
-28. **CUT prism** "Frame key notch at 208.0 deg": outline (x, y) (-14.446, -6.379) (-15.109, -6.731) (-14.029, -8.762) (-13.367, -8.410), extruded Z 2.6 to 9.1.
-29. **CUT prism** "Frame key notch at 328.0 deg": outline (x, y) (12.747, -9.321) (13.383, -9.719) (14.602, -7.768) (13.966, -7.371), extruded Z 2.6 to 9.1.
-
-#### Tempest 4D frame: ring frame with three fins
-
-Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 1908 mm³, mass 12.59 g, Z -2.7 to 6.3, largest radius 25.00 mm.
-
-1. **ADD revolve** "Frame ring (sits in the core band step)": turn the closed (r, z) profile (16.5, 0) (17.95, 0) (17.95, 5.8) (17.75, 6.3) (16.7, 6.3) (16.5, 6.1) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Frame fin at 1.5..24.5 deg (upper)": from 1.5 to 24.5 deg (one column every 0.25 deg, 15 across the radius); r_in = 17.6; r_out = 25.0 * fin((a - 0)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = crown - 2.7 (same crown as the core fins, in frame coordinates).
+9. **ADD revolve** "Core base ring (r to 21.6, Z 0..3.6), chamfered": turn the closed (r, z) profile (19.8, 0) (21, 0) (21.6, 0.6) (21.6, 3.6) (19.8, 3.6) a full 360 deg about Z (144 segments).
+10. **ADD polar sweep** "Core bolt A at 0, part 1": from 0.53 to 33.53 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 0 + 0.52 + 2.6*(r - 20.2) and 26 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-      1.50: 22.18     2.50: 22.34     3.50: 22.52     4.50: 22.72     5.50: 22.92     6.50: 23.13
-      7.50: 23.34     8.50: 23.54     9.50: 23.74    10.50: 23.93    11.50: 24.11    12.50: 24.28
-     13.50: 24.44    14.50: 24.57    15.50: 24.70    16.50: 24.80    17.50: 24.88    18.50: 24.94
-     19.50: 24.98    20.50: 25.00    21.50: 24.85    22.50: 24.25    23.50: 23.41    24.50: 22.60
+      0.53: 20.22     1.53: 20.59     2.53: 20.97     3.53: 21.36     4.53: 21.74     5.53: 22.13
+      6.53: 22.51     7.53: 22.90     8.53: 22.90     9.53: 22.90    10.53: 22.90    11.53: 22.90
+     12.53: 22.90    13.53: 22.90    14.53: 22.90    15.53: 22.90    16.53: 22.90    17.53: 22.90
+     18.53: 22.90    19.53: 22.90    20.53: 22.90    21.53: 22.90    22.53: 22.90    23.53: 22.90
+     24.53: 22.90    25.53: 22.90    26.53: 22.90    27.53: 22.90    28.53: 22.90    29.53: 22.90
+     30.53: 22.90    31.53: 22.90    32.53: 22.90    33.53: 22.92
    ```
-3. **ADD polar sweep** "Frame fin at 1.5 (lower, below the seat)": from 1.5 to 24.5 deg (one column every 0.25 deg, 2 across the radius); r_in = 18.1; r_out = 25.0 * fin((a - 0)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = -2.7; z_top = 0.1.
+11. **ADD polar sweep** "Core bolt A at 0, part 2": from 0.73 to 33.64 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 0 + 7.65 + -2.2*(r - 22.85) and 26 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-      1.50: 22.18     2.50: 22.34     3.50: 22.52     4.50: 22.72     5.50: 22.92     6.50: 23.13
-      7.50: 23.34     8.50: 23.54     9.50: 23.74    10.50: 23.93    11.50: 24.11    12.50: 24.28
-     13.50: 24.44    14.50: 24.57    15.50: 24.70    16.50: 24.80    17.50: 24.88    18.50: 24.94
-     19.50: 24.98    20.50: 25.00    21.50: 24.85    22.50: 24.25    23.50: 23.41    24.50: 22.60
+      0.73: 26.02     1.73: 26.00     2.73: 26.00     3.73: 26.00     4.73: 26.00     5.73: 26.00
+      6.73: 26.00     7.73: 26.00     8.73: 26.00     9.73: 26.00    10.73: 26.00    11.73: 26.00
+     12.73: 26.00    13.73: 26.00    14.73: 26.00    15.73: 26.00    16.73: 26.00    17.73: 26.00
+     18.73: 26.00    19.73: 26.00    20.73: 26.00    21.73: 26.00    22.73: 26.00    23.73: 26.00
+     24.73: 26.00    25.73: 26.00    26.73: 26.00    27.73: 25.54    28.73: 25.09    29.73: 24.63
+     30.73: 24.18    31.73: 23.72    32.73: 23.27    33.73: 22.87
    ```
-4. **CUT polar sweep** "Frame fin underside hollow at 1.5": from 4 to 22 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -2.8; z_top = 2.1.
-5. **ADD prism** "Key lug at 13": outline (x, y) (15.766, 2.614) (16.399, 2.760) (15.950, 4.709) (15.316, 4.562), extruded Z 0 to 6.
-6. **ADD polar sweep** "Frame fin at 121.5..144.5 deg (upper)": from 121.5 to 144.5 deg (one column every 0.25 deg, 15 across the radius); r_in = 17.6; r_out = 25.0 * fin((a - 120)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = crown - 2.7 (same crown as the core fins, in frame coordinates).
+12. **CUT polar sweep** "Zigzag line on bolt 0, part 1": from 12.83 to 21.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 12.3 + 0.52 + 2.6*(r - 20.2) and 1.4 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    121.50: 22.18   122.50: 22.34   123.50: 22.52   124.50: 22.72   125.50: 22.92   126.50: 23.13
-    127.50: 23.34   128.50: 23.54   129.50: 23.74   130.50: 23.93   131.50: 24.11   132.50: 24.28
-    133.50: 24.44   134.50: 24.57   135.50: 24.70   136.50: 24.80   137.50: 24.88   138.50: 24.94
-    139.50: 24.98   140.50: 25.00   141.50: 24.85   142.50: 24.25   143.50: 23.41   144.50: 22.60
+     12.83: 20.22    13.83: 20.59    14.83: 20.97    15.83: 21.36    16.83: 21.74    17.83: 22.13
+     18.83: 22.51    19.83: 22.90    20.83: 22.90
    ```
-7. **ADD polar sweep** "Frame fin at 121.5 (lower, below the seat)": from 121.5 to 144.5 deg (one column every 0.25 deg, 2 across the radius); r_in = 18.1; r_out = 25.0 * fin((a - 120)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = -2.7; z_top = 0.1.
+13. **CUT polar sweep** "Zigzag line on bolt 0, part 2": from 13.03 to 21.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 12.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    121.50: 22.18   122.50: 22.34   123.50: 22.52   124.50: 22.72   125.50: 22.92   126.50: 23.13
-    127.50: 23.34   128.50: 23.54   129.50: 23.74   130.50: 23.93   131.50: 24.11   132.50: 24.28
-    133.50: 24.44   134.50: 24.57   135.50: 24.70   136.50: 24.80   137.50: 24.88   138.50: 24.94
-    139.50: 24.98   140.50: 25.00   141.50: 24.85   142.50: 24.25   143.50: 23.41   144.50: 22.60
+     13.03: 26.02    14.03: 26.00    15.03: 25.72    16.03: 25.27    17.03: 24.81    18.03: 24.36
+     19.03: 23.90    20.03: 23.45    21.03: 23.00
    ```
-8. **CUT polar sweep** "Frame fin underside hollow at 121.5": from 124 to 142 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -2.8; z_top = 2.1.
-9. **ADD prism** "Key lug at 133": outline (x, y) (-10.147, 12.347) (-10.590, 12.822) (-12.053, 11.458) (-11.609, 10.983), extruded Z 0 to 6.
-10. **ADD polar sweep** "Frame fin at 241.5..264.5 deg (upper)": from 241.5 to 264.5 deg (one column every 0.25 deg, 15 across the radius); r_in = 17.6; r_out = 25.0 * fin((a - 240)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = 0; z_top = crown - 2.7 (same crown as the core fins, in frame coordinates).
+14. **ADD polar sweep** "Core bolt B at 50, part 1": from 50.53 to 83.53 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 50 + 0.52 + 2.6*(r - 20.2) and 26 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    241.50: 22.18   242.50: 22.34   243.50: 22.52   244.50: 22.72   245.50: 22.92   246.50: 23.13
-    247.50: 23.34   248.50: 23.54   249.50: 23.74   250.50: 23.93   251.50: 24.11   252.50: 24.28
-    253.50: 24.44   254.50: 24.57   255.50: 24.70   256.50: 24.80   257.50: 24.88   258.50: 24.94
-    259.50: 24.98   260.50: 25.00   261.50: 24.85   262.50: 24.25   263.50: 23.41   264.50: 22.60
+     50.53: 20.22    51.53: 20.59    52.53: 20.97    53.53: 21.36    54.53: 21.74    55.53: 22.13
+     56.53: 22.51    57.53: 22.90    58.53: 22.90    59.53: 22.90    60.53: 22.90    61.53: 22.90
+     62.53: 22.90    63.53: 22.90    64.53: 22.90    65.53: 22.90    66.53: 22.90    67.53: 22.90
+     68.53: 22.90    69.53: 22.90    70.53: 22.90    71.53: 22.90    72.53: 22.90    73.53: 22.90
+     74.53: 22.90    75.53: 22.90    76.53: 22.90    77.53: 22.90    78.53: 22.90    79.53: 22.90
+     80.53: 22.90    81.53: 22.90    82.53: 22.90    83.53: 22.92
    ```
-11. **ADD polar sweep** "Frame fin at 241.5 (lower, below the seat)": from 241.5 to 264.5 deg (one column every 0.25 deg, 2 across the radius); r_in = 18.1; r_out = 25.0 * fin((a - 240)/26); fin(t) = 0.88 + 0.12*sin(min(1, t/0.8)*pi/2)^1.3*(1 - smoothstep(0.8, 1, t))  [shapes.js fin]; z_bottom = -2.7; z_top = 0.1.
+15. **ADD polar sweep** "Core bolt B at 50, part 2": from 50.73 to 83.64 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 50 + 7.65 + -2.2*(r - 22.85) and 26 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    241.50: 22.18   242.50: 22.34   243.50: 22.52   244.50: 22.72   245.50: 22.92   246.50: 23.13
-    247.50: 23.34   248.50: 23.54   249.50: 23.74   250.50: 23.93   251.50: 24.11   252.50: 24.28
-    253.50: 24.44   254.50: 24.57   255.50: 24.70   256.50: 24.80   257.50: 24.88   258.50: 24.94
-    259.50: 24.98   260.50: 25.00   261.50: 24.85   262.50: 24.25   263.50: 23.41   264.50: 22.60
+     50.73: 26.02    51.73: 26.00    52.73: 26.00    53.73: 26.00    54.73: 26.00    55.73: 26.00
+     56.73: 26.00    57.73: 26.00    58.73: 26.00    59.73: 26.00    60.73: 26.00    61.73: 26.00
+     62.73: 26.00    63.73: 26.00    64.73: 26.00    65.73: 26.00    66.73: 26.00    67.73: 26.00
+     68.73: 26.00    69.73: 26.00    70.73: 26.00    71.73: 26.00    72.73: 26.00    73.73: 26.00
+     74.73: 26.00    75.73: 26.00    76.73: 26.00    77.73: 25.54    78.73: 25.09    79.73: 24.63
+     80.73: 24.18    81.73: 23.72    82.73: 23.27    83.73: 22.87
    ```
-12. **CUT polar sweep** "Frame fin underside hollow at 241.5": from 244 to 262 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 23.4; z_bottom = -2.8; z_top = 2.1.
-13. **ADD prism** "Key lug at 253": outline (x, y) (-5.620, -14.961) (-5.810, -15.582) (-3.897, -16.167) (-3.707, -15.545), extruded Z 0 to 6.
-14. **CUT prism** "Index arrow (frame 13 deg)": outline (x, y) (20.664, 3.847) (22.411, 5.174) (20.259, 5.601), extruded Z 5.822 to 9.
+16. **CUT polar sweep** "Zigzag line on bolt 50, part 1": from 62.83 to 71.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 62.3 + 0.52 + 2.6*(r - 20.2) and 1.4 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     62.83: 20.22    63.83: 20.59    64.83: 20.97    65.83: 21.36    66.83: 21.74    67.83: 22.13
+     68.83: 22.51    69.83: 22.90    70.83: 22.90
+   ```
+17. **CUT polar sweep** "Zigzag line on bolt 50, part 2": from 63.03 to 71.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 62.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     63.03: 26.02    64.03: 26.00    65.03: 25.72    66.03: 25.27    67.03: 24.81    68.03: 24.36
+     69.03: 23.90    70.03: 23.45    71.03: 23.00
+   ```
+18. **ADD polar sweep** "Core bolt A at 120, part 1": from 120.53 to 153.53 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 120 + 0.52 + 2.6*(r - 20.2) and 26 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.53: 20.22   121.53: 20.59   122.53: 20.97   123.53: 21.36   124.53: 21.74   125.53: 22.13
+    126.53: 22.51   127.53: 22.90   128.53: 22.90   129.53: 22.90   130.53: 22.90   131.53: 22.90
+    132.53: 22.90   133.53: 22.90   134.53: 22.90   135.53: 22.90   136.53: 22.90   137.53: 22.90
+    138.53: 22.90   139.53: 22.90   140.53: 22.90   141.53: 22.90   142.53: 22.90   143.53: 22.90
+    144.53: 22.90   145.53: 22.90   146.53: 22.90   147.53: 22.90   148.53: 22.90   149.53: 22.90
+    150.53: 22.90   151.53: 22.90   152.53: 22.90   153.53: 22.92
+   ```
+19. **ADD polar sweep** "Core bolt A at 120, part 2": from 120.73 to 153.64 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 120 + 7.65 + -2.2*(r - 22.85) and 26 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.73: 26.02   121.73: 26.00   122.73: 26.00   123.73: 26.00   124.73: 26.00   125.73: 26.00
+    126.73: 26.00   127.73: 26.00   128.73: 26.00   129.73: 26.00   130.73: 26.00   131.73: 26.00
+    132.73: 26.00   133.73: 26.00   134.73: 26.00   135.73: 26.00   136.73: 26.00   137.73: 26.00
+    138.73: 26.00   139.73: 26.00   140.73: 26.00   141.73: 26.00   142.73: 26.00   143.73: 26.00
+    144.73: 26.00   145.73: 26.00   146.73: 26.00   147.73: 25.54   148.73: 25.09   149.73: 24.63
+    150.73: 24.18   151.73: 23.72   152.73: 23.27   153.73: 22.87
+   ```
+20. **CUT polar sweep** "Zigzag line on bolt 120, part 1": from 132.83 to 141.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 132.3 + 0.52 + 2.6*(r - 20.2) and 1.4 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    132.83: 20.22   133.83: 20.59   134.83: 20.97   135.83: 21.36   136.83: 21.74   137.83: 22.13
+    138.83: 22.51   139.83: 22.90   140.83: 22.90
+   ```
+21. **CUT polar sweep** "Zigzag line on bolt 120, part 2": from 133.03 to 141.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 132.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    133.03: 26.02   134.03: 26.00   135.03: 25.72   136.03: 25.27   137.03: 24.81   138.03: 24.36
+    139.03: 23.90   140.03: 23.45   141.03: 23.00
+   ```
+22. **ADD polar sweep** "Core bolt B at 170, part 1": from 170.53 to 203.53 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 170 + 0.52 + 2.6*(r - 20.2) and 26 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    170.53: 20.22   171.53: 20.59   172.53: 20.97   173.53: 21.36   174.53: 21.74   175.53: 22.13
+    176.53: 22.51   177.53: 22.90   178.53: 22.90   179.53: 22.90   180.53: 22.90   181.53: 22.90
+    182.53: 22.90   183.53: 22.90   184.53: 22.90   185.53: 22.90   186.53: 22.90   187.53: 22.90
+    188.53: 22.90   189.53: 22.90   190.53: 22.90   191.53: 22.90   192.53: 22.90   193.53: 22.90
+    194.53: 22.90   195.53: 22.90   196.53: 22.90   197.53: 22.90   198.53: 22.90   199.53: 22.90
+    200.53: 22.90   201.53: 22.90   202.53: 22.90   203.53: 22.92
+   ```
+23. **ADD polar sweep** "Core bolt B at 170, part 2": from 170.73 to 203.64 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 170 + 7.65 + -2.2*(r - 22.85) and 26 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    170.73: 26.02   171.73: 26.00   172.73: 26.00   173.73: 26.00   174.73: 26.00   175.73: 26.00
+    176.73: 26.00   177.73: 26.00   178.73: 26.00   179.73: 26.00   180.73: 26.00   181.73: 26.00
+    182.73: 26.00   183.73: 26.00   184.73: 26.00   185.73: 26.00   186.73: 26.00   187.73: 26.00
+    188.73: 26.00   189.73: 26.00   190.73: 26.00   191.73: 26.00   192.73: 26.00   193.73: 26.00
+    194.73: 26.00   195.73: 26.00   196.73: 26.00   197.73: 25.54   198.73: 25.09   199.73: 24.63
+    200.73: 24.18   201.73: 23.72   202.73: 23.27   203.73: 22.87
+   ```
+24. **CUT polar sweep** "Zigzag line on bolt 170, part 1": from 182.83 to 191.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 182.3 + 0.52 + 2.6*(r - 20.2) and 1.4 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    182.83: 20.22   183.83: 20.59   184.83: 20.97   185.83: 21.36   186.83: 21.74   187.83: 22.13
+    188.83: 22.51   189.83: 22.90   190.83: 22.90
+   ```
+25. **CUT polar sweep** "Zigzag line on bolt 170, part 2": from 183.03 to 191.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 182.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    183.03: 26.02   184.03: 26.00   185.03: 25.72   186.03: 25.27   187.03: 24.81   188.03: 24.36
+    189.03: 23.90   190.03: 23.45   191.03: 23.00
+   ```
+26. **ADD polar sweep** "Core bolt A at 240, part 1": from 240.53 to 273.53 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 240 + 0.52 + 2.6*(r - 20.2) and 26 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.53: 20.22   241.53: 20.59   242.53: 20.97   243.53: 21.36   244.53: 21.74   245.53: 22.13
+    246.53: 22.51   247.53: 22.90   248.53: 22.90   249.53: 22.90   250.53: 22.90   251.53: 22.90
+    252.53: 22.90   253.53: 22.90   254.53: 22.90   255.53: 22.90   256.53: 22.90   257.53: 22.90
+    258.53: 22.90   259.53: 22.90   260.53: 22.90   261.53: 22.90   262.53: 22.90   263.53: 22.90
+    264.53: 22.90   265.53: 22.90   266.53: 22.90   267.53: 22.90   268.53: 22.90   269.53: 22.90
+    270.53: 22.90   271.53: 22.90   272.53: 22.90   273.53: 22.92
+   ```
+27. **ADD polar sweep** "Core bolt A at 240, part 2": from 240.73 to 273.64 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 240 + 7.65 + -2.2*(r - 22.85) and 26 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.73: 26.02   241.73: 26.00   242.73: 26.00   243.73: 26.00   244.73: 26.00   245.73: 26.00
+    246.73: 26.00   247.73: 26.00   248.73: 26.00   249.73: 26.00   250.73: 26.00   251.73: 26.00
+    252.73: 26.00   253.73: 26.00   254.73: 26.00   255.73: 26.00   256.73: 26.00   257.73: 26.00
+    258.73: 26.00   259.73: 26.00   260.73: 26.00   261.73: 26.00   262.73: 26.00   263.73: 26.00
+    264.73: 26.00   265.73: 26.00   266.73: 26.00   267.73: 25.54   268.73: 25.09   269.73: 24.63
+    270.73: 24.18   271.73: 23.72   272.73: 23.27   273.73: 22.87
+   ```
+28. **CUT polar sweep** "Zigzag line on bolt 240, part 1": from 252.83 to 261.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 252.3 + 0.52 + 2.6*(r - 20.2) and 1.4 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    252.83: 20.22   253.83: 20.59   254.83: 20.97   255.83: 21.36   256.83: 21.74   257.83: 22.13
+    258.83: 22.51   259.83: 22.90   260.83: 22.90
+   ```
+29. **CUT polar sweep** "Zigzag line on bolt 240, part 2": from 253.03 to 261.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 252.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    253.03: 26.02   254.03: 26.00   255.03: 25.72   256.03: 25.27   257.03: 24.81   258.03: 24.36
+    259.03: 23.90   260.03: 23.45   261.03: 23.00
+   ```
+30. **ADD polar sweep** "Core bolt B at 290, part 1": from 290.53 to 323.53 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 290 + 0.52 + 2.6*(r - 20.2) and 26 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    290.53: 20.22   291.53: 20.59   292.53: 20.97   293.53: 21.36   294.53: 21.74   295.53: 22.13
+    296.53: 22.51   297.53: 22.90   298.53: 22.90   299.53: 22.90   300.53: 22.90   301.53: 22.90
+    302.53: 22.90   303.53: 22.90   304.53: 22.90   305.53: 22.90   306.53: 22.90   307.53: 22.90
+    308.53: 22.90   309.53: 22.90   310.53: 22.90   311.53: 22.90   312.53: 22.90   313.53: 22.90
+    314.53: 22.90   315.53: 22.90   316.53: 22.90   317.53: 22.90   318.53: 22.90   319.53: 22.90
+    320.53: 22.90   321.53: 22.90   322.53: 22.90   323.53: 22.92
+   ```
+31. **ADD polar sweep** "Core bolt B at 290, part 2": from 290.73 to 323.64 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 290 + 7.65 + -2.2*(r - 22.85) and 26 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    290.73: 26.02   291.73: 26.00   292.73: 26.00   293.73: 26.00   294.73: 26.00   295.73: 26.00
+    296.73: 26.00   297.73: 26.00   298.73: 26.00   299.73: 26.00   300.73: 26.00   301.73: 26.00
+    302.73: 26.00   303.73: 26.00   304.73: 26.00   305.73: 26.00   306.73: 26.00   307.73: 26.00
+    308.73: 26.00   309.73: 26.00   310.73: 26.00   311.73: 26.00   312.73: 26.00   313.73: 26.00
+    314.73: 26.00   315.73: 26.00   316.73: 26.00   317.73: 25.54   318.73: 25.09   319.73: 24.63
+    320.73: 24.18   321.73: 23.72   322.73: 23.27   323.73: 22.87
+   ```
+32. **CUT polar sweep** "Zigzag line on bolt 290, part 1": from 302.83 to 311.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 302.3 + 0.52 + 2.6*(r - 20.2) and 1.4 deg ahead; r 20.2..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    302.83: 20.22   303.83: 20.59   304.83: 20.97   305.83: 21.36   306.83: 21.74   307.83: 22.13
+    308.83: 22.51   309.83: 22.90   310.83: 22.90
+   ```
+33. **CUT polar sweep** "Zigzag line on bolt 290, part 2": from 303.03 to 311.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 302.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    303.03: 26.02   304.03: 26.00   305.03: 25.72   306.03: 25.27   307.03: 24.81   308.03: 24.36
+    309.03: 23.90   310.03: 23.45   311.03: 23.00
+   ```
+34. **CUT prism** "Frame key notch at 38.0 deg": outline (x, y) (15.702, 10.682) (16.333, 11.174) (14.794, 13.144) (14.163, 12.652), extruded Z 3.6 to 4.7.
+35. **CUT prism** "Frame key notch at 158.0 deg": outline (x, y) (-17.102, 8.258) (-17.844, 8.557) (-18.780, 6.240) (-18.038, 5.940), extruded Z 3.6 to 4.7.
+36. **CUT prism** "Frame key notch at 278.0 deg": outline (x, y) (1.399, -18.940) (1.511, -19.732) (3.987, -19.384) (3.875, -18.592), extruded Z 3.6 to 4.7.
+37. **CUT prism** "Frame key notch at 88.0 deg": outline (x, y) (1.911, 18.895) (1.939, 19.694) (-0.560, 19.782) (-0.588, 18.982), extruded Z 3.6 to 4.7.
+38. **CUT prism** "Frame key notch at 208.0 deg": outline (x, y) (-17.319, -7.793) (-18.025, -8.168) (-16.851, -10.376) (-16.145, -10.000), extruded Z 3.6 to 4.7.
+39. **CUT prism** "Frame key notch at 328.0 deg": outline (x, y) (15.408, -11.102) (16.087, -11.526) (17.411, -9.406) (16.733, -8.982), extruded Z 3.6 to 4.7.
+40. **CUT revolve** "The cup: clear above the deck, inside r 18.7": turn the closed (r, z) profile (10.8, 4.6) (18.7, 4.6) (18.7, 10.6) (10.8, 10.6) a full 360 deg about Z (144 segments).
+
+#### Tempest 4D frame: the cup wall with three lightning bolts
+
+Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 1848 mm³, mass 12.19 g, Z -4 to 6.595, largest radius 26.02 mm.
+
+1. **ADD revolve** "Frame: the thin cup wall the ring sinks into": turn the closed (r, z) profile (18.75, 0) (19.9, 0) (19.9, 4.4) (19.3, 5) (19.25, 5) (18.75, 4.5) a full 360 deg about Z (144 segments).
+2. **CUT revolve** "Frame: the thin cup wall the ring sinks into: engraved line round its top": turn the closed (r, z) profile (19.245, 4.7) (19.605, 4.7) (19.605, 5.1) (19.245, 5.1) a full 360 deg about Z (144 segments).
+3. **ADD polar sweep** "Frame bolt at 1.5, part 1": from 0.86 to 32.03 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 1.5 + -0.65 + 2.6*(r - 19.75) and 23 deg ahead; r 19.75..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.86: 19.77     1.86: 20.14     2.86: 20.52     3.86: 20.91     4.86: 21.29     5.86: 21.68
+      6.86: 22.06     7.86: 22.45     8.86: 22.83     9.86: 22.90    10.86: 22.90    11.86: 22.90
+     12.86: 22.90    13.86: 22.90    14.86: 22.90    15.86: 22.90    16.86: 22.90    17.86: 22.90
+     18.86: 22.90    19.86: 22.90    20.86: 22.90    21.86: 22.90    22.86: 22.90    23.86: 22.90
+     24.86: 22.90    25.86: 22.90    26.86: 22.90    27.86: 22.90    28.86: 22.90    29.86: 22.90
+     30.86: 22.90    31.86: 22.90
+   ```
+4. **ADD polar sweep** "Frame bolt at 1.5, part 2": from 2.23 to 32.14 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 1.5 + 7.65 + -2.2*(r - 22.85) and 23 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      2.23: 26.02     3.23: 26.00     4.23: 26.00     5.23: 26.00     6.23: 26.00     7.23: 26.00
+      8.23: 26.00     9.23: 26.00    10.23: 26.00    11.23: 26.00    12.23: 26.00    13.23: 26.00
+     14.23: 26.00    15.23: 26.00    16.23: 26.00    17.23: 26.00    18.23: 26.00    19.23: 26.00
+     20.23: 26.00    21.23: 26.00    22.23: 26.00    23.23: 26.00    24.23: 26.00    25.23: 26.00
+     26.23: 25.54    27.23: 25.09    28.23: 24.63    29.23: 24.18    30.23: 23.72    31.23: 23.27
+     32.23: 22.87
+   ```
+5. **CUT polar sweep** "Zigzag line on frame bolt 1.5, part 1": from 11.66 to 21.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 12.3 + -0.65 + 2.6*(r - 19.75) and 1.4 deg ahead; r 19.75..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     11.66: 19.77    12.66: 20.14    13.66: 20.52    14.66: 20.91    15.66: 21.29    16.66: 21.68
+     17.66: 22.06    18.66: 22.45    19.66: 22.83    20.66: 22.90    21.66: 23.08
+   ```
+6. **CUT polar sweep** "Zigzag line on frame bolt 1.5, part 2": from 13.03 to 21.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 12.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     13.03: 26.02    14.03: 26.00    15.03: 25.72    16.03: 25.27    17.03: 24.81    18.03: 24.36
+     19.03: 23.90    20.03: 23.45    21.03: 23.00
+   ```
+7. **ADD prism** "Key lug at 13 (under the wall)": outline (x, y) (18.835, 3.322) (19.323, 3.435) (18.873, 5.383) (18.386, 5.271), extruded Z -0.9 to 0.1.
+8. **ADD polar sweep** "Frame bolt at 121.5, part 1": from 120.86 to 152.03 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 121.5 + -0.65 + 2.6*(r - 19.75) and 23 deg ahead; r 19.75..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.86: 19.77   121.86: 20.14   122.86: 20.52   123.86: 20.91   124.86: 21.29   125.86: 21.68
+    126.86: 22.06   127.86: 22.45   128.86: 22.83   129.86: 22.90   130.86: 22.90   131.86: 22.90
+    132.86: 22.90   133.86: 22.90   134.86: 22.90   135.86: 22.90   136.86: 22.90   137.86: 22.90
+    138.86: 22.90   139.86: 22.90   140.86: 22.90   141.86: 22.90   142.86: 22.90   143.86: 22.90
+    144.86: 22.90   145.86: 22.90   146.86: 22.90   147.86: 22.90   148.86: 22.90   149.86: 22.90
+    150.86: 22.90   151.86: 22.90
+   ```
+9. **ADD polar sweep** "Frame bolt at 121.5, part 2": from 122.23 to 152.14 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 121.5 + 7.65 + -2.2*(r - 22.85) and 23 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    122.23: 26.02   123.23: 26.00   124.23: 26.00   125.23: 26.00   126.23: 26.00   127.23: 26.00
+    128.23: 26.00   129.23: 26.00   130.23: 26.00   131.23: 26.00   132.23: 26.00   133.23: 26.00
+    134.23: 26.00   135.23: 26.00   136.23: 26.00   137.23: 26.00   138.23: 26.00   139.23: 26.00
+    140.23: 26.00   141.23: 26.00   142.23: 26.00   143.23: 26.00   144.23: 26.00   145.23: 26.00
+    146.23: 25.54   147.23: 25.09   148.23: 24.63   149.23: 24.18   150.23: 23.72   151.23: 23.27
+    152.23: 22.87
+   ```
+10. **CUT polar sweep** "Zigzag line on frame bolt 121.5, part 1": from 131.66 to 141.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 132.3 + -0.65 + 2.6*(r - 19.75) and 1.4 deg ahead; r 19.75..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    131.66: 19.77   132.66: 20.14   133.66: 20.52   134.66: 20.91   135.66: 21.29   136.66: 21.68
+    137.66: 22.06   138.66: 22.45   139.66: 22.83   140.66: 22.90   141.66: 23.08
+   ```
+11. **CUT polar sweep** "Zigzag line on frame bolt 121.5, part 2": from 133.03 to 141.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 132.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    133.03: 26.02   134.03: 26.00   135.03: 25.72   136.03: 25.27   137.03: 24.81   138.03: 24.36
+    139.03: 23.90   140.03: 23.45   141.03: 23.00
+   ```
+12. **ADD prism** "Key lug at 133 (under the wall)": outline (x, y) (-12.295, 14.651) (-12.636, 15.017) (-14.099, 13.653) (-13.758, 13.287), extruded Z -0.9 to 0.1.
+13. **ADD polar sweep** "Frame bolt at 241.5, part 1": from 240.86 to 272.03 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 241.5 + -0.65 + 2.6*(r - 19.75) and 23 deg ahead; r 19.75..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.86: 19.77   241.86: 20.14   242.86: 20.52   243.86: 20.91   244.86: 21.29   245.86: 21.68
+    246.86: 22.06   247.86: 22.45   248.86: 22.83   249.86: 22.90   250.86: 22.90   251.86: 22.90
+    252.86: 22.90   253.86: 22.90   254.86: 22.90   255.86: 22.90   256.86: 22.90   257.86: 22.90
+    258.86: 22.90   259.86: 22.90   260.86: 22.90   261.86: 22.90   262.86: 22.90   263.86: 22.90
+    264.86: 22.90   265.86: 22.90   266.86: 22.90   267.86: 22.90   268.86: 22.90   269.86: 22.90
+    270.86: 22.90   271.86: 22.90
+   ```
+14. **ADD polar sweep** "Frame bolt at 241.5, part 2": from 242.23 to 272.14 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 241.5 + 7.65 + -2.2*(r - 22.85) and 23 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    242.23: 26.02   243.23: 26.00   244.23: 26.00   245.23: 26.00   246.23: 26.00   247.23: 26.00
+    248.23: 26.00   249.23: 26.00   250.23: 26.00   251.23: 26.00   252.23: 26.00   253.23: 26.00
+    254.23: 26.00   255.23: 26.00   256.23: 26.00   257.23: 26.00   258.23: 26.00   259.23: 26.00
+    260.23: 26.00   261.23: 26.00   262.23: 26.00   263.23: 26.00   264.23: 26.00   265.23: 26.00
+    266.23: 25.54   267.23: 25.09   268.23: 24.63   269.23: 24.18   270.23: 23.72   271.23: 23.27
+    272.23: 22.87
+   ```
+15. **CUT polar sweep** "Zigzag line on frame bolt 241.5, part 1": from 251.66 to 261.23 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 252.3 + -0.65 + 2.6*(r - 19.75) and 1.4 deg ahead; r 19.75..22.9; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    251.66: 19.77   252.66: 20.14   253.66: 20.52   254.66: 20.91   255.66: 21.29   256.66: 21.68
+    257.66: 22.06   258.66: 22.45   259.66: 22.83   260.66: 22.90   261.66: 23.08
+   ```
+16. **CUT polar sweep** "Zigzag line on frame bolt 241.5, part 2": from 253.03 to 261.34 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 252.3 + 7.65 + -2.2*(r - 22.85) and 1.4 deg ahead; r 22.85..26; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    253.03: 26.02   254.03: 26.00   255.03: 25.72   256.03: 25.27   257.03: 24.81   258.03: 24.36
+    259.03: 23.90   260.03: 23.45   261.03: 23.00
+   ```
+17. **ADD prism** "Key lug at 253 (under the wall)": outline (x, y) (-6.541, -17.973) (-6.687, -18.451) (-4.774, -19.036) (-4.628, -18.558), extruded Z -0.9 to 0.1.
+18. **CUT prism** "Index arrow (frame 13 deg)": outline (x, y) (18.528, 3.764) (19.195, 4.432) (18.303, 4.739), extruded Z 4.7 to 5.1.
 
 #### Modes
 
 | Mode | Part | Rotate about Z | Turned over | Local Z0 placed at | Slide | Expected height | Checks |
 |---|---|---|---|---|---|---|---|
-| Mode A: Assault (frame at 25 deg) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 9 (spec 9) | passed |
-| Mode A: Assault (frame at 25 deg) | Frame | +25.00 deg | no | 2.7 | +0 mm along 0 deg | 9 (spec 9) | passed |
-| Mode B: Barrage (frame at 75 deg) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 9 (spec 9) | passed |
-| Mode B: Barrage (frame at 75 deg) | Frame | +75.00 deg | no | 2.7 | +0 mm along 0 deg | 9 (spec 9) | passed |
+| Mode A: Assault (frame at 25 deg) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 11.195 (spec 11.2) | passed |
+| Mode A: Assault (frame at 25 deg) | Frame | -25.00 deg | no | 4.6 | +0 mm along 0 deg | 11.195 (spec 11.2) | passed |
+| Mode B: Barrage (frame at 75 deg) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 11.195 (spec 11.2) | passed |
+| Mode B: Barrage (frame at 75 deg) | Frame | -75.00 deg | no | 4.6 | +0 mm along 0 deg | 11.195 (spec 11.2) | passed |
 
-- **Mode A: Assault (frame at 25 deg)**: Each frame fin fills the 24 deg gap inside a core pair: three long unbroken wings of three fins, wide gaps between (smash).
-  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 7.887; locked (frame turned +1.5 deg overlaps) = 39.025; locked (frame turned -1.5 deg overlaps) = 39.5
-- **Mode B: Barrage (frame at 75 deg)**: Frame turned 50 deg on: each frame fin closes up behind fin B of a pair: 1-2-1-2-1-2, six wings long and short (barrage).
-  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 7.887; locked (frame turned +1.5 deg overlaps) = 2.087; locked (frame turned -1.5 deg overlaps) = 39.5
+- **Mode A: Assault (frame at 25 deg)**: Each frame bolt fills the gap inside a core pair: three long wings of three zigzag bolts, wide gaps between (smash).
+  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 6.068; locked (frame turned +1.5 deg overlaps) = 42.105; locked (frame turned -1.5 deg overlaps) = 42.281
+- **Mode B: Barrage (frame at 75 deg)**: Frame turned 50 deg on: each frame bolt closes up behind bolt B: 1-2-1-2-1-2, six wings long and short (barrage).
+  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 6.068; locked (frame turned +1.5 deg overlaps) = 42.105; locked (frame turned -1.5 deg overlaps) = 0.346
 
 <a id="eclipse4d"></a>
 ### Eclipse 4D
 
-Left-spin 4D wheel (as in the game): a 3-hook core with a stacked frame carrying three full-height rubber pads.
+Left-spin, two layers: three sloped metal claws over three rubber wedges. Smash: the metal lies on the rubber and leads. Barrage: turned 60 deg and dropped, metal and rubber side by side.
 
-In the game: id `eclipse4d`, radius `0.58`, core `hookCore`, frame `padFrame (rubber)`, turns `{'smash': '0.33', 'absorb': '-0.05'}`.
+Computed mass 55.92 g.
 
-Computed mass 51.12 g (source sheet 43.8 g).
+> Drawn as it spins: left spin turns counter-clockwise, so each claw's low metal tip (its high-angle end) leads and the rubber wedge's tall end trails. Not mirrored.
+> Seen from the side (the owner's sketch): each rubber wedge is 6 tall at its trailing end and tapers to a thin tail; the metal claw's underside follows its slope 0.15 above it, runs on past the tail to a low tip, and its top rises from 7.4 at the tip to 10.2 at the back, with three spikes leaning back.
+> Smash: the upper's teeth stand on the base's merlons (Z 4). Barrage: turned 60 deg, the teeth drop into the crenels and the upper comes down 1.4 mm, so the metal tips sit on the rubber's base line, beside the wedges. A nub on each merlon keys it either way.
 
-> Built right-spin, then mirrored (y -> -y) because Eclipse spins left. All angles on the sheets are after the mirror.
-> Both modes are one rigid frame turned 45.6 deg (the game's turns 0.33 and -0.05 of a 120 deg segment). The source sheet's 60 deg and its full rubber ring in Absorb mode cannot come from these parts.
-> The pads ride on top of the core (stacked), so they never clip the hooks whichever way the frame is turned.
+Index angles (deg, as assembled): Metal claws (upper 0 deg): 0, 120, 240; Rubber wedges: 0, 120, 240; Upper teeth (upper 0 deg): 0, 120, 240; Base merlons and nubs: 6, 126, 246.
 
-Index angles (deg, as assembled): Core hook tips (sheer face): -96, -216, -336; Frame key lugs / pad centres (frame 0 deg): -60, -180, -300; Core notches (smash): -99.6, -219.6, -339.6; Core notches (absorb): -54, -174, -294.
+#### Eclipse 4D base: a castle round the hub and a plate
 
-#### Eclipse 4D core: 3-hook core
+Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 2371 mm³, mass 15.65 g, Z 0 to 3.3, largest radius 22.20 mm.
 
-Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
-Expected when done: volume 5296 mm³, mass 34.95 g, Z 0 to 11.6, largest radius 24.75 mm.
+1. **ADD revolve** "Base plate (r 14.6..22.2, Z 0..2.3), hidden under the upper": turn the closed (r, z) profile (14.6, 0) (21.6, 0) (22.2, 0.6) (22.2, 2.3) (14.6, 2.3) a full 360 deg about Z (144 segments).
+2. **ADD polar sweep** "Merlon at 6 (r 11..14.8, Z 0..2.6)": from -23.5 to 35.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 11; r_out = 14.8; z_bottom = 0; z_top = 2.6.
+3. **ADD prism** "Key nub on merlon 6": outline (x, y) (11.908, 0.548) (12.903, 0.652) (12.756, 2.045) (11.762, 1.940), extruded Z 2.5 to 3.3.
+4. **ADD polar sweep** "Merlon at 126 (r 11..14.8, Z 0..2.6)": from 96.5 to 155.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 11; r_out = 14.8; z_bottom = 0; z_top = 2.6.
+5. **ADD prism** "Key nub on merlon 126": outline (x, y) (-6.428, 10.039) (-7.016, 10.848) (-8.149, 10.025) (-7.561, 9.216), extruded Z 2.5 to 3.3.
+6. **ADD polar sweep** "Merlon at 246 (r 11..14.8, Z 0..2.6)": from 216.5 to 275.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 11; r_out = 14.8; z_bottom = 0; z_top = 2.6.
+7. **ADD prism** "Key nub on merlon 246": outline (x, y) (-5.480, -10.586) (-5.886, -11.500) (-4.607, -12.069) (-4.201, -11.156), extruded Z 2.5 to 3.3.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 11.1) (13, 11.6) (11, 11.6) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Hooked body (3 hooks)": from 0 to 360 deg (one column every 0.5 deg, 2 across the radius); r_in = 11.2; r_out = 24.75 * hookCore(frac(a/120)); hookCore(u) = 0.72 (u<0.3); 0.72 + 0.28*sin((u-0.3)/0.5*pi/2) (u<0.8); 1 - 0.28*smoothstep(0.8, 0.86, u)  [shapes.js]; z_bottom = 0; z_top = 7.6.
+#### Eclipse 4D rubber wedges: three, bonded to the base plate
 
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 17.82     2.00: 17.82     4.00: 17.82     6.00: 17.82     8.00: 17.82    10.00: 17.82
-     12.00: 17.82    14.00: 17.82    16.00: 17.82    18.00: 17.82    20.00: 17.82    22.00: 17.82
-     24.00: 17.82    26.00: 17.82    28.00: 17.82    30.00: 17.82    32.00: 17.82    34.00: 17.82
-     36.00: 17.82    38.00: 18.18    40.00: 18.54    42.00: 18.90    44.00: 19.26    46.00: 19.61
-     48.00: 19.96    50.00: 20.30    52.00: 20.64    54.00: 20.97    56.00: 21.29    58.00: 21.59
-     60.00: 21.89    62.00: 22.18    64.00: 22.46    66.00: 22.72    68.00: 22.97    70.00: 23.21
-     72.00: 23.43    74.00: 23.63    76.00: 23.82    78.00: 23.99    80.00: 24.15    82.00: 24.29
-     84.00: 24.41    86.00: 24.51    88.00: 24.60    90.00: 24.66    92.00: 24.71    94.00: 24.74
-     96.00: 24.75    98.00: 23.44   100.00: 20.71   102.00: 18.33   104.00: 17.82   106.00: 17.82
-    108.00: 17.82   110.00: 17.82   112.00: 17.82   114.00: 17.82   116.00: 17.82   118.00: 17.82
-    120.00: 17.82
-   ```
-3. **CUT polar sweep** "Recessed pocket at 45": from 45 to 80 deg (one column every 1 deg, 2 across the radius); r_in = 15.6; r_out = 19.6; z_bottom = 3.5; z_top = 7.7.
-4. **CUT polar sweep** "Recessed pocket at 165": from 165 to 200 deg (one column every 1 deg, 2 across the radius); r_in = 15.6; r_out = 19.6; z_bottom = 3.5; z_top = 7.7.
-5. **CUT polar sweep** "Recessed pocket at 285": from 285 to 320 deg (one column every 1 deg, 2 across the radius); r_in = 15.6; r_out = 19.6; z_bottom = 3.5; z_top = 7.7.
-6. **CUT revolve** "Underside recess: under the body": turn the closed (r, z) profile (13.9, -0.1) (17.2, -0.1) (17.2, 4.2) (13.9, 4.2) a full 360 deg about Z (144 segments).
-7. **CUT polar sweep** "Hook underside hollow at 75": from 52 to 94 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = hook outline - 1.6; z_bottom = -0.1; z_top = 5.
+Object name **`CorePads`** · material **NBR rubber, Shore 70A** · bevel 0.3 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 525 mm³, mass 0.63 g, Z 0.6 to 5.562, largest radius 26.12 mm.
+
+1. **ADD polar sweep** "Rubber root at 0 (on the plate edge, r 21.4..22.3, under the upper), part 1": from -19.75 to 25.67 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -22 + 2.24 + 1.6*(r - 21.4) and 44 deg ahead; r 21.4..22.3; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-     52.00: 19.04    54.00: 19.37    56.00: 19.68    58.00: 19.99    60.00: 20.29    62.00: 20.58
-     64.00: 20.86    66.00: 21.12    68.00: 21.37    70.00: 21.61    72.00: 21.83    74.00: 22.03
-     76.00: 22.22    78.00: 22.39    80.00: 22.55    82.00: 22.69    84.00: 22.81    86.00: 22.91
-     88.00: 23.00    90.00: 23.06    92.00: 23.11    94.00: 23.14
+    -19.75: 21.42   -17.75: 22.30   -15.75: 22.30   -13.75: 22.30   -11.75: 22.30    -9.75: 22.30
+     -7.75: 22.30    -5.75: 22.30    -3.75: 22.30    -1.75: 22.30     0.25: 22.30     2.25: 22.30
+      4.25: 22.30     6.25: 22.30     8.25: 22.30    10.25: 22.30    12.25: 22.30    14.25: 22.30
+     16.25: 22.30    18.25: 22.30    20.25: 22.30    22.25: 22.30    24.25: 22.30    26.25: 22.68
    ```
-8. **CUT polar sweep** "Hook underside hollow at 195": from 172 to 214 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = hook outline - 1.6; z_bottom = -0.1; z_top = 5.
+2. **ADD polar sweep** "Rubber wedge at 0: 6 tall at its trailing end, tapering to a 1.25 mm tail, part 1": from -18.31 to 27.11 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -22 + 3.68 + 1.6*(r - 22.3) and 44 deg ahead; r 22.3..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    172.00: 19.04   174.00: 19.37   176.00: 19.68   178.00: 19.99   180.00: 20.29   182.00: 20.58
-    184.00: 20.86   186.00: 21.12   188.00: 21.37   190.00: 21.61   192.00: 21.83   194.00: 22.03
-    196.00: 22.22   198.00: 22.39   200.00: 22.55   202.00: 22.69   204.00: 22.81   206.00: 22.91
-    208.00: 23.00   210.00: 23.06   212.00: 23.11   214.00: 23.14
+    -18.31: 22.32   -16.31: 23.20   -14.31: 23.20   -12.31: 23.20   -10.31: 23.20    -8.31: 23.20
+     -6.31: 23.20    -4.31: 23.20    -2.31: 23.20    -0.31: 23.20     1.69: 23.20     3.69: 23.20
+      5.69: 23.20     7.69: 23.20     9.69: 23.20    11.69: 23.20    13.69: 23.20    15.69: 23.20
+     17.69: 23.20    19.69: 23.20    21.69: 23.20    23.69: 23.20    25.69: 23.20    27.69: 23.58
    ```
-9. **CUT polar sweep** "Hook underside hollow at 315": from 292 to 334 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = hook outline - 1.6; z_bottom = -0.1; z_top = 5.
+3. **ADD polar sweep** "Rubber wedge at 0: 6 tall at its trailing end, tapering to a 1.25 mm tail, part 2": from -17.05 to 37.55 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -22 + 4.94 + 3.6*(r - 23.15) and 44 deg ahead; r 23.15..26.1; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    292.00: 19.04   294.00: 19.37   296.00: 19.69   298.00: 19.99   300.00: 20.29   302.00: 20.58
-    304.00: 20.86   306.00: 21.12   308.00: 21.37   310.00: 21.61   312.00: 21.83   314.00: 22.03
-    316.00: 22.22   318.00: 22.39   320.00: 22.55   322.00: 22.69   324.00: 22.81   326.00: 22.91
-    328.00: 23.00   330.00: 23.06   332.00: 23.11   334.00: 23.14
+    -17.05: 23.17   -15.05: 23.71   -13.05: 24.26   -11.05: 24.82    -9.05: 25.38    -7.05: 25.93
+     -5.05: 26.10    -3.05: 26.10    -1.05: 26.10     0.95: 26.10     2.95: 26.10     4.95: 26.10
+      6.95: 26.10     8.95: 26.10    10.95: 26.10    12.95: 26.10    14.95: 26.10    16.95: 26.10
+     18.95: 26.10    20.95: 26.10    22.95: 26.10    24.95: 26.10    26.95: 26.10    28.95: 26.10
+     30.95: 26.10    32.95: 26.10    34.95: 26.10    36.95: 26.10
    ```
-10. **CUT prism** "Frame key notch at 99.6 deg": outline (x, y) (-1.017, 12.911) (-1.134, 13.601) (-3.402, 13.218) (-3.285, 12.528), extruded Z 7.5 to 11.7.
-11. **CUT prism** "Frame key notch at 219.6 deg": outline (x, y) (-10.673, -7.337) (-11.212, -7.783) (-9.746, -9.555) (-9.207, -9.109), extruded Z 7.5 to 11.7.
-12. **CUT prism** "Frame key notch at 339.6 deg": outline (x, y) (11.690, -5.574) (12.346, -5.818) (13.148, -3.663) (12.492, -3.419), extruded Z 7.5 to 11.7.
-13. **CUT prism** "Frame key notch at 54.0 deg": outline (x, y) (8.513, 9.760) (8.924, 10.327) (7.064, 11.679) (6.652, 11.112), extruded Z 7.5 to 11.7.
-14. **CUT prism** "Frame key notch at 174.0 deg": outline (x, y) (-12.709, 2.492) (-13.405, 2.565) (-13.646, 0.278) (-12.950, 0.205), extruded Z 7.5 to 11.7.
-15. **CUT prism** "Frame key notch at 294.0 deg": outline (x, y) (4.196, -12.252) (4.481, -12.892) (6.582, -11.956) (6.297, -11.317), extruded Z 7.5 to 11.7.
-
-#### Eclipse 4D frame: metal frame carrying 3 rubber pads
-
-Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
-Expected when done: volume 2332 mm³, mass 15.39 g, Z 0 to 7.6, largest radius 21.56 mm.
-
-1. **ADD revolve** "Frame ring": turn the closed (r, z) profile (13.7, 0) (18.3, 0) (18.3, 4) (13.7, 4) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Pad carrier at 60": from 34.8 to 85.2 deg (one column every 0.5 deg, 2 across the radius); r_in = 17.6; r_out = max(18.3, 24.75*padFrame(u) - 2.2); z_bottom = 0; z_top = 7.6.
+4. **CUT polar sweep** "Grip groove 1 along rubber wedge 0, part 1": from -15.35 to 31.89 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -29.4 + 14.04 + 3.6*(r - 23.9) and 46 deg ahead; r 23.9..24.25; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-     34.80: 18.30    36.80: 18.30    38.80: 18.30    40.80: 18.30    42.80: 18.30    44.80: 18.30
-     46.80: 18.63    48.80: 19.31    50.80: 19.96    52.80: 20.53    54.80: 21.01    56.80: 21.35
-     58.80: 21.53    60.80: 21.55    62.80: 21.40    64.80: 21.09    66.80: 20.64    68.80: 20.08
-     70.80: 19.44    72.80: 18.77    74.80: 18.30    76.80: 18.30    78.80: 18.30    80.80: 18.30
-     82.80: 18.30    84.80: 18.30
+    -15.35: 23.92   -13.35: 24.25   -11.35: 24.25    -9.35: 24.25    -7.35: 24.25    -5.35: 24.25
+     -3.35: 24.25    -1.35: 24.25     0.65: 24.25     2.65: 24.25     4.65: 24.25     6.65: 24.25
+      8.65: 24.25    10.65: 24.25    12.65: 24.25    14.65: 24.25    16.65: 24.25    18.65: 24.25
+     20.65: 24.25    22.65: 24.25    24.65: 24.25    26.65: 24.25    28.65: 24.25    30.65: 24.25
+     32.65: 24.48
    ```
-3. **CUT polar sweep** "Pad carrier hollow at 60 (open below)": from 42 to 78 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = carrier outline - 1.2; z_bottom = -0.1; z_top = 4.6.
+5. **CUT polar sweep** "Grip groove 2 along rubber wedge 0, part 1": from -11.39 to 35.85 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = -29.4 + 18 + 3.6*(r - 25) and 46 deg ahead; r 25..25.35; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-     42.00: 17.10    43.00: 17.10    44.00: 17.10    45.00: 17.10    46.00: 17.16    47.00: 17.50
-     48.00: 17.84    49.00: 18.18    50.00: 18.50    51.00: 18.82    52.00: 19.11    53.00: 19.39
-     54.00: 19.63    55.00: 19.85    56.00: 20.03    57.00: 20.17    58.00: 20.28    59.00: 20.34
-     60.00: 20.36    61.00: 20.34    62.00: 20.28    63.00: 20.17    64.00: 20.03    65.00: 19.85
-     66.00: 19.63    67.00: 19.39    68.00: 19.11    69.00: 18.82    70.00: 18.50    71.00: 18.18
-     72.00: 17.84    73.00: 17.50    74.00: 17.16    75.00: 17.10    76.00: 17.10    77.00: 17.10
-     78.00: 17.10
+    -11.39: 25.02    -9.39: 25.35    -7.39: 25.35    -5.39: 25.35    -3.39: 25.35    -1.39: 25.35
+      0.61: 25.35     2.61: 25.35     4.61: 25.35     6.61: 25.35     8.61: 25.35    10.61: 25.35
+     12.61: 25.35    14.61: 25.35    16.61: 25.35    18.61: 25.35    20.61: 25.35    22.61: 25.35
+     24.61: 25.35    26.61: 25.35    28.61: 25.35    30.61: 25.35    32.61: 25.35    34.61: 25.35
+     36.61: 25.58
    ```
-4. **ADD prism** "Key lug at 60": outline (x, y) (7.391, 10.802) (7.816, 11.538) (6.084, 12.538) (5.659, 11.802), extruded Z 0 to 4.
-5. **ADD polar sweep** "Pad carrier at 180": from 154.8 to 205.2 deg (one column every 0.5 deg, 2 across the radius); r_in = 17.6; r_out = max(18.3, 24.75*padFrame(u) - 2.2); z_bottom = 0; z_top = 7.6.
+6. **CUT prism** "Grip slot in wedge 0 at 0.12": outline (x, y) (24.888, -0.854) (26.587, -0.888) (26.602, -0.189) (24.902, -0.154), extruded Z 0.5 to 6.1.
+7. **CUT prism** "Grip slot in wedge 0 at 0.34": outline (x, y) (24.677, 3.343) (26.358, 3.595) (26.255, 4.287) (24.573, 4.035), extruded Z 0.5 to 6.1.
+8. **CUT prism** "Grip slot in wedge 0 at 0.56": outline (x, y) (23.764, 7.445) (25.379, 7.976) (25.160, 8.641) (23.545, 8.110), extruded Z 0.5 to 6.1.
+9. **ADD polar sweep** "Rubber root at 120 (on the plate edge, r 21.4..22.3, under the upper), part 1": from 100.25 to 145.67 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 98 + 2.24 + 1.6*(r - 21.4) and 44 deg ahead; r 21.4..22.3; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    154.80: 18.30   156.80: 18.30   158.80: 18.30   160.80: 18.30   162.80: 18.30   164.80: 18.30
-    166.80: 18.63   168.80: 19.31   170.80: 19.96   172.80: 20.53   174.80: 21.01   176.80: 21.35
-    178.80: 21.53   180.80: 21.55   182.80: 21.40   184.80: 21.09   186.80: 20.64   188.80: 20.08
-    190.80: 19.44   192.80: 18.77   194.80: 18.30   196.80: 18.30   198.80: 18.30   200.80: 18.30
-    202.80: 18.30   204.80: 18.30
+    100.25: 21.42   102.25: 22.30   104.25: 22.30   106.25: 22.30   108.25: 22.30   110.25: 22.30
+    112.25: 22.30   114.25: 22.30   116.25: 22.30   118.25: 22.30   120.25: 22.30   122.25: 22.30
+    124.25: 22.30   126.25: 22.30   128.25: 22.30   130.25: 22.30   132.25: 22.30   134.25: 22.30
+    136.25: 22.30   138.25: 22.30   140.25: 22.30   142.25: 22.30   144.25: 22.30   146.25: 22.68
    ```
-6. **CUT polar sweep** "Pad carrier hollow at 180 (open below)": from 162 to 198 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = carrier outline - 1.2; z_bottom = -0.1; z_top = 4.6.
+10. **ADD polar sweep** "Rubber wedge at 120: 6 tall at its trailing end, tapering to a 1.25 mm tail, part 1": from 101.69 to 147.11 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 98 + 3.68 + 1.6*(r - 22.3) and 44 deg ahead; r 22.3..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    162.00: 17.10   163.00: 17.10   164.00: 17.10   165.00: 17.10   166.00: 17.16   167.00: 17.50
-    168.00: 17.84   169.00: 18.18   170.00: 18.50   171.00: 18.82   172.00: 19.11   173.00: 19.39
-    174.00: 19.63   175.00: 19.85   176.00: 20.03   177.00: 20.17   178.00: 20.28   179.00: 20.34
-    180.00: 20.36   181.00: 20.34   182.00: 20.28   183.00: 20.17   184.00: 20.03   185.00: 19.85
-    186.00: 19.63   187.00: 19.39   188.00: 19.11   189.00: 18.82   190.00: 18.50   191.00: 18.18
-    192.00: 17.84   193.00: 17.50   194.00: 17.16   195.00: 17.10   196.00: 17.10   197.00: 17.10
-    198.00: 17.10
+    101.69: 22.32   103.69: 23.20   105.69: 23.20   107.69: 23.20   109.69: 23.20   111.69: 23.20
+    113.69: 23.20   115.69: 23.20   117.69: 23.20   119.69: 23.20   121.69: 23.20   123.69: 23.20
+    125.69: 23.20   127.69: 23.20   129.69: 23.20   131.69: 23.20   133.69: 23.20   135.69: 23.20
+    137.69: 23.20   139.69: 23.20   141.69: 23.20   143.69: 23.20   145.69: 23.20   147.69: 23.58
    ```
-7. **ADD prism** "Key lug at 180": outline (x, y) (-13.050, 1.000) (-13.900, 1.000) (-13.900, -1.000) (-13.050, -1.000), extruded Z 0 to 4.
-8. **ADD polar sweep** "Pad carrier at 300": from 274.8 to 325.2 deg (one column every 0.5 deg, 2 across the radius); r_in = 17.6; r_out = max(18.3, 24.75*padFrame(u) - 2.2); z_bottom = 0; z_top = 7.6.
+11. **ADD polar sweep** "Rubber wedge at 120: 6 tall at its trailing end, tapering to a 1.25 mm tail, part 2": from 102.95 to 157.55 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 98 + 4.94 + 3.6*(r - 23.15) and 44 deg ahead; r 23.15..26.1; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    274.80: 18.30   276.80: 18.30   278.80: 18.30   280.80: 18.30   282.80: 18.30   284.80: 18.30
-    286.80: 18.63   288.80: 19.31   290.80: 19.96   292.80: 20.53   294.80: 21.01   296.80: 21.35
-    298.80: 21.53   300.80: 21.55   302.80: 21.40   304.80: 21.09   306.80: 20.64   308.80: 20.08
-    310.80: 19.44   312.80: 18.77   314.80: 18.30   316.80: 18.30   318.80: 18.30   320.80: 18.30
-    322.80: 18.30   324.80: 18.30
+    102.95: 23.17   104.95: 23.71   106.95: 24.26   108.95: 24.82   110.95: 25.38   112.95: 25.93
+    114.95: 26.10   116.95: 26.10   118.95: 26.10   120.95: 26.10   122.95: 26.10   124.95: 26.10
+    126.95: 26.10   128.95: 26.10   130.95: 26.10   132.95: 26.10   134.95: 26.10   136.95: 26.10
+    138.95: 26.10   140.95: 26.10   142.95: 26.10   144.95: 26.10   146.95: 26.10   148.95: 26.10
+    150.95: 26.10   152.95: 26.10   154.95: 26.10   156.95: 26.10
    ```
-9. **CUT polar sweep** "Pad carrier hollow at 300 (open below)": from 282 to 318 deg (one column every 1 deg, 2 across the radius); r_in = 18.6; r_out = carrier outline - 1.2; z_bottom = -0.1; z_top = 4.6.
+12. **CUT polar sweep** "Grip groove 1 along rubber wedge 120, part 1": from 104.65 to 151.89 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 90.6 + 14.04 + 3.6*(r - 23.9) and 46 deg ahead; r 23.9..24.25; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    282.00: 17.10   283.00: 17.10   284.00: 17.10   285.00: 17.10   286.00: 17.16   287.00: 17.50
-    288.00: 17.84   289.00: 18.18   290.00: 18.50   291.00: 18.82   292.00: 19.11   293.00: 19.39
-    294.00: 19.63   295.00: 19.85   296.00: 20.03   297.00: 20.17   298.00: 20.28   299.00: 20.34
-    300.00: 20.36   301.00: 20.34   302.00: 20.28   303.00: 20.17   304.00: 20.03   305.00: 19.85
-    306.00: 19.63   307.00: 19.39   308.00: 19.11   309.00: 18.82   310.00: 18.50   311.00: 18.18
-    312.00: 17.84   313.00: 17.50   314.00: 17.16   315.00: 17.10   316.00: 17.10   317.00: 17.10
-    318.00: 17.10
+    104.65: 23.92   106.65: 24.25   108.65: 24.25   110.65: 24.25   112.65: 24.25   114.65: 24.25
+    116.65: 24.25   118.65: 24.25   120.65: 24.25   122.65: 24.25   124.65: 24.25   126.65: 24.25
+    128.65: 24.25   130.65: 24.25   132.65: 24.25   134.65: 24.25   136.65: 24.25   138.65: 24.25
+    140.65: 24.25   142.65: 24.25   144.65: 24.25   146.65: 24.25   148.65: 24.25   150.65: 24.25
+    152.65: 24.48
    ```
-10. **ADD prism** "Key lug at 300": outline (x, y) (5.659, -11.802) (6.084, -12.538) (7.816, -11.538) (7.391, -10.802), extruded Z 0 to 4.
-11. **CUT prism** "Index arrow (frame 60 deg)": outline (x, y) (8.279, 12.540) (8.500, 14.722) (6.721, 13.440), extruded Z 3.6 to 4.1.
-
-#### Eclipse 4D rubber pads (overmoulded on the frame)
-
-Object name **`FramePads`** · material **NBR rubber, Shore 70A** · bevel 0.3 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
-Expected when done: volume 653 mm³, mass 0.78 g, Z 0 to 7.6, largest radius 23.76 mm.
-
-1. **ADD polar sweep** "Rubber pad at 60 (up to 2.2 thick, full frame height)": from 39.15 to 80.85 deg (one column every 0.5 deg, 2 across the radius); r_in = max(18.3, 24.75*padFrame(u) - 2.2); r_out = 24.75 * padFrame(frac(a/120)); padFrame(u) = 0.74 + 0.22*(0.5 - 0.5*cos((u-0.29)/0.42*2*pi)) on 0.29<u<0.71  [shapes.js]; z_bottom = 0; z_top = 7.6.
+13. **CUT polar sweep** "Grip groove 2 along rubber wedge 120, part 1": from 108.61 to 155.85 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 90.6 + 18 + 3.6*(r - 25) and 46 deg ahead; r 25..25.35; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-     39.15: 18.71    41.15: 19.12    43.15: 19.66    45.15: 20.28    47.15: 20.95    49.15: 21.63
-     51.15: 22.26    53.15: 22.83    55.15: 23.28    57.15: 23.59    59.15: 23.74    61.15: 23.73
-     63.15: 23.55    65.15: 23.22    67.15: 22.75    69.15: 22.17    71.15: 21.53    73.15: 20.85
-     75.15: 20.19    77.15: 19.57    79.15: 19.05    81.15: 18.65
+    108.61: 25.02   110.61: 25.35   112.61: 25.35   114.61: 25.35   116.61: 25.35   118.61: 25.35
+    120.61: 25.35   122.61: 25.35   124.61: 25.35   126.61: 25.35   128.61: 25.35   130.61: 25.35
+    132.61: 25.35   134.61: 25.35   136.61: 25.35   138.61: 25.35   140.61: 25.35   142.61: 25.35
+    144.61: 25.35   146.61: 25.35   148.61: 25.35   150.61: 25.35   152.61: 25.35   154.61: 25.35
+    156.61: 25.58
    ```
-2. **ADD polar sweep** "Rubber pad at 180 (up to 2.2 thick, full frame height)": from 159.15 to 200.85 deg (one column every 0.5 deg, 2 across the radius); r_in = max(18.3, 24.75*padFrame(u) - 2.2); r_out = 24.75 * padFrame(frac(a/120)); padFrame(u) = 0.74 + 0.22*(0.5 - 0.5*cos((u-0.29)/0.42*2*pi)) on 0.29<u<0.71  [shapes.js]; z_bottom = 0; z_top = 7.6.
+14. **CUT prism** "Grip slot in wedge 120 at 0.12": outline (x, y) (-11.704, 21.980) (-12.524, 23.470) (-13.138, 23.132) (-12.317, 21.643), extruded Z 0.5 to 6.1.
+15. **CUT prism** "Grip slot in wedge 120 at 0.34": outline (x, y) (-15.234, 19.700) (-16.292, 21.030) (-16.840, 20.594) (-15.781, 19.264), extruded Z 0.5 to 6.1.
+16. **CUT prism** "Grip slot in wedge 120 at 0.56": outline (x, y) (-18.329, 16.858) (-19.596, 17.991) (-20.063, 17.469) (-18.796, 16.336), extruded Z 0.5 to 6.1.
+17. **ADD polar sweep** "Rubber root at 240 (on the plate edge, r 21.4..22.3, under the upper), part 1": from 220.25 to 265.67 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 218 + 2.24 + 1.6*(r - 21.4) and 44 deg ahead; r 21.4..22.3; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    159.15: 18.71   161.15: 19.12   163.15: 19.66   165.15: 20.28   167.15: 20.95   169.15: 21.63
-    171.15: 22.26   173.15: 22.83   175.15: 23.28   177.15: 23.59   179.15: 23.74   181.15: 23.73
-    183.15: 23.55   185.15: 23.22   187.15: 22.75   189.15: 22.17   191.15: 21.53   193.15: 20.85
-    195.15: 20.19   197.15: 19.57   199.15: 19.05   201.15: 18.65
+    220.25: 21.42   222.25: 22.30   224.25: 22.30   226.25: 22.30   228.25: 22.30   230.25: 22.30
+    232.25: 22.30   234.25: 22.30   236.25: 22.30   238.25: 22.30   240.25: 22.30   242.25: 22.30
+    244.25: 22.30   246.25: 22.30   248.25: 22.30   250.25: 22.30   252.25: 22.30   254.25: 22.30
+    256.25: 22.30   258.25: 22.30   260.25: 22.30   262.25: 22.30   264.25: 22.30   266.25: 22.68
    ```
-3. **ADD polar sweep** "Rubber pad at 300 (up to 2.2 thick, full frame height)": from 279.15 to 320.85 deg (one column every 0.5 deg, 2 across the radius); r_in = max(18.3, 24.75*padFrame(u) - 2.2); r_out = 24.75 * padFrame(frac(a/120)); padFrame(u) = 0.74 + 0.22*(0.5 - 0.5*cos((u-0.29)/0.42*2*pi)) on 0.29<u<0.71  [shapes.js]; z_bottom = 0; z_top = 7.6.
+18. **ADD polar sweep** "Rubber wedge at 240: 6 tall at its trailing end, tapering to a 1.25 mm tail, part 1": from 221.69 to 267.11 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 218 + 3.68 + 1.6*(r - 22.3) and 44 deg ahead; r 22.3..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
-    279.15: 18.71   281.15: 19.12   283.15: 19.66   285.15: 20.28   287.15: 20.95   289.15: 21.63
-    291.15: 22.26   293.15: 22.83   295.15: 23.28   297.15: 23.59   299.15: 23.74   301.15: 23.73
-    303.15: 23.55   305.15: 23.22   307.15: 22.75   309.15: 22.17   311.15: 21.53   313.15: 20.85
-    315.15: 20.19   317.15: 19.57   319.15: 19.05   321.15: 18.65
+    221.69: 22.32   223.69: 23.20   225.69: 23.20   227.69: 23.20   229.69: 23.20   231.69: 23.20
+    233.69: 23.20   235.69: 23.20   237.69: 23.20   239.69: 23.20   241.69: 23.20   243.69: 23.20
+    245.69: 23.20   247.69: 23.20   249.69: 23.20   251.69: 23.20   253.69: 23.20   255.69: 23.20
+    257.69: 23.20   259.69: 23.20   261.69: 23.20   263.69: 23.20   265.69: 23.20   267.69: 23.58
    ```
+19. **ADD polar sweep** "Rubber wedge at 240: 6 tall at its trailing end, tapering to a 1.25 mm tail, part 2": from 222.95 to 277.55 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 218 + 4.94 + 3.6*(r - 23.15) and 44 deg ahead; r 23.15..26.1; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    222.95: 23.17   224.95: 23.71   226.95: 24.26   228.95: 24.82   230.95: 25.37   232.95: 25.93
+    234.95: 26.10   236.95: 26.10   238.95: 26.10   240.95: 26.10   242.95: 26.10   244.95: 26.10
+    246.95: 26.10   248.95: 26.10   250.95: 26.10   252.95: 26.10   254.95: 26.10   256.95: 26.10
+    258.95: 26.10   260.95: 26.10   262.95: 26.10   264.95: 26.10   266.95: 26.10   268.95: 26.10
+    270.95: 26.10   272.95: 26.10   274.95: 26.10   276.95: 26.10
+   ```
+20. **CUT polar sweep** "Grip groove 1 along rubber wedge 240, part 1": from 224.65 to 271.89 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 210.6 + 14.04 + 3.6*(r - 23.9) and 46 deg ahead; r 23.9..24.25; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    224.65: 23.92   226.65: 24.25   228.65: 24.25   230.65: 24.25   232.65: 24.25   234.65: 24.25
+    236.65: 24.25   238.65: 24.25   240.65: 24.25   242.65: 24.25   244.65: 24.25   246.65: 24.25
+    248.65: 24.25   250.65: 24.25   252.65: 24.25   254.65: 24.25   256.65: 24.25   258.65: 24.25
+    260.65: 24.25   262.65: 24.25   264.65: 24.25   266.65: 24.25   268.65: 24.25   270.65: 24.25
+    272.65: 24.48
+   ```
+21. **CUT polar sweep** "Grip groove 2 along rubber wedge 240, part 1": from 228.61 to 275.85 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 210.6 + 18 + 3.6*(r - 25) and 46 deg ahead; r 25..25.35; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    228.61: 25.02   230.61: 25.35   232.61: 25.35   234.61: 25.35   236.61: 25.35   238.61: 25.35
+    240.61: 25.35   242.61: 25.35   244.61: 25.35   246.61: 25.35   248.61: 25.35   250.61: 25.35
+    252.61: 25.35   254.61: 25.35   256.61: 25.35   258.61: 25.35   260.61: 25.35   262.61: 25.35
+    264.61: 25.35   266.61: 25.35   268.61: 25.35   270.61: 25.35   272.61: 25.35   274.61: 25.35
+    276.61: 25.58
+   ```
+22. **CUT prism** "Grip slot in wedge 240 at 0.12": outline (x, y) (-13.184, -21.126) (-14.063, -22.581) (-13.464, -22.943) (-12.584, -21.489), extruded Z 0.5 to 6.1.
+23. **CUT prism** "Grip slot in wedge 240 at 0.34": outline (x, y) (-9.443, -23.042) (-10.066, -24.624) (-9.415, -24.881) (-8.792, -23.299), extruded Z 0.5 to 6.1.
+24. **CUT prism** "Grip slot in wedge 240 at 0.56": outline (x, y) (-5.435, -24.302) (-5.782, -25.966) (-5.097, -26.109) (-4.749, -24.445), extruded Z 0.5 to 6.1.
+
+#### Eclipse 4D upper: metal wheel with three sloped, spiked claws
+
+Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 6006 mm³, mass 39.64 g, Z -2 to 7.635, largest radius 26.62 mm.
+
+1. **ADD revolve** "Upper: hub and deck plate (the ring rests on it, Z 2.4)": turn the closed (r, z) profile (11, 0.5) (11.5, 0) (19.25, 0) (19.85, 0.6) (19.85, 2.4) (11.5, 2.4) (11, 1.9) a full 360 deg about Z (144 segments).
+2. **CUT revolve** "Upper: engraved hub line (r 13.4..13.8, 0.3 deep)": turn the closed (r, z) profile (13.4, 2.1) (13.8, 2.1) (13.8, 2.5) (13.4, 2.5) a full 360 deg about Z (144 segments).
+3. **CUT polar sweep** "Upper: deck window at 0": from -16 to 16 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.5.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -16.00: 15.94   -15.00: 16.92   -14.00: 17.28   -13.00: 17.52   -12.00: 17.69   -11.00: 17.80
+    -10.00: 17.87    -9.00: 17.90    -8.00: 17.90    -7.00: 17.90    -6.00: 17.90    -5.00: 17.90
+     -4.00: 17.90    -3.00: 17.90    -2.00: 17.90    -1.00: 17.90     0.00: 17.90     1.00: 17.90
+      2.00: 17.90     3.00: 17.90     4.00: 17.90     5.00: 17.90     6.00: 17.90     7.00: 17.90
+      8.00: 17.90     9.00: 17.90    10.00: 17.87    11.00: 17.80    12.00: 17.69    13.00: 17.52
+     14.00: 17.28    15.00: 16.92    16.00: 15.94
+   ```
+4. **CUT polar sweep** "Upper: deck window at 60": from 44 to 76 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.5.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     44.00: 15.94    45.00: 16.92    46.00: 17.28    47.00: 17.52    48.00: 17.69    49.00: 17.80
+     50.00: 17.87    51.00: 17.90    52.00: 17.90    53.00: 17.90    54.00: 17.90    55.00: 17.90
+     56.00: 17.90    57.00: 17.90    58.00: 17.90    59.00: 17.90    60.00: 17.90    61.00: 17.90
+     62.00: 17.90    63.00: 17.90    64.00: 17.90    65.00: 17.90    66.00: 17.90    67.00: 17.90
+     68.00: 17.90    69.00: 17.90    70.00: 17.87    71.00: 17.80    72.00: 17.69    73.00: 17.52
+     74.00: 17.28    75.00: 16.92    76.00: 15.94
+   ```
+5. **CUT polar sweep** "Upper: deck window at 120": from 104 to 136 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.5.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    104.00: 15.94   105.00: 16.92   106.00: 17.28   107.00: 17.52   108.00: 17.69   109.00: 17.80
+    110.00: 17.87   111.00: 17.90   112.00: 17.90   113.00: 17.90   114.00: 17.90   115.00: 17.90
+    116.00: 17.90   117.00: 17.90   118.00: 17.90   119.00: 17.90   120.00: 17.90   121.00: 17.90
+    122.00: 17.90   123.00: 17.90   124.00: 17.90   125.00: 17.90   126.00: 17.90   127.00: 17.90
+    128.00: 17.90   129.00: 17.90   130.00: 17.87   131.00: 17.80   132.00: 17.69   133.00: 17.52
+    134.00: 17.28   135.00: 16.92   136.00: 15.94
+   ```
+6. **CUT polar sweep** "Upper: deck window at 180": from 164 to 196 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.5.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    164.00: 15.94   165.00: 16.92   166.00: 17.28   167.00: 17.52   168.00: 17.69   169.00: 17.80
+    170.00: 17.87   171.00: 17.90   172.00: 17.90   173.00: 17.90   174.00: 17.90   175.00: 17.90
+    176.00: 17.90   177.00: 17.90   178.00: 17.90   179.00: 17.90   180.00: 17.90   181.00: 17.90
+    182.00: 17.90   183.00: 17.90   184.00: 17.90   185.00: 17.90   186.00: 17.90   187.00: 17.90
+    188.00: 17.90   189.00: 17.90   190.00: 17.87   191.00: 17.80   192.00: 17.69   193.00: 17.52
+    194.00: 17.28   195.00: 16.92   196.00: 15.94
+   ```
+7. **CUT polar sweep** "Upper: deck window at 240": from 224 to 256 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.5.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    224.00: 15.94   225.00: 16.92   226.00: 17.28   227.00: 17.52   228.00: 17.69   229.00: 17.80
+    230.00: 17.87   231.00: 17.90   232.00: 17.90   233.00: 17.90   234.00: 17.90   235.00: 17.90
+    236.00: 17.90   237.00: 17.90   238.00: 17.90   239.00: 17.90   240.00: 17.90   241.00: 17.90
+    242.00: 17.90   243.00: 17.90   244.00: 17.90   245.00: 17.90   246.00: 17.90   247.00: 17.90
+    248.00: 17.90   249.00: 17.90   250.00: 17.87   251.00: 17.80   252.00: 17.69   253.00: 17.52
+    254.00: 17.28   255.00: 16.92   256.00: 15.94
+   ```
+8. **CUT polar sweep** "Upper: deck window at 300": from 284 to 316 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.5.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    284.00: 15.94   285.00: 16.92   286.00: 17.28   287.00: 17.52   288.00: 17.69   289.00: 17.80
+    290.00: 17.87   291.00: 17.90   292.00: 17.90   293.00: 17.90   294.00: 17.90   295.00: 17.90
+    296.00: 17.90   297.00: 17.90   298.00: 17.90   299.00: 17.90   300.00: 17.90   301.00: 17.90
+    302.00: 17.90   303.00: 17.90   304.00: 17.90   305.00: 17.90   306.00: 17.90   307.00: 17.90
+    308.00: 17.90   309.00: 17.90   310.00: 17.87   311.00: 17.80   312.00: 17.69   313.00: 17.52
+    314.00: 17.28   315.00: 16.92   316.00: 15.94
+   ```
+9. **ADD revolve** "Upper: the cup wall the ring sinks into": turn the closed (r, z) profile (18.7, 0) (19.9, 0) (19.9, 6.2) (19.3, 6.8) (19.2, 6.8) (18.7, 6.3) a full 360 deg about Z (144 segments).
+10. **CUT revolve** "Upper: the cup wall the ring sinks into: engraved line round its top": turn the closed (r, z) profile (19.22, 6.5) (19.58, 6.5) (19.58, 6.9) (19.22, 6.9) a full 360 deg about Z (144 segments).
+11. **ADD revolve** "Upper: base ring round the wall (r to 22.2, Z 4..10)": turn the closed (r, z) profile (19.8, 0) (21.6, 0) (22.2, 0.6) (22.2, 6) (19.8, 6) a full 360 deg about Z (144 segments).
+12. **ADD polar sweep** "Metal claw at 0: 10.2 back to 7.4 tip, laid on the rubber, part 1": from -29.39 to 34.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = -29 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -29.39: 19.77   -27.39: 21.01   -25.39: 22.26   -23.39: 23.20   -21.39: 23.20   -19.39: 23.20
+    -17.39: 23.20   -15.39: 23.20   -13.39: 23.20   -11.39: 23.20    -9.39: 23.20    -7.39: 23.20
+     -5.39: 23.20    -3.39: 23.20    -1.39: 23.20     0.61: 23.20     2.61: 23.20     4.61: 23.20
+      6.61: 23.20     8.61: 23.20    10.61: 23.20    12.61: 23.20    14.61: 23.20    16.61: 23.20
+     18.61: 23.20    20.61: 23.20    22.61: 23.20    24.61: 23.20    26.61: 23.20    28.61: 23.20
+     30.61: 23.20    32.61: 23.20    34.61: 23.53
+   ```
+13. **ADD polar sweep** "Metal claw at 0: 10.2 back to 7.4 tip, laid on the rubber, part 2": from -24.05 to 46.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = -29 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -24.05: 23.17   -22.05: 23.71   -20.05: 24.26   -18.05: 24.82   -16.05: 25.38   -14.05: 25.93
+    -12.05: 26.49   -10.05: 26.60    -8.05: 26.60    -6.05: 26.60    -4.05: 26.60    -2.05: 26.60
+     -0.05: 26.60     1.95: 26.60     3.95: 26.60     5.95: 26.60     7.95: 26.60     9.95: 26.60
+     11.95: 26.60    13.95: 26.60    15.95: 26.60    17.95: 26.60    19.95: 26.60    21.95: 26.60
+     23.95: 26.60    25.95: 26.60    27.95: 26.60    29.95: 26.60    31.95: 26.60    33.95: 26.60
+     35.95: 26.60    37.95: 26.60    39.95: 26.60    41.95: 26.60    43.95: 26.60    45.95: 26.60
+   ```
+14. **CUT polar sweep** "Flame line on claw 0 at 0.74, part 1": from 18.09 to 19.93 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 13.92 + 4.16 + 1.6*(r - 22.6) and 0.9 deg ahead; r 22.6..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     18.09: 22.62    19.09: 23.20    20.09: 23.31
+   ```
+15. **CUT polar sweep** "Flame line on claw 0 at 0.74, part 2": from 18.87 to 29.29 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 13.92 + 4.94 + 3.6*(r - 23.15) and 0.9 deg ahead; r 23.15..25.8; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     18.87: 23.17    19.87: 23.43    20.87: 23.71    21.87: 23.99    22.87: 24.26    23.87: 24.54
+     24.87: 24.82    25.87: 25.10    26.87: 25.38    27.87: 25.65    28.87: 25.80
+   ```
+16. **CUT polar sweep** "Flame line on claw 0 at 0.86, part 1": from 32.41 to 40.49 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 20.88 + 11.52 + 3.6*(r - 23.2) and 0.9 deg ahead; r 23.2..25.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     32.41: 23.22    33.41: 23.48    34.41: 23.76    35.41: 24.04    36.41: 24.31    37.41: 24.59
+     38.41: 24.87    39.41: 25.15    40.41: 25.20
+   ```
+17. **ADD polar sweep** "Metal claw at 120: 10.2 back to 7.4 tip, laid on the rubber, part 1": from 90.61 to 154.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 91 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     90.61: 19.77    92.61: 21.01    94.61: 22.26    96.61: 23.20    98.61: 23.20   100.61: 23.20
+    102.61: 23.20   104.61: 23.20   106.61: 23.20   108.61: 23.20   110.61: 23.20   112.61: 23.20
+    114.61: 23.20   116.61: 23.20   118.61: 23.20   120.61: 23.20   122.61: 23.20   124.61: 23.20
+    126.61: 23.20   128.61: 23.20   130.61: 23.20   132.61: 23.20   134.61: 23.20   136.61: 23.20
+    138.61: 23.20   140.61: 23.20   142.61: 23.20   144.61: 23.20   146.61: 23.20   148.61: 23.20
+    150.61: 23.20   152.61: 23.20   154.61: 23.53
+   ```
+18. **ADD polar sweep** "Metal claw at 120: 10.2 back to 7.4 tip, laid on the rubber, part 2": from 95.95 to 166.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 91 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     95.95: 23.17    97.95: 23.71    99.95: 24.26   101.95: 24.82   103.95: 25.38   105.95: 25.93
+    107.95: 26.49   109.95: 26.60   111.95: 26.60   113.95: 26.60   115.95: 26.60   117.95: 26.60
+    119.95: 26.60   121.95: 26.60   123.95: 26.60   125.95: 26.60   127.95: 26.60   129.95: 26.60
+    131.95: 26.60   133.95: 26.60   135.95: 26.60   137.95: 26.60   139.95: 26.60   141.95: 26.60
+    143.95: 26.60   145.95: 26.60   147.95: 26.60   149.95: 26.60   151.95: 26.60   153.95: 26.60
+    155.95: 26.60   157.95: 26.60   159.95: 26.60   161.95: 26.60   163.95: 26.60   165.95: 26.60
+   ```
+19. **CUT polar sweep** "Flame line on claw 120 at 0.74, part 1": from 138.09 to 139.93 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 133.92 + 4.16 + 1.6*(r - 22.6) and 0.9 deg ahead; r 22.6..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    138.09: 22.62   139.09: 23.20   140.09: 23.31
+   ```
+20. **CUT polar sweep** "Flame line on claw 120 at 0.74, part 2": from 138.87 to 149.29 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 133.92 + 4.94 + 3.6*(r - 23.15) and 0.9 deg ahead; r 23.15..25.8; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    138.87: 23.17   139.87: 23.43   140.87: 23.71   141.87: 23.99   142.87: 24.26   143.87: 24.54
+    144.87: 24.82   145.87: 25.10   146.87: 25.37   147.87: 25.65   148.87: 25.80
+   ```
+21. **CUT polar sweep** "Flame line on claw 120 at 0.86, part 1": from 152.41 to 160.49 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 140.88 + 11.52 + 3.6*(r - 23.2) and 0.9 deg ahead; r 23.2..25.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    152.41: 23.22   153.41: 23.48   154.41: 23.76   155.41: 24.04   156.41: 24.31   157.41: 24.59
+    158.41: 24.87   159.41: 25.15   160.41: 25.20
+   ```
+22. **ADD polar sweep** "Metal claw at 240: 10.2 back to 7.4 tip, laid on the rubber, part 1": from 210.61 to 274.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 211 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    210.61: 19.77   212.61: 21.01   214.61: 22.26   216.61: 23.20   218.61: 23.20   220.61: 23.20
+    222.61: 23.20   224.61: 23.20   226.61: 23.20   228.61: 23.20   230.61: 23.20   232.61: 23.20
+    234.61: 23.20   236.61: 23.20   238.61: 23.20   240.61: 23.20   242.61: 23.20   244.61: 23.20
+    246.61: 23.20   248.61: 23.20   250.61: 23.20   252.61: 23.20   254.61: 23.20   256.61: 23.20
+    258.61: 23.20   260.61: 23.20   262.61: 23.20   264.61: 23.20   266.61: 23.20   268.61: 23.20
+    270.61: 23.20   272.61: 23.20   274.61: 23.53
+   ```
+23. **ADD polar sweep** "Metal claw at 240: 10.2 back to 7.4 tip, laid on the rubber, part 2": from 215.95 to 286.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 211 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    215.95: 23.17   217.95: 23.71   219.95: 24.26   221.95: 24.82   223.95: 25.37   225.95: 25.93
+    227.95: 26.49   229.95: 26.60   231.95: 26.60   233.95: 26.60   235.95: 26.60   237.95: 26.60
+    239.95: 26.60   241.95: 26.60   243.95: 26.60   245.95: 26.60   247.95: 26.60   249.95: 26.60
+    251.95: 26.60   253.95: 26.60   255.95: 26.60   257.95: 26.60   259.95: 26.60   261.95: 26.60
+    263.95: 26.60   265.95: 26.60   267.95: 26.60   269.95: 26.60   271.95: 26.60   273.95: 26.60
+    275.95: 26.60   277.95: 26.60   279.95: 26.60   281.95: 26.60   283.95: 26.60   285.95: 26.60
+   ```
+24. **CUT polar sweep** "Flame line on claw 240 at 0.74, part 1": from 258.09 to 259.93 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 253.92 + 4.16 + 1.6*(r - 22.6) and 0.9 deg ahead; r 22.6..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    258.09: 22.62   259.09: 23.20   260.09: 23.31
+   ```
+25. **CUT polar sweep** "Flame line on claw 240 at 0.74, part 2": from 258.87 to 269.29 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 253.92 + 4.94 + 3.6*(r - 23.15) and 0.9 deg ahead; r 23.15..25.8; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    258.87: 23.17   259.87: 23.43   260.87: 23.71   261.87: 23.99   262.87: 24.26   263.87: 24.54
+    264.87: 24.82   265.87: 25.10   266.87: 25.37   267.87: 25.65   268.87: 25.80
+   ```
+26. **CUT polar sweep** "Flame line on claw 240 at 0.86, part 1": from 272.41 to 280.49 deg (one column every 0.25 deg, 19 across the radius); r_in = leaning edges: a = 260.88 + 11.52 + 3.6*(r - 23.2) and 0.9 deg ahead; r 23.2..25.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    272.41: 23.22   273.41: 23.48   274.41: 23.76   275.41: 24.04   276.41: 24.31   277.41: 24.59
+    278.41: 24.87   279.41: 25.15   280.41: 25.20
+   ```
+27. **ADD polar sweep** "Tooth under the hub at 0 (r 11..14.6, 1.4 deep)": from -29 to 29 deg (one column every 0.5 deg, 2 across the radius); r_in = 11; r_out = 14.6; z_bottom = -1.4; z_top = 0.05.
+28. **ADD polar sweep** "Tooth under the hub at 120 (r 11..14.6, 1.4 deep)": from 91 to 149 deg (one column every 0.5 deg, 2 across the radius); r_in = 11; r_out = 14.6; z_bottom = -1.4; z_top = 0.05.
+29. **ADD polar sweep** "Tooth under the hub at 240 (r 11..14.6, 1.4 deep)": from 211 to 269 deg (one column every 0.5 deg, 2 across the radius); r_in = 11; r_out = 14.6; z_bottom = -1.4; z_top = 0.05.
+30. **CUT prism** "Nub socket at 0 (in a tooth: Smash)": outline (x, y) (11.800, -0.800) (13.000, -0.800) (13.000, 0.800) (11.800, 0.800), extruded Z -1.5 to -0.6.
+31. **CUT prism** "Nub socket at 60 (in the deck: Barrage)": outline (x, y) (6.593, 9.819) (7.193, 10.858) (5.807, 11.658) (5.207, 10.619), extruded Z -0.1 to 0.8.
+32. **CUT prism** "Nub socket at 120 (in a tooth: Smash)": outline (x, y) (-5.207, 10.619) (-5.807, 11.658) (-7.193, 10.858) (-6.593, 9.819), extruded Z -1.5 to -0.6.
+33. **CUT prism** "Nub socket at 180 (in the deck: Barrage)": outline (x, y) (-11.800, 0.800) (-13.000, 0.800) (-13.000, -0.800) (-11.800, -0.800), extruded Z -0.1 to 0.8.
+34. **CUT prism** "Nub socket at 240 (in a tooth: Smash)": outline (x, y) (-6.593, -9.819) (-7.193, -10.858) (-5.807, -11.658) (-5.207, -10.619), extruded Z -1.5 to -0.6.
+35. **CUT prism** "Nub socket at 300 (in the deck: Barrage)": outline (x, y) (5.207, -10.619) (5.807, -11.658) (7.193, -10.858) (6.593, -9.819), extruded Z -0.1 to 0.8.
+36. **CUT prism** "Index arrow (upper 0 deg)": outline (x, y) (18.900, -0.500) (19.700, 0.000) (18.900, 0.500), extruded Z 6.5 to 6.9.
 
 #### Modes
 
 | Mode | Part | Rotate about Z | Turned over | Local Z0 placed at | Slide | Expected height | Checks |
 |---|---|---|---|---|---|---|---|
-| Mode A: Smash (pads behind the hooks) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 15.2 (spec 15.2) | passed |
-| Mode A: Smash (pads behind the hooks) | Frame | -39.60 deg | no | 7.6 | +0 mm along 0 deg | 15.2 (spec 15.2) | passed |
-| Mode A: Smash (pads behind the hooks) | FramePads | -39.60 deg | no | 7.6 | +0 mm along 0 deg | 15.2 (spec 15.2) | passed |
-| Mode B: Absorb (pads in front) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 15.2 (spec 15.2) | passed |
-| Mode B: Absorb (pads in front) | Frame | +6.00 deg | no | 7.6 | +0 mm along 0 deg | 15.2 (spec 15.2) | passed |
-| Mode B: Absorb (pads in front) | FramePads | +6.00 deg | no | 7.6 | +0 mm along 0 deg | 15.2 (spec 15.2) | passed |
+| Mode A: Smash (upper at 6 deg, on the rubber) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 11.635 (spec 11.6) | passed |
+| Mode A: Smash (upper at 6 deg, on the rubber) | CorePads | +0.00 deg | no | 0 | +0 mm along 0 deg | 11.635 (spec 11.6) | passed |
+| Mode A: Smash (upper at 6 deg, on the rubber) | Frame | +6.00 deg | no | 4 | +0 mm along 0 deg | 11.635 (spec 11.6) | passed |
+| Mode B: Barrage (upper at 66 deg, dropped 1.4) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 10.235 (spec 10.2) | passed |
+| Mode B: Barrage (upper at 66 deg, dropped 1.4) | CorePads | +0.00 deg | no | 0 | +0 mm along 0 deg | 10.235 (spec 10.2) | passed |
+| Mode B: Barrage (upper at 66 deg, dropped 1.4) | Frame | +66.00 deg | no | 2.6 | +0 mm along 0 deg | 10.235 (spec 10.2) | passed |
 
-- **Mode A: Smash (pads behind the hooks)**: Rubber pads tucked behind the hook tips, so the metal hooks meet the other top first.
-  Checks: clear core/frame = 0; clear core/pads = 0; clear frame/pads = 0.024; rests (frame 0.05 lower overlaps) = 18.688; locked (frame turned +1.5 deg overlaps) = 0.913; locked (frame turned -1.5 deg overlaps) = 0.917
-- **Mode B: Absorb (pads in front)**: Frame turned 45.6 deg: the rubber pads now stand out ahead of each hook ramp and meet the other top first, gripping its spin away.
-  Checks: clear core/frame = 0; clear core/pads = 0; clear frame/pads = 0.024; rests (frame 0.05 lower overlaps) = 18.494; locked (frame turned +1.5 deg overlaps) = 0.912; locked (frame turned -1.5 deg overlaps) = 0.914
+- **Mode A: Smash (upper at 6 deg, on the rubber)**: Each metal claw lies along its rubber wedge like a mask and runs past its thin tail to a low tip: the metal leads, its top rising behind the tip (upper attack) above a sheer face (side smash).
+  Checks: clear core/pads = 0; clear core/frame = 0; clear frame/pads = 0.016; rests (frame 0.05 lower overlaps) = 6.709; locked (frame turned +1.5 deg overlaps) = 0.471; locked (frame turned -1.5 deg overlaps) = 0.471
+- **Mode B: Barrage (upper at 66 deg, dropped 1.4)**: Upper turned 60 deg and dropped 1.4 mm, its teeth into the crenels: each metal claw now stands beside a rubber wedge on the same base line. The rubber meets the other top and grips its spin away, the metal strikes between: six hits a turn, lower and steadier.
+  Checks: clear core/pads = 0; clear core/frame = 0.113; clear frame/pads = 0; rests (frame 0.05 lower overlaps) = 5.699; locked (frame turned +1.5 deg overlaps) = 0.586; locked (frame turned -1.5 deg overlaps) = 0.585
 
 <a id="phalanx4d"></a>
 ### Phalanx 4D
@@ -1379,7 +2093,7 @@ Dual-spin 4D wheel (as in the game since Version 1.2): three serrated metal scoo
 
 In the game: id `phalanx4d`, radius `0.64`, core `triWingCore`, frame `triPlastic (PC, slides)`, pop `at 40%, tucked 0.68`.
 
-Computed mass 50.23 g.
+Computed mass 60.22 g.
 
 > Wings and bumpers are symmetric about their own centre lines, so it fights the same in either spin direction.
 > The core keeps the game outline exactly (0.70 R in the gaps). Each bumper rides on a stem through a slot in the core's mid-plane; a T-stop in a pocket inside the hub disc stops it at full reach.
@@ -1391,7 +2105,7 @@ Index angles (deg, as assembled): Wing points: 0, 120, 240; Bumper slots / bumpe
 #### Phalanx 4D core: three serrated scoop wings, three bumper slots
 
 Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 7474 mm³, mass 49.33 g, Z 0 to 10.2, largest radius 27.59 mm.
+Expected when done: volume 8987 mm³, mass 59.32 g, Z 0 to 10.2, largest radius 27.59 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 9.7) (13, 10.2) (11, 10.2) a full 360 deg about Z (144 segments).
 2. **ADD polar sweep** "Core: hub disc and three wings (full height)": from 0 to 360 deg (one column every 0.25 deg, 2 across the radius); r_in = 11.2; r_out = 27.59 * triWingCore(frac(a/120)): wing points at 0/120/240, flanks with V-notches at 11, 20, 29 deg either side, 0.70 R in the gaps  [shapes.js]; z_bottom = 0; z_top = 8.2.
@@ -1426,7 +2140,7 @@ Expected when done: volume 7474 mm³, mass 49.33 g, Z 0 to 10.2, largest radius 
     108.00: 25.88   110.00: 26.05   112.00: 26.42   114.00: 26.62   116.00: 26.85   118.00: 27.11
     120.00: 27.59
    ```
-4. **CUT polar sweep** "Dished face of wing 0": from -30 to 30 deg (one column every 0.25 deg, 2 across the radius); r_in = 15; r_out = outline - 2.4; z_bottom = 4.6; z_top = 8.3.
+4. **CUT polar sweep** "Dished face of wing 0": from -30 to 30 deg (one column every 0.25 deg, 2 across the radius); r_in = 15; r_out = outline - 2.4; z_bottom = 7; z_top = 8.3.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -1437,20 +2151,20 @@ Expected when done: volume 7474 mm³, mass 49.33 g, Z 0 to 10.2, largest radius 
      18.00: 23.05    20.00: 22.36    22.00: 22.78    24.00: 22.81    26.00: 22.56    28.00: 21.82
      30.00: 21.70
    ```
-5. **CUT polar sweep** "Wing underside hollow 0": from -34 to 34 deg (one column every 0.25 deg, 2 across the radius); r_in = 15.4; r_out = outline - 1.8; z_bottom = -0.1; z_top = 2.4.
+5. **CUT polar sweep** "Scoop: wing 0 (2.6 at rim)": from -34 to 34 deg (one column every 0.5 deg, 15 across the radius); r_in = 18; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.6*((r - 18)/(outline - 18))^1.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    -34.00: 22.81   -32.00: 22.80   -30.00: 22.30   -28.00: 22.42   -26.00: 23.16   -24.00: 23.41
-    -22.00: 23.38   -20.00: 22.96   -18.00: 23.65   -16.00: 23.96   -14.00: 24.11   -12.00: 24.08
-    -10.00: 24.25    -8.00: 24.62    -6.00: 24.82    -4.00: 25.05    -2.00: 25.31     0.00: 25.79
-      2.00: 25.31     4.00: 25.05     6.00: 24.82     8.00: 24.62    10.00: 24.25    12.00: 24.08
-     14.00: 24.11    16.00: 23.96    18.00: 23.65    20.00: 22.96    22.00: 23.38    24.00: 23.41
-     26.00: 23.16    28.00: 22.42    30.00: 22.30    32.00: 22.80    34.00: 22.81
+    -34.00: 25.21   -32.00: 25.20   -30.00: 24.70   -28.00: 24.82   -26.00: 25.56   -24.00: 25.81
+    -22.00: 25.78   -20.00: 25.36   -18.00: 26.05   -16.00: 26.36   -14.00: 26.51   -12.00: 26.48
+    -10.00: 26.65    -8.00: 27.02    -6.00: 27.22    -4.00: 27.45    -2.00: 27.71     0.00: 28.19
+      2.00: 27.71     4.00: 27.45     6.00: 27.22     8.00: 27.02    10.00: 26.65    12.00: 26.48
+     14.00: 26.51    16.00: 26.36    18.00: 26.05    20.00: 25.36    22.00: 25.78    24.00: 25.81
+     26.00: 25.56    28.00: 24.82    30.00: 24.70    32.00: 25.20    34.00: 25.21
    ```
 6. **ADD prism** "Hex boss on wing 0": outline (x, y) (22.114, 0.000) (21.264, 1.472) (19.564, 1.472) (18.714, 0.000) (19.564, -1.472) (21.264, -1.472), extruded Z 7.1 to 8.8.
 7. **CUT prism** "Hex recess in boss 0": outline (x, y) (21.364, 0.000) (20.889, 0.823) (19.939, 0.823) (19.464, 0.000) (19.939, -0.823) (20.889, -0.823), extruded Z 8.2 to 8.9.
-8. **CUT polar sweep** "Dished face of wing 120": from 90 to 150 deg (one column every 0.25 deg, 2 across the radius); r_in = 15; r_out = outline - 2.4; z_bottom = 4.6; z_top = 8.3.
+8. **CUT polar sweep** "Dished face of wing 120": from 90 to 150 deg (one column every 0.25 deg, 2 across the radius); r_in = 15; r_out = outline - 2.4; z_bottom = 7; z_top = 8.3.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -1461,20 +2175,20 @@ Expected when done: volume 7474 mm³, mass 49.33 g, Z 0 to 10.2, largest radius 
     138.00: 23.05   140.00: 22.36   142.00: 22.78   144.00: 22.81   146.00: 22.56   148.00: 21.82
     150.00: 21.70
    ```
-9. **CUT polar sweep** "Wing underside hollow 120": from 86 to 154 deg (one column every 0.25 deg, 2 across the radius); r_in = 15.4; r_out = outline - 1.8; z_bottom = -0.1; z_top = 2.4.
+9. **CUT polar sweep** "Scoop: wing 120 (2.6 at rim)": from 86 to 154 deg (one column every 0.5 deg, 15 across the radius); r_in = 18; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.6*((r - 18)/(outline - 18))^1.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-     86.00: 22.81    88.00: 22.80    90.00: 22.30    92.00: 22.42    94.00: 23.16    96.00: 23.41
-     98.00: 23.38   100.00: 22.96   102.00: 23.65   104.00: 23.96   106.00: 24.11   108.00: 24.08
-    110.00: 24.25   112.00: 24.62   114.00: 24.82   116.00: 25.05   118.00: 25.31   120.00: 25.79
-    122.00: 25.31   124.00: 25.05   126.00: 24.82   128.00: 24.62   130.00: 24.25   132.00: 24.08
-    134.00: 24.11   136.00: 23.96   138.00: 23.65   140.00: 22.96   142.00: 23.38   144.00: 23.41
-    146.00: 23.16   148.00: 22.42   150.00: 22.30   152.00: 22.80   154.00: 22.81
+     86.00: 25.21    88.00: 25.20    90.00: 24.70    92.00: 24.82    94.00: 25.56    96.00: 25.81
+     98.00: 25.78   100.00: 25.36   102.00: 26.05   104.00: 26.36   106.00: 26.51   108.00: 26.48
+    110.00: 26.65   112.00: 27.02   114.00: 27.22   116.00: 27.45   118.00: 27.71   120.00: 28.19
+    122.00: 27.71   124.00: 27.45   126.00: 27.22   128.00: 27.02   130.00: 26.65   132.00: 26.48
+    134.00: 26.51   136.00: 26.36   138.00: 26.05   140.00: 25.36   142.00: 25.78   144.00: 25.81
+    146.00: 25.56   148.00: 24.82   150.00: 24.70   152.00: 25.20   154.00: 25.21
    ```
 10. **ADD prism** "Hex boss on wing 120": outline (x, y) (-11.057, 19.151) (-11.907, 17.679) (-11.057, 16.207) (-9.357, 16.207) (-8.507, 17.679) (-9.357, 19.151), extruded Z 7.1 to 8.8.
 11. **CUT prism** "Hex recess in boss 120": outline (x, y) (-10.682, 18.502) (-11.157, 17.679) (-10.682, 16.856) (-9.732, 16.856) (-9.257, 17.679) (-9.732, 18.502), extruded Z 8.2 to 8.9.
-12. **CUT polar sweep** "Dished face of wing 240": from 210 to 270 deg (one column every 0.25 deg, 2 across the radius); r_in = 15; r_out = outline - 2.4; z_bottom = 4.6; z_top = 8.3.
+12. **CUT polar sweep** "Dished face of wing 240": from 210 to 270 deg (one column every 0.25 deg, 2 across the radius); r_in = 15; r_out = outline - 2.4; z_bottom = 7; z_top = 8.3.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -1485,16 +2199,16 @@ Expected when done: volume 7474 mm³, mass 49.33 g, Z 0 to 10.2, largest radius 
     258.00: 23.05   260.00: 22.36   262.00: 22.78   264.00: 22.81   266.00: 22.56   268.00: 21.82
     270.00: 21.70
    ```
-13. **CUT polar sweep** "Wing underside hollow 240": from 206 to 274 deg (one column every 0.25 deg, 2 across the radius); r_in = 15.4; r_out = outline - 1.8; z_bottom = -0.1; z_top = 2.4.
+13. **CUT polar sweep** "Scoop: wing 240 (2.6 at rim)": from 206 to 274 deg (one column every 0.5 deg, 15 across the radius); r_in = 18; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.6*((r - 18)/(outline - 18))^1.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    206.00: 22.81   208.00: 22.80   210.00: 22.30   212.00: 22.42   214.00: 23.16   216.00: 23.41
-    218.00: 23.38   220.00: 22.96   222.00: 23.65   224.00: 23.96   226.00: 24.11   228.00: 24.08
-    230.00: 24.25   232.00: 24.62   234.00: 24.82   236.00: 25.05   238.00: 25.31   240.00: 25.79
-    242.00: 25.31   244.00: 25.05   246.00: 24.82   248.00: 24.62   250.00: 24.25   252.00: 24.08
-    254.00: 24.11   256.00: 23.96   258.00: 23.65   260.00: 22.96   262.00: 23.38   264.00: 23.41
-    266.00: 23.16   268.00: 22.42   270.00: 22.30   272.00: 22.80   274.00: 22.81
+    206.00: 25.21   208.00: 25.20   210.00: 24.70   212.00: 24.82   214.00: 25.56   216.00: 25.81
+    218.00: 25.78   220.00: 25.36   222.00: 26.05   224.00: 26.36   226.00: 26.51   228.00: 26.48
+    230.00: 26.65   232.00: 27.02   234.00: 27.22   236.00: 27.45   238.00: 27.71   240.00: 28.19
+    242.00: 27.71   244.00: 27.45   246.00: 27.22   248.00: 27.02   250.00: 26.65   252.00: 26.48
+    254.00: 26.51   256.00: 26.36   258.00: 26.05   260.00: 25.36   262.00: 25.78   264.00: 25.81
+    266.00: 25.56   268.00: 24.82   270.00: 24.70   272.00: 25.20   274.00: 25.21
    ```
 14. **ADD prism** "Hex boss on wing 240": outline (x, y) (-11.057, -19.151) (-9.357, -19.151) (-8.507, -17.679) (-9.357, -16.207) (-11.057, -16.207) (-11.907, -17.679), extruded Z 7.1 to 8.8.
 15. **CUT prism** "Hex recess in boss 240": outline (x, y) (-10.682, -18.502) (-9.732, -18.502) (-9.257, -17.679) (-9.732, -16.856) (-10.682, -16.856) (-11.157, -17.679), extruded Z 8.2 to 8.9.
@@ -1865,7 +2579,7 @@ Expected when done: volume 251 mm³, mass 0.30 g, Z 3.2 to 6.4, largest radius 2
 
 Dual-spin tri-collapsible 4D wheel: three trapezoid smash points; three chevron blades slide out between them at low spin.
 
-Computed mass 77.59 g.
+Computed mass 65.43 g.
 
 > Same slide mechanism as Phalanx 4D (6.0 mm travel along parallel-walled channels). The difference is the shapes: trapezoid points with double-bevel caps, and chevron blades with straight edges.
 
@@ -1874,7 +2588,7 @@ Index angles (deg, as assembled): Heads: 0, 120, 240; Blade channels / blades: 6
 #### Vari-Ares 4D core: three heads, three blade channels
 
 Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 9956 mm³, mass 65.71 g, Z 0 to 15, largest radius 24.50 mm.
+Expected when done: volume 8114 mm³, mass 53.55 g, Z 0 to 15, largest radius 24.50 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 14) (13, 14.5) (11, 14.5) a full 360 deg about Z (144 segments).
 2. **ADD polar sweep** "Lower plate": from 0 to 360 deg (one column every 0.5 deg, 2 across the radius); r_in = 11.2; r_out = d = angle to the nearest head (0/120/240); 24.5 for d<6; falls straight to 20.9 at d=16; 20.9 beyond (a symmetric trapezoid point); z_bottom = 0; z_top = 3.65.
@@ -1931,45 +2645,78 @@ Expected when done: volume 9956 mm³, mass 65.71 g, Z 0 to 15, largest radius 24
 13. **CUT polar sweep** "Pocket under channel 60": from 42 to 78 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 20; z_bottom = -0.1; z_top = 2.4.
 14. **CUT polar sweep** "Pocket under channel 180": from 162 to 198 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 20; z_bottom = -0.1; z_top = 2.4.
 15. **CUT polar sweep** "Pocket under channel 300": from 282 to 318 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 20; z_bottom = -0.1; z_top = 2.4.
-16. **CUT polar sweep** "Head cavity under 0 (open below)": from -17 to 17 deg (one column every 1 deg, 2 across the radius); r_in = 17.8; r_out = outline - 1.8; z_bottom = -0.1; z_top = 9.2.
+16. **CUT polar sweep** "Head cavity under 0 (open below)": from -25 to 25 deg (one column every 1 deg, 2 across the radius); r_in = 15; r_out = outline - 1.8; z_bottom = -0.1; z_top = 10.2.
 
    r_out sampled (angle deg : radius mm):
    ```
-    -17.00: 19.10   -16.00: 19.10   -15.00: 19.46   -14.00: 19.82   -13.00: 20.18   -12.00: 20.54
-    -11.00: 20.90   -10.00: 21.26    -9.00: 21.62    -8.00: 21.98    -7.00: 22.34    -6.00: 22.70
-     -5.00: 22.70    -4.00: 22.70    -3.00: 22.70    -2.00: 22.70    -1.00: 22.70     0.00: 22.70
-      1.00: 22.70     2.00: 22.70     3.00: 22.70     4.00: 22.70     5.00: 22.70     6.00: 22.70
-      7.00: 22.34     8.00: 21.98     9.00: 21.62    10.00: 21.26    11.00: 20.90    12.00: 20.54
-     13.00: 20.18    14.00: 19.82    15.00: 19.46    16.00: 19.10    17.00: 19.10
+    -25.00: 19.10   -23.00: 19.10   -21.00: 19.10   -19.00: 19.10   -17.00: 19.10   -15.00: 19.46
+    -13.00: 20.18   -11.00: 20.90    -9.00: 21.62    -7.00: 22.34    -5.00: 22.70    -3.00: 22.70
+     -1.00: 22.70     1.00: 22.70     3.00: 22.70     5.00: 22.70     7.00: 22.34     9.00: 21.62
+     11.00: 20.90    13.00: 20.18    15.00: 19.46    17.00: 19.10    19.00: 19.10    21.00: 19.10
+     23.00: 19.10    25.00: 19.10
    ```
-17. **CUT polar sweep** "Head cavity under 120 (open below)": from 103 to 137 deg (one column every 1 deg, 2 across the radius); r_in = 17.8; r_out = outline - 1.8; z_bottom = -0.1; z_top = 9.2.
+17. **CUT polar sweep** "Head cavity under 120 (open below)": from 95 to 145 deg (one column every 1 deg, 2 across the radius); r_in = 15; r_out = outline - 1.8; z_bottom = -0.1; z_top = 10.2.
 
    r_out sampled (angle deg : radius mm):
    ```
-    103.00: 19.10   104.00: 19.10   105.00: 19.46   106.00: 19.82   107.00: 20.18   108.00: 20.54
-    109.00: 20.90   110.00: 21.26   111.00: 21.62   112.00: 21.98   113.00: 22.34   114.00: 22.70
-    115.00: 22.70   116.00: 22.70   117.00: 22.70   118.00: 22.70   119.00: 22.70   120.00: 22.70
-    121.00: 22.70   122.00: 22.70   123.00: 22.70   124.00: 22.70   125.00: 22.70   126.00: 22.70
-    127.00: 22.34   128.00: 21.98   129.00: 21.62   130.00: 21.26   131.00: 20.90   132.00: 20.54
-    133.00: 20.18   134.00: 19.82   135.00: 19.46   136.00: 19.10   137.00: 19.10
+     95.00: 19.10    97.00: 19.10    99.00: 19.10   101.00: 19.10   103.00: 19.10   105.00: 19.46
+    107.00: 20.18   109.00: 20.90   111.00: 21.62   113.00: 22.34   115.00: 22.70   117.00: 22.70
+    119.00: 22.70   121.00: 22.70   123.00: 22.70   125.00: 22.70   127.00: 22.34   129.00: 21.62
+    131.00: 20.90   133.00: 20.18   135.00: 19.46   137.00: 19.10   139.00: 19.10   141.00: 19.10
+    143.00: 19.10   145.00: 19.10
    ```
-18. **CUT polar sweep** "Head cavity under 240 (open below)": from 223 to 257 deg (one column every 1 deg, 2 across the radius); r_in = 17.8; r_out = outline - 1.8; z_bottom = -0.1; z_top = 9.2.
+18. **CUT polar sweep** "Head cavity under 240 (open below)": from 215 to 265 deg (one column every 1 deg, 2 across the radius); r_in = 15; r_out = outline - 1.8; z_bottom = -0.1; z_top = 10.2.
 
    r_out sampled (angle deg : radius mm):
    ```
-    223.00: 19.10   224.00: 19.10   225.00: 19.46   226.00: 19.82   227.00: 20.18   228.00: 20.54
-    229.00: 20.90   230.00: 21.26   231.00: 21.62   232.00: 21.98   233.00: 22.34   234.00: 22.70
-    235.00: 22.70   236.00: 22.70   237.00: 22.70   238.00: 22.70   239.00: 22.70   240.00: 22.70
-    241.00: 22.70   242.00: 22.70   243.00: 22.70   244.00: 22.70   245.00: 22.70   246.00: 22.70
-    247.00: 22.34   248.00: 21.98   249.00: 21.62   250.00: 21.26   251.00: 20.90   252.00: 20.54
-    253.00: 20.18   254.00: 19.82   255.00: 19.46   256.00: 19.10   257.00: 19.10
+    215.00: 19.10   217.00: 19.10   219.00: 19.10   221.00: 19.10   223.00: 19.10   225.00: 19.46
+    227.00: 20.18   229.00: 20.90   231.00: 21.62   233.00: 22.34   235.00: 22.70   237.00: 22.70
+    239.00: 22.70   241.00: 22.70   243.00: 22.70   245.00: 22.70   247.00: 22.34   249.00: 21.62
+    251.00: 20.90   253.00: 20.18   255.00: 19.46   257.00: 19.10   259.00: 19.10   261.00: 19.10
+    263.00: 19.10   265.00: 19.10
    ```
-19. **ADD prism** "Double-bevel cap on head 0": outline (x, y) (19.000, -3.200) (21.800, -4.400) (23.600, -2.200) (23.600, 2.200) (21.800, 4.400) (19.000, 3.200), extruded Z 13.4 to 15.
-20. **CUT prism** "Cap recess 0": outline (x, y) (19.900, -1.800) (21.600, -2.600) (22.700, -1.200) (22.700, 1.200) (21.600, 2.600) (19.900, 1.800), extruded Z 14.5 to 15.1.
-21. **ADD prism** "Double-bevel cap on head 120": outline (x, y) (-6.729, 18.054) (-7.089, 21.079) (-9.895, 21.538) (-13.705, 19.338) (-14.711, 16.679) (-12.271, 14.854), extruded Z 13.4 to 15.
-22. **CUT prism** "Cap recess 120": outline (x, y) (-8.391, 18.134) (-8.548, 20.006) (-10.311, 20.259) (-12.389, 19.059) (-13.052, 17.406) (-11.509, 16.334), extruded Z 14.5 to 15.1.
-23. **ADD prism** "Double-bevel cap on head 240": outline (x, y) (-12.271, -14.854) (-14.711, -16.679) (-13.705, -19.338) (-9.895, -21.538) (-7.089, -21.079) (-6.729, -18.054), extruded Z 13.4 to 15.
-24. **CUT prism** "Cap recess 240": outline (x, y) (-11.509, -16.334) (-13.052, -17.406) (-12.389, -19.059) (-10.311, -20.259) (-8.548, -20.006) (-8.391, -18.134), extruded Z 14.5 to 15.1.
+19. **CUT polar sweep** "Weight pocket in the top of head 0": from -19 to 19 deg (one column every 1 deg, 2 across the radius); r_in = 15; r_out = 18.8; z_bottom = 10.9; z_top = 14.6.
+20. **CUT polar sweep** "Weight pocket in the top of head 120": from 101 to 139 deg (one column every 1 deg, 2 across the radius); r_in = 15; r_out = 18.8; z_bottom = 10.9; z_top = 14.6.
+21. **CUT polar sweep** "Weight pocket in the top of head 240": from 221 to 259 deg (one column every 1 deg, 2 across the radius); r_in = 15; r_out = 18.8; z_bottom = 10.9; z_top = 14.6.
+22. **CUT polar sweep** "Scoop: head 0 (3 at rim)": from -16 to 16 deg (one column every 0.5 deg, 15 across the radius); r_in = 19; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 3*((r - 19)/(outline - 19))^1.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -16.00: 21.50   -15.00: 21.86   -14.00: 22.22   -13.00: 22.58   -12.00: 22.94   -11.00: 23.30
+    -10.00: 23.66    -9.00: 24.02    -8.00: 24.38    -7.00: 24.74    -6.00: 25.10    -5.00: 25.10
+     -4.00: 25.10    -3.00: 25.10    -2.00: 25.10    -1.00: 25.10     0.00: 25.10     1.00: 25.10
+      2.00: 25.10     3.00: 25.10     4.00: 25.10     5.00: 25.10     6.00: 25.10     7.00: 24.74
+      8.00: 24.38     9.00: 24.02    10.00: 23.66    11.00: 23.30    12.00: 22.94    13.00: 22.58
+     14.00: 22.22    15.00: 21.86    16.00: 21.50
+   ```
+23. **CUT polar sweep** "Scoop: head 120 (3 at rim)": from 104 to 136 deg (one column every 0.5 deg, 15 across the radius); r_in = 19; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 3*((r - 19)/(outline - 19))^1.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    104.00: 21.50   105.00: 21.86   106.00: 22.22   107.00: 22.58   108.00: 22.94   109.00: 23.30
+    110.00: 23.66   111.00: 24.02   112.00: 24.38   113.00: 24.74   114.00: 25.10   115.00: 25.10
+    116.00: 25.10   117.00: 25.10   118.00: 25.10   119.00: 25.10   120.00: 25.10   121.00: 25.10
+    122.00: 25.10   123.00: 25.10   124.00: 25.10   125.00: 25.10   126.00: 25.10   127.00: 24.74
+    128.00: 24.38   129.00: 24.02   130.00: 23.66   131.00: 23.30   132.00: 22.94   133.00: 22.58
+    134.00: 22.22   135.00: 21.86   136.00: 21.50
+   ```
+24. **CUT polar sweep** "Scoop: head 240 (3 at rim)": from 224 to 256 deg (one column every 0.5 deg, 15 across the radius); r_in = 19; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 3*((r - 19)/(outline - 19))^1.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    224.00: 21.50   225.00: 21.86   226.00: 22.22   227.00: 22.58   228.00: 22.94   229.00: 23.30
+    230.00: 23.66   231.00: 24.02   232.00: 24.38   233.00: 24.74   234.00: 25.10   235.00: 25.10
+    236.00: 25.10   237.00: 25.10   238.00: 25.10   239.00: 25.10   240.00: 25.10   241.00: 25.10
+    242.00: 25.10   243.00: 25.10   244.00: 25.10   245.00: 25.10   246.00: 25.10   247.00: 24.74
+    248.00: 24.38   249.00: 24.02   250.00: 23.66   251.00: 23.30   252.00: 22.94   253.00: 22.58
+    254.00: 22.22   255.00: 21.86   256.00: 21.50
+   ```
+25. **ADD prism** "Double-bevel cap on head 0": outline (x, y) (19.000, -3.200) (21.800, -4.400) (23.600, -2.200) (23.600, 2.200) (21.800, 4.400) (19.000, 3.200), extruded Z 13.4 to 15.
+26. **CUT prism** "Cap recess 0": outline (x, y) (19.900, -1.800) (21.600, -2.600) (22.700, -1.200) (22.700, 1.200) (21.600, 2.600) (19.900, 1.800), extruded Z 14.5 to 15.1.
+27. **ADD prism** "Double-bevel cap on head 120": outline (x, y) (-6.729, 18.054) (-7.089, 21.079) (-9.895, 21.538) (-13.705, 19.338) (-14.711, 16.679) (-12.271, 14.854), extruded Z 13.4 to 15.
+28. **CUT prism** "Cap recess 120": outline (x, y) (-8.391, 18.134) (-8.548, 20.006) (-10.311, 20.259) (-12.389, 19.059) (-13.052, 17.406) (-11.509, 16.334), extruded Z 14.5 to 15.1.
+29. **ADD prism** "Double-bevel cap on head 240": outline (x, y) (-12.271, -14.854) (-14.711, -16.679) (-13.705, -19.338) (-9.895, -21.538) (-7.089, -21.079) (-6.729, -18.054), extruded Z 13.4 to 15.
+30. **CUT prism** "Cap recess 240": outline (x, y) (-11.509, -16.334) (-13.052, -17.406) (-12.389, -19.059) (-10.311, -20.259) (-8.548, -20.006) (-8.391, -18.134), extruded Z 14.5 to 15.1.
 
 #### Vari-Ares 4D blade 0 (along 60 deg)
 
@@ -2867,7 +3614,7 @@ Centrifugal-claw 4D wheel: three hooked metal claws fling out while it spins fas
 
 In the game: id `kraken4d`, retract `at 35%`.
 
-Computed mass 48.06 g.
+Computed mass 58.55 g.
 
 > The reverse of Phalanx and Vari-Ares, and the way the parts really move: the pull of the spin throws the claws out, and only springs can bring them back. The sheet's Kraken had them out at low spin, with nothing to hold them in at speed.
 > Each claw rides on a stem through a slot in the 0.75 mm wall between its stop pocket and its slot; its T-stop stops it at full reach. A spring (wire 0.4, coil dia 3.0) in the stop pocket pulls it in.
@@ -2877,7 +3624,7 @@ Index angles (deg, as assembled): Claw slots / claws: 0, 120, 240; Weight pocket
 #### Kraken 4D core: a round disc with three claw slots in its mid-plane
 
 Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 6169 mm³, mass 40.71 g, Z 0 to 12.2, largest radius 23.70 mm.
+Expected when done: volume 7844 mm³, mass 51.77 g, Z 0 to 12.2, largest radius 23.70 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 11.7) (13, 12.2) (11, 12.2) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Core disc (rim r 23.6, edge rounded)": turn the closed (r, z) profile (11.2, 0) (22.8, 0) (23.6, 0.8) (23.6, 9.4) (22.8, 10.2) (11.2, 10.2) a full 360 deg about Z (144 segments).
@@ -2897,11 +3644,11 @@ Expected when done: volume 6169 mm³, mass 40.71 g, Z 0 to 12.2, largest radius 
 16. **CUT prism** "Stop pocket along 240 (the claw's 3.4 mm of travel)": outline (x, y) (-10.804, -9.813) (-12.854, -13.363) (-5.146, -17.813) (-3.096, -14.263), extruded Z 3 to 8.
 17. **CUT polar sweep** "Pocket over slot 240": from 224 to 256 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.4; z_bottom = 8.8; z_top = 10.3.
 18. **CUT polar sweep** "Pocket under slot 240": from 224 to 256 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.8; z_bottom = -0.1; z_top = 2.
-19. **CUT polar sweep** "Underside pocket at 60": from 22 to 98 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.8; z_bottom = -0.1; z_top = 7.6.
+19. **CUT polar sweep** "Underside pocket at 60": from 22 to 98 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.8; z_bottom = -0.1; z_top = 5.
 20. **CUT polar sweep** "Top pocket at 60": from 22 to 98 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.4; z_bottom = 8.8; z_top = 10.3.
-21. **CUT polar sweep** "Underside pocket at 180": from 142 to 218 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.8; z_bottom = -0.1; z_top = 7.6.
+21. **CUT polar sweep** "Underside pocket at 180": from 142 to 218 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.8; z_bottom = -0.1; z_top = 5.
 22. **CUT polar sweep** "Top pocket at 180": from 142 to 218 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.4; z_bottom = 8.8; z_top = 10.3.
-23. **CUT polar sweep** "Underside pocket at 300": from 262 to 338 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.8; z_bottom = -0.1; z_top = 7.6.
+23. **CUT polar sweep** "Underside pocket at 300": from 262 to 338 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.8; z_bottom = -0.1; z_top = 5.
 24. **CUT polar sweep** "Top pocket at 300": from 262 to 338 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 22.4; z_bottom = 8.8; z_top = 10.3.
 25. **ADD polar sweep** "Tentacle ridge swirling from 20 to 100": from 20 to 100 deg (one column every 1 deg, 2 across the radius); r_in = 14.6 + 7.8*(a - a0)/80; r_out = 15.9 + 7.8*(a - a0)/80; z_bottom = 10.1; z_top = 12.2 - 1.2*((a - a0)/80)^2.
 
@@ -2944,7 +3691,7 @@ Expected when done: volume 6169 mm³, mass 40.71 g, Z 0 to 12.2, largest radius 
 #### Kraken 4D claw 0 (along 0 deg)
 
 Object name **`Claw0`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 371 mm³, mass 2.45 g, Z 3.2 to 7.8, largest radius 27.68 mm.
+Expected when done: volume 343 mm³, mass 2.26 g, Z 3.2 to 7.8, largest radius 27.68 mm.
 
 1. **ADD prism** "Hooked claw head": 29-point outline centred near (26.63, 0.04), extruded Z 3.2 to 7.8. Points (x, y):
 
@@ -2957,11 +3704,22 @@ Expected when done: volume 371 mm³, mass 2.45 g, Z 3.2 to 7.8, largest radius 2
    ```
 2. **ADD prism** "Stem": outline (x, y) (17.900, -2.200) (22.500, -2.200) (22.500, 2.200) (17.900, 2.200), extruded Z 3.5 to 7.5.
 3. **ADD prism** "T-stop (holds it in the core)": outline (x, y) (17.350, -4.200) (17.950, -4.200) (17.950, 4.200) (17.350, 4.200), extruded Z 3.5 to 7.5.
+4. **CUT polar sweep** "Scoop: claw 0 (2.6 at rim, to face 12 deg)": from -14 to 16 deg (one column every 0.5 deg, 15 across the radius); r_in = 23; r_out = outline + 0.6; z_bottom = 3.1; z_top = 3.2 + 2.6*((r - 23)/(outline - 23))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -14.00: 28.60   -13.00: 28.60   -12.00: 28.60   -11.00: 28.60   -10.00: 28.60    -9.00: 28.60
+     -8.00: 28.60    -7.00: 28.60    -6.00: 28.60    -5.00: 28.60    -4.00: 28.60    -3.00: 28.60
+     -2.00: 28.60    -1.00: 28.60     0.00: 28.60     1.00: 28.60     2.00: 28.60     3.00: 28.60
+      4.00: 28.60     5.00: 28.60     6.00: 28.60     7.00: 28.60     8.00: 28.60     9.00: 28.60
+     10.00: 28.60    11.00: 28.60    12.00: 28.60    13.00: 28.60    14.00: 28.60    15.00: 28.60
+     16.00: 28.60
+   ```
 
 #### Kraken 4D claw 1 (along 120 deg)
 
 Object name **`Claw1`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 371 mm³, mass 2.45 g, Z 3.2 to 7.8, largest radius 27.68 mm.
+Expected when done: volume 343 mm³, mass 2.26 g, Z 3.2 to 7.8, largest radius 27.68 mm.
 
 1. **ADD prism** "Hooked claw head": 29-point outline centred near (-13.35, 23.04), extruded Z 3.2 to 7.8. Points (x, y):
 
@@ -2974,11 +3732,22 @@ Expected when done: volume 371 mm³, mass 2.45 g, Z 3.2 to 7.8, largest radius 2
    ```
 2. **ADD prism** "Stem": outline (x, y) (-7.045, 16.602) (-9.345, 20.586) (-13.155, 18.386) (-10.855, 14.402), extruded Z 3.5 to 7.5.
 3. **ADD prism** "T-stop (holds it in the core)": outline (x, y) (-5.038, 17.126) (-5.338, 17.645) (-12.612, 13.445) (-12.312, 12.926), extruded Z 3.5 to 7.5.
+4. **CUT polar sweep** "Scoop: claw 120 (2.6 at rim, to face 132 deg)": from 106 to 136 deg (one column every 0.5 deg, 15 across the radius); r_in = 23; r_out = outline + 0.6; z_bottom = 3.1; z_top = 3.2 + 2.6*((r - 23)/(outline - 23))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    106.00: 28.60   107.00: 28.60   108.00: 28.60   109.00: 28.60   110.00: 28.60   111.00: 28.60
+    112.00: 28.60   113.00: 28.60   114.00: 28.60   115.00: 28.60   116.00: 28.60   117.00: 28.60
+    118.00: 28.60   119.00: 28.60   120.00: 28.60   121.00: 28.60   122.00: 28.60   123.00: 28.60
+    124.00: 28.60   125.00: 28.60   126.00: 28.60   127.00: 28.60   128.00: 28.60   129.00: 28.60
+    130.00: 28.60   131.00: 28.60   132.00: 28.60   133.00: 28.60   134.00: 28.60   135.00: 28.60
+    136.00: 28.60
+   ```
 
 #### Kraken 4D claw 2 (along 240 deg)
 
 Object name **`Claw2`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 371 mm³, mass 2.45 g, Z 3.2 to 7.8, largest radius 27.68 mm.
+Expected when done: volume 343 mm³, mass 2.26 g, Z 3.2 to 7.8, largest radius 27.68 mm.
 
 1. **ADD prism** "Hooked claw head": 29-point outline centred near (-13.28, -23.09), extruded Z 3.2 to 7.8. Points (x, y):
 
@@ -2991,6 +3760,17 @@ Expected when done: volume 371 mm³, mass 2.45 g, Z 3.2 to 7.8, largest radius 2
    ```
 2. **ADD prism** "Stem": outline (x, y) (-10.855, -14.402) (-13.155, -18.386) (-9.345, -20.586) (-7.045, -16.602), extruded Z 3.5 to 7.5.
 3. **ADD prism** "T-stop (holds it in the core)": outline (x, y) (-12.312, -12.926) (-12.612, -13.445) (-5.338, -17.645) (-5.038, -17.126), extruded Z 3.5 to 7.5.
+4. **CUT polar sweep** "Scoop: claw 240 (2.6 at rim, to face 252 deg)": from 226 to 256 deg (one column every 0.5 deg, 15 across the radius); r_in = 23; r_out = outline + 0.6; z_bottom = 3.1; z_top = 3.2 + 2.6*((r - 23)/(outline - 23))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    226.00: 28.60   227.00: 28.60   228.00: 28.60   229.00: 28.60   230.00: 28.60   231.00: 28.60
+    232.00: 28.60   233.00: 28.60   234.00: 28.60   235.00: 28.60   236.00: 28.60   237.00: 28.60
+    238.00: 28.60   239.00: 28.60   240.00: 28.60   241.00: 28.60   242.00: 28.60   243.00: 28.60
+    244.00: 28.60   245.00: 28.60   246.00: 28.60   247.00: 28.60   248.00: 28.60   249.00: 28.60
+    250.00: 28.60   251.00: 28.60   252.00: 28.60   253.00: 28.60   254.00: 28.60   255.00: 28.60
+    256.00: 28.60
+   ```
 
 #### Modes
 
@@ -3015,7 +3795,7 @@ Expected when done: volume 371 mm³, mass 2.45 g, Z 3.2 to 7.8, largest radius 2
 
 Dual-height 4D wheel: one frame of four wings on four pegs, high and sheer-faced one way up, low and sloped the other.
 
-Computed mass 48.76 g.
+Computed mass 59.49 g.
 
 > Pegs and wings sit at 0, 90, 180 and 270 deg, a set that maps onto itself when the frame is turned over, so it seats on the same pegs either way up.
 > Hyperion 4D (sheet 31) and Solaris 4D (sheet 4D-04) were the same idea twice, with heights that did not add up. Here: dimple 0.8 deep, peg 3.2 tall, so the frame rides 2.4 mm higher side A up.
@@ -3025,11 +3805,11 @@ Index angles (deg, as assembled): Core pegs / frame wings: 0, 90, 180, 270; Core
 #### Solaris 4D core: four anvils, four pegs
 
 Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 5256 mm³, mass 34.69 g, Z 0 to 11, largest radius 24.00 mm.
+Expected when done: volume 6854 mm³, mass 45.23 g, Z 0 to 11, largest radius 24.00 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.5) (13, 11) (11, 11) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Base disc (deck Z 6.0)": turn the closed (r, z) profile (11.2, 0) (21.2, 0) (22, 0.8) (22, 6) (11.2, 6) a full 360 deg about Z (144 segments).
-3. **CUT revolve** "Underside recess: under the deck": turn the closed (r, z) profile (14, -0.1) (20.8, -0.1) (20.8, 4.4) (14, 4.4) a full 360 deg about Z (144 segments).
+3. **CUT revolve** "Underside recess: under the deck": turn the closed (r, z) profile (14, -0.1) (20.8, -0.1) (20.8, 2.6) (14, 2.6) a full 360 deg about Z (144 segments).
 4. **ADD polar sweep** "Anvil at 45": from 32 to 58 deg (one column every 0.5 deg, 15 across the radius); r_in = 18.6; r_out = 24.0 - 1.0*((a - 45)/13)^2 (a rounded anvil face); z_bottom = 0; z_top = 10.4 - 0.9*((r - 22.4)/1.6)^2 outside r=22.4.
 
    r_out sampled (angle deg : radius mm):
@@ -3040,7 +3820,7 @@ Expected when done: volume 5256 mm³, mass 34.69 g, Z 0 to 11, largest radius 24
      50.00: 23.85    51.00: 23.79    52.00: 23.71    53.00: 23.62    54.00: 23.52    55.00: 23.41
      56.00: 23.28    57.00: 23.15    58.00: 23.00
    ```
-5. **CUT polar sweep** "Anvil hollow at 45": from 35 to 55 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 22.8; z_bottom = -0.1; z_top = 8.8.
+5. **CUT polar sweep** "Anvil hollow at 45": from 35 to 55 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 22.8; z_bottom = -0.1; z_top = 5.
 6. **ADD polar sweep** "Anvil at 135": from 122 to 148 deg (one column every 0.5 deg, 15 across the radius); r_in = 18.6; r_out = 24.0 - 1.0*((a - 135)/13)^2 (a rounded anvil face); z_bottom = 0; z_top = 10.4 - 0.9*((r - 22.4)/1.6)^2 outside r=22.4.
 
    r_out sampled (angle deg : radius mm):
@@ -3051,7 +3831,7 @@ Expected when done: volume 5256 mm³, mass 34.69 g, Z 0 to 11, largest radius 24
     140.00: 23.85   141.00: 23.79   142.00: 23.71   143.00: 23.62   144.00: 23.52   145.00: 23.41
     146.00: 23.28   147.00: 23.15   148.00: 23.00
    ```
-7. **CUT polar sweep** "Anvil hollow at 135": from 125 to 145 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 22.8; z_bottom = -0.1; z_top = 8.8.
+7. **CUT polar sweep** "Anvil hollow at 135": from 125 to 145 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 22.8; z_bottom = -0.1; z_top = 5.
 8. **ADD polar sweep** "Anvil at 225": from 212 to 238 deg (one column every 0.5 deg, 15 across the radius); r_in = 18.6; r_out = 24.0 - 1.0*((a - 225)/13)^2 (a rounded anvil face); z_bottom = 0; z_top = 10.4 - 0.9*((r - 22.4)/1.6)^2 outside r=22.4.
 
    r_out sampled (angle deg : radius mm):
@@ -3062,7 +3842,7 @@ Expected when done: volume 5256 mm³, mass 34.69 g, Z 0 to 11, largest radius 24
     230.00: 23.85   231.00: 23.79   232.00: 23.71   233.00: 23.62   234.00: 23.52   235.00: 23.41
     236.00: 23.28   237.00: 23.15   238.00: 23.00
    ```
-9. **CUT polar sweep** "Anvil hollow at 225": from 215 to 235 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 22.8; z_bottom = -0.1; z_top = 8.8.
+9. **CUT polar sweep** "Anvil hollow at 225": from 215 to 235 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 22.8; z_bottom = -0.1; z_top = 5.
 10. **ADD polar sweep** "Anvil at 315": from 302 to 328 deg (one column every 0.5 deg, 15 across the radius); r_in = 18.6; r_out = 24.0 - 1.0*((a - 315)/13)^2 (a rounded anvil face); z_bottom = 0; z_top = 10.4 - 0.9*((r - 22.4)/1.6)^2 outside r=22.4.
 
    r_out sampled (angle deg : radius mm):
@@ -3073,7 +3853,7 @@ Expected when done: volume 5256 mm³, mass 34.69 g, Z 0 to 11, largest radius 24
     320.00: 23.85   321.00: 23.79   322.00: 23.71   323.00: 23.62   324.00: 23.52   325.00: 23.41
     326.00: 23.28   327.00: 23.15   328.00: 23.00
    ```
-11. **CUT polar sweep** "Anvil hollow at 315": from 305 to 325 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 22.8; z_bottom = -0.1; z_top = 8.8.
+11. **CUT polar sweep** "Anvil hollow at 315": from 305 to 325 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 22.8; z_bottom = -0.1; z_top = 5.
 12. **ADD prism** "Peg at 0 (dia 3.0, 3.2 tall)": 32-point outline centred near (17.00, 0.00), extruded Z 5.9 to 9.2. Points (x, y):
 
    ```
@@ -3118,7 +3898,7 @@ Expected when done: volume 5256 mm³, mass 34.69 g, Z 0 to 11, largest radius 24
 #### Solaris 4D frame: four wings on a ring, worn either way up
 
 Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2132 mm³, mass 14.07 g, Z 0 to 5, largest radius 25.40 mm.
+Expected when done: volume 2160 mm³, mass 14.26 g, Z 0 to 5, largest radius 25.40 mm.
 
 1. **ADD revolve** "Frame ring": turn the closed (r, z) profile (13.7, 0) (18.4, 0) (18.4, 2.4) (13.7, 2.4) a full 360 deg about Z (144 segments).
 2. **ADD polar sweep** "Wing at 0 (sheer face leads on side A)": from -24 to 18 deg (one column every 0.25 deg, 15 across the radius); r_in = 18; r_out = wing -24..18: 19.0 + 6.4*sin(min(1, (a - -24)/36)*90deg)^0.8 (the long back), then a sheer step down from 25.4 at 12..18; z_bottom = 0; z_top = 1.8 + 3.2*smoothstep(-24, 6, a): the wing top ramps up toward the sheer face.
@@ -3160,15 +3940,14 @@ Expected when done: volume 2132 mm³, mass 14.07 g, Z 0 to 5, largest radius 25.
    (17.000,-1.600) (17.312,-1.569) (17.612,-1.478) (17.889,-1.330) (18.131,-1.131) (18.330,-0.889)
    (18.478,-0.612) (18.569,-0.312)
    ```
-6. **CUT polar sweep** "Wing underside hollow at 0": from -18 to 8 deg (one column every 1 deg, 2 across the radius); r_in = 20.2; r_out = outline - 1.6; z_bottom = -0.1; z_top = 1.2.
+6. **CUT polar sweep** "Scoop: wing 0, side B (1.6 at rim, to face 14 deg)": from -6 to 15 deg (one column every 0.5 deg, 15 across the radius); r_in = 20; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 1.6*((r - 20)/(outline - 20))^1.3 x the rise toward the face.
 
    r_out sampled (angle deg : radius mm):
    ```
-    -18.00: 19.57   -17.00: 19.85   -16.00: 20.11   -15.00: 20.37   -14.00: 20.61   -13.00: 20.85
-    -12.00: 21.08   -11.00: 21.29   -10.00: 21.50    -9.00: 21.70    -8.00: 21.89    -7.00: 22.08
-     -6.00: 22.25    -5.00: 22.42    -4.00: 22.57    -3.00: 22.72    -2.00: 22.86    -1.00: 22.98
-      0.00: 23.10     1.00: 23.21     2.00: 23.32     3.00: 23.41     4.00: 23.49     5.00: 23.56
-      6.00: 23.62     7.00: 23.68     8.00: 23.72
+     -6.00: 24.45    -5.00: 24.62    -4.00: 24.77    -3.00: 24.92    -2.00: 25.06    -1.00: 25.18
+      0.00: 25.30     1.00: 25.41     2.00: 25.52     3.00: 25.61     4.00: 25.69     5.00: 25.76
+      6.00: 25.82     7.00: 25.88     8.00: 25.92     9.00: 25.96    10.00: 25.98    11.00: 26.00
+     12.00: 26.00    13.00: 25.48    14.00: 24.19    15.00: 22.50
    ```
 7. **ADD polar sweep** "Wing at 90 (sheer face leads on side A)": from 66 to 108 deg (one column every 0.25 deg, 15 across the radius); r_in = 18; r_out = wing 66..108: 19.0 + 6.4*sin(min(1, (a - 66)/36)*90deg)^0.8 (the long back), then a sheer step down from 25.4 at 102..108; z_bottom = 0; z_top = 1.8 + 3.2*smoothstep(66, 96, a): the wing top ramps up toward the sheer face.
 
@@ -3209,15 +3988,14 @@ Expected when done: volume 2132 mm³, mass 14.07 g, Z 0 to 5, largest radius 25.
    (0.000,15.400) (0.312,15.431) (0.612,15.522) (0.889,15.670) (1.131,15.869) (1.330,16.111)
    (1.478,16.388) (1.569,16.688)
    ```
-11. **CUT polar sweep** "Wing underside hollow at 90": from 72 to 98 deg (one column every 1 deg, 2 across the radius); r_in = 20.2; r_out = outline - 1.6; z_bottom = -0.1; z_top = 1.2.
+11. **CUT polar sweep** "Scoop: wing 90, side B (1.6 at rim, to face 104 deg)": from 84 to 105 deg (one column every 0.5 deg, 15 across the radius); r_in = 20; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 1.6*((r - 20)/(outline - 20))^1.3 x the rise toward the face.
 
    r_out sampled (angle deg : radius mm):
    ```
-     72.00: 19.57    73.00: 19.85    74.00: 20.11    75.00: 20.37    76.00: 20.61    77.00: 20.85
-     78.00: 21.08    79.00: 21.29    80.00: 21.50    81.00: 21.70    82.00: 21.89    83.00: 22.08
-     84.00: 22.25    85.00: 22.42    86.00: 22.57    87.00: 22.72    88.00: 22.86    89.00: 22.98
-     90.00: 23.10    91.00: 23.21    92.00: 23.32    93.00: 23.41    94.00: 23.49    95.00: 23.56
-     96.00: 23.62    97.00: 23.68    98.00: 23.72
+     84.00: 24.45    85.00: 24.62    86.00: 24.77    87.00: 24.92    88.00: 25.06    89.00: 25.18
+     90.00: 25.30    91.00: 25.41    92.00: 25.52    93.00: 25.61    94.00: 25.69    95.00: 25.76
+     96.00: 25.82    97.00: 25.88    98.00: 25.92    99.00: 25.96   100.00: 25.98   101.00: 26.00
+    102.00: 26.00   103.00: 25.48   104.00: 24.19   105.00: 22.50
    ```
 12. **ADD polar sweep** "Wing at 180 (sheer face leads on side A)": from 156 to 198 deg (one column every 0.25 deg, 15 across the radius); r_in = 18; r_out = wing 156..198: 19.0 + 6.4*sin(min(1, (a - 156)/36)*90deg)^0.8 (the long back), then a sheer step down from 25.4 at 192..198; z_bottom = 0; z_top = 1.8 + 3.2*smoothstep(156, 186, a): the wing top ramps up toward the sheer face.
 
@@ -3258,15 +4036,14 @@ Expected when done: volume 2132 mm³, mass 14.07 g, Z 0 to 5, largest radius 25.
    (-17.000,-1.600) (-16.688,-1.569) (-16.388,-1.478) (-16.111,-1.330) (-15.869,-1.131) (-15.670,-0.889)
    (-15.522,-0.612) (-15.431,-0.312)
    ```
-16. **CUT polar sweep** "Wing underside hollow at 180": from 162 to 188 deg (one column every 1 deg, 2 across the radius); r_in = 20.2; r_out = outline - 1.6; z_bottom = -0.1; z_top = 1.2.
+16. **CUT polar sweep** "Scoop: wing 180, side B (1.6 at rim, to face 194 deg)": from 174 to 195 deg (one column every 0.5 deg, 15 across the radius); r_in = 20; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 1.6*((r - 20)/(outline - 20))^1.3 x the rise toward the face.
 
    r_out sampled (angle deg : radius mm):
    ```
-    162.00: 19.57   163.00: 19.85   164.00: 20.11   165.00: 20.37   166.00: 20.61   167.00: 20.85
-    168.00: 21.08   169.00: 21.29   170.00: 21.50   171.00: 21.70   172.00: 21.89   173.00: 22.08
-    174.00: 22.25   175.00: 22.42   176.00: 22.57   177.00: 22.72   178.00: 22.86   179.00: 22.98
-    180.00: 23.10   181.00: 23.21   182.00: 23.32   183.00: 23.41   184.00: 23.49   185.00: 23.56
-    186.00: 23.62   187.00: 23.68   188.00: 23.72
+    174.00: 24.45   175.00: 24.62   176.00: 24.77   177.00: 24.92   178.00: 25.06   179.00: 25.18
+    180.00: 25.30   181.00: 25.41   182.00: 25.52   183.00: 25.61   184.00: 25.69   185.00: 25.76
+    186.00: 25.82   187.00: 25.88   188.00: 25.92   189.00: 25.96   190.00: 25.98   191.00: 26.00
+    192.00: 26.00   193.00: 25.48   194.00: 24.19   195.00: 22.50
    ```
 17. **ADD polar sweep** "Wing at 270 (sheer face leads on side A)": from 246 to 288 deg (one column every 0.25 deg, 15 across the radius); r_in = 18; r_out = wing 246..288: 19.0 + 6.4*sin(min(1, (a - 246)/36)*90deg)^0.8 (the long back), then a sheer step down from 25.4 at 282..288; z_bottom = 0; z_top = 1.8 + 3.2*smoothstep(246, 276, a): the wing top ramps up toward the sheer face.
 
@@ -3307,15 +4084,14 @@ Expected when done: volume 2132 mm³, mass 14.07 g, Z 0 to 5, largest radius 25.
    (-0.000,-18.600) (0.312,-18.569) (0.612,-18.478) (0.889,-18.330) (1.131,-18.131) (1.330,-17.889)
    (1.478,-17.612) (1.569,-17.312)
    ```
-21. **CUT polar sweep** "Wing underside hollow at 270": from 252 to 278 deg (one column every 1 deg, 2 across the radius); r_in = 20.2; r_out = outline - 1.6; z_bottom = -0.1; z_top = 1.2.
+21. **CUT polar sweep** "Scoop: wing 270, side B (1.6 at rim, to face 284 deg)": from 264 to 285 deg (one column every 0.5 deg, 15 across the radius); r_in = 20; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 1.6*((r - 20)/(outline - 20))^1.3 x the rise toward the face.
 
    r_out sampled (angle deg : radius mm):
    ```
-    252.00: 19.57   253.00: 19.85   254.00: 20.11   255.00: 20.37   256.00: 20.61   257.00: 20.85
-    258.00: 21.08   259.00: 21.29   260.00: 21.50   261.00: 21.70   262.00: 21.89   263.00: 22.08
-    264.00: 22.25   265.00: 22.42   266.00: 22.57   267.00: 22.72   268.00: 22.86   269.00: 22.98
-    270.00: 23.10   271.00: 23.21   272.00: 23.32   273.00: 23.41   274.00: 23.49   275.00: 23.56
-    276.00: 23.62   277.00: 23.68   278.00: 23.72
+    264.00: 24.45   265.00: 24.62   266.00: 24.77   267.00: 24.92   268.00: 25.06   269.00: 25.18
+    270.00: 25.30   271.00: 25.41   272.00: 25.52   273.00: 25.61   274.00: 25.69   275.00: 25.76
+    276.00: 25.82   277.00: 25.88   278.00: 25.92   279.00: 25.96   280.00: 25.98   281.00: 26.00
+    282.00: 26.00   283.00: 25.48   284.00: 24.19   285.00: 22.50
    ```
 22. **CUT polar sweep** "Ring window at 45": from 29 to 61 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17.6; z_bottom = -0.1; z_top = 2.5.
 23. **CUT polar sweep** "Ring window at 135": from 119 to 151 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 17.6; z_bottom = -0.1; z_top = 2.5.
@@ -3622,818 +4398,985 @@ Expected when done: volume 636 mm³, mass 0.90 g, Z 2.5 to 5.3, largest radius 1
 <a id="er_narwhal"></a>
 ### Narwhal
 
-Attack: three swept points, a horn crest standing 1.2 above the ring.
+Attack: a unicorn horn at the crown, four swept blades round the rim with violet edges.
 
-Computed mass 3.18 g.
+Computed mass 3.98 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Narwhal energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent cyan** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2649 mm³, mass 3.18 g, Z 0 to 7, largest radius 18.39 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent cyan** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 3297 mm³, mass 3.96 g, Z 0 to 5.8, largest radius 18.28 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 5.4) (5.1, 5.4) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = 18.4*(0.84 + 0.5*(blade(frac(a/120)) - 0.68)): three swept points [shapes.js blade]; z_bottom = 1.6; z_top = 5.8 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 5.1. 2 loop(s), 263 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 5.05 to 5.38. 30 loop(s), 2041 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 5.33 to 5.6. 15 loop(s), 2011 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+5. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 5.33 to 5.6. loop 1 (outside): (3.210,12.323) (3.322,12.378) (3.428,12.401) (3.410,12.598) (3.380,12.591) (3.300,12.456) (3.189,12.356) (3.184,12.330).
+6. **ADD silhouette** "Relief step 2, 0.2 in from the lines (3)": an outline with holes, extruded Z 5.33 to 5.6. loop 1 (outside): (-0.590,-16.811) (-0.442,-16.845) (-0.359,-16.883) (-0.256,-16.879) (-0.236,-16.862) (-0.261,-16.817) (-0.317,-16.789) (-0.584,-16.772) (-0.605,-16.789).
+7. **ADD silhouette** "Relief step 2, 0.2 in from the lines (4)": an outline with holes, extruded Z 5.33 to 5.6. loop 1 (outside): (-16.553,2.717) (-16.592,2.817) (-16.604,3.053) (-16.624,3.072) (-16.644,3.053) (-16.662,2.750) (-16.700,2.632) (-16.684,2.605).
+8. **ADD silhouette** "Relief step 2, 0.2 in from the lines (5)": an outline with holes, extruded Z 5.33 to 5.6. loop 1 (outside): (14.865,-4.940) (15.318,-4.473) (15.326,-4.444) (15.297,-4.435) (15.000,-4.626) (14.832,-4.917) (14.838,-4.943).
+9. **ADD silhouette** "Relief step 2, 0.2 in from the lines (6)": an outline with holes, extruded Z 5.33 to 5.6. loop 1 (outside): (-13.829,-4.829) (-13.773,-5.024) (-13.768,-5.623) (-13.711,-5.789) (-13.681,-6.154) (-13.413,-6.752) (-13.156,-7.509) (-12.879,-7.972) (-12.773,-8.268) (-12.654,-8.424) (-12.603,-8.594) (-12.420,-8.817) (-12.316,-9.088) (-12.156,-9.220) (-12.111,-9.278) (-11.997,-9.587) (-11.741,-9.871) (-11.684,-10.017) (-11.662,-10.032) (-11.644,-10.012) (-11.659,-9.689) (-11.725,-9.428) (-11.836,-9.217) (-11.865,-9.123) (-11.881,-8.207) (-11.922,-8.037) (-11.898,-7.871) (-11.944,-7.711) (-11.955,-7.447) (-11.883,-7.192) (-11.874,-6.641) (-11.736,-6.166) (-11.701,-5.770) (-11.648,-5.669) (-11.478,-5.471) (-11.453,-5.405) (-11.475,-5.345) (-11.645,-5.152) (-11.693,-5.071) (-11.809,-4.512) (-11.877,-4.341) (-11.889,-4.329) (-11.915,-4.344) (-12.005,-4.729) (-12.046,-4.819) (-12.347,-5.125) (-12.454,-5.179) (-12.550,-5.184) (-12.763,-5.150) (-12.828,-5.119) (-12.918,-5.029) (-13.055,-5.082) (-13.203,-5.099) (-13.287,-5.088) (-13.552,-5.007) (-13.797,-4.808) (-13.813,-4.804).
+10. **ADD silhouette** "Relief step 2, 0.2 in from the lines (7)": an outline with holes, extruded Z 5.33 to 5.6. loop 1 (outside): (-14.345,-3.420) (-14.183,-3.525) (-13.857,-3.645) (-13.406,-4.000) (-13.017,-4.539) (-12.904,-4.639) (-12.874,-4.638) (-12.797,-4.541) (-12.738,-4.387) (-12.734,-3.814) (-12.660,-3.541) (-12.658,-3.141) (-12.810,-2.360) (-12.814,-1.506) (-12.960,-0.841) (-12.979,-0.455) (-13.021,-0.343) (-13.048,-0.354) (-13.062,-0.392) (-13.095,-0.698) (-13.220,-1.020) (-13.328,-1.785) (-13.537,-2.200) (-13.652,-2.597) (-13.709,-2.681) (-13.900,-2.832) (-14.249,-3.240) (-14.350,-3.392).
+11. **ADD silhouette** "Relief step 2, 0.2 in from the lines (8)": an outline with holes, extruded Z 5.33 to 5.6. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+12. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 5.55 to 5.74. 1 loop(s), 110 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+13. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 5.55 to 5.74. 2 loop(s), 666 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+14. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 5.55 to 5.74. 1 loop(s), 147 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+15. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (-4.766,-15.264) (-4.722,-15.338) (-4.682,-15.534) (-4.656,-15.536) (-4.601,-15.498) (-4.467,-15.448) (-4.477,-15.419) (-4.737,-15.237) (-4.763,-15.239).
+16. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (16.571,-2.846) (16.625,-2.814) (16.685,-2.641) (16.616,-2.475) (16.597,-2.458) (16.375,-2.632) (16.483,-2.739) (16.544,-2.837).
+17. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 5.55 to 5.74. 1 loop(s), 192 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+18. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (5.650,13.256) (6.055,12.752) (6.302,12.338) (6.354,12.201) (6.577,12.082) (7.006,11.680) (7.681,11.350) (8.099,11.096) (8.305,10.921) (8.610,10.806) (9.083,10.436) (9.234,10.257) (10.421,9.626) (10.515,9.541) (10.718,9.235) (10.844,9.205) (10.869,9.213) (10.849,9.912) (10.576,10.617) (10.540,11.282) (10.434,11.502) (10.326,11.930) (10.194,11.930) (10.093,11.953) (9.975,12.008) (9.704,11.701) (9.484,11.586) (9.398,11.557) (9.309,11.548) (8.446,11.767) (8.328,11.822) (7.535,12.364) (7.459,12.222) (7.384,12.136) (7.301,12.079) (7.177,12.036) (7.064,12.028) (6.965,12.047) (6.808,12.133) (6.511,12.405) (6.266,12.759) (6.201,12.978) (6.056,13.249) (5.951,13.227) (5.849,13.227) (5.662,13.288).
+19. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (7.882,9.670) (7.932,9.598) (8.132,9.447) (8.218,9.330) (8.451,9.200) (8.981,8.684) (9.280,8.462) (10.075,7.665) (10.321,7.342) (10.349,7.339) (10.416,7.388) (10.653,7.501) (11.005,7.748) (11.009,8.335) (10.981,8.337) (10.861,8.276) (10.655,8.238) (10.529,8.252) (10.364,8.332) (10.022,8.393) (9.908,8.430) (9.690,8.541) (9.478,8.722) (9.167,8.840) (8.522,9.379) (8.351,9.411) (8.254,9.450) (7.911,9.697) (7.885,9.696).
+20. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (-13.590,-5.213) (-13.588,-5.589) (-13.535,-5.749) (-13.502,-6.116) (-13.246,-6.686) (-12.991,-7.433) (-12.716,-7.896) (-12.613,-8.179) (-12.501,-8.329) (-12.436,-8.512) (-12.264,-8.726) (-12.165,-8.978) (-12.066,-9.052) (-12.048,-9.032) (-12.061,-8.232) (-12.100,-8.063) (-12.086,-7.885) (-12.123,-7.721) (-12.136,-7.493) (-12.116,-7.334) (-12.062,-7.164) (-12.055,-6.631) (-11.914,-6.134) (-11.876,-5.729) (-11.830,-5.615) (-11.672,-5.420) (-11.672,-5.394) (-11.820,-5.218) (-11.868,-5.115) (-11.900,-4.975) (-11.922,-4.959) (-12.245,-5.274) (-12.333,-5.326) (-12.429,-5.357) (-12.532,-5.365) (-12.746,-5.338) (-12.813,-5.322) (-12.968,-5.247) (-13.212,-5.279) (-13.301,-5.270) (-13.565,-5.194).
+21. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (-14.086,-3.368) (-13.770,-3.488) (-13.294,-3.860) (-13.207,-3.952) (-12.954,-4.315) (-12.924,-4.318) (-12.914,-3.813) (-12.893,-3.682) (-12.840,-3.512) (-12.838,-3.158) (-12.988,-2.389) (-12.994,-1.530) (-13.047,-1.306) (-13.079,-1.319) (-13.163,-1.859) (-13.369,-2.266) (-13.496,-2.689) (-13.578,-2.804) (-13.776,-2.963) (-14.095,-3.336).
+22. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (-15.119,3.305) (-14.957,3.292) (-14.861,3.251) (-14.666,3.103) (-14.603,3.023) (-14.487,2.785) (-14.457,2.566) (-14.432,2.561) (-14.235,2.620) (-14.082,2.624) (-13.965,2.590) (-13.838,2.503) (-13.706,2.369) (-13.642,2.266) (-13.611,2.162) (-13.584,1.873) (-13.554,1.880) (-13.442,2.050) (-13.212,2.273) (-13.085,2.358) (-12.969,2.392) (-12.515,2.413) (-12.455,2.432) (-12.442,2.451) (-12.434,3.183) (-12.406,3.330) (-12.281,3.576) (-12.092,4.275) (-11.824,4.799) (-11.773,4.988) (-11.569,5.313) (-11.427,5.685) (-11.454,5.699) (-11.688,5.608) (-12.092,5.513) (-12.417,5.282) (-12.595,5.208) (-12.954,5.204) (-13.049,5.227) (-13.207,5.310) (-13.596,5.154) (-13.964,4.803) (-14.132,4.692) (-14.423,4.349) (-14.472,4.009) (-14.524,3.885) (-14.639,3.734) (-14.788,3.600) (-14.928,3.518) (-15.019,3.489) (-15.136,3.337) (-15.140,3.323).
+23. **ADD silhouette** "Relief step 3, 0.38 in from the lines (12)": an outline with holes, extruded Z 5.55 to 5.74. 1 loop(s), 122 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+24. **ADD silhouette** "Relief step 3, 0.38 in from the lines (13)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (-6.640,10.756) (-6.521,10.904) (-6.457,10.948) (-6.227,11.070) (-5.951,11.152) (-5.778,11.165) (-5.610,11.121) (-5.442,11.180) (-5.086,11.201) (-4.841,11.410) (-4.711,11.471) (-4.382,11.565) (-4.151,11.716) (-4.146,11.744) (-4.316,11.776) (-4.599,11.676) (-4.753,11.652) (-4.992,11.682) (-5.226,11.583) (-5.337,11.562) (-5.478,11.577) (-5.890,11.689) (-6.085,11.640) (-6.446,11.642) (-6.604,11.698) (-6.855,11.857) (-7.073,12.126) (-7.429,12.429) (-7.595,12.641) (-7.728,12.707) (-7.817,12.709) (-9.940,11.614) (-10.485,11.178) (-10.754,11.044) (-11.378,10.486) (-11.421,10.385) (-11.237,10.357) (-10.805,10.472) (-10.551,10.496) (-10.353,10.599) (-10.257,10.628) (-9.933,10.648) (-9.389,10.786) (-9.030,10.798) (-8.807,10.728) (-8.675,10.638) (-8.443,10.402) (-8.180,9.969) (-8.131,9.950) (-8.085,9.969) (-7.736,10.307) (-7.640,10.364) (-7.330,10.454) (-6.941,10.667).
+25. **ADD silhouette** "Relief step 3, 0.38 in from the lines (14)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (-13.428,6.642) (-13.313,6.613) (-13.159,6.620) (-12.839,6.741) (-11.349,7.068) (-11.111,7.188) (-10.986,7.215) (-10.578,7.183) (-10.466,7.293) (-10.431,7.355) (-10.394,7.575) (-10.324,7.716) (-9.629,8.421) (-9.553,8.469) (-9.455,8.503) (-9.211,8.528) (-9.051,8.512) (-8.941,8.475) (-8.675,8.673) (-8.673,8.702) (-8.895,8.732) (-9.012,8.775) (-9.112,8.849) (-9.186,8.947) (-9.241,9.134) (-9.270,9.610) (-9.303,9.651) (-9.477,9.616) (-10.006,9.606) (-10.549,9.408) (-10.970,9.366) (-10.981,9.338) (-10.933,9.239) (-10.890,9.030) (-10.897,8.924) (-10.936,8.810) (-11.006,8.708) (-11.248,8.509) (-11.368,8.335) (-11.450,8.259) (-11.669,8.140) (-11.817,7.965) (-12.237,7.629) (-12.342,7.566) (-12.768,7.386) (-13.340,6.814) (-13.440,6.673).
+26. **ADD silhouette** "Relief step 3, 0.38 in from the lines (15)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (-1.963,16.551) (-1.885,16.669) (-1.896,16.782) (-1.880,16.883) (-1.827,17.017) (-2.004,17.077) (-2.030,17.059) (-2.053,16.674) (-1.999,16.552).
+27. **ADD silhouette** "Relief step 3, 0.38 in from the lines (16)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (1.380,16.972) (1.391,16.875) (1.378,16.778) (1.302,16.608) (1.326,16.439) (1.286,16.195) (1.366,15.989) (1.484,15.833) (1.532,15.717) (1.541,15.540) (1.555,15.518) (1.673,15.638) (1.769,15.699) (1.864,15.730) (2.377,15.762) (2.505,15.750) (3.050,15.552) (3.368,15.529) (3.509,15.494) (3.948,15.236) (4.154,15.202) (4.230,15.173) (4.421,15.076) (4.556,14.975) (4.901,14.875) (5.279,14.682) (5.731,14.574) (5.983,14.453) (6.007,14.458) (6.046,14.585) (6.114,14.691) (6.197,14.765) (6.303,14.824) (6.297,14.850) (5.464,15.457) (5.007,15.752) (3.698,16.341) (3.163,16.478) (2.812,16.660) (1.404,16.994).
+28. **ADD silhouette** "Relief step 3, 0.38 in from the lines (17)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (1.485,15.196) (1.487,14.970) (1.694,14.297) (1.724,13.934) (1.786,13.746) (1.806,13.209) (2.008,12.600) (2.118,12.408) (2.272,12.466) (2.402,12.481) (2.420,12.504) (2.411,12.943) (2.436,13.047) (2.479,13.130) (2.583,13.270) (2.559,13.350) (2.357,13.753) (2.334,13.855) (2.343,14.002) (2.383,14.152) (2.429,14.237) (2.502,14.320) (2.608,14.389) (2.761,14.430) (2.764,14.456) (2.630,14.518) (2.363,14.691) (2.218,14.739) (1.915,14.774) (1.793,14.823) (1.693,14.903) (1.646,14.962) (1.559,15.102) (1.516,15.213).
+29. **ADD silhouette** "Relief step 3, 0.38 in from the lines (18)": an outline with holes, extruded Z 5.55 to 5.74. loop 1 (outside): (3.988,13.872) (4.038,13.675) (4.228,13.343) (4.259,13.339) (4.288,13.497) (4.360,13.652) (4.406,13.710) (4.405,13.737) (4.252,13.758) (4.158,13.790) (4.006,13.897).
+30. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-16.738,3.724) (-16.299,4.252) (-16.118,4.553) (-15.877,5.197) (-15.820,5.310) (-15.699,5.471) (-15.668,5.807) (-15.589,6.005) (-15.398,6.241) (-15.279,6.537) (-15.392,6.684) (-15.461,6.816) (-15.508,6.990) (-15.520,7.156) (-15.542,7.177) (-15.574,7.143) (-16.453,4.952) (-16.571,4.250) (-16.617,4.099) (-16.768,3.768) (-16.769,3.724).
+31. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-12.821,6.970) (-11.426,7.277) (-11.167,7.402) (-10.977,7.436) (-10.653,7.416) (-10.599,7.657) (-10.504,7.844) (-9.830,8.537) (-9.634,8.674) (-9.499,8.719) (-9.328,8.744) (-9.326,8.770) (-9.388,8.859) (-9.446,9.020) (-9.483,9.390) (-9.964,9.386) (-10.419,9.218) (-10.681,9.166) (-10.671,9.046) (-10.682,8.880) (-10.749,8.693) (-10.857,8.545) (-11.088,8.353) (-11.211,8.180) (-11.338,8.069) (-11.520,7.969) (-11.679,7.793) (-12.168,7.409) (-12.643,7.200) (-12.839,7.004) (-12.845,6.988).
+32. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 5.69 to 5.8. 2 loop(s), 435 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+33. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-3.987,-13.998) (-3.517,-14.233) (-3.314,-14.381) (-3.124,-14.401) (-3.102,-14.387) (-3.378,-13.799) (-3.491,-13.166) (-3.521,-13.177) (-3.575,-13.331) (-3.640,-13.445) (-3.860,-13.692) (-3.914,-13.839) (-3.996,-13.969).
+34. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (6.579,-13.790) (6.666,-13.923) (6.720,-14.082) (6.731,-14.249) (6.684,-14.460) (6.768,-14.551) (7.093,-14.983) (7.170,-15.035) (7.747,-15.053) (8.376,-14.847) (9.351,-14.338) (9.692,-14.221) (10.459,-13.743) (11.953,-12.563) (13.303,-11.140) (14.198,-10.080) (15.133,-8.704) (15.233,-8.403) (15.145,-8.340) (15.038,-8.224) (14.963,-8.086) (14.930,-8.083) (14.649,-8.398) (14.115,-9.300) (13.787,-9.647) (13.439,-10.115) (13.357,-10.205) (13.199,-10.324) (13.110,-10.444) (13.096,-10.684) (13.034,-10.875) (12.726,-11.308) (12.651,-11.392) (12.472,-11.529) (12.352,-11.692) (11.976,-12.065) (11.620,-12.272) (10.694,-13.012) (9.954,-13.427) (9.658,-13.541) (9.436,-13.720) (9.330,-13.775) (8.162,-14.242) (8.045,-14.276) (7.632,-14.301) (7.426,-14.275) (7.080,-14.141) (6.967,-14.068) (6.642,-13.738) (6.587,-13.761).
+35. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (10.997,-5.941) (11.466,-5.671) (11.710,-5.601) (11.959,-5.344) (12.068,-5.257) (12.171,-5.202) (13.100,-4.814) (14.094,-3.987) (14.478,-3.728) (14.619,-3.536) (14.737,-3.419) (14.619,-3.319) (14.522,-3.206) (14.323,-2.825) (14.163,-2.694) (14.039,-2.552) (14.012,-2.546) (13.936,-2.698) (13.805,-2.900) (13.757,-3.132) (13.821,-3.664) (13.783,-3.883) (13.617,-4.199) (13.501,-4.323) (13.369,-4.407) (13.057,-4.502) (12.864,-4.500) (12.658,-4.439) (12.556,-4.392) (12.406,-4.278) (12.146,-3.919) (12.112,-3.919) (11.881,-4.270) (11.844,-4.529) (11.798,-4.652) (11.488,-5.275) (11.167,-5.720) (10.979,-5.906) (10.973,-5.922).
+36. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 5.69 to 5.8. 1 loop(s), 144 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+37. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (10.241,7.810) (10.388,7.626) (10.543,7.692) (10.794,7.879) (10.787,8.025) (10.668,8.018) (10.495,8.034) (10.281,8.123) (9.911,8.194) (9.886,8.177).
+38. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (7.795,11.538) (8.229,11.274) (8.418,11.115) (8.716,10.998) (9.220,10.608) (9.383,10.426) (10.483,9.846) (10.598,9.763) (10.626,9.764) (10.628,9.874) (10.360,10.572) (10.322,11.224) (10.228,11.425) (10.158,11.703) (10.143,11.718) (10.033,11.732) (9.838,11.526) (9.581,11.388) (9.445,11.342) (9.304,11.328) (9.164,11.348) (8.390,11.555) (8.203,11.641) (7.604,12.048) (7.531,11.973) (7.402,11.884) (7.269,11.834) (7.257,11.809).
+39. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-10.607,10.713) (-10.436,10.803) (-10.293,10.845) (-9.966,10.866) (-9.434,11.002) (-9.136,11.023) (-9.001,11.016) (-8.714,10.928) (-8.572,10.840) (-8.270,10.538) (-8.097,10.275) (-7.868,10.483) (-7.725,10.567) (-7.413,10.659) (-7.027,10.869) (-6.786,10.945) (-6.640,11.090) (-6.323,11.268) (-6.011,11.363) (-5.915,11.383) (-5.755,11.384) (-5.735,11.401) (-5.749,11.423) (-5.886,11.460) (-6.141,11.416) (-6.459,11.421) (-6.630,11.466) (-6.717,11.510) (-7.018,11.708) (-7.236,11.977) (-7.589,12.278) (-7.733,12.462) (-7.784,12.480) (-9.819,11.428) (-10.368,10.992) (-10.631,10.859) (-10.770,10.734) (-10.770,10.705).
+40. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 5.69 to 5.8. 1 loop(s), 91 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+41. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (1.537,16.575) (1.545,16.424) (1.514,16.215) (1.562,16.095) (1.696,15.910) (1.916,15.958) (2.438,15.982) (2.629,15.942) (3.097,15.770) (3.467,15.736) (3.613,15.688) (4.022,15.448) (4.218,15.412) (4.328,15.370) (4.539,15.262) (4.658,15.175) (4.982,15.079) (5.351,14.891) (5.738,14.801) (5.873,14.753) (5.897,14.761) (5.934,14.819) (5.929,14.846) (5.340,15.276) (4.902,15.559) (3.625,16.133) (3.109,16.265) (2.963,16.323) (2.731,16.453) (1.610,16.719) (1.587,16.707).
+42. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (1.853,14.533) (1.912,14.324) (1.941,13.983) (2.002,13.788) (2.025,13.247) (2.148,12.877) (2.170,12.863) (2.187,12.882) (2.225,13.109) (2.329,13.316) (2.151,13.676) (2.117,13.815) (2.115,13.970) (2.177,14.228) (2.249,14.364) (2.316,14.451) (2.271,14.489) (2.171,14.523) (1.876,14.558).
+43. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (3.206,-14.354) (3.193,-14.146) (3.232,-13.985) (3.318,-13.828) (3.434,-13.708) (3.561,-13.627) (3.645,-13.593) (4.071,-13.462) (4.322,-13.448) (4.567,-13.380) (5.219,-13.369) (5.224,-13.344) (5.173,-13.197) (5.141,-12.990) (3.719,-12.984) (3.497,-13.037) (3.277,-13.150) (3.153,-13.188) (2.878,-13.218) (2.563,-13.336) (2.274,-13.373) (2.142,-13.439) (1.757,-13.747) (1.177,-14.327) (0.896,-14.799) (0.768,-14.962) (0.726,-15.199) (0.555,-15.556) (0.556,-15.581) (0.611,-15.652) (0.829,-15.693) (0.852,-15.686) (0.857,-15.470) (0.879,-15.357) (0.999,-14.971) (1.096,-14.814) (1.808,-14.175) (1.975,-14.068) (2.400,-13.935) (2.559,-13.927) (2.727,-13.962) (2.883,-14.041) (3.011,-14.156) (3.105,-14.302) (3.139,-14.385) (3.191,-14.378).
+44. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-10.204,-10.172) (-10.127,-10.403) (-10.064,-10.848) (-10.072,-11.034) (-9.951,-11.176) (-9.772,-11.516) (-9.750,-11.529) (-9.550,-11.346) (-9.403,-11.257) (-9.342,-11.237) (-9.335,-11.133) (-9.286,-10.967) (-9.198,-10.822) (-9.053,-10.681) (-9.407,-10.379) (-9.581,-10.169) (-9.616,-10.159) (-9.734,-10.180) (-9.859,-10.181) (-10.181,-10.144).
+45. **ADD silhouette** "Relief step 4, 0.6 in from the lines (16)": an outline with holes, extruded Z 5.69 to 5.8. 1 loop(s), 93 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+46. **ADD silhouette** "Relief step 4, 0.6 in from the lines (17)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-14.666,3.385) (-14.524,3.271) (-14.426,3.154) (-14.269,2.841) (-14.045,2.841) (-13.877,2.791) (-13.684,2.660) (-13.534,2.506) (-13.439,2.370) (-13.299,2.487) (-13.159,2.566) (-13.005,2.609) (-12.665,2.633) (-12.654,3.185) (-12.612,3.410) (-12.487,3.657) (-12.297,4.354) (-12.033,4.873) (-11.977,5.071) (-11.829,5.327) (-11.853,5.343) (-12.007,5.305) (-12.368,5.056) (-12.562,4.990) (-12.965,4.984) (-13.108,5.014) (-13.231,5.064) (-13.475,4.965) (-13.812,4.644) (-13.990,4.519) (-14.213,4.257) (-14.260,3.952) (-14.326,3.788) (-14.479,3.583) (-14.666,3.417).
+47. **ADD silhouette** "Relief step 4, 0.6 in from the lines (18)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-10.579,-8.375) (-10.466,-8.292) (-10.333,-8.233) (-9.986,-8.170) (-9.788,-8.188) (-9.543,-8.277) (-9.516,-8.261) (-10.629,-7.126) (-10.650,-7.145) (-10.659,-7.484) (-10.711,-7.685) (-10.613,-8.363).
+48. **ADD silhouette** "Relief step 4, 0.6 in from the lines (19)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-6.816,-10.910) (-6.784,-11.087) (-6.823,-11.485) (-6.578,-11.740) (-6.442,-11.950) (-6.124,-12.292) (-5.761,-12.998) (-5.606,-13.387) (-5.579,-13.398) (-5.503,-13.366) (-5.417,-13.173) (-5.225,-12.868) (-5.218,-12.663) (-5.371,-12.538) (-5.521,-12.381) (-5.605,-12.242) (-5.636,-12.157) (-5.723,-11.842) (-5.725,-11.656) (-5.674,-11.474) (-5.604,-11.351) (-5.624,-11.334) (-5.721,-11.334) (-5.881,-11.303) (-5.971,-11.267) (-6.593,-10.956) (-6.830,-10.796) (-6.860,-10.805).
+49. **ADD silhouette** "Relief step 4, 0.6 in from the lines (20)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-12.307,-8.156) (-12.319,-8.091) (-12.313,-7.887) (-12.343,-7.734) (-12.356,-7.505) (-12.349,-7.374) (-12.282,-7.128) (-12.272,-6.598) (-12.132,-6.094) (-12.091,-5.678) (-12.018,-5.502) (-11.960,-5.420) (-11.961,-5.396) (-12.001,-5.356) (-12.109,-5.446) (-12.239,-5.526) (-12.372,-5.570) (-12.522,-5.586) (-12.857,-5.539) (-13.007,-5.479) (-13.196,-5.499) (-13.361,-5.489) (-13.369,-5.548) (-13.321,-5.701) (-13.285,-6.060) (-13.041,-6.606) (-12.791,-7.339) (-12.516,-7.802) (-12.414,-8.078) (-12.343,-8.171) (-12.327,-8.180).
+50. **ADD silhouette** "Relief step 4, 0.6 in from the lines (21)": an outline with holes, extruded Z 5.69 to 5.8. loop 1 (outside): (-13.119,-3.682) (-13.060,-3.477) (-13.058,-3.179) (-13.182,-2.552) (-13.209,-2.538) (-13.297,-2.781) (-13.403,-2.940) (-13.623,-3.123) (-13.726,-3.256) (-13.579,-3.351) (-13.152,-3.692).
+51. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 5.9.
+52. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 5.5) (10.6, 5.5) (10.6, 5.9) (0, 5.9) a full 360 deg about Z (144 segments).
+53. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 5.2) (7.35, 5.2) (7.35, 5.9) (7.15, 5.9) a full 360 deg about Z (144 segments).
+54. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 5.9. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+55. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 5.9. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+56. **CUT silhouette** "Inlay seat 1": an outline with holes, extruded Z 5.4 to 5.9. loop 1 (outside): (-1.568,-13.239) (-1.635,-13.245) (-1.876,-13.346) (-2.110,-13.374) (-2.155,-13.518) (-2.060,-13.761) (-1.797,-14.007) (-1.632,-14.081) (-1.544,-14.067) (-1.476,-13.978) (-1.588,-13.607) (-1.509,-13.301).
+57. **CUT silhouette** "Inlay seat 2": an outline with holes, extruded Z 5.4 to 5.9. loop 1 (outside): (0.961,-12.285) (0.984,-11.907) (1.118,-11.625) (1.099,-11.597) (0.135,-11.649) (-0.272,-12.127) (-0.319,-12.275) (-0.315,-12.295) (0.050,-12.664) (0.386,-12.606) (0.687,-12.727) (0.707,-12.723) (0.868,-12.583).
+58. **CUT silhouette** "Inlay seat 3": an outline with holes, extruded Z 5.4 to 5.9. 1 loop(s), 79 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+59. **CUT silhouette** "Inlay seat 4": an outline with holes, extruded Z 5.4 to 5.9. loop 1 (outside): (-12.129,-4.479) (-12.406,-4.821) (-12.664,-4.936) (-12.973,-4.922) (-13.681,-4.674) (-13.840,-4.683) (-13.924,-4.751) (-14.024,-5.137) (-14.025,-5.674) (-13.853,-6.454) (-13.665,-6.838) (-13.386,-7.623) (-13.114,-8.093) (-12.992,-8.405) (-12.671,-8.889) (-12.420,-9.171) (-12.237,-9.489) (-12.054,-9.652) (-11.823,-9.656) (-11.716,-9.556) (-11.625,-9.323) (-11.657,-8.788) (-11.630,-7.851) (-11.695,-7.475) (-11.625,-7.227) (-11.616,-6.682) (-11.471,-6.151) (-11.460,-5.829) (-11.393,-5.601) (-11.408,-5.298) (-11.564,-4.833) (-11.855,-4.441) (-11.980,-4.382).
+60. **CUT silhouette** "Inlay seat 5": an outline with holes, extruded Z 5.4 to 5.9. loop 1 (outside): (14.100,5.983) (14.091,6.448) (13.842,7.298) (13.069,8.769) (12.379,9.777) (12.193,9.876) (12.029,9.868) (11.867,9.698) (11.793,9.169) (11.841,8.998) (11.848,8.156) (11.894,7.916) (11.740,7.364) (11.319,6.669) (11.227,6.364) (11.226,5.983) (11.320,5.743) (11.897,4.816) (12.175,3.961) (12.441,3.420) (12.571,3.016) (12.812,2.614) (12.970,2.502) (13.063,2.559) (13.222,2.877) (13.237,3.022) (13.168,3.406) (13.339,4.104) (13.485,4.341) (14.002,4.742) (14.170,5.276) (14.171,5.736).
+61. **CUT silhouette** "Inlay seat 6": an outline with holes, extruded Z 5.4 to 5.9. loop 1 (outside): (4.267,11.763) (3.561,11.472) (3.113,11.381) (2.480,11.488) (2.251,11.467) (2.233,11.448) (2.248,11.427) (2.972,11.265) (4.728,10.759) (5.271,10.774) (5.533,10.874) (5.615,11.031) (5.546,11.182) (5.275,11.453) (4.966,11.667) (4.734,11.759) (4.427,11.793).
+62. **CUT silhouette** "Inlay seat 7": an outline with holes, extruded Z 5.4 to 5.9. loop 1 (outside): (0.735,13.821) (0.347,13.435) (-0.174,12.720) (-0.468,12.592) (-0.696,12.667) (-0.792,12.658) (-0.950,12.500) (-1.126,11.808) (-1.125,11.601) (0.425,11.642) (1.805,11.508) (1.803,11.542) (1.440,11.731) (1.225,12.104) (1.125,12.510) (1.116,13.208) (0.942,13.813) (0.842,13.875).
 
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 15.46     2.00: 15.46     4.00: 15.47     6.00: 15.48     8.00: 15.50    10.00: 15.52
-     12.00: 15.55    14.00: 15.57    16.00: 15.60    18.00: 15.63    20.00: 15.67    22.00: 15.71
-     24.00: 15.75    26.00: 15.79    28.00: 15.83    30.00: 15.88    32.00: 15.93    34.00: 15.98
-     36.00: 16.04    38.00: 16.09    40.00: 16.15    42.00: 16.21    44.00: 16.27    46.00: 16.34
-     48.00: 16.40    50.00: 16.47    52.00: 16.54    54.00: 16.61    56.00: 16.69    58.00: 16.76
-     60.00: 16.84    62.00: 16.92    64.00: 17.00    66.00: 17.08    68.00: 17.17    70.00: 17.25
-     72.00: 17.34    74.00: 17.43    76.00: 17.52    78.00: 17.62    80.00: 17.71    82.00: 17.81
-     84.00: 17.91    86.00: 18.01    88.00: 18.11    90.00: 18.21    92.00: 18.31    94.00: 18.37
-     96.00: 18.24    98.00: 18.09   100.00: 17.95   102.00: 17.80   104.00: 17.64   106.00: 17.47
-    108.00: 17.29   110.00: 17.10   112.00: 16.89   114.00: 16.67   116.00: 16.40   118.00: 16.08
-    120.00: 15.46
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 4.9) (7.2, 4.9) (7.2, 5.9) (0, 5.9) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 60": from 30 to 90 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-6. **CUT polar sweep** "Window at 180": from 150 to 210 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-7. **CUT polar sweep** "Window at 300": from 270 to 330 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-8. **ADD prism** "Horn crest at 90": outline (x, y) (1.600, 8.000) (0.300, 17.200) (0.000, 17.600) (-0.300, 17.200) (-1.600, 8.000), extruded Z 5 to 7.
-9. **CUT polar sweep** "Horn groove": from 86 to 94 deg (one column every 1 deg, 2 across the radius); r_in = 10; r_out = 15; z_bottom = 6.6; z_top = 7.1.
+#### Narwhal inlay
+
+Object name **`Inlay`** · material **Polycarbonate, translucent amethyst violet** · bevel 0.05 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 16 mm³, mass 0.02 g, Z 5.4 to 5.8, largest radius 15.90 mm.
+
+1. **ADD silhouette** "Inlay 1": an outline with holes, extruded Z 5.4 to 5.8. loop 1 (outside): (-1.568,-13.239) (-1.635,-13.245) (-1.876,-13.346) (-2.110,-13.374) (-2.155,-13.518) (-2.060,-13.761) (-1.797,-14.007) (-1.632,-14.081) (-1.544,-14.067) (-1.476,-13.978) (-1.588,-13.607) (-1.509,-13.301).
+2. **ADD silhouette** "Inlay 2": an outline with holes, extruded Z 5.4 to 5.8. loop 1 (outside): (0.961,-12.285) (0.984,-11.907) (1.118,-11.625) (1.099,-11.597) (0.135,-11.649) (-0.272,-12.127) (-0.319,-12.275) (-0.315,-12.295) (0.050,-12.664) (0.386,-12.606) (0.687,-12.727) (0.707,-12.723) (0.868,-12.583).
+3. **ADD silhouette** "Inlay 3": an outline with holes, extruded Z 5.4 to 5.8. 1 loop(s), 79 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Inlay 4": an outline with holes, extruded Z 5.4 to 5.8. loop 1 (outside): (-12.129,-4.479) (-12.406,-4.821) (-12.664,-4.936) (-12.973,-4.922) (-13.681,-4.674) (-13.840,-4.683) (-13.924,-4.751) (-14.024,-5.137) (-14.025,-5.674) (-13.853,-6.454) (-13.665,-6.838) (-13.386,-7.623) (-13.114,-8.093) (-12.992,-8.405) (-12.671,-8.889) (-12.420,-9.171) (-12.237,-9.489) (-12.054,-9.652) (-11.823,-9.656) (-11.716,-9.556) (-11.625,-9.323) (-11.657,-8.788) (-11.630,-7.851) (-11.695,-7.475) (-11.625,-7.227) (-11.616,-6.682) (-11.471,-6.151) (-11.460,-5.829) (-11.393,-5.601) (-11.408,-5.298) (-11.564,-4.833) (-11.855,-4.441) (-11.980,-4.382).
+5. **ADD silhouette** "Inlay 5": an outline with holes, extruded Z 5.4 to 5.8. loop 1 (outside): (14.100,5.983) (14.091,6.448) (13.842,7.298) (13.069,8.769) (12.379,9.777) (12.193,9.876) (12.029,9.868) (11.867,9.698) (11.793,9.169) (11.841,8.998) (11.848,8.156) (11.894,7.916) (11.740,7.364) (11.319,6.669) (11.227,6.364) (11.226,5.983) (11.320,5.743) (11.897,4.816) (12.175,3.961) (12.441,3.420) (12.571,3.016) (12.812,2.614) (12.970,2.502) (13.063,2.559) (13.222,2.877) (13.237,3.022) (13.168,3.406) (13.339,4.104) (13.485,4.341) (14.002,4.742) (14.170,5.276) (14.171,5.736).
+6. **ADD silhouette** "Inlay 6": an outline with holes, extruded Z 5.4 to 5.8. loop 1 (outside): (4.267,11.763) (3.561,11.472) (3.113,11.381) (2.480,11.488) (2.251,11.467) (2.233,11.448) (2.248,11.427) (2.972,11.265) (4.728,10.759) (5.271,10.774) (5.533,10.874) (5.615,11.031) (5.546,11.182) (5.275,11.453) (4.966,11.667) (4.734,11.759) (4.427,11.793).
+7. **ADD silhouette** "Inlay 7": an outline with holes, extruded Z 5.4 to 5.8. loop 1 (outside): (0.735,13.821) (0.347,13.435) (-0.174,12.720) (-0.468,12.592) (-0.696,12.667) (-0.792,12.658) (-0.950,12.500) (-1.126,11.808) (-1.125,11.601) (0.425,11.642) (1.805,11.508) (1.803,11.542) (1.440,11.731) (1.225,12.104) (1.125,12.510) (1.116,13.208) (0.942,13.813) (0.842,13.875).
+8. **CUT silhouette** "Line drawn over the inlay 1": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (0.874,-11.943) (0.953,-11.739) (0.945,-11.716) (0.659,-11.737) (0.436,-11.974) (0.205,-12.438) (0.210,-12.542) (0.397,-12.506) (0.684,-12.622) (0.726,-12.606) (0.850,-12.325).
+9. **CUT silhouette** "Line drawn over the inlay 2": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (3.313,-12.062) (3.617,-12.049) (3.814,-11.970) (3.826,-11.947) (3.805,-11.931) (3.491,-11.949) (3.305,-12.023) (3.293,-12.046).
+10. **CUT silhouette** "Line drawn over the inlay 3": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (6.599,-9.928) (6.365,-10.133) (5.666,-10.473) (5.431,-10.635) (5.270,-10.801) (5.268,-10.879) (5.365,-10.915) (5.665,-10.832) (5.979,-10.675) (6.746,-10.137) (6.919,-9.794) (6.907,-9.766).
+11. **CUT silhouette** "Line drawn over the inlay 4": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (-13.848,-6.074) (-13.834,-6.192) (-13.595,-6.786) (-13.570,-6.798) (-13.557,-6.774) (-13.579,-6.688) (-13.786,-6.222) (-13.809,-6.069) (-13.831,-6.052).
+12. **CUT silhouette** "Line drawn over the inlay 5": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (-12.827,-5.040) (-13.307,-4.906) (-13.331,-4.919) (-13.211,-5.170) (-12.903,-5.442) (-12.406,-5.058) (-12.302,-4.881) (-12.332,-4.871) (-12.552,-5.010).
+13. **CUT silhouette** "Line drawn over the inlay 6": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (0.598,11.734) (1.320,11.674) (1.341,11.690) (1.130,12.072) (1.027,12.511) (0.999,12.499) (0.866,12.106) (0.599,11.875) (0.580,11.757).
+14. **CUT silhouette** "Line drawn over the inlay 7": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (0.627,13.516) (0.774,13.531) (0.940,13.320) (0.975,13.324) (0.843,13.752) (0.818,13.749) (0.611,13.550) (0.605,13.535).
+15. **CUT silhouette** "Line drawn over the inlay 8": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (-0.573,11.742) (-0.470,11.849) (0.174,12.734) (0.517,13.405) (0.511,13.430) (0.485,13.429) (0.422,13.368) (-0.086,12.663) (-0.279,12.538) (-0.355,12.346) (-0.777,11.994) (-0.796,11.729).
+16. **CUT silhouette** "Line drawn over the inlay 9": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (7.085,-12.125) (6.985,-12.027) (6.676,-11.935) (6.208,-11.931) (5.977,-11.858) (5.228,-11.857) (5.208,-11.876) (5.226,-11.897) (5.455,-11.917) (5.683,-11.986) (6.076,-11.995) (6.486,-12.099) (6.837,-12.278) (7.360,-12.861) (7.476,-12.899) (7.482,-12.869) (7.274,-12.593).
+17. **CUT silhouette** "Line drawn over the inlay 10": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (10.534,-11.108) (9.906,-11.458) (9.583,-11.519) (9.319,-11.834) (9.083,-11.950) (8.527,-12.359) (8.523,-12.503) (8.536,-12.521) (8.621,-12.554) (8.768,-12.543) (8.931,-12.462) (9.424,-12.131) (9.554,-11.953) (9.789,-11.840) (10.936,-10.973) (10.943,-10.947) (10.917,-10.938).
+18. **CUT silhouette** "Line drawn over the inlay 11": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (11.579,-10.297) (11.503,-10.492) (11.518,-10.519) (11.964,-10.156) (12.066,-10.014) (12.063,-9.988) (12.036,-9.988) (11.967,-10.050) (11.696,-10.185).
+19. **CUT silhouette** "Line drawn over the inlay 12": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (9.222,-10.081) (8.701,-9.976) (8.606,-9.888) (8.577,-9.782) (8.464,-9.695) (8.185,-9.982) (8.200,-10.003) (8.709,-10.121) (9.770,-10.121) (10.140,-10.030) (10.849,-9.739) (11.028,-9.707) (11.222,-9.763) (11.332,-9.745) (11.727,-9.463) (11.964,-9.352) (12.179,-9.156) (12.383,-9.094) (12.450,-9.008) (12.444,-8.882) (12.428,-8.864) (12.340,-8.848) (12.188,-8.929) (12.038,-9.124) (11.801,-9.153) (11.337,-9.433) (10.640,-9.743) (10.404,-9.774) (9.850,-9.979).
+20. **CUT silhouette** "Line drawn over the inlay 13": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (13.344,4.334) (13.666,4.608) (13.520,4.751) (13.293,4.757) (13.187,4.660) (13.173,4.023) (13.189,4.004) (13.212,4.016).
+21. **CUT silhouette** "Line drawn over the inlay 14": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (14.071,5.292) (14.074,5.660) (14.001,5.970) (13.993,6.426) (13.710,7.334) (13.557,7.572) (13.289,8.179) (12.838,8.917) (12.814,8.925) (12.802,8.902) (12.868,8.619) (13.071,8.227) (13.178,7.765) (13.381,7.375) (13.489,6.833) (13.618,6.583) (13.645,6.287) (13.784,5.748) (13.802,5.431) (13.977,5.093) (14.004,5.085).
+22. **CUT silhouette** "Line drawn over the inlay 15": an outline with holes, extruded Z 5.55 to 5.9. loop 1 (outside): (11.657,6.575) (11.736,6.583) (11.907,6.764) (11.924,7.300) (11.997,7.535) (11.997,7.769) (11.980,7.789) (11.958,7.775) (11.842,7.349) (11.673,7.008) (11.469,6.731).
 
 <a id="er_plume"></a>
 ### Plume
 
-Stamina: 24 swept feathers round a light ring.
+Stamina: a sweep of feathered wings, each feather drawn in.
 
-Computed mass 3.28 g.
+Computed mass 3.32 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Plume energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent sapphire blue** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2730 mm³, mass 3.28 g, Z 0 to 5.4, largest radius 18.20 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent sapphire blue** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 2768 mm³, mass 3.32 g, Z 0 to 5.4, largest radius 18.25 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 5) (5.1, 5) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = 17.3 + 0.95*frac(a/15)^1.6 (24 swept feathers, each ending in a step); z_bottom = 1.6; z_top = 5.4 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 17.30     2.00: 17.34     4.00: 17.41     6.00: 17.52     8.00: 17.65    10.00: 17.80
-     12.00: 17.96    14.00: 18.15    16.00: 17.31    18.00: 17.37    20.00: 17.46    22.00: 17.58
-     24.00: 17.72    26.00: 17.88    28.00: 18.06    30.00: 17.30    32.00: 17.34    34.00: 17.41
-     36.00: 17.52    38.00: 17.65    40.00: 17.80    42.00: 17.96    44.00: 18.15    46.00: 17.31
-     48.00: 17.37    50.00: 17.46    52.00: 17.58    54.00: 17.72    56.00: 17.88    58.00: 18.06
-     60.00: 17.30
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 4.5) (7.2, 4.5) (7.2, 5.5) (0, 5.5) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 0": from -15 to 15 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.5.
-6. **CUT polar sweep** "Window at 60": from 45 to 75 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.5.
-7. **CUT polar sweep** "Window at 120": from 105 to 135 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.5.
-8. **CUT polar sweep** "Window at 180": from 165 to 195 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.5.
-9. **CUT polar sweep** "Window at 240": from 225 to 255 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.5.
-10. **CUT polar sweep** "Window at 300": from 285 to 315 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.5.
-11. **CUT prism** "Feather barb at 0": 26-point outline centred near (15.71, 1.65), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (17.113,2.404) (17.173,2.473) (17.214,2.554) (17.232,2.644) (17.227,2.735) (17.198,2.822)
-   (17.147,2.898) (17.079,2.959) (16.997,2.999) (16.908,3.018) (16.816,3.012) (16.730,2.983)
-   (16.654,2.933) (14.314,0.899) (14.253,0.830) (14.213,0.749) (14.194,0.659) (14.200,0.568)
-   (14.229,0.481) (14.279,0.405) (14.348,0.344) (14.430,0.304) (14.519,0.286) (14.610,0.291)
-   (14.697,0.320) (14.773,0.371)
-   ```
-12. **CUT prism** "Feather barb at 15": 26-point outline centred near (14.75, 5.66), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (15.907,6.752) (15.948,6.833) (15.966,6.923) (15.961,7.014) (15.932,7.101) (15.881,7.177)
-   (15.813,7.237) (15.731,7.278) (15.642,7.296) (15.551,7.291) (15.464,7.262) (15.388,7.211)
-   (15.327,7.143) (13.594,4.573) (13.553,4.491) (13.535,4.402) (13.540,4.310) (13.569,4.224)
-   (13.620,4.148) (13.688,4.087) (13.770,4.046) (13.859,4.028) (13.951,4.034) (14.037,4.063)
-   (14.113,4.113) (14.174,4.181)
-   ```
-13. **CUT prism** "Feather barb at 30": 26-point outline centred near (12.78, 9.29), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (13.618,10.639) (13.636,10.728) (13.631,10.819) (13.602,10.906) (13.551,10.982) (13.483,11.043)
-   (13.401,11.083) (13.312,11.102) (13.220,11.096) (13.134,11.067) (13.057,11.017) (12.997,10.948)
-   (12.956,10.867) (11.947,7.935) (11.929,7.846) (11.934,7.755) (11.963,7.668) (12.014,7.592)
-   (12.082,7.531) (12.164,7.491) (12.253,7.472) (12.345,7.478) (12.431,7.507) (12.507,7.557)
-   (12.568,7.626) (12.609,7.708)
-   ```
-14. **CUT prism** "Feather barb at 45": 26-point outline centred near (9.94, 12.28), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (10.401,13.801) (10.395,13.892) (10.366,13.979) (10.316,14.055) (10.247,14.115) (10.165,14.156)
-   (10.076,14.174) (9.985,14.169) (9.898,14.140) (9.822,14.089) (9.761,14.021) (9.720,13.939)
-   (9.702,13.850) (9.486,10.757) (9.492,10.666) (9.521,10.579) (9.571,10.503) (9.639,10.443)
-   (9.721,10.402) (9.811,10.384) (9.902,10.389) (9.989,10.418) (10.065,10.469) (10.125,10.537)
-   (10.166,10.619) (10.184,10.708)
-   ```
-15. **CUT prism** "Feather barb at 60": 26-point outline centred near (6.43, 14.43), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (6.474,16.022) (6.445,16.109) (6.395,16.185) (6.326,16.246) (6.245,16.286) (6.155,16.305)
-   (6.064,16.299) (5.977,16.270) (5.901,16.220) (5.841,16.151) (5.800,16.069) (5.782,15.980)
-   (5.787,15.889) (6.379,12.846) (6.408,12.759) (6.458,12.683) (6.526,12.622) (6.608,12.582)
-   (6.698,12.563) (6.789,12.569) (6.876,12.598) (6.952,12.648) (7.012,12.717) (7.053,12.799)
-   (7.071,12.888) (7.066,12.979)
-   ```
-16. **CUT prism** "Feather barb at 75": 26-point outline centred near (2.47, 15.61), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (2.107,17.152) (2.056,17.228) (1.988,17.289) (1.906,17.330) (1.817,17.348) (1.725,17.342)
-   (1.639,17.313) (1.563,17.263) (1.502,17.194) (1.461,17.113) (1.443,17.023) (1.449,16.932)
-   (1.478,16.845) (2.837,14.059) (2.887,13.983) (2.955,13.922) (3.037,13.881) (3.127,13.863)
-   (3.218,13.869) (3.305,13.898) (3.381,13.948) (3.441,14.017) (3.482,14.098) (3.500,14.188)
-   (3.495,14.279) (3.466,14.366)
-   ```
-17. **CUT prism** "Feather barb at 90": 26-point outline centred near (-1.65, 15.71), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-2.404,17.113) (-2.473,17.173) (-2.554,17.214) (-2.644,17.232) (-2.735,17.227) (-2.822,17.198)
-   (-2.898,17.147) (-2.959,17.079) (-2.999,16.997) (-3.018,16.908) (-3.012,16.816) (-2.983,16.730)
-   (-2.933,16.654) (-0.899,14.314) (-0.830,14.253) (-0.749,14.213) (-0.659,14.194) (-0.568,14.200)
-   (-0.481,14.229) (-0.405,14.279) (-0.344,14.348) (-0.304,14.430) (-0.286,14.519) (-0.291,14.610)
-   (-0.320,14.697) (-0.371,14.773)
-   ```
-18. **CUT prism** "Feather barb at 105": 26-point outline centred near (-5.66, 14.75), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-6.752,15.907) (-6.833,15.948) (-6.923,15.966) (-7.014,15.961) (-7.101,15.932) (-7.177,15.881)
-   (-7.237,15.813) (-7.278,15.731) (-7.296,15.642) (-7.291,15.551) (-7.262,15.464) (-7.211,15.388)
-   (-7.143,15.327) (-4.573,13.594) (-4.491,13.553) (-4.402,13.535) (-4.310,13.540) (-4.224,13.569)
-   (-4.148,13.620) (-4.087,13.688) (-4.046,13.770) (-4.028,13.859) (-4.034,13.951) (-4.063,14.037)
-   (-4.113,14.113) (-4.181,14.174)
-   ```
-19. **CUT prism** "Feather barb at 120": 26-point outline centred near (-9.29, 12.78), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-10.639,13.618) (-10.728,13.636) (-10.819,13.631) (-10.906,13.602) (-10.982,13.551) (-11.043,13.483)
-   (-11.083,13.401) (-11.102,13.312) (-11.096,13.220) (-11.067,13.134) (-11.017,13.057) (-10.948,12.997)
-   (-10.867,12.956) (-7.935,11.947) (-7.846,11.929) (-7.755,11.934) (-7.668,11.963) (-7.592,12.014)
-   (-7.531,12.082) (-7.491,12.164) (-7.472,12.253) (-7.478,12.345) (-7.507,12.431) (-7.557,12.507)
-   (-7.626,12.568) (-7.708,12.609)
-   ```
-20. **CUT prism** "Feather barb at 135": 26-point outline centred near (-12.28, 9.94), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-13.801,10.401) (-13.892,10.395) (-13.979,10.366) (-14.055,10.316) (-14.115,10.247) (-14.156,10.165)
-   (-14.174,10.076) (-14.169,9.985) (-14.140,9.898) (-14.089,9.822) (-14.021,9.761) (-13.939,9.720)
-   (-13.850,9.702) (-10.757,9.486) (-10.666,9.492) (-10.579,9.521) (-10.503,9.571) (-10.443,9.639)
-   (-10.402,9.721) (-10.384,9.811) (-10.389,9.902) (-10.418,9.989) (-10.469,10.065) (-10.537,10.125)
-   (-10.619,10.166) (-10.708,10.184)
-   ```
-21. **CUT prism** "Feather barb at 150": 26-point outline centred near (-14.43, 6.43), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-16.022,6.474) (-16.109,6.445) (-16.185,6.395) (-16.246,6.326) (-16.286,6.245) (-16.305,6.155)
-   (-16.299,6.064) (-16.270,5.977) (-16.220,5.901) (-16.151,5.841) (-16.069,5.800) (-15.980,5.782)
-   (-15.889,5.787) (-12.846,6.379) (-12.759,6.408) (-12.683,6.458) (-12.622,6.526) (-12.582,6.608)
-   (-12.563,6.698) (-12.569,6.789) (-12.598,6.876) (-12.648,6.952) (-12.717,7.012) (-12.799,7.053)
-   (-12.888,7.071) (-12.979,7.066)
-   ```
-22. **CUT prism** "Feather barb at 165": 26-point outline centred near (-15.61, 2.47), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-17.152,2.107) (-17.228,2.056) (-17.289,1.988) (-17.330,1.906) (-17.348,1.817) (-17.342,1.725)
-   (-17.313,1.639) (-17.263,1.563) (-17.194,1.502) (-17.113,1.461) (-17.023,1.443) (-16.932,1.449)
-   (-16.845,1.478) (-14.059,2.837) (-13.983,2.887) (-13.922,2.955) (-13.881,3.037) (-13.863,3.127)
-   (-13.869,3.218) (-13.898,3.305) (-13.948,3.381) (-14.017,3.441) (-14.098,3.482) (-14.188,3.500)
-   (-14.279,3.495) (-14.366,3.466)
-   ```
-23. **CUT prism** "Feather barb at 180": 26-point outline centred near (-15.71, -1.65), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-17.113,-2.404) (-17.173,-2.473) (-17.214,-2.554) (-17.232,-2.644) (-17.227,-2.735) (-17.198,-2.822)
-   (-17.147,-2.898) (-17.079,-2.959) (-16.997,-2.999) (-16.908,-3.018) (-16.816,-3.012) (-16.730,-2.983)
-   (-16.654,-2.933) (-14.314,-0.899) (-14.253,-0.830) (-14.213,-0.749) (-14.194,-0.659) (-14.200,-0.568)
-   (-14.229,-0.481) (-14.279,-0.405) (-14.348,-0.344) (-14.430,-0.304) (-14.519,-0.286) (-14.610,-0.291)
-   (-14.697,-0.320) (-14.773,-0.371)
-   ```
-24. **CUT prism** "Feather barb at 195": 26-point outline centred near (-14.75, -5.66), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-15.907,-6.752) (-15.948,-6.833) (-15.966,-6.923) (-15.961,-7.014) (-15.932,-7.101) (-15.881,-7.177)
-   (-15.813,-7.237) (-15.731,-7.278) (-15.642,-7.296) (-15.551,-7.291) (-15.464,-7.262) (-15.388,-7.211)
-   (-15.327,-7.143) (-13.594,-4.573) (-13.553,-4.491) (-13.535,-4.402) (-13.540,-4.310) (-13.569,-4.224)
-   (-13.620,-4.148) (-13.688,-4.087) (-13.770,-4.046) (-13.859,-4.028) (-13.951,-4.034) (-14.037,-4.063)
-   (-14.113,-4.113) (-14.174,-4.181)
-   ```
-25. **CUT prism** "Feather barb at 210": 26-point outline centred near (-12.78, -9.29), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-13.618,-10.639) (-13.636,-10.728) (-13.631,-10.819) (-13.602,-10.906) (-13.551,-10.982) (-13.483,-11.043)
-   (-13.401,-11.083) (-13.312,-11.102) (-13.220,-11.096) (-13.134,-11.067) (-13.057,-11.017) (-12.997,-10.948)
-   (-12.956,-10.867) (-11.947,-7.935) (-11.929,-7.846) (-11.934,-7.755) (-11.963,-7.668) (-12.014,-7.592)
-   (-12.082,-7.531) (-12.164,-7.491) (-12.253,-7.472) (-12.345,-7.478) (-12.431,-7.507) (-12.507,-7.557)
-   (-12.568,-7.626) (-12.609,-7.708)
-   ```
-26. **CUT prism** "Feather barb at 225": 26-point outline centred near (-9.94, -12.28), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-10.401,-13.801) (-10.395,-13.892) (-10.366,-13.979) (-10.316,-14.055) (-10.247,-14.115) (-10.165,-14.156)
-   (-10.076,-14.174) (-9.985,-14.169) (-9.898,-14.140) (-9.822,-14.089) (-9.761,-14.021) (-9.720,-13.939)
-   (-9.702,-13.850) (-9.486,-10.757) (-9.492,-10.666) (-9.521,-10.579) (-9.571,-10.503) (-9.639,-10.443)
-   (-9.721,-10.402) (-9.811,-10.384) (-9.902,-10.389) (-9.989,-10.418) (-10.065,-10.469) (-10.125,-10.537)
-   (-10.166,-10.619) (-10.184,-10.708)
-   ```
-27. **CUT prism** "Feather barb at 240": 26-point outline centred near (-6.43, -14.43), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-6.474,-16.022) (-6.445,-16.109) (-6.395,-16.185) (-6.326,-16.246) (-6.245,-16.286) (-6.155,-16.305)
-   (-6.064,-16.299) (-5.977,-16.270) (-5.901,-16.220) (-5.841,-16.151) (-5.800,-16.069) (-5.782,-15.980)
-   (-5.787,-15.889) (-6.379,-12.846) (-6.408,-12.759) (-6.458,-12.683) (-6.526,-12.622) (-6.608,-12.582)
-   (-6.698,-12.563) (-6.789,-12.569) (-6.876,-12.598) (-6.952,-12.648) (-7.012,-12.717) (-7.053,-12.799)
-   (-7.071,-12.888) (-7.066,-12.979)
-   ```
-28. **CUT prism** "Feather barb at 255": 26-point outline centred near (-2.47, -15.61), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-2.107,-17.152) (-2.056,-17.228) (-1.988,-17.289) (-1.906,-17.330) (-1.817,-17.348) (-1.725,-17.342)
-   (-1.639,-17.313) (-1.563,-17.263) (-1.502,-17.194) (-1.461,-17.113) (-1.443,-17.023) (-1.449,-16.932)
-   (-1.478,-16.845) (-2.837,-14.059) (-2.887,-13.983) (-2.955,-13.922) (-3.037,-13.881) (-3.127,-13.863)
-   (-3.218,-13.869) (-3.305,-13.898) (-3.381,-13.948) (-3.441,-14.017) (-3.482,-14.098) (-3.500,-14.188)
-   (-3.495,-14.279) (-3.466,-14.366)
-   ```
-29. **CUT prism** "Feather barb at 270": 26-point outline centred near (1.65, -15.71), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (2.404,-17.113) (2.473,-17.173) (2.554,-17.214) (2.644,-17.232) (2.735,-17.227) (2.822,-17.198)
-   (2.898,-17.147) (2.959,-17.079) (2.999,-16.997) (3.018,-16.908) (3.012,-16.816) (2.983,-16.730)
-   (2.933,-16.654) (0.899,-14.314) (0.830,-14.253) (0.749,-14.213) (0.659,-14.194) (0.568,-14.200)
-   (0.481,-14.229) (0.405,-14.279) (0.344,-14.348) (0.304,-14.430) (0.286,-14.519) (0.291,-14.610)
-   (0.320,-14.697) (0.371,-14.773)
-   ```
-30. **CUT prism** "Feather barb at 285": 26-point outline centred near (5.66, -14.75), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (6.752,-15.907) (6.833,-15.948) (6.923,-15.966) (7.014,-15.961) (7.101,-15.932) (7.177,-15.881)
-   (7.237,-15.813) (7.278,-15.731) (7.296,-15.642) (7.291,-15.551) (7.262,-15.464) (7.211,-15.388)
-   (7.143,-15.327) (4.573,-13.594) (4.491,-13.553) (4.402,-13.535) (4.310,-13.540) (4.224,-13.569)
-   (4.148,-13.620) (4.087,-13.688) (4.046,-13.770) (4.028,-13.859) (4.034,-13.951) (4.063,-14.037)
-   (4.113,-14.113) (4.181,-14.174)
-   ```
-31. **CUT prism** "Feather barb at 300": 26-point outline centred near (9.29, -12.78), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (10.639,-13.618) (10.728,-13.636) (10.819,-13.631) (10.906,-13.602) (10.982,-13.551) (11.043,-13.483)
-   (11.083,-13.401) (11.102,-13.312) (11.096,-13.220) (11.067,-13.134) (11.017,-13.057) (10.948,-12.997)
-   (10.867,-12.956) (7.935,-11.947) (7.846,-11.929) (7.755,-11.934) (7.668,-11.963) (7.592,-12.014)
-   (7.531,-12.082) (7.491,-12.164) (7.472,-12.253) (7.478,-12.345) (7.507,-12.431) (7.557,-12.507)
-   (7.626,-12.568) (7.708,-12.609)
-   ```
-32. **CUT prism** "Feather barb at 315": 26-point outline centred near (12.28, -9.94), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (13.801,-10.401) (13.892,-10.395) (13.979,-10.366) (14.055,-10.316) (14.115,-10.247) (14.156,-10.165)
-   (14.174,-10.076) (14.169,-9.985) (14.140,-9.898) (14.089,-9.822) (14.021,-9.761) (13.939,-9.720)
-   (13.850,-9.702) (10.757,-9.486) (10.666,-9.492) (10.579,-9.521) (10.503,-9.571) (10.443,-9.639)
-   (10.402,-9.721) (10.384,-9.811) (10.389,-9.902) (10.418,-9.989) (10.469,-10.065) (10.537,-10.125)
-   (10.619,-10.166) (10.708,-10.184)
-   ```
-33. **CUT prism** "Feather barb at 330": 26-point outline centred near (14.43, -6.43), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (16.022,-6.474) (16.109,-6.445) (16.185,-6.395) (16.246,-6.326) (16.286,-6.245) (16.305,-6.155)
-   (16.299,-6.064) (16.270,-5.977) (16.220,-5.901) (16.151,-5.841) (16.069,-5.800) (15.980,-5.782)
-   (15.889,-5.787) (12.846,-6.379) (12.759,-6.408) (12.683,-6.458) (12.622,-6.526) (12.582,-6.608)
-   (12.563,-6.698) (12.569,-6.789) (12.598,-6.876) (12.648,-6.952) (12.717,-7.012) (12.799,-7.053)
-   (12.888,-7.071) (12.979,-7.066)
-   ```
-34. **CUT prism** "Feather barb at 345": 26-point outline centred near (15.61, -2.47), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (17.152,-2.107) (17.228,-2.056) (17.289,-1.988) (17.330,-1.906) (17.348,-1.817) (17.342,-1.725)
-   (17.313,-1.639) (17.263,-1.563) (17.194,-1.502) (17.113,-1.461) (17.023,-1.443) (16.932,-1.449)
-   (16.845,-1.478) (14.059,-2.837) (13.983,-2.887) (13.922,-2.955) (13.881,-3.037) (13.863,-3.127)
-   (13.869,-3.218) (13.898,-3.305) (13.948,-3.381) (14.017,-3.441) (14.098,-3.482) (14.188,-3.500)
-   (14.279,-3.495) (14.366,-3.466)
-   ```
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 4.7. 2 loop(s), 259 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 4.65 to 4.98. 9 loop(s), 1841 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 4.65 to 4.98. loop 1 (outside): (11.754,-5.337) (12.152,-4.868) (12.442,-4.719) (12.867,-4.376) (12.949,-4.238) (12.943,-4.202) (12.906,-4.196) (12.561,-4.399) (12.508,-4.415) (11.878,-4.416) (11.655,-4.362) (11.464,-4.423) (11.122,-4.692) (11.076,-5.006) (10.891,-5.288) (10.900,-5.302) (10.985,-5.308) (11.170,-5.382) (11.298,-5.518) (11.315,-5.562) (11.316,-5.652) (11.339,-5.672).
+5. **ADD silhouette** "Relief step 1, 0.06 in from the lines (3)": an outline with holes, extruded Z 4.65 to 4.98. loop 1 (outside): (7.594,-9.360) (7.932,-9.226) (8.345,-8.831) (8.609,-8.689) (8.724,-8.530) (8.885,-8.434) (9.463,-7.864) (9.728,-7.672) (9.961,-7.365) (10.652,-6.671) (10.775,-6.479) (11.095,-6.141) (11.271,-5.814) (11.265,-5.789) (11.238,-5.791) (11.102,-5.922) (10.831,-5.989) (10.615,-6.195) (10.436,-6.514) (10.033,-6.936) (9.938,-7.099) (8.929,-8.113) (8.686,-8.280) (7.871,-9.087) (7.571,-9.327) (7.567,-9.354).
+6. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 4.93 to 5.2. 4 loop(s), 974 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+7. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 4.93 to 5.2. 2 loop(s), 474 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+8. **ADD silhouette** "Relief step 2, 0.2 in from the lines (3)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (-16.669,-0.222) (-16.748,-0.562) (-16.735,-1.385) (-16.720,-1.417) (-16.683,-1.437) (-16.524,-1.365) (-16.085,-0.720) (-15.316,0.138) (-15.172,0.357) (-14.199,1.329) (-13.987,1.470) (-13.487,1.962) (-13.223,2.154) (-12.956,2.489) (-12.731,2.658) (-12.564,2.947) (-12.512,3.009) (-12.218,3.211) (-12.136,3.248) (-12.033,3.253) (-11.756,3.200) (-11.650,3.651) (-11.516,3.922) (-11.406,4.385) (-11.198,4.718) (-11.173,4.815) (-11.203,4.820) (-11.463,4.597) (-11.913,4.355) (-12.002,4.260) (-12.036,4.134) (-12.071,4.065) (-12.157,3.965) (-12.229,3.908) (-12.450,3.794) (-12.697,3.753) (-13.106,3.549) (-13.344,3.389) (-13.797,2.963) (-14.290,2.716) (-14.557,2.666) (-14.652,2.620) (-14.879,2.423) (-15.371,2.139) (-15.798,1.716) (-16.016,1.414) (-16.132,1.339) (-16.119,1.214) (-16.158,1.023) (-16.428,0.560) (-16.464,0.255).
+9. **ADD silhouette** "Relief step 2, 0.2 in from the lines (4)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (-14.188,-9.541) (-14.155,-9.557) (-14.127,-9.544) (-14.048,-9.218) (-13.859,-8.962) (-13.843,-8.263) (-13.697,-7.834) (-13.628,-7.473) (-13.690,-7.233) (-13.675,-7.016) (-13.470,-6.379) (-13.435,-6.133) (-13.239,-5.604) (-13.204,-5.210) (-12.927,-4.436) (-12.891,-4.117) (-12.769,-3.862) (-12.739,-3.273) (-12.704,-3.187) (-12.530,-2.918) (-12.432,-2.850) (-12.191,-2.789) (-12.073,-2.656) (-12.071,-1.914) (-12.191,-1.602) (-12.218,-1.336) (-12.237,-1.318) (-12.258,-1.335) (-12.298,-1.447) (-12.493,-1.740) (-12.573,-1.806) (-12.826,-1.942) (-13.034,-2.283) (-13.296,-2.828) (-13.497,-3.133) (-13.762,-3.758) (-14.052,-4.163) (-14.421,-4.902) (-14.562,-5.255) (-14.609,-5.529) (-14.872,-5.982) (-14.881,-6.468) (-14.810,-6.712) (-14.804,-7.168) (-14.589,-7.799) (-14.562,-8.614) (-14.218,-9.381).
+10. **ADD silhouette** "Relief step 2, 0.2 in from the lines (5)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (-12.429,-0.721) (-12.295,-0.324) (-12.286,-0.018) (-12.309,0.002) (-12.480,-0.252) (-12.604,-0.653) (-12.593,-0.677) (-12.457,-0.737).
+11. **ADD silhouette** "Relief step 2, 0.2 in from the lines (6)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (-12.320,1.622) (-12.245,1.549) (-12.215,1.488) (-12.165,1.206) (-12.170,1.132) (-12.239,0.902) (-12.248,0.451) (-12.225,0.431) (-12.137,0.581) (-12.061,0.897) (-12.058,1.650) (-11.984,1.922) (-11.987,2.012) (-12.017,2.008) (-12.188,1.758) (-12.320,1.655).
+12. **ADD silhouette** "Relief step 2, 0.2 in from the lines (7)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (-12.976,1.195) (-13.419,0.748) (-13.560,0.534) (-14.317,-0.223) (-14.492,-0.476) (-14.982,-0.972) (-15.516,-1.732) (-15.629,-2.046) (-15.826,-2.353) (-16.037,-2.989) (-16.070,-3.297) (-16.125,-3.453) (-16.126,-3.908) (-16.067,-4.162) (-16.074,-4.239) (-16.126,-4.391) (-16.127,-4.857) (-16.049,-5.248) (-15.874,-5.526) (-15.850,-5.510) (-15.750,-5.231) (-15.492,-4.799) (-15.464,-4.543) (-15.433,-4.446) (-15.300,-4.272) (-14.734,-3.122) (-13.751,-1.641) (-13.551,-1.239) (-13.513,-0.694) (-13.310,-0.217) (-13.199,0.329) (-13.077,0.575) (-13.049,0.855) (-12.943,1.175) (-12.945,1.192).
+13. **ADD silhouette** "Relief step 2, 0.2 in from the lines (8)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (-11.855,-11.327) (-11.744,-11.421) (-11.689,-11.489) (-11.565,-11.808) (-11.556,-11.928) (-11.370,-12.120) (-11.341,-12.174) (-11.319,-12.285) (-11.117,-12.373) (-11.040,-12.475) (-11.019,-12.576) (-11.021,-12.839) (-11.046,-12.925) (-11.113,-13.014) (-11.094,-13.066) (-10.882,-13.355) (-10.655,-13.513) (-10.560,-13.631) (-10.534,-13.637) (-10.440,-13.379) (-10.407,-13.073) (-10.352,-12.917) (-10.351,-11.372) (-10.389,-11.216) (-10.390,-11.146) (-10.298,-10.829) (-10.264,-10.761) (-10.347,-10.421) (-10.336,-10.326) (-10.273,-10.120) (-10.273,-9.495) (-10.353,-9.094) (-10.617,-8.653) (-10.883,-7.956) (-11.101,-7.599) (-11.282,-6.993) (-11.489,-6.513) (-11.525,-6.280) (-11.644,-6.044) (-11.754,-5.429) (-11.957,-4.872) (-11.988,-4.661) (-12.016,-4.642) (-12.072,-4.732) (-12.090,-5.003) (-12.191,-5.430) (-12.386,-5.821) (-12.400,-6.087) (-12.471,-6.328) (-12.478,-6.937) (-12.627,-7.417) (-12.626,-9.030) (-12.568,-9.201) (-12.468,-9.907) (-12.194,-10.305) (-11.883,-11.085).
+14. **ADD silhouette** "Relief step 2, 0.2 in from the lines (9)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (1.190,-12.097) (1.019,-12.102) (0.390,-12.252) (0.306,-12.246) (0.020,-12.178) (-0.506,-12.177) (-0.526,-12.198) (-0.061,-12.605) (0.097,-12.878) (0.475,-13.136) (0.708,-13.436) (1.110,-13.699) (1.533,-14.102) (1.886,-14.319) (2.360,-14.775) (2.666,-14.890) (2.893,-15.077) (3.054,-15.122) (3.387,-15.296) (3.830,-15.316) (4.478,-15.457) (4.779,-15.392) (5.063,-15.393) (5.248,-15.437) (5.390,-15.394) (6.005,-15.387) (6.248,-15.316) (6.644,-15.305) (6.634,-15.271) (6.547,-15.243) (6.033,-14.979) (5.572,-14.870) (5.194,-14.677) (4.930,-14.649) (4.840,-14.623) (4.359,-14.383) (4.005,-14.129) (3.781,-14.091) (3.427,-13.917) (2.817,-13.489) (2.471,-13.358) (2.201,-13.117) (1.960,-13.066) (1.595,-12.807) (1.396,-12.776) (1.324,-12.748) (1.127,-12.604) (1.083,-12.545) (1.058,-12.475) (1.065,-12.344) (1.134,-12.203) (1.210,-12.118).
+15. **ADD silhouette** "Relief step 2, 0.2 in from the lines (10)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (-2.547,-12.005) (-2.527,-12.065) (-2.335,-12.297) (-2.143,-12.762) (-1.886,-13.045) (-1.543,-13.594) (-1.339,-13.827) (-0.901,-14.552) (-0.208,-15.318) (0.395,-15.628) (0.967,-15.843) (1.336,-15.873) (1.877,-16.010) (2.268,-16.028) (2.544,-16.112) (2.567,-16.102) (2.563,-16.077) (2.336,-15.892) (1.942,-15.701) (1.696,-15.488) (0.889,-14.981) (0.562,-14.578) (0.044,-14.061) (-0.248,-13.845) (-0.490,-13.527) (-0.893,-13.124) (-1.300,-12.786) (-1.346,-12.716) (-1.428,-12.527) (-1.449,-12.438) (-1.441,-12.356) (-1.356,-12.207) (-1.359,-12.181) (-2.004,-12.172) (-2.520,-11.981).
+16. **ADD silhouette** "Relief step 2, 0.2 in from the lines (11)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (-4.733,-11.164) (-4.510,-11.441) (-4.116,-12.157) (-4.016,-12.441) (-3.801,-12.706) (-3.478,-13.444) (-3.273,-13.686) (-3.094,-14.060) (-2.850,-14.327) (-2.252,-15.137) (-1.303,-15.788) (-0.945,-15.907) (-0.941,-15.876) (-1.313,-15.493) (-1.887,-14.755) (-2.672,-13.577) (-3.172,-12.563) (-3.528,-12.098) (-3.733,-11.690) (-3.867,-11.562) (-4.102,-11.513) (-4.280,-11.423) (-4.653,-11.155) (-4.727,-11.134).
+17. **ADD silhouette** "Relief step 2, 0.2 in from the lines (12)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (11.425,-5.421) (11.656,-5.236) (12.054,-4.768) (12.362,-4.603) (12.384,-4.577) (12.379,-4.562) (11.851,-4.554) (11.658,-4.508) (11.530,-4.549) (11.255,-4.766) (11.217,-5.024) (11.124,-5.202) (11.259,-5.275) (11.397,-5.418).
+18. **ADD silhouette** "Relief step 2, 0.2 in from the lines (13)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (15.246,-7.241) (14.823,-7.482) (14.475,-7.784) (13.130,-8.414) (12.588,-8.526) (12.210,-8.720) (11.820,-8.831) (11.580,-8.956) (10.935,-9.075) (10.250,-9.349) (9.564,-9.532) (9.320,-9.658) (9.240,-9.674) (8.727,-9.690) (8.470,-9.766) (7.801,-10.070) (7.676,-10.196) (7.673,-10.221) (7.737,-10.246) (8.413,-10.262) (8.658,-10.334) (10.750,-10.334) (11.037,-10.265) (11.119,-10.259) (11.411,-10.320) (11.604,-10.262) (12.051,-10.245) (13.068,-9.883) (13.520,-9.538) (13.777,-9.408) (14.940,-8.246) (15.448,-7.509) (15.273,-7.250).
+19. **ADD silhouette** "Relief step 2, 0.2 in from the lines (14)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (12.192,-3.776) (12.215,-3.789) (12.353,-3.789) (12.668,-3.634) (12.677,-3.607) (12.607,-3.439) (12.602,-3.353) (12.573,-3.351) (12.426,-3.493) (12.298,-3.677) (12.188,-3.752).
+20. **ADD silhouette** "Relief step 2, 0.2 in from the lines (15)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (12.101,-2.581) (12.367,-2.122) (12.819,-1.182) (12.806,-1.154) (12.675,-1.195) (12.551,-1.196) (12.512,-1.355) (12.170,-1.954) (12.106,-2.147) (12.065,-2.564) (12.075,-2.589).
+21. **ADD silhouette** "Relief step 2, 0.2 in from the lines (16)": an outline with holes, extruded Z 4.93 to 5.2. loop 1 (outside): (12.360,-0.586) (12.498,-0.428) (12.535,-0.225) (12.575,-0.141) (12.840,0.153) (12.962,0.402) (13.011,0.455) (13.161,0.560) (13.235,0.860) (13.282,0.957) (13.598,1.246) (13.628,1.425) (13.717,1.610) (13.908,1.849) (14.004,2.465) (14.051,2.597) (14.043,2.622) (14.018,2.619) (13.632,2.218) (13.043,1.326) (12.986,1.276) (12.427,0.923) (12.348,0.801) (12.348,0.656) (12.434,0.536) (12.466,0.448) (12.484,0.109) (12.326,-0.568) (12.329,-0.585).
+22. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-14.145,-9.033) (-14.038,-8.896) (-14.020,-8.231) (-13.871,-7.787) (-13.813,-7.483) (-13.869,-7.252) (-13.849,-6.968) (-13.647,-6.340) (-13.610,-6.089) (-13.417,-5.565) (-13.391,-5.238) (-13.366,-5.123) (-13.104,-4.395) (-13.058,-4.045) (-12.947,-3.814) (-12.916,-3.241) (-12.857,-3.091) (-12.668,-2.803) (-12.581,-2.726) (-12.479,-2.676) (-12.294,-2.631) (-12.253,-2.584) (-12.251,-1.949) (-12.307,-1.818) (-12.332,-1.824) (-12.449,-1.940) (-12.698,-2.078) (-12.875,-2.369) (-13.139,-2.917) (-13.337,-3.219) (-13.605,-3.846) (-13.897,-4.257) (-14.257,-4.975) (-14.387,-5.301) (-14.417,-5.519) (-14.446,-5.605) (-14.693,-6.033) (-14.701,-6.442) (-14.633,-6.684) (-14.624,-7.137) (-14.412,-7.767) (-14.383,-8.573) (-14.179,-9.029).
+23. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-13.368,0.490) (-13.433,0.407) (-14.177,-0.338) (-14.340,-0.576) (-14.843,-1.087) (-15.354,-1.815) (-15.467,-2.125) (-15.662,-2.432) (-15.860,-3.027) (-15.895,-3.340) (-15.945,-3.487) (-15.946,-3.886) (-15.888,-4.144) (-15.897,-4.275) (-15.946,-4.423) (-15.947,-4.835) (-15.893,-5.077) (-15.865,-5.070) (-15.667,-4.741) (-15.633,-4.472) (-15.588,-4.355) (-15.453,-4.175) (-14.890,-3.032) (-13.907,-1.551) (-13.729,-1.192) (-13.693,-0.672) (-13.482,-0.159) (-13.382,0.337) (-13.333,0.470) (-13.341,0.497).
+24. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 5.15 to 5.34. 2 loop(s), 338 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+25. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (3.714,11.682) (3.579,11.843) (3.479,11.905) (2.939,12.001) (2.809,12.045) (2.617,12.147) (2.389,12.203) (2.365,12.191) (2.376,12.166) (2.939,11.913) (3.589,11.702) (3.687,11.652) (3.713,11.656).
+26. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (1.966,12.270) (1.643,12.324) (1.234,12.496) (1.089,12.471) (1.099,12.442) (1.562,12.248) (1.962,12.230) (1.983,12.248).
+27. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-5.666,-11.821) (-5.414,-12.353) (-5.373,-12.529) (-5.384,-12.643) (-5.419,-12.737) (-5.484,-12.833) (-5.585,-12.917) (-5.727,-12.974) (-5.727,-13.000) (-5.538,-13.237) (-4.949,-13.683) (-4.016,-14.703) (-3.990,-14.707) (-3.961,-14.628) (-4.235,-14.276) (-4.574,-13.510) (-4.728,-13.285) (-4.886,-12.891) (-5.067,-12.678) (-5.114,-12.594) (-5.226,-12.216) (-5.323,-12.069) (-5.598,-11.789) (-5.653,-11.793).
+28. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (2.672,-12.063) (2.763,-12.143) (2.982,-12.404) (3.278,-12.545) (3.421,-12.644) (3.579,-12.670) (3.671,-12.703) (3.977,-12.900) (4.295,-13.015) (4.646,-13.260) (4.887,-13.289) (4.987,-13.322) (5.267,-13.496) (5.558,-13.537) (5.809,-13.659) (6.474,-13.764) (6.976,-13.962) (7.143,-13.963) (7.312,-13.910) (7.443,-13.889) (7.981,-13.886) (8.131,-13.835) (8.433,-13.803) (9.291,-13.517) (9.525,-13.388) (9.507,-13.363) (9.234,-13.291) (8.475,-13.284) (8.224,-13.212) (7.819,-13.198) (7.734,-13.186) (7.591,-13.136) (7.215,-13.126) (7.026,-13.066) (6.748,-13.049) (6.193,-12.909) (5.882,-12.878) (5.175,-12.676) (4.843,-12.637) (4.571,-12.510) (3.823,-12.402) (3.581,-12.284) (3.455,-12.182) (3.398,-12.096) (3.365,-12.011) (3.326,-11.728) (3.306,-11.708) (3.062,-11.901) (2.680,-12.026) (2.667,-12.034).
+29. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (0.857,-12.326) (0.411,-12.430) (0.307,-12.429) (-0.002,-12.358) (-0.034,-12.379) (0.094,-12.510) (0.234,-12.753) (0.584,-12.991) (0.832,-13.303) (1.222,-13.557) (1.644,-13.958) (1.995,-14.177) (2.457,-14.619) (2.757,-14.735) (2.975,-14.910) (3.137,-14.963) (3.443,-15.120) (3.852,-15.137) (4.477,-15.273) (4.802,-15.211) (5.087,-15.215) (5.230,-15.249) (5.421,-15.211) (5.976,-15.207) (6.009,-15.192) (6.000,-15.165) (5.966,-15.148) (5.496,-15.034) (5.141,-14.852) (4.912,-14.828) (4.760,-14.784) (4.266,-14.537) (3.936,-14.301) (3.729,-14.263) (3.335,-14.071) (2.734,-13.651) (2.475,-13.561) (2.365,-13.503) (2.122,-13.288) (1.975,-13.262) (1.874,-13.224) (1.526,-12.979) (1.350,-12.950) (1.238,-12.906) (1.015,-12.746) (0.935,-12.648) (0.887,-12.533) (0.873,-12.410) (0.882,-12.349).
+30. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-2.111,-12.363) (-1.988,-12.664) (-1.743,-12.936) (-1.398,-13.486) (-1.194,-13.720) (-0.756,-14.444) (-0.096,-15.173) (0.468,-15.463) (1.007,-15.665) (1.365,-15.695) (1.711,-15.774) (1.712,-15.743) (1.588,-15.633) (0.771,-15.116) (0.428,-14.698) (-0.072,-14.199) (-0.373,-13.974) (-0.626,-13.645) (-1.014,-13.257) (-1.420,-12.922) (-1.491,-12.827) (-1.594,-12.598) (-1.629,-12.443) (-1.630,-12.362) (-1.968,-12.355) (-2.087,-12.336).
+31. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-3.951,-12.084) (-3.858,-12.349) (-3.708,-12.521) (-3.636,-12.634) (-3.324,-13.346) (-3.122,-13.588) (-2.940,-13.963) (-2.711,-14.212) (-2.125,-15.005) (-1.790,-15.236) (-1.764,-15.233) (-1.763,-15.207) (-2.043,-14.845) (-2.835,-13.656) (-3.326,-12.658) (-3.681,-12.193) (-3.877,-11.803) (-3.960,-11.727) (-4.124,-11.697) (-4.149,-11.710).
+32. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (11.379,-5.140) (11.430,-5.181) (11.527,-5.109) (11.820,-4.762) (11.820,-4.737) (11.661,-4.696) (11.616,-4.711) (11.426,-4.861).
+33. **ADD silhouette** "Relief step 3, 0.38 in from the lines (12)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (5.264,16.253) (5.257,16.147) (5.219,16.035) (5.130,15.907) (5.218,15.765) (5.329,15.466) (5.974,14.638) (6.160,14.252) (6.293,14.078) (6.337,13.969) (6.368,13.790) (6.602,13.463) (6.688,13.283) (6.844,13.155) (7.139,12.773) (7.263,12.517) (7.301,12.310) (7.542,11.969) (7.608,11.747) (7.887,11.191) (7.990,10.627) (8.091,10.480) (8.211,10.125) (8.226,9.804) (8.446,9.816) (8.657,9.754) (8.750,9.700) (9.029,9.424) (9.182,9.181) (9.212,9.176) (9.217,9.497) (9.011,10.039) (8.978,10.434) (8.837,11.001) (8.822,11.372) (8.653,11.655) (8.614,11.801) (8.588,12.117) (8.329,12.693) (8.220,13.075) (8.097,13.314) (7.712,13.705) (7.503,13.845) (6.502,14.756) (5.755,15.276) (5.685,15.360) (5.641,15.447) (5.616,15.556) (5.620,15.666) (5.657,15.788) (5.708,15.869) (5.809,15.981) (5.293,16.272).
+34. **ADD silhouette** "Relief step 3, 0.38 in from the lines (13)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-1.013,12.434) (-0.992,12.428) (-0.800,12.469) (-0.322,12.472) (-0.134,12.538) (-0.146,12.566) (-0.502,12.672) (-0.827,12.708) (-1.145,12.828) (-1.335,12.842) (-1.356,12.823).
+35. **ADD silhouette** "Relief step 3, 0.38 in from the lines (14)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-5.111,15.909) (-4.874,15.815) (-4.266,15.707) (-3.732,15.529) (-3.641,15.476) (-3.391,15.249) (-3.258,15.203) (-3.161,15.143) (-3.082,15.058) (-3.028,14.957) (-3.002,14.845) (-3.002,14.690) (-3.048,14.503) (-3.119,14.401) (-3.214,14.323) (-3.217,14.291) (-2.603,13.759) (-2.317,13.647) (-2.190,13.565) (-2.164,13.565) (-2.102,13.707) (-1.953,13.889) (-1.848,13.963) (-1.729,14.003) (-0.646,14.024) (-0.536,14.012) (0.161,13.843) (0.472,13.725) (1.139,13.707) (1.561,13.566) (1.897,13.524) (1.920,13.534) (1.915,13.558) (1.685,13.747) (1.409,14.090) (0.309,14.968) (-0.165,15.165) (-0.431,15.387) (-0.735,15.568) (-1.178,15.675) (-1.426,15.800) (-1.653,15.857) (-2.113,15.888) (-2.519,16.012) (-2.814,16.030) (-3.051,16.099) (-4.390,16.098) (-4.838,15.967) (-5.105,15.947) (-5.120,15.939).
+36. **ADD silhouette** "Relief step 3, 0.38 in from the lines (15)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (9.580,13.932) (9.540,13.831) (9.445,13.719) (9.439,13.694) (9.532,13.473) (9.557,13.183) (9.648,13.043) (9.751,12.755) (9.794,12.407) (9.848,12.243) (10.035,11.885) (10.073,11.781) (10.170,11.357) (10.189,10.925) (10.402,10.354) (10.412,8.863) (10.488,8.490) (10.486,8.099) (10.449,7.911) (10.487,7.713) (10.487,7.173) (10.466,7.039) (10.415,6.875) (10.420,6.697) (10.733,6.184) (10.866,6.045) (11.002,6.294) (11.028,6.697) (11.162,7.227) (11.171,7.776) (11.240,8.024) (11.243,9.269) (11.264,9.402) (11.316,9.565) (11.317,9.637) (11.194,9.936) (11.155,10.352) (10.948,11.106) (10.757,11.409) (10.695,11.653) (10.460,11.925) (10.211,12.356) (10.157,12.515) (10.159,12.650) (10.193,12.761) (10.247,12.848) (10.344,12.939) (10.494,13.006) (10.493,13.031) (10.072,13.524) (9.613,13.939).
+37. **ADD silhouette** "Relief step 3, 0.38 in from the lines (16)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (11.958,4.211) (12.094,4.439) (12.133,4.664) (12.290,5.133) (12.326,5.213) (12.417,5.337) (12.471,5.506) (12.729,6.009) (13.018,7.163) (13.032,7.653) (13.086,7.890) (12.880,8.654) (12.878,8.775) (12.908,8.889) (12.970,8.993) (13.070,9.085) (13.176,9.137) (13.279,9.158) (13.378,9.153) (13.399,9.179) (13.134,10.011) (13.073,10.399) (12.938,10.645) (12.914,10.638) (12.856,10.558) (12.778,10.494) (12.616,10.431) (12.599,10.412) (12.580,7.643) (12.517,7.448) (12.487,7.088) (12.461,7.002) (12.361,6.803) (12.332,6.314) (12.054,5.378) (12.029,4.969) (11.926,4.541) (11.828,4.373) (11.922,4.215).
+38. **ADD silhouette** "Relief step 3, 0.38 in from the lines (17)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (10.605,-8.071) (10.723,-8.053) (11.334,-7.710) (11.794,-7.599) (12.039,-7.475) (12.519,-7.359) (12.862,-7.223) (13.900,-6.705) (14.291,-6.424) (14.515,-6.315) (14.811,-6.051) (15.069,-5.924) (15.281,-5.761) (15.416,-5.579) (15.590,-5.441) (15.674,-5.273) (15.942,-4.901) (16.132,-4.435) (16.249,-4.275) (16.289,-4.154) (16.329,-3.824) (16.674,-3.061) (16.707,-2.698) (16.733,-2.612) (16.849,-2.390) (16.938,-1.996) (16.911,-1.988) (16.303,-2.319) (16.390,-2.409) (16.452,-2.509) (16.484,-2.607) (16.491,-2.723) (16.461,-2.854) (16.413,-2.944) (16.334,-3.030) (15.152,-3.746) (14.621,-4.174) (14.289,-4.377) (13.923,-4.716) (13.654,-4.857) (13.182,-5.310) (12.879,-5.476) (12.525,-5.831) (12.170,-6.332) (11.689,-6.822) (11.466,-7.193) (11.006,-7.578) (10.617,-7.973) (10.584,-8.043).
+39. **ADD silhouette** "Relief step 3, 0.38 in from the lines (18)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (15.221,-7.492) (15.190,-7.480) (14.930,-7.629) (14.661,-7.874) (14.551,-7.947) (13.187,-8.585) (12.648,-8.698) (12.276,-8.888) (11.887,-8.999) (11.622,-9.132) (10.984,-9.249) (10.307,-9.519) (9.631,-9.701) (9.386,-9.826) (9.246,-9.854) (8.751,-9.870) (8.530,-9.936) (8.303,-10.039) (8.295,-10.070) (8.460,-10.087) (8.686,-10.154) (10.728,-10.154) (11.052,-10.081) (11.153,-10.082) (11.403,-10.133) (11.573,-10.085) (12.017,-10.066) (12.981,-9.723) (13.425,-9.385) (13.671,-9.260) (14.799,-8.133) (15.221,-7.515).
+40. **ADD silhouette** "Relief step 3, 0.38 in from the lines (19)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (12.811,0.500) (12.881,0.580) (13.003,0.673) (13.078,0.958) (13.145,1.073) (13.422,1.325) (13.479,1.536) (13.588,1.745) (13.734,1.917) (13.745,2.016) (13.713,2.013) (13.182,1.212) (13.082,1.124) (12.558,0.793) (12.528,0.748) (12.529,0.715) (12.601,0.607) (12.639,0.499) (12.656,0.273) (12.681,0.255).
+41. **ADD silhouette** "Relief step 3, 0.38 in from the lines (20)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (12.487,2.371) (12.656,2.505) (13.049,3.153) (13.236,3.368) (13.354,3.609) (13.529,3.816) (13.633,4.099) (13.693,4.190) (14.031,4.507) (14.046,4.819) (14.118,5.127) (14.117,5.785) (14.100,5.805) (14.078,5.792) (13.850,5.191) (13.651,4.874) (13.463,4.341) (13.121,3.810) (13.014,3.371) (12.817,2.982) (12.772,2.808) (12.698,2.686) (12.458,2.469) (12.452,2.384) (12.458,2.370).
+42. **ADD silhouette** "Relief step 3, 0.38 in from the lines (21)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-0.392,16.892) (-0.267,16.864) (-0.170,16.817) (0.091,16.590) (0.280,16.551) (0.537,16.418) (0.616,16.349) (0.682,16.264) (1.331,15.868) (1.704,15.521) (2.185,15.183) (2.324,14.993) (2.465,14.888) (2.535,14.811) (2.647,14.609) (2.834,14.460) (2.978,14.244) (4.281,12.801) (4.603,12.752) (5.099,12.552) (5.219,12.451) (5.419,12.209) (5.727,12.076) (5.822,11.999) (5.967,11.808) (6.140,11.692) (6.170,11.700) (5.861,12.282) (5.610,12.557) (5.463,12.838) (5.261,13.077) (5.073,13.464) (4.946,13.628) (4.876,13.816) (4.640,14.084) (4.443,14.491) (4.267,14.739) (3.974,15.024) (3.851,15.063) (3.767,15.108) (3.177,15.523) (1.922,16.112) (0.976,16.394) (0.834,16.467) (0.745,16.558) (0.692,16.655) (0.665,16.763) (0.664,16.861) (0.689,16.968) (0.752,17.107) (0.586,17.159) (0.021,17.435) (-0.001,17.432) (-0.325,17.157) (-0.408,16.918).
+43. **ADD silhouette** "Relief step 3, 0.38 in from the lines (22)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-3.460,12.402) (-3.402,12.299) (-3.375,12.202) (-3.373,12.102) (-3.351,12.082) (-2.956,12.136) (-2.920,12.310) (-2.884,12.389) (-2.969,12.482) (-3.140,12.591) (-3.229,12.518) (-3.450,12.433).
+44. **ADD silhouette** "Relief step 3, 0.38 in from the lines (23)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-5.022,11.595) (-5.130,11.624) (-5.231,11.682) (-5.323,11.778) (-5.372,11.869) (-5.401,11.982) (-5.386,12.159) (-5.408,12.171) (-5.686,12.124) (-6.186,12.111) (-7.397,11.823) (-7.800,11.797) (-8.422,11.499) (-8.433,11.476) (-8.329,11.376) (-7.593,11.301) (-7.336,11.228) (-6.882,11.221) (-6.199,11.073) (-5.948,11.073) (-5.551,11.252) (-5.311,11.453) (-5.206,11.502) (-5.061,11.534) (-5.005,11.571).
+45. **ADD silhouette** "Relief step 3, 0.38 in from the lines (24)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-10.720,10.574) (-10.434,10.674) (-9.675,10.682) (-9.656,10.708) (-9.682,10.821) (-9.679,10.930) (-9.705,10.950) (-10.559,10.682) (-10.766,10.633) (-10.765,10.607).
+46. **ADD silhouette** "Relief step 3, 0.38 in from the lines (25)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-10.205,9.462) (-10.131,9.440) (-8.613,9.435) (-8.523,9.417) (-8.359,9.354) (-8.211,9.571) (-8.112,9.659) (-7.473,9.941) (-7.409,9.994) (-7.426,10.017) (-8.293,10.142) (-8.563,10.247) (-8.577,10.226) (-8.573,10.044) (-8.647,9.820) (-8.708,9.728) (-8.779,9.662) (-8.984,9.546) (-9.131,9.498) (-9.193,9.493) (-9.893,9.493) (-10.087,9.531) (-10.203,9.501) (-10.217,9.491).
+47. **ADD silhouette** "Relief step 3, 0.38 in from the lines (26)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-10.804,9.547) (-10.890,9.590) (-11.016,9.594) (-11.476,9.477) (-11.491,9.455) (-11.471,9.438) (-11.053,9.440) (-10.810,9.510) (-10.797,9.519).
+48. **ADD silhouette** "Relief step 3, 0.38 in from the lines (27)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-12.361,9.384) (-12.429,9.428) (-12.499,9.504) (-12.566,9.651) (-12.586,9.667) (-12.749,9.551) (-13.360,9.258) (-13.633,9.017) (-13.637,8.992) (-13.573,8.965) (-13.293,9.091) (-13.033,9.133) (-12.532,9.319) (-12.371,9.347) (-12.356,9.354).
+49. **ADD silhouette** "Relief step 3, 0.38 in from the lines (28)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-14.817,7.402) (-15.132,7.109) (-15.475,6.671) (-15.586,6.373) (-15.577,6.348) (-15.437,6.345) (-15.263,6.289) (-15.067,6.424) (-13.915,6.992) (-13.589,7.033) (-13.267,7.155) (-12.947,7.190) (-12.553,7.314) (-12.252,7.348) (-11.950,7.465) (-11.409,7.561) (-11.261,7.664) (-10.968,7.768) (-10.621,7.811) (-10.470,7.861) (-9.998,8.147) (-10.018,8.171) (-10.757,8.168) (-11.213,8.037) (-11.591,8.005) (-12.005,7.879) (-12.604,7.848) (-13.439,7.570) (-14.138,7.145) (-14.293,7.088) (-14.423,7.085) (-14.533,7.114) (-14.621,7.162) (-14.715,7.252) (-14.792,7.404).
+50. **ADD silhouette** "Relief step 3, 0.38 in from the lines (29)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-16.089,3.306) (-15.765,3.425) (-15.228,3.776) (-14.930,3.885) (-14.769,4.006) (-14.030,4.404) (-13.769,4.621) (-13.301,4.814) (-12.811,5.180) (-12.447,5.356) (-12.221,5.400) (-11.891,5.622) (-11.770,5.781) (-11.648,5.873) (-11.337,6.030) (-11.199,6.073) (-11.042,6.066) (-10.900,6.030) (-10.795,5.982) (-10.692,6.102) (-10.670,6.368) (-10.695,6.375) (-10.831,6.324) (-11.381,6.229) (-11.779,6.030) (-12.333,5.916) (-12.669,5.786) (-13.387,5.683) (-13.673,5.506) (-14.092,5.382) (-14.614,5.122) (-14.953,4.806) (-15.112,4.701) (-15.277,4.474) (-15.759,3.985) (-16.116,3.332) (-16.118,3.316).
+51. **ADD silhouette** "Relief step 3, 0.38 in from the lines (30)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-11.649,4.293) (-11.797,4.214) (-11.838,4.172) (-11.915,3.976) (-12.088,3.786) (-12.394,3.623) (-12.643,3.578) (-13.017,3.392) (-13.230,3.248) (-13.634,2.863) (-13.743,2.787) (-14.267,2.532) (-14.503,2.492) (-14.550,2.470) (-14.774,2.277) (-15.261,1.994) (-15.660,1.599) (-15.841,1.342) (-15.932,1.252) (-15.997,0.940) (-16.252,0.502) (-16.290,0.210) (-16.496,-0.275) (-16.567,-0.576) (-16.553,-1.048) (-16.524,-1.044) (-16.227,-0.609) (-15.461,0.247) (-15.299,0.484) (-14.326,1.456) (-14.099,1.612) (-13.603,2.100) (-13.349,2.286) (-13.081,2.619) (-12.867,2.782) (-12.720,3.037) (-12.630,3.146) (-12.264,3.391) (-12.163,3.426) (-12.069,3.436) (-11.895,3.420) (-11.811,3.739) (-11.686,3.986) (-11.620,4.271) (-11.622,4.285).
+52. **ADD silhouette** "Relief step 3, 0.38 in from the lines (31)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-11.370,-11.856) (-11.227,-12.011) (-11.164,-12.141) (-10.990,-12.245) (-10.925,-12.315) (-10.872,-12.409) (-10.842,-12.529) (-10.839,-12.811) (-10.845,-12.882) (-10.895,-13.027) (-10.756,-13.223) (-10.642,-13.301) (-10.617,-13.299) (-10.582,-13.030) (-10.532,-12.883) (-10.531,-11.395) (-10.568,-11.237) (-10.567,-11.118) (-10.460,-10.749) (-10.526,-10.440) (-10.520,-10.321) (-10.453,-10.093) (-10.453,-9.513) (-10.524,-9.159) (-10.779,-8.731) (-11.044,-8.038) (-11.222,-7.763) (-11.273,-7.650) (-11.452,-7.054) (-11.662,-6.561) (-11.699,-6.336) (-11.815,-6.103) (-11.928,-5.476) (-11.958,-5.393) (-11.986,-5.383) (-12.046,-5.548) (-12.208,-5.868) (-12.223,-6.119) (-12.291,-6.356) (-12.300,-6.965) (-12.447,-7.446) (-12.446,-8.996) (-12.389,-9.176) (-12.296,-9.838) (-12.027,-10.238) (-11.716,-11.018) (-11.692,-11.109) (-11.685,-11.224) (-11.583,-11.328) (-11.523,-11.417) (-11.403,-11.725).
+53. **ADD silhouette** "Relief step 3, 0.38 in from the lines (32)": an outline with holes, extruded Z 5.15 to 5.34. loop 1 (outside): (-9.046,-10.206) (-8.720,-10.356) (-8.375,-10.598) (-8.344,-10.586) (-8.311,-10.454) (-8.373,-10.357) (-8.532,-10.027) (-8.596,-9.965) (-8.833,-9.844) (-8.902,-9.792) (-9.159,-9.508) (-9.180,-9.528) (-9.180,-9.662) (-9.058,-9.842) (-9.028,-9.953) (-9.028,-10.066) (-9.058,-10.179).
+54. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-15.538,3.838) (-15.312,3.980) (-15.045,4.077) (-14.873,4.200) (-14.157,4.586) (-13.884,4.808) (-13.410,5.007) (-12.970,5.343) (-12.541,5.555) (-12.529,5.580) (-12.555,5.592) (-12.684,5.559) (-13.309,5.472) (-13.582,5.305) (-14.013,5.175) (-14.486,4.939) (-14.818,4.631) (-14.959,4.537) (-15.109,4.332) (-15.564,3.869) (-15.565,3.842).
+55. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-14.635,6.885) (-14.625,6.910) (-14.752,6.985) (-14.833,7.061) (-14.861,7.061) (-14.970,6.960) (-15.228,6.630) (-15.220,6.600).
+56. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-13.151,7.392) (-12.991,7.407) (-12.585,7.532) (-12.305,7.564) (-12.193,7.608) (-12.181,7.631) (-12.202,7.647) (-12.563,7.630) (-13.159,7.431) (-13.172,7.408).
+57. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 5.29 to 5.4. 2 loop(s), 246 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+58. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-5.236,-12.860) (-5.323,-12.983) (-5.389,-13.041) (-5.391,-13.068) (-4.947,-13.393) (-4.933,-13.366) (-5.076,-13.007) (-5.204,-12.858).
+59. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-0.962,-13.676) (-0.576,-14.315) (0.040,-14.996) (0.548,-15.257) (0.574,-15.252) (0.572,-15.226) (0.264,-14.846) (-0.215,-14.367) (-0.527,-14.131) (-0.791,-13.792) (-0.931,-13.651) (-0.958,-13.650).
+60. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (0.510,-12.672) (0.749,-12.844) (0.984,-13.139) (1.358,-13.385) (1.778,-13.783) (2.130,-14.003) (2.583,-14.432) (2.867,-14.544) (3.078,-14.708) (3.239,-14.768) (3.492,-14.900) (3.881,-14.919) (4.475,-15.047) (4.655,-15.001) (4.646,-14.973) (4.144,-14.720) (3.852,-14.512) (3.683,-14.479) (3.573,-14.437) (3.222,-14.260) (2.633,-13.849) (2.348,-13.746) (2.234,-13.680) (2.025,-13.497) (1.906,-13.471) (1.768,-13.417) (1.442,-13.190) (1.281,-13.159) (1.133,-13.099) (0.851,-12.894) (0.745,-12.758) (0.675,-12.602) (0.517,-12.635) (0.504,-12.644).
+61. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (4.088,-12.706) (4.411,-12.828) (4.727,-13.047) (4.935,-13.074) (5.084,-13.125) (5.333,-13.280) (5.621,-13.326) (5.878,-13.447) (6.531,-13.551) (7.026,-13.743) (7.115,-13.742) (7.351,-13.676) (7.938,-13.666) (8.080,-13.621) (8.387,-13.586) (8.521,-13.533) (8.504,-13.507) (8.422,-13.499) (8.185,-13.431) (7.811,-13.418) (7.690,-13.401) (7.548,-13.356) (7.174,-13.343) (6.980,-13.284) (6.714,-13.266) (6.155,-13.127) (5.841,-13.094) (5.133,-12.893) (4.780,-12.848) (4.504,-12.723) (4.097,-12.667) (4.075,-12.683).
+62. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (8.353,-11.682) (8.615,-11.792) (9.242,-11.803) (9.418,-11.832) (9.621,-11.803) (10.365,-11.800) (10.602,-11.734) (10.999,-11.714) (11.078,-11.667) (11.058,-11.643) (9.885,-11.645) (9.657,-11.709) (9.482,-11.717) (9.147,-11.645) (8.359,-11.643) (8.339,-11.659).
+63. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (6.830,-11.526) (6.951,-11.567) (7.300,-11.569) (7.320,-11.552) (7.307,-11.530) (7.176,-11.489) (6.836,-11.487) (6.816,-11.504).
+64. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (9.762,-9.934) (10.702,-9.934) (11.024,-9.862) (11.176,-9.863) (11.382,-9.906) (11.619,-9.859) (11.976,-9.847) (12.880,-9.524) (13.309,-9.198) (13.542,-9.078) (14.242,-8.378) (14.244,-8.353) (14.219,-8.346) (13.255,-8.794) (12.722,-8.907) (12.356,-9.093) (11.969,-9.205) (11.711,-9.334) (11.045,-9.462) (10.376,-9.728) (9.756,-9.895) (9.742,-9.917).
+65. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (11.721,-7.389) (11.962,-7.269) (12.453,-7.149) (12.770,-7.023) (13.785,-6.516) (14.180,-6.234) (14.392,-6.130) (14.690,-5.868) (14.954,-5.734) (15.119,-5.608) (15.245,-5.440) (15.416,-5.297) (15.515,-5.116) (15.750,-4.790) (15.942,-4.325) (16.053,-4.169) (16.116,-3.768) (16.294,-3.343) (16.266,-3.334) (15.279,-3.927) (14.747,-4.354) (14.423,-4.553) (14.048,-4.897) (13.782,-5.039) (13.311,-5.489) (13.011,-5.656) (12.694,-5.974) (12.339,-6.473) (11.866,-6.955) (11.711,-7.228) (11.584,-7.384) (11.586,-7.414).
+66. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (6.348,14.369) (6.481,14.192) (6.545,14.042) (6.578,13.874) (6.792,13.574) (6.864,13.425) (7.051,13.252) (7.326,12.890) (7.474,12.581) (7.512,12.394) (7.733,12.078) (7.784,11.961) (7.817,11.821) (8.090,11.278) (8.197,10.720) (8.275,10.603) (8.326,10.490) (8.405,10.254) (8.444,10.042) (8.789,9.939) (8.803,9.964) (8.760,10.395) (8.621,10.958) (8.604,11.305) (8.454,11.560) (8.405,11.712) (8.372,12.061) (8.122,12.618) (8.016,12.991) (7.917,13.183) (7.573,13.532) (7.355,13.682) (6.365,14.584) (6.251,14.662) (6.222,14.654).
+67. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-2.253,13.874) (-2.102,14.051) (-1.945,14.160) (-1.763,14.220) (-1.658,14.231) (-0.573,14.240) (0.213,14.056) (0.516,13.944) (1.083,13.933) (1.214,13.916) (1.239,13.935) (0.198,14.776) (-0.280,14.978) (-0.561,15.209) (-0.819,15.362) (-1.255,15.469) (-1.501,15.591) (-1.686,15.638) (-2.153,15.671) (-2.563,15.795) (-2.853,15.814) (-3.085,15.879) (-3.969,15.874) (-3.962,15.839) (-3.641,15.729) (-3.521,15.660) (-3.280,15.446) (-3.171,15.405) (-3.036,15.324) (-2.915,15.202) (-2.824,15.037) (-2.785,14.884) (-2.780,14.790) (-2.793,14.584) (-2.843,14.423) (-2.904,14.318) (-2.488,13.951) (-2.277,13.867).
+68. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-5.483,11.627) (-5.578,11.791) (-5.604,11.895) (-5.626,11.910) (-6.157,11.891) (-7.346,11.609) (-7.745,11.580) (-7.767,11.563) (-7.750,11.538) (-7.507,11.510) (-7.300,11.448) (-6.858,11.440) (-6.176,11.293) (-5.996,11.293) (-5.667,11.442) (-5.486,11.597).
+69. **ADD silhouette** "Relief step 4, 0.6 in from the lines (16)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-8.456,9.627) (-8.365,9.729) (-8.193,9.865) (-8.186,9.894) (-8.369,9.929) (-8.441,9.740) (-8.489,9.661) (-8.491,9.643).
+70. **ADD silhouette** "Relief step 4, 0.6 in from the lines (17)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-0.098,17.024) (0.032,16.939) (0.187,16.799) (0.419,16.731) (0.442,16.737) (0.461,16.957) (0.450,16.980) (0.053,17.174) (0.032,17.171) (-0.103,17.058).
+71. **ADD silhouette** "Relief step 4, 0.6 in from the lines (18)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (1.843,15.692) (2.253,15.412) (2.358,15.320) (2.485,15.149) (2.622,15.043) (2.717,14.935) (2.818,14.756) (2.994,14.611) (3.154,14.378) (4.390,13.010) (4.657,12.965) (5.196,12.750) (5.222,12.755) (5.221,12.781) (5.077,12.956) (4.885,13.346) (4.761,13.510) (4.676,13.709) (4.457,13.962) (4.252,14.380) (4.099,14.595) (3.862,14.826) (3.640,14.928) (3.066,15.332) (1.844,15.906) (1.592,15.981) (1.566,15.964).
+72. **ADD silhouette** "Relief step 4, 0.6 in from the lines (19)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (9.755,13.467) (9.771,13.264) (9.843,13.146) (9.952,12.846) (9.978,12.834) (10.077,12.988) (10.153,13.062) (10.155,13.089) (9.914,13.371) (9.788,13.484) (9.773,13.489).
+73. **ADD silhouette** "Relief step 4, 0.6 in from the lines (20)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (12.842,10.280) (12.818,10.257) (12.813,9.194) (12.833,9.174) (12.943,9.265) (13.096,9.342) (13.108,9.367) (12.924,9.944) (12.870,10.265).
+74. **ADD silhouette** "Relief step 4, 0.6 in from the lines (21)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (12.601,6.402) (12.799,7.193) (12.808,7.492) (12.791,7.512) (12.768,7.498) (12.734,7.400) (12.703,7.049) (12.666,6.921) (12.579,6.744) (12.561,6.408) (12.579,6.387).
+75. **ADD silhouette** "Relief step 4, 0.6 in from the lines (22)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (10.323,11.678) (10.390,11.374) (10.407,10.971) (10.583,10.525) (10.618,10.396) (10.629,10.285) (10.632,8.890) (10.690,8.647) (10.708,8.489) (10.706,8.098) (10.678,7.918) (10.707,7.713) (10.707,7.173) (10.697,7.062) (10.637,6.851) (10.638,6.762) (10.774,6.549) (10.797,6.568) (10.823,6.787) (10.942,7.256) (10.953,7.811) (11.020,8.058) (11.023,9.270) (11.033,9.380) (11.093,9.605) (10.976,9.902) (10.937,10.315) (10.745,11.015) (10.561,11.309) (10.488,11.553) (10.358,11.696) (10.342,11.702).
+76. **ADD silhouette** "Relief step 4, 0.6 in from the lines (23)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-12.029,-6.252) (-12.072,-6.391) (-12.083,-7.000) (-12.227,-7.480) (-12.226,-8.954) (-12.172,-9.146) (-12.086,-9.754) (-11.900,-10.016) (-11.823,-10.156) (-11.512,-10.936) (-11.471,-11.122) (-11.328,-11.315) (-11.166,-11.750) (-11.060,-11.867) (-10.993,-11.978) (-10.858,-12.069) (-10.772,-12.150) (-10.751,-12.130) (-10.751,-11.423) (-10.788,-11.247) (-10.785,-11.083) (-10.688,-10.739) (-10.745,-10.462) (-10.737,-10.285) (-10.673,-10.059) (-10.673,-9.538) (-10.730,-9.246) (-10.981,-8.818) (-11.241,-8.138) (-11.454,-7.793) (-11.659,-7.130) (-11.874,-6.620) (-11.912,-6.404) (-11.991,-6.250) (-12.003,-6.239).
+77. **ADD silhouette** "Relief step 4, 0.6 in from the lines (24)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-15.727,1.132) (-15.792,0.861) (-16.038,0.431) (-16.077,0.155) (-16.236,-0.230) (-16.229,-0.255) (-16.203,-0.252) (-15.637,0.379) (-15.455,0.640) (-14.482,1.612) (-14.236,1.786) (-13.745,2.268) (-13.502,2.447) (-13.233,2.778) (-13.034,2.933) (-12.901,3.175) (-12.931,3.185) (-13.092,3.076) (-13.567,2.636) (-14.112,2.358) (-14.222,2.316) (-14.439,2.275) (-14.645,2.098) (-15.123,1.821) (-15.492,1.456).
+78. **ADD silhouette** "Relief step 4, 0.6 in from the lines (25)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-12.666,-2.525) (-12.476,-2.442) (-12.476,-2.225) (-12.501,-2.220) (-12.542,-2.245) (-12.693,-2.498) (-12.694,-2.514).
+79. **ADD silhouette** "Relief step 4, 0.6 in from the lines (26)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-13.189,-3.434) (-13.413,-3.954) (-13.709,-4.371) (-14.056,-5.066) (-14.172,-5.357) (-14.203,-5.570) (-14.246,-5.697) (-14.474,-6.095) (-14.480,-6.410) (-14.415,-6.649) (-14.404,-7.098) (-14.223,-7.621) (-14.196,-7.727) (-14.184,-7.895) (-14.167,-7.914) (-14.145,-7.901) (-14.084,-7.730) (-14.039,-7.494) (-14.087,-7.274) (-14.065,-6.925) (-13.862,-6.291) (-13.824,-6.037) (-13.634,-5.517) (-13.595,-5.125) (-13.320,-4.347) (-13.268,-3.982) (-13.165,-3.755) (-13.151,-3.442) (-13.166,-3.422).
+80. **ADD silhouette** "Relief step 4, 0.6 in from the lines (27)": an outline with holes, extruded Z 5.29 to 5.4. loop 1 (outside): (-13.821,-0.293) (-14.006,-0.479) (-14.207,-0.757) (-14.674,-1.229) (-15.156,-1.916) (-15.270,-2.222) (-15.460,-2.523) (-15.644,-3.073) (-15.681,-3.391) (-15.725,-3.529) (-15.726,-3.858) (-15.672,-4.066) (-15.639,-4.056) (-15.077,-2.916) (-14.098,-1.440) (-13.946,-1.135) (-13.907,-0.622) (-13.789,-0.315) (-13.796,-0.291).
+81. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 5.5.
+82. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 5.1) (10.6, 5.1) (10.6, 5.5) (0, 5.5) a full 360 deg about Z (144 segments).
+83. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 4.8) (7.35, 4.8) (7.35, 5.5) (7.15, 5.5) a full 360 deg about Z (144 segments).
+84. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 5.5. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+85. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 5.5. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
 
 <a id="er_mane"></a>
 ### Mane
 
-Defense: twelve raised blocks, a thick even ring.
+Defense: twelve mane blocks round the hub, each with a gold inlaid panel.
 
-Computed mass 4.22 g.
+Computed mass 4.67 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Mane energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent emerald green** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 3513 mm³, mass 4.22 g, Z 0 to 6.3, largest radius 18.50 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent emerald green** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 3859 mm³, mass 4.63 g, Z 0 to 6.2, largest radius 18.50 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 5.4) (5.1, 5.4) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = 18.5 with a 0.8 deep notch every 30 deg (12 blocks); z_bottom = 1.6; z_top = 5.8 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 5.5. 2 loop(s), 252 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 5.45 to 5.78. 44 loop(s), 2357 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 5.45 to 5.78. loop 1 (outside): (-10.259,-10.729) (-10.472,-11.009) (-10.664,-11.143) (-11.088,-11.566) (-11.210,-11.773) (-11.209,-11.838) (-11.160,-11.897) (-10.970,-11.970) (-10.844,-11.943) (-10.752,-11.848) (-10.673,-11.627) (-10.244,-11.248) (-9.937,-10.792) (-9.841,-10.543) (-9.854,-10.517).
+5. **ADD silhouette** "Relief step 1, 0.06 in from the lines (3)": an outline with holes, extruded Z 5.45 to 5.78. loop 1 (outside): (-9.727,-10.156) (-9.718,-10.299) (-9.698,-10.318) (-9.469,-10.101) (-9.148,-9.915) (-9.056,-9.711) (-9.062,-9.684) (-9.097,-9.663) (-9.303,-9.708) (-9.522,-9.989).
+6. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 5.73 to 6. 23 loop(s), 2301 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+7. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (5.067,11.382) (5.641,11.098) (5.871,11.065) (5.944,11.034) (6.255,10.757) (6.577,10.633) (6.654,10.569) (6.714,10.484) (6.788,10.446) (6.938,10.413) (7.000,10.384) (7.188,10.219) (7.346,10.219) (7.484,10.315) (7.745,10.849) (8.191,11.329) (8.314,11.584) (8.756,12.210) (8.808,12.323) (8.825,12.591) (8.802,12.612) (8.702,12.603) (8.598,12.629) (8.256,12.801) (8.086,12.936) (6.905,13.515) (6.650,13.727) (6.367,13.827) (6.294,13.867) (6.138,14.032) (6.109,14.038) (6.066,14.004) (5.940,13.819) (5.753,13.199) (5.463,12.632) (5.348,12.227) (5.074,11.763) (5.052,11.403).
+8. **ADD silhouette** "Relief step 2, 0.2 in from the lines (3)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (4.751,15.237) (4.867,15.348) (4.890,15.392) (4.841,15.531) (4.821,15.546) (4.737,15.505) (4.645,15.487) (4.621,15.454) (4.654,15.336) (4.721,15.240).
+9. **ADD silhouette** "Relief step 2, 0.2 in from the lines (4)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (12.712,2.440) (12.930,2.461) (13.247,2.563) (13.260,2.585) (13.242,2.602) (13.009,2.614) (12.859,2.579) (12.699,2.477) (12.690,2.462).
+10. **ADD silhouette** "Relief step 2, 0.2 in from the lines (5)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (13.739,2.683) (14.199,2.703) (14.619,2.910) (15.433,3.024) (15.649,3.080) (15.664,3.101) (15.525,3.235) (15.421,3.267) (14.756,3.007) (14.433,2.973) (14.253,2.912) (14.084,2.786) (13.988,2.755) (13.746,2.731) (13.718,2.704).
+11. **ADD silhouette** "Relief step 2, 0.2 in from the lines (6)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (4.977,-14.791) (5.026,-14.871) (5.043,-14.978) (5.062,-14.998) (5.152,-14.956) (5.387,-14.908) (5.486,-14.920) (5.625,-14.981) (5.653,-14.969) (5.377,-14.502) (5.352,-14.514) (5.314,-14.612) (5.271,-14.673) (5.212,-14.720) (5.124,-14.751) (4.992,-14.758) (4.978,-14.764).
+12. **ADD silhouette** "Relief step 2, 0.2 in from the lines (7)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (5.051,-12.990) (4.930,-12.939) (4.767,-12.777) (4.729,-12.705) (4.555,-12.194) (4.427,-12.043) (4.397,-12.044) (4.414,-12.183) (4.541,-12.364) (4.724,-12.823) (4.940,-13.162) (4.962,-13.248) (4.991,-13.601) (5.054,-13.717) (5.298,-13.981) (5.323,-13.986) (5.333,-13.962) (5.273,-13.785) (5.080,-13.487) (5.048,-13.415) (5.039,-13.324) (5.066,-13.012).
+13. **ADD silhouette** "Relief step 2, 0.2 in from the lines (8)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (9.020,-11.049) (9.177,-11.242) (9.266,-11.468) (9.462,-11.671) (9.493,-11.667) (9.379,-11.360) (9.050,-11.022) (9.022,-11.021).
+14. **ADD silhouette** "Relief step 2, 0.2 in from the lines (9)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (12.455,-2.323) (12.650,-2.384) (12.935,-2.409) (13.030,-2.436) (13.381,-2.618) (13.515,-2.752) (13.910,-2.735) (14.370,-2.827) (14.702,-3.029) (15.103,-3.071) (15.329,-3.190) (15.418,-3.259) (15.612,-3.039) (15.111,-2.843) (14.867,-2.809) (14.225,-2.601) (13.833,-2.570) (13.027,-2.346) (12.463,-2.284) (12.441,-2.300).
+15. **ADD silhouette** "Relief step 2, 0.2 in from the lines (10)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (-15.572,4.064) (-15.420,4.057) (-15.399,4.075) (-15.438,4.150) (-15.459,4.267) (-15.478,4.287) (-15.603,4.222) (-15.723,4.207) (-15.742,4.185).
+16. **ADD silhouette** "Relief step 2, 0.2 in from the lines (11)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (-9.175,12.092) (-8.883,11.738) (-8.525,11.086) (-8.238,10.735) (-8.060,10.611) (-7.897,10.428) (-7.765,10.489) (-7.685,10.506) (-7.595,10.496) (-7.281,10.407) (-7.208,10.522) (-6.984,10.720) (-6.661,10.832) (-6.341,11.043) (-6.035,11.148) (-5.809,11.345) (-5.609,11.449) (-5.080,11.610) (-5.063,11.631) (-5.082,11.933) (-5.212,12.192) (-5.583,12.680) (-5.710,13.102) (-6.069,13.649) (-6.250,14.092) (-6.269,14.105) (-6.452,14.101) (-6.708,13.867) (-6.784,13.828) (-6.929,13.794) (-7.123,13.666) (-7.700,13.206) (-7.907,13.147) (-8.570,12.780) (-8.766,12.583) (-8.885,12.289) (-8.940,12.206) (-9.014,12.153) (-9.174,12.118).
+17. **ADD silhouette** "Relief step 2, 0.2 in from the lines (12)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (-4.258,12.170) (-4.107,11.876) (-4.063,11.739) (-4.041,11.724) (-4.024,11.745) (-4.037,11.981) (-4.226,12.193) (-4.252,12.196).
+18. **ADD silhouette** "Relief step 2, 0.2 in from the lines (13)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (-4.103,-12.239) (-4.070,-11.900) (-4.089,-11.875) (-4.235,-12.030) (-4.342,-12.401) (-4.325,-12.426).
+19. **ADD silhouette** "Relief step 2, 0.2 in from the lines (14)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (-10.001,-12.057) (-9.673,-11.703) (-9.608,-11.508) (-9.232,-10.941) (-9.237,-10.914) (-9.264,-10.918) (-9.876,-11.683) (-9.962,-11.915) (-10.176,-12.150) (-10.190,-12.303) (-10.167,-12.324).
+20. **ADD silhouette** "Relief step 2, 0.2 in from the lines (15)": an outline with holes, extruded Z 5.73 to 6. loop 1 (outside): (-11.037,-11.797) (-10.967,-11.824) (-10.914,-11.813) (-10.871,-11.766) (-10.816,-11.597) (-10.779,-11.536) (-10.354,-11.158) (-10.308,-11.092) (-10.313,-11.065) (-10.341,-11.069) (-10.416,-11.145) (-10.575,-11.251) (-10.977,-11.653) (-11.047,-11.768).
+21. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 5.95 to 6.14. 1 loop(s), 83 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+22. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 5.95 to 6.14. 3 loop(s), 701 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+23. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 5.95 to 6.14. 1 loop(s), 196 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+24. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 5.95 to 6.14. loop 1 (outside): (-1.589,-16.950) (-1.556,-17.042) (-1.546,-17.136) (-1.528,-17.154) (-1.439,-17.158) (-1.351,-17.048) (-1.279,-16.990) (-1.295,-16.967) (-1.519,-16.907) (-1.600,-16.863) (-1.629,-16.874).
+25. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 5.95 to 6.14. 1 loop(s), 61 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+26. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 5.95 to 6.14. 1 loop(s), 138 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+27. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 5.95 to 6.14. 2 loop(s), 185 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+28. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 5.95 to 6.14. loop 1 (outside): (10.434,12.619) (10.541,12.705) (10.657,12.759) (10.385,13.076) (10.266,12.845) (10.401,12.622).
+29. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 5.95 to 6.14. loop 1 (outside): (6.627,14.723) (6.761,14.699) (6.855,14.652) (6.997,14.542) (7.291,14.438) (7.771,14.153) (8.097,14.035) (8.202,13.966) (8.419,13.769) (8.590,13.738) (8.668,13.709) (8.880,13.598) (9.036,13.463) (9.057,13.480) (9.073,13.568) (9.114,13.667) (9.384,14.042) (9.372,14.064) (8.904,14.254) (8.717,14.396) (8.178,14.656) (7.902,14.835) (7.760,14.870) (7.673,14.912) (7.514,15.041) (7.407,15.181) (7.370,15.286) (7.362,15.399) (7.383,15.510) (7.423,15.599) (7.493,15.688) (7.580,15.765) (7.272,15.999) (6.867,16.053) (6.845,16.037) (6.929,15.853) (6.937,15.716) (6.916,15.615) (6.858,15.490) (6.818,15.046) (6.785,14.952) (6.722,14.857) (6.615,14.758) (6.608,14.744).
+30. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 5.95 to 6.14. loop 1 (outside): (6.115,13.756) (5.920,13.132) (5.632,12.566) (5.514,12.155) (5.251,11.708) (5.238,11.518) (5.249,11.499) (5.695,11.273) (5.923,11.237) (6.043,11.184) (6.351,10.913) (6.657,10.794) (6.738,10.739) (6.841,10.620) (7.013,10.577) (7.114,10.523) (7.256,10.400) (7.290,10.399) (7.343,10.437) (7.606,10.966) (8.044,11.437) (8.167,11.687) (8.600,12.301) (8.630,12.369) (8.629,12.429) (8.517,12.468) (8.194,12.629) (7.988,12.783) (6.825,13.354) (6.557,13.569) (6.267,13.674) (6.145,13.760).
+31. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 5.95 to 6.14. 3 loop(s), 172 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+32. **ADD silhouette** "Relief step 3, 0.38 in from the lines (12)": an outline with holes, extruded Z 5.95 to 6.14. loop 1 (outside): (-10.384,13.923) (-10.349,13.795) (-10.325,13.573) (-10.216,13.607) (-10.097,13.619) (-9.993,13.604) (-9.884,13.557) (-9.778,13.468) (-9.720,13.383) (-9.673,13.260) (-9.652,13.247) (-9.557,13.330) (-9.287,13.476) (-9.036,13.688) (-8.795,13.806) (-8.534,14.023) (-7.805,14.427) (-7.498,14.540) (-7.250,14.743) (-7.120,14.794) (-6.853,14.822) (-6.637,14.973) (-6.855,15.228) (-7.000,15.532) (-7.018,15.630) (-7.012,15.744) (-6.976,15.853) (-6.913,15.960) (-6.936,15.976) (-7.204,15.926) (-7.779,15.613) (-8.472,15.348) (-9.540,14.637) (-10.378,13.944).
+33. **ADD silhouette** "Relief step 3, 0.38 in from the lines (13)": an outline with holes, extruded Z 5.95 to 6.14. loop 1 (outside): (-8.870,12.007) (-8.715,11.808) (-8.377,11.190) (-8.116,10.870) (-7.953,10.758) (-7.850,10.652) (-7.716,10.684) (-7.605,10.682) (-7.378,10.618) (-7.141,10.832) (-7.059,10.884) (-6.741,10.995) (-6.420,11.205) (-6.127,11.307) (-5.910,11.494) (-5.690,11.610) (-5.265,11.746) (-5.251,11.766) (-5.260,11.886) (-5.363,12.093) (-5.743,12.600) (-5.876,13.027) (-6.229,13.565) (-6.380,13.911) (-6.617,13.711) (-6.709,13.663) (-6.858,13.625) (-7.016,13.521) (-7.604,13.053) (-7.699,13.010) (-7.844,12.976) (-8.465,12.631) (-8.613,12.481) (-8.742,12.173) (-8.817,12.075) (-8.866,12.036).
+34. **ADD silhouette** "Relief step 3, 0.38 in from the lines (14)": an outline with holes, extruded Z 5.95 to 6.14. 1 loop(s), 197 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+35. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 6.09 to 6.2. 2 loop(s), 506 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+36. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 6.09 to 6.2. 1 loop(s), 109 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+37. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (-8.444,-14.228) (-8.277,-14.309) (-8.046,-14.500) (-7.564,-14.708) (-7.417,-14.834) (-7.338,-14.934) (-7.315,-14.921) (-7.273,-14.814) (-7.178,-14.680) (-7.055,-14.575) (-6.814,-14.469) (-6.635,-14.124) (-6.505,-13.976) (-6.483,-13.762) (-6.432,-13.622) (-6.113,-13.127) (-6.075,-12.861) (-6.031,-12.739) (-5.910,-12.503) (-5.822,-12.396) (-5.704,-12.290) (-5.678,-12.081) (-5.627,-11.933) (-5.280,-11.392) (-5.232,-11.171) (-5.254,-11.160) (-5.354,-11.181) (-5.518,-11.175) (-6.151,-10.997) (-6.281,-10.925) (-6.500,-10.738) (-6.739,-10.619) (-6.863,-10.516) (-7.015,-10.321) (-7.054,-10.326) (-7.323,-10.732) (-7.785,-11.206) (-8.118,-11.619) (-8.270,-11.875) (-8.315,-12.103) (-8.401,-12.276) (-8.655,-12.547) (-8.833,-12.674) (-8.952,-12.903) (-9.040,-13.019) (-8.944,-13.183) (-8.654,-13.422) (-8.536,-13.589) (-8.441,-13.870) (-8.430,-14.023) (-8.457,-14.205).
+38. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (5.501,-11.380) (5.575,-11.538) (5.607,-11.678) (5.893,-12.251) (5.926,-12.415) (5.920,-12.671) (5.994,-12.780) (6.368,-13.516) (6.402,-13.642) (6.429,-13.885) (6.621,-14.109) (6.693,-14.252) (6.736,-14.400) (6.965,-14.602) (7.080,-14.780) (7.129,-14.954) (7.136,-15.060) (7.125,-15.233) (7.075,-15.406) (7.188,-15.575) (7.434,-15.474) (7.560,-15.373) (7.504,-15.198) (7.494,-15.029) (7.550,-14.740) (7.616,-14.575) (7.570,-14.345) (7.588,-14.164) (7.656,-13.993) (7.835,-13.755) (7.982,-13.642) (8.153,-13.574) (8.431,-13.538) (8.788,-13.196) (8.937,-13.092) (8.936,-13.017) (8.623,-12.826) (8.497,-12.702) (8.414,-12.562) (8.303,-12.223) (8.019,-11.914) (7.705,-11.377) (7.184,-10.747) (6.999,-10.449) (6.635,-10.709) (6.405,-10.822) (6.153,-11.029) (6.027,-11.090) (5.777,-11.177) (5.508,-11.352).
+39. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 6.09 to 6.2. 1 loop(s), 91 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+40. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (12.030,-11.931) (12.022,-12.052) (12.165,-12.110) (12.441,-12.039) (12.595,-11.942) (12.478,-11.736) (12.440,-11.554) (12.422,-11.533) (12.376,-11.561) (12.227,-11.769).
+41. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (16.740,-0.416) (16.680,-0.624) (16.678,-1.482) (16.649,-1.711) (16.783,-1.796) (16.935,-1.957) (16.985,-1.913) (17.024,-1.814) (17.174,-0.753) (17.157,-0.522) (17.134,-0.504) (16.935,-0.478) (16.771,-0.404).
+42. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 6.09 to 6.2. 1 loop(s), 131 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+43. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (5.484,11.627) (5.761,11.486) (6.001,11.444) (6.165,11.367) (6.474,11.101) (6.756,10.991) (6.867,10.918) (6.964,10.821) (7.228,10.719) (7.425,11.091) (7.856,11.556) (7.958,11.768) (8.328,12.309) (8.038,12.466) (7.869,12.597) (6.728,13.157) (6.645,13.206) (6.443,13.376) (6.250,13.438) (6.120,13.039) (5.836,12.481) (5.716,12.068) (5.476,11.655).
+44. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (6.987,14.828) (7.105,14.737) (7.384,14.638) (7.864,14.353) (8.191,14.235) (8.303,14.166) (8.527,13.973) (8.673,13.943) (8.945,13.822) (9.031,13.936) (9.022,13.966) (8.793,14.064) (8.599,14.209) (8.070,14.464) (7.817,14.627) (7.690,14.661) (7.551,14.729) (7.316,14.928) (7.212,15.079) (7.156,15.240) (7.142,15.407) (7.168,15.559) (7.246,15.742) (7.187,15.788) (7.161,15.785) (7.155,15.769) (7.157,15.701) (7.123,15.542) (7.074,15.428) (7.048,15.093) (7.034,15.001) (6.981,14.852).
+45. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (-15.201,1.682) (-15.012,1.340) (-14.973,1.189) (-14.966,1.097) (-14.971,0.542) (-15.045,0.212) (-15.044,-0.584) (-14.986,-0.836) (-14.992,-1.031) (-15.115,-1.400) (-15.109,-1.424) (-14.829,-1.439) (-14.594,-1.506) (-14.240,-1.507) (-14.017,-1.443) (-13.837,-1.426) (-13.684,-1.308) (-13.381,-1.159) (-13.249,-1.127) (-12.885,-1.101) (-12.894,-0.624) (-12.963,-0.380) (-12.973,-0.272) (-12.975,0.210) (-12.956,0.369) (-12.896,0.619) (-12.891,0.945) (-12.869,1.123) (-13.166,1.206) (-13.379,1.225) (-13.557,1.266) (-14.443,1.606) (-14.733,1.637) (-15.105,1.732) (-15.189,1.713).
+46. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 6.09 to 6.2. 3 loop(s), 155 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+47. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (-9.930,13.815) (-9.767,13.743) (-9.627,13.629) (-9.594,13.584) (-9.568,13.578) (-9.412,13.659) (-9.157,13.873) (-8.917,13.992) (-8.641,14.215) (-7.912,14.619) (-7.611,14.734) (-7.367,14.930) (-7.190,15.004) (-7.005,15.034) (-7.003,15.060) (-7.082,15.183) (-7.204,15.449) (-7.243,15.636) (-7.268,15.640) (-7.700,15.408) (-8.370,15.151) (-9.408,14.460) (-10.116,13.875) (-10.118,13.846).
+48. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 6.09 to 6.2. loop 1 (outside): (-8.579,12.000) (-8.194,11.314) (-7.967,11.036) (-7.786,10.902) (-7.569,10.899) (-7.441,10.867) (-7.265,11.015) (-7.152,11.083) (-6.834,11.196) (-6.516,11.402) (-6.232,11.505) (-6.097,11.627) (-5.952,11.725) (-5.742,11.828) (-5.523,11.905) (-5.552,11.979) (-5.940,12.500) (-5.992,12.628) (-6.078,12.934) (-6.467,13.539) (-6.636,13.456) (-6.772,13.418) (-6.888,13.342) (-7.487,12.867) (-7.617,12.806) (-7.766,12.768) (-8.326,12.457) (-8.426,12.357).
+49. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 6.09 to 6.2. 1 loop(s), 134 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+50. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 6.3.
+51. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 5.9) (10.6, 5.9) (10.6, 6.3) (0, 6.3) a full 360 deg about Z (144 segments).
+52. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 5.6) (7.35, 5.6) (7.35, 6.3) (7.15, 6.3) a full 360 deg about Z (144 segments).
+53. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 6.3. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+54. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 6.3. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+55. **CUT silhouette** "Inlay seat 1": an outline with holes, extruded Z 5.8 to 6.3. 1 loop(s), 61 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+56. **CUT silhouette** "Inlay seat 2": an outline with holes, extruded Z 5.8 to 6.3. loop 1 (outside): (15.026,-3.899) (14.612,-3.485) (14.128,-3.243) (13.633,-3.077) (12.430,-2.816) (11.864,-2.922) (11.610,-3.173) (11.587,-3.508) (11.624,-3.609) (11.777,-3.758) (13.066,-4.364) (13.235,-4.523) (13.337,-4.723) (13.356,-4.876) (13.353,-5.349) (13.255,-5.833) (13.113,-6.082) (12.661,-6.560) (12.524,-6.980) (12.283,-7.461) (12.087,-7.697) (11.941,-7.972) (11.619,-8.320) (11.456,-8.617) (11.210,-8.852) (10.900,-9.004) (10.738,-9.025) (9.840,-8.603) (9.432,-8.165) (8.956,-8.066) (8.724,-8.084) (8.517,-8.262) (8.438,-8.426) (8.463,-8.675) (9.036,-9.351) (9.554,-9.721) (10.415,-10.725) (11.047,-11.042) (11.377,-11.025) (11.706,-10.862) (12.263,-10.327) (12.511,-10.156) (12.828,-9.824) (12.977,-9.468) (13.572,-8.670) (13.859,-7.945) (14.217,-7.458) (14.511,-6.642) (14.703,-6.251) (14.990,-5.126) (15.111,-4.866) (15.207,-4.476) (15.190,-4.228).
+57. **CUT silhouette** "Inlay seat 3": an outline with holes, extruded Z 5.8 to 6.3. loop 1 (outside): (-14.822,-5.190) (-14.714,-5.920) (-14.312,-7.128) (-14.141,-7.544) (-13.408,-8.523) (-13.309,-8.598) (-12.697,-9.556) (-12.278,-10.073) (-11.841,-10.364) (-11.476,-10.695) (-11.061,-10.806) (-10.751,-10.785) (-10.502,-10.644) (-9.857,-10.068) (-9.611,-9.632) (-9.123,-9.346) (-8.551,-8.673) (-8.551,-8.500) (-8.692,-8.350) (-9.034,-8.308) (-10.023,-8.930) (-10.589,-9.108) (-10.830,-9.106) (-11.135,-9.011) (-11.552,-8.768) (-11.788,-8.399) (-12.049,-8.107) (-12.538,-7.218) (-12.822,-6.324) (-13.264,-5.508) (-13.361,-5.107) (-13.344,-4.639) (-13.099,-4.222) (-12.993,-4.122) (-12.668,-3.964) (-11.637,-3.763) (-11.388,-3.620) (-11.209,-3.414) (-11.194,-3.247) (-11.283,-3.096) (-11.477,-2.997) (-11.945,-2.980) (-12.761,-3.161) (-13.190,-3.346) (-13.497,-3.766) (-13.650,-3.812) (-13.972,-3.724) (-14.126,-3.727) (-14.445,-3.917) (-14.691,-3.970) (-14.878,-4.236) (-14.972,-4.710).
+58. **CUT silhouette** "Inlay seat 4": an outline with holes, extruded Z 5.8 to 6.3. loop 1 (outside): (-9.132,9.481) (-9.448,9.757) (-10.021,10.046) (-10.499,10.503) (-10.830,10.724) (-11.537,10.727) (-12.074,10.381) (-12.599,9.629) (-13.100,9.093) (-13.550,8.281) (-13.986,7.725) (-14.147,7.400) (-14.715,5.618) (-14.813,5.132) (-14.816,4.493) (-14.794,4.329) (-14.535,3.900) (-14.293,3.647) (-14.052,3.505) (-13.732,3.406) (-13.008,3.301) (-12.193,3.003) (-11.867,2.983) (-11.714,3.022) (-11.619,3.114) (-11.592,3.595) (-11.716,3.876) (-11.958,4.028) (-12.273,4.123) (-12.671,4.149) (-13.020,4.325) (-13.263,4.741) (-13.279,5.052) (-12.983,5.705) (-12.853,6.358) (-12.621,6.825) (-12.353,7.130) (-11.888,7.886) (-11.691,8.124) (-11.310,8.803) (-11.057,8.952) (-10.576,9.024) (-10.089,8.785) (-9.617,8.436) (-9.209,8.290) (-8.959,8.257) (-8.648,8.407) (-8.467,8.681) (-8.449,8.940) (-8.567,9.134).
+59. **CUT silhouette** "Inlay seat 5": an outline with holes, extruded Z 5.8 to 6.3. loop 1 (outside): (10.968,10.777) (10.411,10.640) (9.686,9.945) (9.437,9.772) (9.098,9.337) (8.757,9.011) (8.680,8.849) (8.705,8.523) (8.886,8.358) (9.274,8.423) (9.607,8.593) (9.932,8.875) (10.497,9.113) (11.061,9.128) (11.377,8.970) (11.942,8.316) (12.283,7.808) (12.524,7.323) (12.730,6.748) (13.248,5.874) (13.427,5.134) (13.259,4.742) (13.069,4.551) (12.512,4.346) (12.263,4.185) (11.825,3.765) (11.765,3.676) (11.742,3.446) (11.766,3.287) (11.833,3.205) (12.033,3.100) (12.187,3.079) (12.514,3.084) (12.909,3.180) (14.598,3.746) (14.888,4.009) (15.109,4.412) (15.128,5.050) (14.786,6.108) (14.350,6.905) (14.143,7.477) (13.622,8.280) (13.413,8.693) (13.192,9.012) (12.388,9.821) (11.946,10.418) (11.619,10.646) (11.385,10.742).
+60. **CUT silhouette** "Inlay seat 6": an outline with holes, extruded Z 5.8 to 6.3. loop 1 (outside): (-1.706,14.778) (-2.424,14.489) (-2.830,14.537) (-3.219,14.408) (-3.472,14.524) (-3.611,14.661) (-3.706,14.901) (-3.581,15.221) (-3.445,15.397) (-3.432,15.478) (-3.490,15.522) (-3.636,15.487) (-3.757,15.386) (-3.979,15.065) (-4.075,14.832) (-4.077,14.426) (-3.924,13.782) (-3.913,13.366) (-3.737,12.731) (-3.332,11.838) (-2.980,11.479) (-2.661,11.406) (-2.477,11.510) (-2.397,11.670) (-2.542,12.314) (-2.569,12.642) (-2.786,13.380) (-2.784,13.541) (-2.690,13.847) (-2.546,14.096) (-2.419,14.203) (-2.184,14.299) (-1.774,14.377) (-1.290,14.386) (-0.737,14.537) (-0.078,14.630) (0.001,14.657) (0.049,14.734) (-0.015,14.844) (-0.317,14.939) (-0.578,14.868) (-1.128,14.861) (-1.370,14.789).
+61. **CUT silhouette** "Inlay seat 7": an outline with holes, extruded Z 5.8 to 6.3. loop 1 (outside): (1.930,15.457) (1.906,15.229) (1.772,14.982) (1.438,14.804) (0.962,14.747) (0.911,14.674) (0.912,14.653) (0.973,14.568) (2.084,14.280) (2.353,14.102) (2.512,13.785) (2.592,13.438) (2.462,12.881) (2.458,11.998) (2.384,11.683) (2.401,11.525) (2.504,11.417) (2.751,11.343) (3.150,11.501) (3.566,11.998) (3.726,12.319) (3.930,13.123) (4.294,13.941) (4.454,14.504) (4.468,14.672) (4.369,14.911) (4.187,15.088) (3.391,15.487) (2.977,15.651) (2.013,15.904) (1.779,15.856) (1.731,15.806) (1.731,15.780) (1.865,15.622).
 
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 17.70     2.00: 18.42     4.00: 18.50     6.00: 18.50     8.00: 18.50    10.00: 18.50
-     12.00: 18.50    14.00: 18.50    16.00: 18.50    18.00: 18.50    20.00: 18.50    22.00: 18.50
-     24.00: 18.50    26.00: 18.50    28.00: 18.42    30.00: 17.70    32.00: 18.42    34.00: 18.50
-     36.00: 18.50    38.00: 18.50    40.00: 18.50    42.00: 18.50    44.00: 18.50    46.00: 18.50
-     48.00: 18.50    50.00: 18.50    52.00: 18.50    54.00: 18.50    56.00: 18.50    58.00: 18.42
-     60.00: 17.70
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 4.9) (7.2, 4.9) (7.2, 5.9) (0, 5.9) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 0": from -15 to 15 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-6. **CUT polar sweep** "Window at 60": from 45 to 75 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-7. **CUT polar sweep** "Window at 120": from 105 to 135 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-8. **CUT polar sweep** "Window at 180": from 165 to 195 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-9. **CUT polar sweep** "Window at 240": from 225 to 255 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-10. **CUT polar sweep** "Window at 300": from 285 to 315 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.9.
-11. **ADD polar sweep** "Mane block at 15": from 4 to 26 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-12. **ADD polar sweep** "Mane block at 45": from 34 to 56 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-13. **ADD polar sweep** "Mane block at 75": from 64 to 86 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-14. **ADD polar sweep** "Mane block at 105": from 94 to 116 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-15. **ADD polar sweep** "Mane block at 135": from 124 to 146 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-16. **ADD polar sweep** "Mane block at 165": from 154 to 176 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-17. **ADD polar sweep** "Mane block at 195": from 184 to 206 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-18. **ADD polar sweep** "Mane block at 225": from 214 to 236 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-19. **ADD polar sweep** "Mane block at 255": from 244 to 266 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-20. **ADD polar sweep** "Mane block at 285": from 274 to 296 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-21. **ADD polar sweep** "Mane block at 315": from 304 to 326 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
-22. **ADD polar sweep** "Mane block at 345": from 334 to 356 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17.6; z_bottom = 4.6; z_top = 6.3.
+#### Mane inlay
+
+Object name **`Inlay`** · material **Polycarbonate, translucent amber gold** · bevel 0.05 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 34 mm³, mass 0.04 g, Z 5.8 to 6.2, largest radius 16.45 mm.
+
+1. **ADD silhouette** "Inlay 1": an outline with holes, extruded Z 5.8 to 6.2. 1 loop(s), 61 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+2. **ADD silhouette** "Inlay 2": an outline with holes, extruded Z 5.8 to 6.2. loop 1 (outside): (15.026,-3.899) (14.612,-3.485) (14.128,-3.243) (13.633,-3.077) (12.430,-2.816) (11.864,-2.922) (11.610,-3.173) (11.587,-3.508) (11.624,-3.609) (11.777,-3.758) (13.066,-4.364) (13.235,-4.523) (13.337,-4.723) (13.356,-4.876) (13.353,-5.349) (13.255,-5.833) (13.113,-6.082) (12.661,-6.560) (12.524,-6.980) (12.283,-7.461) (12.087,-7.697) (11.941,-7.972) (11.619,-8.320) (11.456,-8.617) (11.210,-8.852) (10.900,-9.004) (10.738,-9.025) (9.840,-8.603) (9.432,-8.165) (8.956,-8.066) (8.724,-8.084) (8.517,-8.262) (8.438,-8.426) (8.463,-8.675) (9.036,-9.351) (9.554,-9.721) (10.415,-10.725) (11.047,-11.042) (11.377,-11.025) (11.706,-10.862) (12.263,-10.327) (12.511,-10.156) (12.828,-9.824) (12.977,-9.468) (13.572,-8.670) (13.859,-7.945) (14.217,-7.458) (14.511,-6.642) (14.703,-6.251) (14.990,-5.126) (15.111,-4.866) (15.207,-4.476) (15.190,-4.228).
+3. **ADD silhouette** "Inlay 3": an outline with holes, extruded Z 5.8 to 6.2. loop 1 (outside): (-14.822,-5.190) (-14.714,-5.920) (-14.312,-7.128) (-14.141,-7.544) (-13.408,-8.523) (-13.309,-8.598) (-12.697,-9.556) (-12.278,-10.073) (-11.841,-10.364) (-11.476,-10.695) (-11.061,-10.806) (-10.751,-10.785) (-10.502,-10.644) (-9.857,-10.068) (-9.611,-9.632) (-9.123,-9.346) (-8.551,-8.673) (-8.551,-8.500) (-8.692,-8.350) (-9.034,-8.308) (-10.023,-8.930) (-10.589,-9.108) (-10.830,-9.106) (-11.135,-9.011) (-11.552,-8.768) (-11.788,-8.399) (-12.049,-8.107) (-12.538,-7.218) (-12.822,-6.324) (-13.264,-5.508) (-13.361,-5.107) (-13.344,-4.639) (-13.099,-4.222) (-12.993,-4.122) (-12.668,-3.964) (-11.637,-3.763) (-11.388,-3.620) (-11.209,-3.414) (-11.194,-3.247) (-11.283,-3.096) (-11.477,-2.997) (-11.945,-2.980) (-12.761,-3.161) (-13.190,-3.346) (-13.497,-3.766) (-13.650,-3.812) (-13.972,-3.724) (-14.126,-3.727) (-14.445,-3.917) (-14.691,-3.970) (-14.878,-4.236) (-14.972,-4.710).
+4. **ADD silhouette** "Inlay 4": an outline with holes, extruded Z 5.8 to 6.2. loop 1 (outside): (-9.132,9.481) (-9.448,9.757) (-10.021,10.046) (-10.499,10.503) (-10.830,10.724) (-11.537,10.727) (-12.074,10.381) (-12.599,9.629) (-13.100,9.093) (-13.550,8.281) (-13.986,7.725) (-14.147,7.400) (-14.715,5.618) (-14.813,5.132) (-14.816,4.493) (-14.794,4.329) (-14.535,3.900) (-14.293,3.647) (-14.052,3.505) (-13.732,3.406) (-13.008,3.301) (-12.193,3.003) (-11.867,2.983) (-11.714,3.022) (-11.619,3.114) (-11.592,3.595) (-11.716,3.876) (-11.958,4.028) (-12.273,4.123) (-12.671,4.149) (-13.020,4.325) (-13.263,4.741) (-13.279,5.052) (-12.983,5.705) (-12.853,6.358) (-12.621,6.825) (-12.353,7.130) (-11.888,7.886) (-11.691,8.124) (-11.310,8.803) (-11.057,8.952) (-10.576,9.024) (-10.089,8.785) (-9.617,8.436) (-9.209,8.290) (-8.959,8.257) (-8.648,8.407) (-8.467,8.681) (-8.449,8.940) (-8.567,9.134).
+5. **ADD silhouette** "Inlay 5": an outline with holes, extruded Z 5.8 to 6.2. loop 1 (outside): (10.968,10.777) (10.411,10.640) (9.686,9.945) (9.437,9.772) (9.098,9.337) (8.757,9.011) (8.680,8.849) (8.705,8.523) (8.886,8.358) (9.274,8.423) (9.607,8.593) (9.932,8.875) (10.497,9.113) (11.061,9.128) (11.377,8.970) (11.942,8.316) (12.283,7.808) (12.524,7.323) (12.730,6.748) (13.248,5.874) (13.427,5.134) (13.259,4.742) (13.069,4.551) (12.512,4.346) (12.263,4.185) (11.825,3.765) (11.765,3.676) (11.742,3.446) (11.766,3.287) (11.833,3.205) (12.033,3.100) (12.187,3.079) (12.514,3.084) (12.909,3.180) (14.598,3.746) (14.888,4.009) (15.109,4.412) (15.128,5.050) (14.786,6.108) (14.350,6.905) (14.143,7.477) (13.622,8.280) (13.413,8.693) (13.192,9.012) (12.388,9.821) (11.946,10.418) (11.619,10.646) (11.385,10.742).
+6. **ADD silhouette** "Inlay 6": an outline with holes, extruded Z 5.8 to 6.2. loop 1 (outside): (-1.706,14.778) (-2.424,14.489) (-2.830,14.537) (-3.219,14.408) (-3.472,14.524) (-3.611,14.661) (-3.706,14.901) (-3.581,15.221) (-3.445,15.397) (-3.432,15.478) (-3.490,15.522) (-3.636,15.487) (-3.757,15.386) (-3.979,15.065) (-4.075,14.832) (-4.077,14.426) (-3.924,13.782) (-3.913,13.366) (-3.737,12.731) (-3.332,11.838) (-2.980,11.479) (-2.661,11.406) (-2.477,11.510) (-2.397,11.670) (-2.542,12.314) (-2.569,12.642) (-2.786,13.380) (-2.784,13.541) (-2.690,13.847) (-2.546,14.096) (-2.419,14.203) (-2.184,14.299) (-1.774,14.377) (-1.290,14.386) (-0.737,14.537) (-0.078,14.630) (0.001,14.657) (0.049,14.734) (-0.015,14.844) (-0.317,14.939) (-0.578,14.868) (-1.128,14.861) (-1.370,14.789).
+7. **ADD silhouette** "Inlay 7": an outline with holes, extruded Z 5.8 to 6.2. loop 1 (outside): (1.930,15.457) (1.906,15.229) (1.772,14.982) (1.438,14.804) (0.962,14.747) (0.911,14.674) (0.912,14.653) (0.973,14.568) (2.084,14.280) (2.353,14.102) (2.512,13.785) (2.592,13.438) (2.462,12.881) (2.458,11.998) (2.384,11.683) (2.401,11.525) (2.504,11.417) (2.751,11.343) (3.150,11.501) (3.566,11.998) (3.726,12.319) (3.930,13.123) (4.294,13.941) (4.454,14.504) (4.468,14.672) (4.369,14.911) (4.187,15.088) (3.391,15.487) (2.977,15.651) (2.013,15.904) (1.779,15.856) (1.731,15.806) (1.731,15.780) (1.865,15.622).
+8. **CUT silhouette** "Line drawn over the inlay 1": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-2.799,-15.961) (-2.654,-16.010) (-2.630,-15.999) (-2.639,-15.973) (-2.828,-15.877) (-2.984,-15.752) (-3.319,-15.805) (-3.637,-15.665) (-3.757,-15.657) (-3.779,-15.677) (-3.591,-15.856) (-3.141,-15.950).
+9. **CUT silhouette** "Line drawn over the inlay 2": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-0.757,-15.679) (-0.897,-15.584) (-1.202,-15.556) (-1.378,-15.490) (-2.093,-15.491) (-2.585,-15.262) (-3.066,-15.168) (-3.210,-15.211) (-3.182,-15.289) (-2.820,-15.554) (-2.118,-15.565) (-2.014,-15.632) (-1.699,-15.666) (-1.218,-15.873) (-0.820,-15.794) (-0.752,-15.706).
+10. **CUT silhouette** "Line drawn over the inlay 3": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-2.434,-14.314) (-2.541,-14.191) (-2.724,-13.757) (-2.724,-12.867) (-2.567,-11.976) (-2.579,-11.821) (-2.596,-11.803) (-2.758,-11.893) (-2.768,-11.911) (-2.752,-12.313) (-2.855,-12.548) (-2.964,-13.336) (-3.110,-13.674) (-3.096,-14.148) (-2.905,-14.344) (-2.344,-14.501) (-2.118,-14.516) (-2.014,-14.583) (-1.711,-14.612) (-1.053,-14.841) (0.397,-14.842) (0.717,-14.762) (1.037,-14.745) (1.143,-14.689) (1.605,-14.679) (1.849,-14.600) (2.336,-14.585) (2.978,-14.424) (3.087,-14.311) (3.101,-14.074) (3.026,-13.837) (3.008,-13.431) (2.703,-12.222) (2.717,-12.057) (2.845,-11.736) (2.827,-11.584) (2.800,-11.568) (2.637,-11.637) (2.562,-11.755) (2.562,-12.041) (2.633,-12.281) (2.643,-12.606) (2.714,-12.846) (2.774,-13.413) (2.695,-13.856) (2.514,-14.280) (2.111,-14.515) (1.706,-14.542) (1.453,-14.616) (0.981,-14.623) (0.717,-14.697) (-0.573,-14.696) (-0.822,-14.624) (-1.236,-14.614) (-1.872,-14.462) (-2.131,-14.450).
+11. **CUT silhouette** "Line drawn over the inlay 4": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-3.561,-12.370) (-3.721,-12.817) (-3.895,-13.601) (-3.891,-13.651) (-3.873,-13.669) (-3.852,-13.654) (-3.661,-12.785) (-3.530,-12.534) (-3.522,-12.378) (-3.538,-12.357).
+12. **CUT silhouette** "Line drawn over the inlay 5": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-9.208,-9.176) (-9.568,-9.316) (-10.029,-9.711) (-10.156,-9.967) (-10.376,-10.199) (-10.733,-10.420) (-10.793,-10.670) (-10.767,-10.678) (-10.611,-10.603) (-10.164,-10.171) (-9.978,-10.048) (-9.685,-9.564) (-9.243,-9.315) (-9.062,-9.127) (-9.062,-9.100) (-9.088,-9.096).
+13. **CUT silhouette** "Line drawn over the inlay 6": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-12.113,-8.188) (-12.700,-7.107) (-12.885,-6.481) (-13.196,-6.081) (-13.379,-5.423) (-13.399,-5.408) (-13.490,-5.418) (-13.566,-5.492) (-13.588,-5.595) (-13.510,-5.917) (-13.218,-6.239) (-13.185,-6.491) (-12.896,-6.971) (-12.782,-7.296) (-12.574,-7.616) (-12.538,-7.783) (-11.932,-8.497) (-11.812,-8.753) (-11.068,-9.413) (-10.747,-9.432) (-10.624,-9.389) (-10.519,-9.222) (-10.523,-9.197) (-10.918,-9.188) (-11.523,-8.930).
+14. **CUT silhouette** "Line drawn over the inlay 7": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-12.860,-9.094) (-12.561,-9.561) (-12.424,-9.520) (-12.132,-9.602) (-12.107,-9.588) (-12.101,-9.548) (-12.253,-9.235) (-12.509,-8.973) (-12.668,-8.968) (-12.761,-9.077) (-12.853,-9.066).
+15. **CUT silhouette** "Line drawn over the inlay 8": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-14.559,-5.275) (-14.651,-4.884) (-14.590,-4.705) (-14.579,-4.463) (-14.606,-4.383) (-14.780,-4.296) (-14.872,-4.706) (-14.725,-5.169) (-14.619,-5.888) (-14.056,-7.490) (-13.806,-7.776) (-13.411,-8.382) (-13.249,-8.514) (-13.080,-8.743) (-12.891,-9.044) (-12.861,-9.048) (-12.854,-8.913) (-12.745,-8.824) (-12.813,-8.591) (-12.923,-8.479) (-13.160,-8.364) (-13.244,-8.243) (-13.446,-8.099) (-13.512,-8.004) (-13.547,-7.631) (-13.561,-7.614) (-13.729,-7.558) (-13.832,-7.453) (-13.944,-7.057) (-14.075,-6.888) (-14.155,-6.648) (-14.348,-5.843).
+16. **CUT silhouette** "Line drawn over the inlay 9": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-12.437,-3.557) (-12.679,-3.686) (-13.157,-3.798) (-13.398,-4.006) (-13.720,-4.164) (-13.970,-4.108) (-14.128,-4.123) (-14.243,-4.211) (-14.243,-4.243) (-14.135,-4.329) (-13.962,-4.371) (-13.876,-4.455) (-13.833,-5.029) (-13.736,-5.200) (-13.641,-5.202) (-13.468,-4.940) (-13.427,-4.574) (-13.087,-4.066) (-12.691,-3.867) (-11.659,-3.663) (-11.343,-3.432) (-11.292,-3.332) (-11.301,-3.229) (-11.446,-3.129) (-11.548,-3.292) (-11.712,-3.445) (-12.028,-3.540).
+17. **CUT silhouette** "Line drawn over the inlay 10": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-13.748,4.328) (-13.673,4.246) (-13.245,4.112) (-12.915,3.901) (-12.531,3.874) (-12.188,3.739) (-11.794,3.708) (-11.756,3.689) (-11.742,3.700) (-11.790,3.808) (-11.990,3.933) (-12.290,4.025) (-12.694,4.052) (-13.086,4.250) (-13.351,4.689) (-13.379,5.061) (-13.079,5.734) (-12.955,6.371) (-12.789,6.718) (-11.625,8.406) (-11.462,8.781) (-11.260,8.965) (-10.845,9.107) (-10.567,9.124) (-10.434,9.065) (-10.409,9.072) (-10.412,9.098) (-10.951,9.577) (-11.065,9.616) (-11.218,9.602) (-11.327,9.501) (-11.448,9.245) (-12.217,8.289) (-12.355,8.010) (-12.616,7.727) (-12.656,7.558) (-12.942,7.159) (-12.978,6.993) (-13.266,6.433) (-13.298,6.035) (-13.510,5.620) (-13.671,5.139) (-13.700,4.746) (-13.766,4.570).
+18. **CUT silhouette** "Line drawn over the inlay 11": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-13.589,7.803) (-13.268,8.367) (-12.919,8.737) (-12.278,9.607) (-11.949,9.870) (-11.627,10.419) (-11.285,10.605) (-11.280,10.636) (-11.518,10.628) (-11.897,10.400) (-12.073,10.240) (-12.521,9.566) (-13.016,9.039) (-13.468,8.224) (-13.903,7.668) (-14.055,7.360) (-14.339,6.402) (-14.458,6.151) (-14.619,5.588) (-14.705,5.056) (-14.685,5.033) (-14.590,5.140) (-14.269,6.104) (-14.234,6.349) (-13.947,6.829) (-13.910,7.157) (-13.704,7.396) (-13.623,7.556).
+19. **CUT silhouette** "Line drawn over the inlay 12": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-8.563,8.976) (-8.677,9.095) (-9.190,9.399) (-9.502,9.673) (-10.078,9.965) (-10.563,10.426) (-10.847,10.620) (-10.869,10.620) (-10.971,10.544) (-10.926,10.383) (-10.695,10.144) (-10.096,9.845) (-9.771,9.553) (-9.453,9.436) (-9.326,9.260) (-9.048,9.113) (-8.959,8.992) (-8.644,8.877) (-8.567,8.813) (-8.548,8.834).
+20. **CUT silhouette** "Line drawn over the inlay 13": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-2.540,11.827) (-2.651,12.552) (-2.808,13.111) (-2.835,13.124) (-2.914,12.882) (-2.792,12.408) (-2.773,11.928) (-2.694,11.835) (-2.565,11.805).
+21. **CUT silhouette** "Line drawn over the inlay 14": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-2.864,13.638) (-2.702,14.051) (-2.481,14.282) (-2.044,14.434) (-1.354,14.482) (-1.012,14.582) (-0.131,14.732) (-0.115,14.759) (-0.322,14.839) (-0.565,14.768) (-1.118,14.761) (-1.357,14.690) (-1.682,14.680) (-2.404,14.391) (-2.812,14.437) (-3.119,14.314) (-3.253,14.306) (-3.259,14.106) (-3.178,13.936) (-2.975,13.706) (-2.916,13.538) (-2.886,13.528).
+22. **CUT silhouette** "Line drawn over the inlay 15": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (-3.721,15.271) (-3.964,14.866) (-3.977,14.438) (-3.932,14.323) (-3.905,14.338) (-3.787,15.007) (-3.644,15.299) (-3.674,15.307).
+23. **CUT silhouette** "Line drawn over the inlay 16": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (0.318,-15.652) (0.137,-15.713) (-0.086,-15.652) (-0.317,-15.665) (-0.425,-15.763) (-0.441,-15.855) (-0.368,-16.010) (-0.252,-16.115) (-0.093,-16.121) (0.156,-15.990) (0.474,-15.958) (0.638,-15.894) (1.852,-15.795) (2.498,-15.584) (2.734,-15.551) (2.918,-15.402) (3.463,-15.392) (3.721,-15.289) (3.893,-14.968) (3.889,-14.820) (3.874,-14.801) (3.783,-14.783) (3.632,-14.856) (3.319,-15.140) (3.070,-15.180) (2.907,-15.326) (2.737,-15.395) (2.584,-15.363) (2.420,-15.406) (2.015,-15.409) (1.775,-15.486) (1.449,-15.504) (1.039,-15.648).
+24. **CUT silhouette** "Line drawn over the inlay 17": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (3.525,-12.353) (3.657,-12.876) (3.685,-13.262) (3.817,-13.446) (3.846,-13.752) (3.989,-14.232) (4.007,-14.630) (4.251,-14.894) (4.270,-14.872) (4.196,-14.187) (4.037,-13.709) (3.836,-13.291) (3.633,-12.495) (3.562,-12.340) (3.538,-12.330).
+25. **CUT silhouette** "Line drawn over the inlay 18": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (8.728,-8.815) (8.911,-9.008) (9.078,-9.249) (9.624,-9.651) (10.545,-10.701) (11.043,-10.926) (11.065,-10.923) (11.710,-10.369) (11.704,-10.239) (11.677,-10.223) (11.381,-10.335) (11.213,-10.467) (10.981,-10.482) (10.572,-10.308) (10.087,-9.917) (9.769,-9.540) (9.513,-9.413) (8.992,-8.910) (8.752,-8.784) (8.727,-8.790).
+26. **CUT silhouette** "Line drawn over the inlay 19": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (13.744,-7.295) (13.531,-7.539) (13.093,-8.353) (12.725,-8.748) (12.350,-9.341) (12.165,-9.474) (11.919,-9.794) (11.845,-10.035) (11.930,-10.111) (11.956,-10.112) (12.503,-9.675) (12.595,-9.453) (12.773,-9.374) (12.830,-9.388) (12.861,-9.441) (12.887,-9.434) (13.010,-9.252) (12.981,-9.142) (13.180,-8.830) (13.291,-8.505) (13.500,-8.267) (13.617,-8.027) (13.733,-7.977) (13.945,-7.607) (14.128,-7.408) (14.260,-6.895) (14.365,-6.783) (14.565,-6.306) (14.584,-6.002) (14.857,-5.306) (14.887,-4.948) (14.865,-4.865) (14.783,-4.801) (14.759,-4.801) (14.668,-4.868) (14.583,-5.033) (14.501,-5.281) (14.468,-5.601) (14.258,-5.926) (14.147,-6.485) (13.935,-6.812).
+27. **CUT silhouette** "Line drawn over the inlay 20": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (12.457,-7.344) (12.026,-8.024) (11.702,-8.375) (11.558,-8.649) (11.370,-8.856) (10.975,-9.175) (10.557,-9.316) (10.555,-9.483) (10.726,-9.655) (10.902,-9.653) (11.538,-9.026) (12.374,-7.939) (13.096,-6.733) (13.131,-6.486) (13.341,-6.160) (13.373,-5.921) (13.742,-5.280) (13.777,-4.952) (14.067,-4.463) (14.060,-4.302) (13.878,-4.122) (13.476,-4.009) (13.076,-3.800) (12.830,-3.766) (12.586,-3.636) (11.946,-3.524) (11.701,-3.377) (11.685,-3.398) (11.697,-3.533) (11.831,-3.673) (13.117,-4.278) (13.435,-4.550) (13.514,-4.714) (13.456,-4.948) (13.450,-5.378) (13.354,-5.854) (13.263,-6.048) (12.745,-6.614).
+28. **CUT silhouette** "Line drawn over the inlay 21": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (13.145,-3.111) (13.319,-3.203) (13.881,-3.316) (14.364,-3.605) (14.552,-3.613) (14.547,-3.582) (14.085,-3.333) (13.605,-3.174) (13.159,-3.074) (13.136,-3.087).
+29. **CUT silhouette** "Line drawn over the inlay 22": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (14.565,4.169) (13.882,3.742) (13.320,3.629) (12.993,3.419) (12.511,3.306) (12.356,3.217) (12.351,3.187) (12.497,3.183) (12.881,3.277) (14.561,3.840) (14.809,4.071) (15.023,4.513) (14.886,4.749) (14.888,5.222) (14.741,5.877) (14.535,5.804) (14.490,5.704) (14.581,5.140) (14.813,4.705) (14.793,4.571).
+30. **CUT silhouette** "Line drawn over the inlay 23": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (12.004,8.611) (11.804,9.016) (11.301,9.613) (11.063,9.739) (10.889,9.679) (10.526,9.336) (10.336,9.192) (10.362,9.168) (10.567,9.229) (11.078,9.226) (11.352,9.115) (11.571,8.918) (12.024,8.373) (12.369,7.858) (12.617,7.359) (12.819,6.795) (12.978,6.481) (13.184,6.230) (13.354,5.875) (13.525,5.169) (13.490,4.801) (13.152,4.464) (12.553,4.255) (12.320,4.103) (11.993,3.791) (11.997,3.760) (12.014,3.758) (12.188,3.822) (12.350,3.952) (12.990,4.143) (13.314,4.354) (13.555,4.386) (13.718,4.466) (13.899,4.647) (13.906,4.887) (13.776,5.139) (13.664,5.617) (13.533,5.786) (13.419,6.270) (12.890,7.155) (12.775,7.480) (12.534,7.882) (12.321,8.125) (12.127,8.522).
+31. **CUT silhouette** "Line drawn over the inlay 24": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (13.725,7.920) (13.626,7.945) (13.541,8.030) (13.515,8.268) (13.413,8.477) (13.301,8.523) (12.890,9.011) (12.860,9.204) (12.312,9.755) (11.879,10.344) (11.429,10.628) (11.231,10.637) (11.236,10.606) (11.492,10.466) (11.779,10.179) (11.917,9.902) (12.115,9.748) (12.244,9.492) (12.847,8.783) (12.893,8.602) (13.173,8.294) (13.289,8.046) (13.493,7.888) (13.535,7.556) (13.640,7.362) (13.905,7.072) (14.016,6.673) (14.227,6.268) (14.264,6.102) (14.359,6.009) (14.435,6.008) (14.580,6.294) (14.261,6.859) (14.091,7.349) (13.946,7.405) (13.904,7.643).
+32. **CUT silhouette** "Line drawn over the inlay 25": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (9.037,8.882) (9.280,9.054) (9.844,9.617) (9.944,9.734) (9.948,9.814) (9.754,9.835) (8.798,8.896) (8.778,8.628) (8.822,8.545) (8.847,8.554).
+33. **CUT silhouette** "Line drawn over the inlay 26": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (3.008,13.624) (3.006,14.182) (2.901,14.375) (2.665,14.602) (2.351,14.636) (2.091,14.768) (1.684,14.806) (1.399,14.692) (1.099,14.661) (1.109,14.631) (1.299,14.565) (1.674,14.524) (1.888,14.416) (2.137,14.367) (2.321,14.275) (2.439,14.155) (2.613,13.800) (2.693,13.438) (2.562,12.872) (2.529,11.820) (2.551,11.799) (2.723,11.817) (2.740,11.834) (2.778,12.072) (2.713,12.255) (2.700,12.477) (2.779,12.726) (2.782,13.296) (2.806,13.385).
+34. **CUT silhouette** "Line drawn over the inlay 27": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (3.917,13.398) (4.162,13.901) (4.171,14.577) (4.261,14.677) (4.346,14.708) (4.156,14.989) (3.681,15.223) (3.671,15.195) (3.829,14.898) (3.828,13.853) (3.590,13.283) (3.604,13.049) (3.693,12.774) (3.720,12.762).
+35. **CUT silhouette** "Line drawn over the inlay 28": an outline with holes, extruded Z 5.95 to 6.3. loop 1 (outside): (2.585,15.429) (2.823,15.351) (3.223,15.387) (3.242,15.409) (3.230,15.429) (2.947,15.555) (2.423,15.669) (1.979,15.639) (2.025,15.526) (2.256,15.445).
 
 <a id="er_wyrmscale"></a>
 ### Wyrmscale
 
-Left spin: sixteen overlapping scales.
+Left spin: a coiled dragon whose body is the ring, a braid of scales down its back, head at the crown and tail below.
 
-Computed mass 4.02 g.
+Computed mass 4.30 g.
 
-> Left spin: built right-spin, then mirrored.
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
+> Left spin: drawn as it turns, not mirrored.
 
 #### Wyrmscale energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent amethyst violet** · bevel 0.15 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
-Expected when done: volume 3352 mm³, mass 4.02 g, Z 0 to 6, largest radius 18.43 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent amethyst violet** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 3527 mm³, mass 4.23 g, Z 0 to 6, largest radius 18.45 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 5.6) (5.1, 5.6) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = 17.6 + 0.85*frac(a/22.5)^0.8 (16 scales); z_bottom = 1.6; z_top = 6 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 5.3. 2 loop(s), 264 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 5.25 to 5.58. 46 loop(s), 2116 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 5.25 to 5.58. loop 1 (outside): (-3.243,-11.791) (-3.249,-11.958) (-3.283,-12.008) (-3.402,-12.107) (-3.393,-12.142) (-2.662,-12.307) (-2.541,-12.295) (-2.401,-12.220) (-2.376,-12.193) (-2.376,-12.116) (-2.471,-12.014) (-2.593,-11.949) (-2.833,-11.996) (-3.039,-11.957) (-3.105,-11.918) (-3.212,-11.774).
+5. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 5.53 to 5.8. 22 loop(s), 2352 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+6. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 5.53 to 5.8. loop 1 (outside): (6.287,11.026) (6.423,10.877) (6.526,10.973) (6.593,11.115) (6.568,11.128) (6.297,11.059).
+7. **ADD silhouette** "Relief step 2, 0.2 in from the lines (3)": an outline with holes, extruded Z 5.53 to 5.8. loop 1 (outside): (-2.656,-14.305) (-2.439,-14.242) (-2.425,-14.214) (-2.629,-14.157) (-2.684,-14.280) (-2.683,-14.295).
+8. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-17.974,-1.200) (-17.898,-1.715) (-17.842,-1.832) (-17.628,-2.007) (-17.428,-1.677) (-17.307,-1.350) (-17.086,-1.079) (-16.940,-0.761) (-17.034,-0.554) (-17.138,-0.057) (-17.138,0.808) (-17.058,1.190) (-17.046,1.535) (-17.020,1.677) (-17.034,1.702) (-17.169,1.666) (-17.279,1.666) (-17.385,1.692) (-17.561,1.803) (-17.886,0.948) (-18.051,0.051).
+9. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-17.224,-2.958) (-17.341,-4.164) (-17.028,-5.733) (-16.743,-6.175) (-16.719,-6.183) (-16.681,-6.114) (-16.716,-6.015) (-16.730,-5.886) (-16.718,-5.685) (-16.683,-5.569) (-16.628,-5.479) (-16.563,-5.412) (-16.350,-5.275) (-16.323,-5.030) (-16.282,-4.917) (-16.221,-4.829) (-16.013,-4.659) (-15.917,-4.617) (-15.806,-4.594) (-15.805,-4.420) (-15.916,-4.086) (-16.148,-3.825) (-16.194,-3.744) (-16.246,-3.593) (-16.267,-3.425) (-16.229,-2.885) (-16.323,-2.774) (-16.379,-2.671) (-16.432,-2.414) (-16.461,-2.416) (-16.513,-2.476) (-16.582,-2.725) (-16.642,-2.827) (-16.727,-2.910) (-16.832,-2.967) (-16.948,-2.994) (-17.067,-2.988) (-17.206,-2.940).
+10. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 5.75 to 5.94. 5 loop(s), 1265 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+11. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (9.342,14.569) (9.099,14.705) (9.067,14.716) (9.041,14.699) (9.164,14.564) (9.326,14.532) (9.351,14.543).
+12. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-4.195,14.917) (-4.548,15.062) (-4.692,15.160) (-4.774,15.274) (-4.825,15.479) (-5.104,15.412) (-5.205,15.422) (-5.821,15.563) (-6.373,15.558) (-6.365,15.527) (-6.196,15.452) (-5.766,15.433) (-5.391,15.328) (-4.948,15.108) (-4.208,14.879) (-4.183,14.891).
+13. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-14.420,-10.031) (-13.856,-11.254) (-13.490,-11.783) (-13.464,-11.789) (-13.455,-11.764) (-13.487,-11.613) (-13.461,-11.305) (-13.408,-11.137) (-13.370,-11.084) (-13.378,-11.042) (-13.887,-10.425) (-14.074,-10.057) (-14.146,-9.869) (-14.171,-9.873) (-14.297,-9.967) (-14.408,-10.003).
+14. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-12.230,-11.677) (-12.197,-11.753) (-11.880,-12.090) (-11.816,-12.208) (-11.792,-12.321) (-11.799,-12.439) (-11.835,-12.549) (-11.891,-12.635) (-11.959,-12.698) (-11.958,-12.728) (-10.939,-13.818) (-10.206,-14.458) (-9.838,-14.673) (-9.743,-14.683) (-9.785,-14.366) (-9.747,-14.088) (-9.706,-13.992) (-9.644,-13.907) (-9.563,-13.840) (-9.444,-13.787) (-9.431,-13.761) (-9.641,-13.645) (-9.941,-13.377) (-10.173,-13.264) (-10.602,-12.939) (-11.598,-11.938) (-11.734,-11.651) (-11.758,-11.496) (-11.936,-11.459) (-12.036,-11.565) (-12.123,-11.620) (-12.217,-11.650).
+15. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-3.980,-14.466) (-3.632,-14.808) (-3.541,-14.920) (-3.518,-14.910) (-3.425,-14.798) (-3.318,-14.725) (-3.329,-14.699) (-3.478,-14.606) (-3.716,-14.322) (-3.764,-14.300) (-3.877,-14.385) (-3.972,-14.433).
+16. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-1.679,-16.386) (-1.398,-16.636) (-0.932,-16.934) (-0.367,-17.069) (0.036,-17.258) (0.423,-17.251) (0.417,-17.220) (0.319,-17.141) (0.248,-17.035) (0.207,-16.883) (0.163,-16.365) (0.070,-16.134) (-0.042,-16.039) (-0.075,-16.054) (-0.092,-16.204) (-0.135,-16.317) (-0.207,-16.415) (-0.305,-16.491) (-0.434,-16.539) (-0.786,-16.567) (-0.909,-16.546) (-1.006,-16.501) (-1.080,-16.443) (-1.276,-16.198) (-1.422,-16.107) (-1.505,-16.233) (-1.581,-16.303) (-1.674,-16.353).
+17. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (3.923,-13.008) (3.869,-13.063) (3.874,-13.094) (4.049,-13.184) (4.523,-13.299) (4.618,-13.349) (4.772,-13.478) (5.250,-13.494) (5.364,-13.512) (5.735,-13.627) (5.816,-13.675) (5.970,-13.806) (6.142,-13.767) (6.240,-13.767) (6.712,-13.826) (6.901,-13.885) (7.209,-13.885) (7.439,-13.815) (7.427,-13.786) (7.097,-13.679) (6.774,-13.470) (6.662,-13.362) (6.580,-13.233) (6.053,-13.109) (5.079,-13.106) (4.719,-13.031) (4.629,-13.037) (4.475,-13.093) (4.334,-13.105) (4.113,-13.081) (3.948,-13.006).
+18. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (8.320,-13.725) (8.559,-13.718) (9.282,-13.509) (9.456,-13.496) (9.563,-13.522) (9.648,-13.566) (9.742,-13.651) (9.802,-13.746) (9.836,-13.850) (9.846,-13.975) (9.870,-13.982) (10.170,-13.862) (10.739,-13.576) (10.748,-13.550) (10.642,-13.483) (10.559,-13.397) (10.484,-13.261) (10.197,-13.134) (10.044,-13.038) (9.366,-13.020) (9.110,-12.947) (8.568,-12.909) (8.452,-12.888) (8.443,-12.915) (8.498,-13.020) (8.534,-13.169) (8.537,-13.332) (8.508,-13.432) (8.464,-13.512) (8.304,-13.691) (8.299,-13.705).
+19. **ADD silhouette** "Relief step 3, 0.38 in from the lines (12)": an outline with holes, extruded Z 5.75 to 5.94. 1 loop(s), 73 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+20. **ADD silhouette** "Relief step 3, 0.38 in from the lines (13)": an outline with holes, extruded Z 5.75 to 5.94. 1 loop(s), 65 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+21. **ADD silhouette** "Relief step 3, 0.38 in from the lines (14)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (4.059,14.224) (4.111,14.081) (4.113,13.924) (4.224,13.887) (4.358,13.798) (4.634,13.522) (4.699,13.408) (4.721,13.335) (4.749,13.164) (4.742,13.059) (4.714,12.969) (4.621,12.831) (4.413,12.643) (4.585,12.453) (4.632,12.370) (4.663,12.268) (4.667,12.144) (4.604,11.910) (4.609,11.886) (4.760,11.874) (4.981,11.816) (5.040,11.914) (5.119,11.997) (5.203,12.051) (5.312,12.087) (5.671,12.103) (5.769,12.083) (6.014,11.985) (6.364,12.160) (6.476,12.183) (6.712,12.178) (6.754,12.325) (6.731,12.529) (6.759,12.645) (6.818,12.751) (6.911,12.847) (6.901,12.870) (6.438,13.107) (5.727,13.227) (5.634,13.256) (4.769,13.646) (4.666,13.715) (4.091,14.248) (4.065,14.249).
+22. **ADD silhouette** "Relief step 3, 0.38 in from the lines (15)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (2.430,15.427) (2.431,15.300) (2.373,15.131) (2.244,14.951) (2.258,14.929) (2.631,14.818) (3.049,14.794) (3.442,14.701) (3.642,14.610) (3.668,14.616) (3.665,14.643) (3.177,15.094) (2.429,15.549) (2.401,15.541).
+23. **ADD silhouette** "Relief step 3, 0.38 in from the lines (16)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-15.996,7.770) (-15.813,7.784) (-15.570,7.992) (-15.464,8.047) (-15.361,8.070) (-15.109,8.070) (-14.996,8.042) (-14.884,7.976) (-14.664,7.760) (-14.580,7.637) (-14.555,7.629) (-14.536,7.660) (-14.508,8.008) (-14.462,8.136) (-13.959,9.051) (-13.588,9.435) (-13.590,9.465) (-13.777,9.460) (-13.902,9.500) (-13.998,9.566) (-14.073,9.652) (-14.131,9.771) (-14.156,9.771) (-15.017,9.067) (-15.882,8.100) (-16.017,7.798).
+24. **ADD silhouette** "Relief step 3, 0.38 in from the lines (17)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-16.252,3.655) (-16.282,3.702) (-16.321,3.825) (-16.347,4.510) (-16.338,4.607) (-16.285,4.772) (-16.254,5.191) (-16.208,5.355) (-15.971,5.829) (-15.852,6.007) (-15.971,6.068) (-16.070,6.145) (-16.414,5.844) (-16.984,5.111) (-17.502,4.077) (-17.716,3.435) (-17.724,2.946) (-17.662,2.840) (-17.638,2.832) (-17.516,2.957) (-16.908,3.287) (-16.656,3.500) (-16.414,3.599) (-16.266,3.623).
+25. **ADD silhouette** "Relief step 3, 0.38 in from the lines (18)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-9.791,14.199) (-9.629,14.010) (-9.571,13.877) (-9.559,13.765) (-9.579,13.639) (-9.659,13.458) (-9.615,13.421) (-9.212,13.463) (-8.856,13.385) (-8.502,13.370) (-8.354,13.337) (-8.108,13.383) (-7.588,13.365) (-7.458,13.324) (-7.181,13.152) (-6.812,13.115) (-6.709,13.209) (-6.631,13.252) (-6.534,13.280) (-6.006,13.304) (-5.860,13.284) (-5.675,13.228) (-4.882,13.225) (-4.651,13.174) (-4.474,13.301) (-4.240,13.377) (-4.224,13.401) (-4.316,13.456) (-4.931,13.568) (-5.181,13.687) (-5.463,13.719) (-5.614,13.789) (-5.967,14.044) (-6.281,14.168) (-6.598,14.243) (-6.940,14.267) (-7.101,14.321) (-7.438,14.326) (-7.547,14.354) (-7.645,14.408) (-7.727,14.485) (-7.791,14.593) (-7.822,14.711) (-7.846,14.730) (-9.363,14.388) (-9.784,14.232).
+26. **ADD silhouette** "Relief step 3, 0.38 in from the lines (19)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-3.779,16.969) (-3.681,16.970) (-3.554,16.937) (-3.420,16.848) (-3.149,16.583) (-2.966,16.466) (-2.677,16.196) (-1.984,15.958) (-1.958,15.972) (-2.027,16.158) (-2.029,16.276) (-1.999,16.392) (-1.947,16.494) (-2.171,16.619) (-3.255,16.955) (-3.813,17.188) (-3.841,17.172) (-3.865,17.051) (-3.902,16.974) (-3.895,16.946).
+27. **ADD silhouette** "Relief step 3, 0.38 in from the lines (20)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-4.423,-12.081) (-4.575,-12.082) (-4.991,-12.214) (-5.181,-12.229) (-5.430,-12.158) (-5.901,-12.138) (-6.154,-12.064) (-6.166,-12.088) (-6.165,-12.216) (-6.201,-12.371) (-6.181,-12.397) (-6.014,-12.387) (-5.886,-12.398) (-5.439,-12.508) (-5.352,-12.553) (-5.207,-12.664) (-4.747,-12.851) (-4.562,-12.992) (-4.281,-13.129) (-4.090,-13.099) (-3.505,-13.108) (-3.496,-13.096) (-3.509,-13.072) (-3.984,-12.882) (-4.058,-12.832) (-4.217,-12.673) (-4.274,-12.584) (-4.379,-12.315) (-4.407,-12.180) (-4.403,-12.103).
+28. **ADD silhouette** "Relief step 3, 0.38 in from the lines (21)": an outline with holes, extruded Z 5.75 to 5.94. loop 1 (outside): (-15.621,-6.465) (-15.630,-6.791) (-15.669,-6.920) (-15.724,-7.008) (-15.810,-7.089) (-15.915,-7.145) (-15.973,-7.159) (-15.988,-7.185) (-15.778,-8.167) (-15.272,-9.205) (-15.141,-9.288) (-15.118,-9.215) (-15.215,-9.013) (-15.314,-8.581) (-15.330,-8.056) (-15.417,-7.920) (-15.464,-7.735) (-15.472,-7.114) (-15.411,-6.923) (-15.312,-6.756) (-15.478,-6.639) (-15.541,-6.554) (-15.590,-6.449).
+29. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-17.755,-1.177) (-17.691,-1.614) (-17.667,-1.631) (-17.626,-1.579) (-17.497,-1.240) (-17.276,-0.963) (-17.188,-0.775) (-17.248,-0.604) (-17.341,-0.207) (-17.358,-0.057) (-17.358,0.808) (-17.339,0.964) (-17.278,1.216) (-17.270,1.425) (-17.288,1.445) (-17.437,1.478) (-17.460,1.466) (-17.674,0.886) (-17.829,0.043).
+30. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-17.029,-3.228) (-17.119,-4.153) (-16.872,-5.391) (-16.848,-5.406) (-16.702,-5.241) (-16.564,-5.149) (-16.539,-4.990) (-16.485,-4.832) (-16.382,-4.679) (-16.207,-4.527) (-16.050,-4.437) (-16.039,-4.413) (-16.110,-4.201) (-16.326,-3.955) (-16.395,-3.834) (-16.455,-3.662) (-16.481,-3.548) (-16.486,-3.410) (-16.463,-2.986) (-16.492,-2.985) (-16.594,-3.085) (-16.737,-3.166) (-16.909,-3.211) (-17.009,-3.210).
+31. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 5.89 to 6. 1 loop(s), 218 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+32. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-11.582,-12.476) (-11.630,-12.629) (-11.669,-12.693) (-11.667,-12.717) (-10.786,-13.660) (-10.077,-14.278) (-10.031,-14.306) (-10.006,-14.302) (-9.960,-14.033) (-9.906,-13.898) (-9.834,-13.795) (-9.837,-13.769) (-10.064,-13.562) (-10.286,-13.452) (-10.720,-13.129) (-11.540,-12.315) (-11.568,-12.315).
+33. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-5.061,-12.486) (-4.718,-12.621) (-4.620,-12.671) (-4.442,-12.805) (-4.407,-12.797) (-4.495,-12.627) (-4.611,-12.330) (-4.924,-12.423) (-5.054,-12.447) (-5.074,-12.463).
+34. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 5.89 to 6. 3 loop(s), 720 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+35. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-0.069,-16.588) (-0.213,-16.691) (-0.371,-16.750) (-0.507,-16.769) (-0.521,-16.801) (-0.316,-16.854) (-0.019,-16.980) (-0.004,-16.958) (-0.037,-16.602).
+36. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (2.530,-16.329) (3.192,-16.671) (3.376,-16.735) (3.402,-16.721) (3.272,-16.395) (3.053,-16.173) (2.548,-15.950) (2.532,-15.973) (2.551,-16.074) (2.544,-16.225) (2.521,-16.306).
+37. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (9.521,-13.287) (9.639,-13.316) (9.787,-13.395) (9.909,-13.507) (10.017,-13.680) (10.080,-13.661) (10.363,-13.512) (10.323,-13.430) (9.968,-13.256) (9.526,-13.247) (9.506,-13.265).
+38. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (9.343,-13.238) (9.069,-13.165) (8.776,-13.144) (8.755,-13.167) (8.745,-13.418) (8.768,-13.428) (9.221,-13.298) (9.342,-13.278) (9.361,-13.259).
+39. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (6.018,-13.558) (6.266,-13.549) (6.518,-13.580) (6.540,-13.562) (6.435,-13.425) (6.022,-13.329) (5.641,-13.333) (5.648,-13.367) (5.824,-13.426).
+40. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (10.802,-11.730) (11.063,-11.692) (11.240,-11.709) (11.418,-11.779) (11.607,-11.925) (11.734,-11.873) (12.245,-11.746) (12.979,-11.341) (13.399,-11.005) (14.103,-10.209) (13.970,-9.965) (13.941,-9.783) (13.941,-9.623) (13.963,-9.463) (14.030,-9.311) (14.133,-9.184) (14.996,-8.381) (15.892,-7.316) (15.996,-7.102) (16.079,-6.798) (15.940,-6.411) (15.927,-6.232) (15.900,-6.229) (15.691,-6.332) (15.651,-6.440) (15.531,-6.668) (15.451,-6.768) (15.324,-6.884) (15.295,-7.061) (15.216,-7.301) (15.137,-7.462) (14.917,-7.783) (14.626,-8.092) (14.516,-8.315) (14.372,-8.479) (13.742,-8.989) (13.620,-9.164) (13.355,-9.444) (13.196,-9.736) (12.662,-10.279) (12.587,-10.512) (12.519,-10.635) (12.412,-10.764) (12.269,-10.889) (11.989,-11.034) (11.404,-11.491) (11.275,-11.546) (10.793,-11.691) (10.780,-11.714).
+41. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (16.945,-1.765) (17.125,-1.625) (17.279,-1.570) (17.415,-1.549) (17.352,-1.290) (17.327,-0.980) (17.330,-0.853) (17.472,0.218) (17.428,0.469) (17.445,0.762) (17.431,0.786) (17.341,0.737) (17.289,0.638) (17.242,0.477) (17.232,-0.619) (17.200,-0.754) (17.126,-0.921) (17.145,-1.186) (17.116,-1.360) (17.043,-1.520) (16.916,-1.684) (16.914,-1.766).
+42. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (16.689,4.944) (16.673,4.718) (16.608,4.493) (16.584,3.944) (16.536,3.785) (16.385,3.507) (16.724,2.495) (16.748,2.482) (16.860,2.643) (16.952,2.741) (16.906,2.857) (16.882,3.006) (16.845,4.212) (16.729,4.946) (16.708,4.963).
+43. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (4.739,12.611) (4.841,12.442) (4.883,12.287) (4.886,12.123) (4.905,12.100) (4.977,12.165) (5.110,12.249) (5.274,12.303) (5.686,12.322) (5.822,12.297) (6.006,12.229) (6.288,12.367) (6.495,12.403) (6.515,12.423) (6.514,12.573) (6.576,12.782) (6.367,12.895) (5.690,13.010) (5.543,13.055) (4.968,13.310) (4.954,13.287) (4.968,13.180) (4.961,13.033) (4.916,12.881) (4.834,12.741) (4.740,12.639).
+44. **ADD silhouette** "Relief step 4, 0.6 in from the lines (16)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (7.839,10.526) (7.655,10.314) (7.467,9.984) (7.336,9.844) (7.344,9.810) (7.660,9.939) (7.813,9.966) (8.140,9.950) (8.162,9.965) (8.057,10.426) (7.867,10.530).
+45. **ADD silhouette** "Relief step 4, 0.6 in from the lines (17)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (0.497,15.032) (0.575,14.892) (0.600,14.800) (0.634,14.792) (0.736,14.905) (0.535,15.060) (0.503,15.058).
+46. **ADD silhouette** "Relief step 4, 0.6 in from the lines (18)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-8.050,-9.859) (-7.992,-9.950) (-7.938,-10.079) (-7.915,-10.092) (-7.738,-9.854) (-7.758,-9.834) (-8.032,-9.828).
+47. **ADD silhouette** "Relief step 4, 0.6 in from the lines (19)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-15.063,8.286) (-14.898,8.239) (-14.729,8.133) (-14.704,8.131) (-14.181,9.112) (-14.034,9.297) (-14.037,9.328) (-14.129,9.388) (-14.181,9.442) (-14.208,9.444) (-14.864,8.908) (-15.388,8.323) (-15.386,8.295).
+48. **ADD silhouette** "Relief step 4, 0.6 in from the lines (20)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-17.471,3.235) (-17.035,3.469) (-16.768,3.689) (-16.542,3.791) (-16.559,4.619) (-16.502,4.820) (-16.473,5.206) (-16.420,5.414) (-16.429,5.439) (-16.455,5.433) (-16.797,4.993) (-17.297,3.995) (-17.497,3.397) (-17.501,3.253).
+49. **ADD silhouette** "Relief step 4, 0.6 in from the lines (21)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-9.431,14.106) (-9.359,13.933) (-9.339,13.759) (-9.347,13.701) (-9.325,13.677) (-9.177,13.681) (-8.821,13.603) (-8.493,13.589) (-8.352,13.566) (-8.102,13.603) (-7.552,13.582) (-7.365,13.524) (-7.117,13.370) (-6.892,13.349) (-6.702,13.460) (-6.483,13.507) (-6.013,13.524) (-5.892,13.516) (-5.641,13.448) (-5.407,13.447) (-5.387,13.466) (-5.405,13.487) (-5.511,13.504) (-5.662,13.561) (-6.070,13.848) (-6.347,13.958) (-6.629,14.025) (-6.986,14.052) (-7.144,14.101) (-7.468,14.109) (-7.631,14.151) (-7.790,14.242) (-7.899,14.349) (-7.979,14.471) (-9.301,14.177) (-9.420,14.133).
+50. **ADD silhouette** "Relief step 4, 0.6 in from the lines (22)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-3.102,14.647) (-2.886,14.552) (-2.654,14.515) (-2.346,14.398) (-2.133,14.377) (-1.943,14.327) (-1.918,14.336) (-1.924,14.362) (-2.114,14.499) (-2.335,14.528) (-2.639,14.626) (-2.757,14.679) (-2.954,14.819) (-3.106,14.681).
+51. **ADD silhouette** "Relief step 4, 0.6 in from the lines (23)": an outline with holes, extruded Z 5.89 to 6. loop 1 (outside): (-2.690,16.510) (-2.554,16.385) (-2.274,16.289) (-2.247,16.307) (-2.229,16.396) (-2.255,16.415) (-2.671,16.544) (-2.688,16.541).
+52. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 6.1.
+53. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 5.7) (10.6, 5.7) (10.6, 6.1) (0, 6.1) a full 360 deg about Z (144 segments).
+54. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 5.4) (7.35, 5.4) (7.35, 6.1) (7.15, 6.1) a full 360 deg about Z (144 segments).
+55. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 6.1. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+56. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 6.1. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+57. **CUT silhouette** "Inlay seat 1": an outline with holes, extruded Z 5.6 to 6.1. 1 loop(s), 105 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+58. **CUT silhouette** "Inlay seat 2": an outline with holes, extruded Z 5.6 to 6.1. 1 loop(s), 123 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+59. **CUT silhouette** "Inlay seat 3": an outline with holes, extruded Z 5.6 to 6.1. loop 1 (outside): (3.658,11.468) (3.690,11.877) (3.660,11.964) (3.577,12.025) (3.194,12.051) (2.949,11.825) (2.927,11.642) (3.008,11.407) (3.094,11.317) (3.487,11.308).
 
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 17.60     2.00: 17.72     4.00: 17.81     6.00: 17.90     8.00: 17.97    10.00: 18.04
-     12.00: 18.11    14.00: 18.18    16.00: 18.25    18.00: 18.31    20.00: 18.37    22.00: 18.43
-     24.00: 17.70    26.00: 17.79    28.00: 17.88    30.00: 17.95    32.00: 18.03    34.00: 18.10
-     36.00: 18.16    38.00: 18.23    40.00: 18.30    42.00: 18.36    44.00: 18.42    46.00: 17.67
-     48.00: 17.77    50.00: 17.86    52.00: 17.93    54.00: 18.01    56.00: 18.08    58.00: 18.15
-     60.00: 18.21
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 5.1) (7.2, 5.1) (7.2, 6.1) (0, 6.1) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 45": from 22.5 to 67.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.1.
-6. **CUT polar sweep** "Window at 135": from 112.5 to 157.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.1.
-7. **CUT polar sweep** "Window at 225": from 202.5 to 247.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.1.
-8. **CUT polar sweep** "Window at 315": from 292.5 to 337.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.1.
-9. **CUT prism** "Scale chevron at 0": outline (x, y) (14.828, 0.234) (16.295, 3.167) (13.836, 5.338) (14.425, 5.453) (16.884, 3.282) (15.417, 0.348), extruded Z 5.4 to 6.1.
-10. **CUT prism** "Scale chevron at 22.5": outline (x, y) (13.610, 5.890) (13.843, 9.162) (10.740, 10.226) (11.240, 10.558) (14.343, 9.493) (14.110, 6.221), extruded Z 5.4 to 6.1.
-11. **CUT prism** "Scale chevron at 45": outline (x, y) (10.320, 10.650) (9.283, 13.762) (6.009, 13.558) (6.344, 14.055) (9.618, 14.259) (10.655, 11.147), extruded Z 5.4 to 6.1.
-12. **CUT prism** "Scale chevron at 67.5": outline (x, y) (5.459, 13.789) (3.310, 16.267) (0.363, 14.825) (0.483, 15.413) (3.429, 16.855) (5.578, 14.376), extruded Z 5.4 to 6.1.
-13. **CUT prism** "Scale chevron at 90": outline (x, y) (-0.234, 14.828) (-3.167, 16.295) (-5.338, 13.836) (-5.453, 14.425) (-3.282, 16.884) (-0.348, 15.417), extruded Z 5.4 to 6.1.
-14. **CUT prism** "Scale chevron at 112.5": outline (x, y) (-5.890, 13.610) (-9.162, 13.843) (-10.226, 10.740) (-10.558, 11.240) (-9.493, 14.343) (-6.221, 14.110), extruded Z 5.4 to 6.1.
-15. **CUT prism** "Scale chevron at 135": outline (x, y) (-10.650, 10.320) (-13.762, 9.283) (-13.558, 6.009) (-14.055, 6.344) (-14.259, 9.618) (-11.147, 10.655), extruded Z 5.4 to 6.1.
-16. **CUT prism** "Scale chevron at 157.5": outline (x, y) (-13.789, 5.459) (-16.267, 3.310) (-14.825, 0.363) (-15.413, 0.483) (-16.855, 3.429) (-14.376, 5.578), extruded Z 5.4 to 6.1.
-17. **CUT prism** "Scale chevron at 180": outline (x, y) (-14.828, -0.234) (-16.295, -3.167) (-13.836, -5.338) (-14.425, -5.453) (-16.884, -3.282) (-15.417, -0.348), extruded Z 5.4 to 6.1.
-18. **CUT prism** "Scale chevron at 202.5": outline (x, y) (-13.610, -5.890) (-13.843, -9.162) (-10.740, -10.226) (-11.240, -10.558) (-14.343, -9.493) (-14.110, -6.221), extruded Z 5.4 to 6.1.
-19. **CUT prism** "Scale chevron at 225": outline (x, y) (-10.320, -10.650) (-9.283, -13.762) (-6.009, -13.558) (-6.344, -14.055) (-9.618, -14.259) (-10.655, -11.147), extruded Z 5.4 to 6.1.
-20. **CUT prism** "Scale chevron at 247.5": outline (x, y) (-5.459, -13.789) (-3.310, -16.267) (-0.363, -14.825) (-0.483, -15.413) (-3.429, -16.855) (-5.578, -14.376), extruded Z 5.4 to 6.1.
-21. **CUT prism** "Scale chevron at 270": outline (x, y) (0.234, -14.828) (3.167, -16.295) (5.338, -13.836) (5.453, -14.425) (3.282, -16.884) (0.348, -15.417), extruded Z 5.4 to 6.1.
-22. **CUT prism** "Scale chevron at 292.5": outline (x, y) (5.890, -13.610) (9.162, -13.843) (10.226, -10.740) (10.558, -11.240) (9.493, -14.343) (6.221, -14.110), extruded Z 5.4 to 6.1.
-23. **CUT prism** "Scale chevron at 315": outline (x, y) (10.650, -10.320) (13.762, -9.283) (13.558, -6.009) (14.055, -6.344) (14.259, -9.618) (11.147, -10.655), extruded Z 5.4 to 6.1.
-24. **CUT prism** "Scale chevron at 337.5": outline (x, y) (13.789, -5.459) (16.267, -3.310) (14.825, -0.363) (15.413, -0.483) (16.855, -3.429) (14.376, -5.578), extruded Z 5.4 to 6.1.
+#### Wyrmscale inlay
+
+Object name **`Inlay`** · material **Polycarbonate, translucent molten orange** · bevel 0.05 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 57 mm³, mass 0.07 g, Z 5.6 to 6, largest radius 16.45 mm.
+
+1. **ADD silhouette** "Inlay 1": an outline with holes, extruded Z 5.6 to 6. 1 loop(s), 105 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+2. **ADD silhouette** "Inlay 2": an outline with holes, extruded Z 5.6 to 6. 1 loop(s), 123 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Inlay 3": an outline with holes, extruded Z 5.6 to 6. loop 1 (outside): (3.658,11.468) (3.690,11.877) (3.660,11.964) (3.577,12.025) (3.194,12.051) (2.949,11.825) (2.927,11.642) (3.008,11.407) (3.094,11.317) (3.487,11.308).
+4. **CUT silhouette** "Line drawn over the inlay 1": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-10.731,-10.239) (-10.647,-10.357) (-10.358,-10.484) (-10.330,-10.470) (-10.323,-10.408) (-10.462,-10.177) (-10.886,-9.839) (-11.121,-9.778) (-11.142,-9.868) (-10.973,-10.112).
+5. **CUT silhouette** "Line drawn over the inlay 2": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-11.866,-9.949) (-11.801,-9.630) (-11.813,-9.474) (-12.172,-9.160) (-12.294,-8.842) (-12.398,-8.816) (-12.799,-9.070) (-12.800,-9.103) (-12.281,-9.474) (-11.998,-9.770) (-11.903,-9.954) (-11.891,-9.964).
+6. **CUT silhouette** "Line drawn over the inlay 3": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-11.650,-7.629) (-11.422,-8.102) (-11.531,-8.159) (-11.819,-8.150) (-11.991,-7.949) (-12.150,-7.863) (-12.386,-7.863) (-12.489,-7.959) (-12.505,-8.039) (-12.345,-8.352) (-12.240,-8.381) (-12.141,-8.333) (-11.923,-8.321) (-11.682,-8.413) (-11.364,-8.700) (-10.653,-9.174) (-10.406,-9.289) (-9.667,-9.938) (-9.360,-10.430) (-9.331,-11.275) (-9.238,-11.360) (-9.160,-11.341) (-9.148,-11.317) (-9.284,-10.829) (-9.308,-10.128) (-9.454,-9.750) (-9.635,-9.462) (-9.663,-9.456) (-9.721,-9.493) (-9.868,-9.485) (-10.221,-9.152) (-10.417,-9.028) (-10.808,-8.633) (-10.876,-8.512) (-10.981,-8.445) (-11.132,-8.164) (-11.301,-8.047) (-11.282,-7.880) (-11.365,-7.692) (-11.449,-7.623) (-11.630,-7.589) (-11.843,-7.215) (-12.147,-7.004) (-12.224,-7.020) (-12.096,-7.416) (-11.910,-7.594).
+7. **CUT silhouette** "Line drawn over the inlay 4": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-12.689,-7.720) (-12.884,-7.498) (-12.971,-7.320) (-13.105,-6.781) (-13.049,-6.620) (-12.927,-6.467) (-12.923,-6.391) (-13.094,-6.211) (-13.169,-6.209) (-13.218,-6.305) (-13.207,-6.784) (-13.297,-7.169) (-13.299,-7.406) (-13.128,-7.962) (-13.042,-8.116) (-12.937,-8.136) (-12.711,-7.921) (-12.672,-7.809).
+8. **CUT silhouette** "Line drawn over the inlay 5": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-11.077,-7.188) (-10.993,-7.485) (-10.880,-7.611) (-10.854,-7.614) (-10.847,-7.589) (-11.039,-7.174) (-11.065,-7.164).
+9. **CUT silhouette** "Line drawn over the inlay 6": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-14.693,-5.880) (-14.343,-6.249) (-14.102,-6.735) (-14.080,-6.850) (-14.054,-6.865) (-14.014,-6.776) (-14.012,-6.543) (-14.088,-6.230) (-14.078,-6.005) (-13.947,-5.827) (-13.791,-5.357) (-13.757,-5.038) (-13.668,-4.882) (-13.570,-4.864) (-13.097,-5.022) (-12.982,-5.199) (-12.631,-5.550) (-12.434,-5.674) (-11.327,-6.697) (-11.202,-6.918) (-11.191,-6.928) (-11.166,-6.915) (-11.274,-6.669) (-11.703,-6.122) (-11.963,-5.587) (-12.082,-5.484) (-12.406,-5.448) (-12.749,-5.044) (-13.023,-4.928) (-13.127,-4.801) (-13.263,-4.472) (-13.677,-4.475) (-13.762,-4.314) (-13.773,-4.018) (-13.643,-3.756) (-13.496,-3.752) (-13.305,-3.855) (-13.107,-4.255) (-13.090,-4.266) (-12.947,-4.262) (-12.912,-4.179) (-13.315,-3.458) (-13.661,-3.122) (-13.741,-3.126) (-13.838,-3.226) (-14.154,-4.249) (-14.155,-4.475) (-14.031,-4.643) (-14.016,-4.729) (-14.232,-5.275) (-14.173,-5.749) (-14.282,-5.925) (-14.510,-5.935) (-14.669,-5.849) (-14.694,-5.854).
+10. **CUT silhouette** "Line drawn over the inlay 7": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-14.977,-4.872) (-14.999,-4.858) (-15.017,-4.878) (-15.015,-5.028) (-14.924,-5.555) (-14.801,-5.766) (-14.736,-5.835) (-14.705,-5.832).
+11. **CUT silhouette** "Line drawn over the inlay 8": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-14.945,-1.406) (-15.039,-2.033) (-15.018,-2.184) (-14.822,-2.284) (-14.743,-2.586) (-14.846,-2.784) (-15.204,-3.064) (-15.346,-3.097) (-15.361,-3.120) (-15.317,-3.347) (-15.120,-3.839) (-15.094,-4.312) (-15.075,-4.371) (-15.053,-4.385) (-15.036,-4.365) (-15.022,-3.931) (-14.816,-3.535) (-14.628,-2.906) (-14.425,-2.593) (-14.391,-2.351) (-14.177,-1.808) (-14.212,-1.704) (-14.297,-1.705) (-14.392,-1.805) (-14.436,-2.121) (-14.690,-2.121) (-14.721,-1.804) (-14.646,-1.560) (-14.646,-1.328) (-14.661,-1.250) (-14.751,-1.174) (-14.775,-1.174) (-14.867,-1.247).
+12. **CUT silhouette** "Line drawn over the inlay 9": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-12.323,-3.826) (-12.127,-4.184) (-12.116,-4.639) (-12.175,-4.884) (-12.091,-5.096) (-12.069,-5.109) (-12.053,-5.089) (-12.052,-4.795) (-11.981,-4.549) (-11.994,-4.208) (-12.078,-4.043) (-12.290,-3.803) (-12.317,-3.800).
+13. **CUT silhouette** "Line drawn over the inlay 10": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-13.633,-0.294) (-13.758,-0.135) (-13.791,0.179) (-13.892,0.364) (-13.960,0.409) (-13.983,0.408) (-14.075,0.333) (-14.185,0.019) (-14.625,-0.687) (-14.619,-0.927) (-14.517,-0.960) (-14.372,-0.891) (-14.119,-0.594) (-13.982,-0.588) (-13.881,-0.677) (-13.872,-0.852) (-14.077,-1.170) (-14.141,-1.557) (-13.897,-1.616) (-13.737,-1.762) (-13.441,-2.355) (-13.105,-2.711) (-12.788,-3.174) (-12.525,-3.458) (-12.429,-3.632) (-12.403,-3.641) (-12.393,-3.615) (-12.537,-3.273) (-12.967,-2.645) (-13.084,-2.298) (-13.361,-1.879) (-13.377,-1.639) (-13.236,-1.394) (-13.236,-1.096) (-13.444,-0.769); loop 2 (hole): (-13.729,-0.975) (-13.635,-0.936) (-13.478,-1.019) (-13.460,-1.315) (-13.515,-1.422) (-13.662,-1.412) (-13.756,-1.247).
+14. **CUT silhouette** "Line drawn over the inlay 11": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-14.709,1.437) (-14.741,1.125) (-15.023,0.814) (-15.173,0.558) (-15.267,0.574) (-15.418,0.735) (-15.461,1.202) (-15.699,1.230) (-15.796,1.148) (-15.802,1.128) (-15.571,0.261) (-15.575,-0.214) (-15.647,-0.470) (-15.649,-0.731) (-15.633,-0.751) (-15.611,-0.739) (-15.498,-0.454) (-15.132,0.100) (-14.947,0.493) (-14.738,0.731) (-14.500,1.128) (-14.345,1.439) (-14.349,1.664) (-14.361,1.682) (-14.456,1.716) (-14.611,1.682).
+15. **CUT silhouette** "Line drawn over the inlay 12": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-13.080,0.649) (-13.023,1.034) (-13.287,1.287) (-13.366,1.457) (-13.402,1.767) (-13.505,1.861) (-13.645,1.855) (-13.663,1.842) (-13.693,1.758) (-13.676,1.438) (-13.552,1.283) (-13.008,0.194) (-12.983,0.184) (-12.971,0.207).
+16. **CUT silhouette** "Line drawn over the inlay 13": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-12.434,2.939) (-12.495,2.780) (-12.507,2.324) (-12.490,2.304) (-12.468,2.318) (-12.376,2.645) (-12.376,3.087) (-12.394,3.140) (-12.416,3.153) (-12.432,3.133).
+17. **CUT silhouette** "Line drawn over the inlay 14": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-13.663,3.850) (-13.745,3.893) (-13.919,3.818) (-14.054,3.620) (-14.448,3.212) (-14.580,2.944) (-14.867,2.546) (-14.957,2.240) (-14.932,1.999) (-14.834,1.983) (-14.664,2.150) (-14.549,2.548) (-14.447,2.741) (-14.222,2.959) (-14.016,3.029) (-13.900,3.204) (-13.812,3.255) (-13.636,3.177) (-13.362,2.398) (-13.285,2.341) (-13.254,2.353) (-13.145,2.782) (-13.157,3.013) (-13.591,3.485).
+18. **CUT silhouette** "Line drawn over the inlay 15": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-13.445,5.471) (-13.521,5.317) (-13.522,5.163) (-13.439,5.002) (-13.235,4.840) (-13.043,4.362) (-12.641,3.938) (-12.613,3.938) (-12.604,4.385) (-12.485,4.653) (-11.934,5.073) (-11.928,5.096) (-12.070,5.180) (-12.239,5.176) (-12.331,5.083) (-12.369,4.919) (-12.520,4.685) (-12.625,4.663) (-12.787,4.739) (-12.947,4.892) (-12.982,4.998) (-12.982,5.318) (-12.920,5.473) (-12.921,5.624) (-13.018,5.729) (-13.188,5.730).
+19. **CUT silhouette** "Line drawn over the inlay 16": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-14.606,5.426) (-14.979,4.678) (-15.138,4.536) (-15.230,4.556) (-15.255,4.537) (-15.260,4.202) (-15.364,3.693) (-15.342,3.358) (-15.324,3.340) (-15.198,3.424) (-15.020,3.742) (-14.815,3.975) (-14.581,4.444) (-14.549,4.681) (-14.421,4.923) (-14.304,5.328) (-14.090,5.632) (-13.535,6.183) (-13.257,6.322) (-13.030,6.521) (-12.884,6.528) (-12.766,6.429) (-12.685,6.265) (-12.621,5.990) (-12.555,5.932) (-12.480,5.927) (-12.394,5.994) (-12.357,6.113) (-12.428,6.339) (-12.429,6.576) (-12.356,6.888) (-12.434,7.047) (-12.713,7.076) (-13.340,6.685) (-13.893,6.147) (-14.172,5.947).
+20. **CUT silhouette** "Line drawn over the inlay 17": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-11.105,7.296) (-11.219,7.469) (-11.430,7.469) (-11.540,7.299) (-11.484,7.050) (-11.482,6.587) (-11.543,6.350) (-11.500,6.200) (-11.559,6.027) (-11.558,5.791) (-11.508,5.693) (-11.360,5.697) (-11.280,5.829) (-11.186,6.185) (-11.306,6.578) (-11.091,7.054).
+21. **CUT silhouette** "Line drawn over the inlay 18": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-10.416,9.780) (-10.812,9.687) (-11.919,9.135) (-12.427,8.718) (-12.785,8.210) (-13.069,7.925) (-13.258,7.886) (-13.427,7.922) (-13.449,8.062) (-13.475,8.079) (-13.783,7.408) (-13.950,7.199) (-13.944,7.169) (-13.659,7.266) (-13.259,7.554) (-12.540,7.872) (-12.092,7.873) (-11.914,7.741) (-11.671,7.674) (-11.576,7.773) (-11.498,8.160) (-11.684,8.278) (-12.077,8.222) (-12.168,8.312) (-12.165,8.412) (-11.958,8.713) (-11.727,8.873) (-11.602,9.049) (-11.361,9.148) (-10.900,9.088) (-10.685,9.346) (-10.576,9.385) (-10.414,9.369) (-10.233,9.185) (-10.217,8.880) (-10.277,8.630) (-10.187,8.431) (-10.159,8.421) (-10.109,8.446) (-10.062,8.563) (-10.058,9.192) (-9.917,9.505) (-9.922,9.725) (-9.941,9.744).
+22. **CUT silhouette** "Line drawn over the inlay 19": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (8.622,-12.180) (8.401,-12.191) (8.156,-12.116) (7.527,-12.112) (7.287,-12.037) (6.499,-12.033) (6.392,-11.990) (6.354,-11.839) (6.386,-11.692) (6.600,-11.596) (6.742,-11.342) (6.912,-11.240) (7.063,-11.308) (7.284,-11.308) (7.481,-11.129) (7.509,-11.065) (7.499,-11.039) (7.443,-11.015) (7.217,-11.023) (6.894,-11.183) (6.737,-11.149) (6.575,-11.023) (6.433,-11.011) (6.413,-11.024) (6.264,-11.396) (6.173,-11.765) (6.193,-11.887) (6.319,-12.008) (6.677,-12.169) (7.929,-12.176) (8.483,-12.324) (8.992,-12.162) (9.006,-12.140) (8.986,-12.123) (8.800,-12.116).
+23. **CUT silhouette** "Line drawn over the inlay 20": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (9.348,-11.756) (9.662,-11.278) (9.876,-11.051) (9.874,-11.022) (9.814,-11.028) (9.664,-11.171) (9.403,-11.519) (9.313,-11.738) (9.322,-11.763).
+24. **CUT silhouette** "Line drawn over the inlay 21": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (8.689,-10.081) (8.655,-9.482) (8.638,-9.464) (8.488,-9.443) (8.295,-9.629) (8.107,-10.258) (7.822,-10.581) (7.825,-10.736) (7.958,-10.957) (7.929,-11.136) (8.006,-11.230) (8.167,-11.309) (9.184,-11.296) (9.202,-11.197) (9.115,-11.109) (8.482,-11.070) (8.360,-10.963) (8.338,-10.856) (8.654,-10.546) (9.104,-10.535) (9.342,-10.609) (9.578,-10.598) (10.060,-10.391) (10.845,-10.203) (10.989,-10.097) (10.915,-9.997) (10.619,-9.981) (10.203,-10.125) (9.426,-10.140) (8.885,-10.277).
+25. **CUT silhouette** "Line drawn over the inlay 22": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (11.281,-10.235) (11.813,-9.976) (12.045,-9.581) (12.107,-9.370) (12.077,-9.365) (11.683,-9.701) (11.558,-9.897) (11.258,-10.203) (11.256,-10.228).
+26. **CUT silhouette** "Line drawn over the inlay 23": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (10.223,-7.960) (10.130,-7.950) (10.036,-8.046) (10.022,-8.123) (10.061,-8.520) (10.009,-8.668) (9.590,-9.297) (9.590,-9.319) (9.641,-9.386) (9.824,-9.410) (10.296,-9.205) (10.623,-9.123) (11.158,-9.095) (11.349,-8.931) (11.346,-8.899) (11.001,-8.694) (10.993,-8.589) (11.103,-8.444) (11.103,-8.369) (10.928,-8.232) (10.796,-7.966) (10.691,-7.888) (10.597,-7.956) (10.576,-8.042) (10.649,-8.356) (10.635,-8.671) (10.462,-8.847) (10.341,-8.830) (10.202,-8.688) (10.176,-8.591) (10.320,-8.276) (10.319,-8.120).
+27. **CUT silhouette** "Line drawn over the inlay 24": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (9.008,-8.591) (9.216,-8.356) (9.456,-7.802) (9.446,-7.776) (9.141,-7.891) (8.843,-8.176) (8.903,-8.496) (8.770,-8.681) (8.696,-9.059) (8.782,-9.141) (8.806,-9.141) (8.898,-9.064).
+28. **CUT silhouette** "Line drawn over the inlay 25": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (10.494,-7.201) (10.510,-7.491) (10.607,-7.655) (10.699,-7.662) (10.874,-7.478) (10.887,-7.015) (10.865,-6.929) (10.782,-6.862) (10.671,-6.892).
+29. **CUT silhouette** "Line drawn over the inlay 26": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (10.779,-6.428) (10.858,-6.485) (11.029,-6.451) (11.189,-6.069) (11.224,-5.828) (11.425,-5.588) (11.442,-5.133) (11.424,-5.112) (11.243,-5.235) (11.005,-5.706) (10.772,-6.406).
+30. **CUT silhouette** "Line drawn over the inlay 27": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (12.102,-3.520) (12.234,-3.611) (12.252,-3.651) (12.277,-3.649) (12.310,-3.386) (12.246,-3.207) (12.234,-2.990) (12.297,-2.820) (12.305,-2.668) (12.289,-2.648) (12.267,-2.660) (12.045,-3.236).
+31. **CUT silhouette** "Line drawn over the inlay 28": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (11.078,6.313) (11.756,5.415) (11.779,5.409) (11.908,5.622) (11.822,5.872) (11.638,6.142) (11.243,6.550) (10.871,7.056) (10.851,7.032) (10.927,6.695).
+32. **CUT silhouette** "Line drawn over the inlay 29": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (12.453,7.848) (12.326,8.093) (12.352,8.310) (12.283,8.391) (12.262,8.395) (12.120,8.342) (12.041,8.228) (11.875,8.104) (11.855,7.841) (11.953,7.658) (12.108,7.510) (12.341,7.505) (12.426,7.573).
+33. **CUT silhouette** "Line drawn over the inlay 30": an outline with holes, extruded Z 5.75 to 6.1. 1 loop(s), 84 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+34. **CUT silhouette** "Line drawn over the inlay 31": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-9.158,11.910) (-9.454,11.775) (-9.559,11.638) (-10.114,11.227) (-10.527,11.019) (-10.573,10.896) (-10.729,10.749) (-11.068,10.726) (-12.027,9.844) (-12.025,9.813) (-11.756,9.879) (-11.362,10.163) (-10.575,10.586) (-10.411,10.715) (-10.017,10.729) (-9.775,10.655) (-9.461,10.730) (-8.997,10.714) (-8.887,10.595) (-8.876,10.294) (-9.094,9.825) (-9.128,9.583) (-9.334,9.185) (-9.387,8.964) (-9.296,8.858) (-9.268,8.858) (-8.845,9.281) (-8.856,9.666) (-8.696,9.987) (-8.499,10.211) (-8.461,10.377) (-8.300,10.619) (-8.026,10.921) (-8.006,11.161) (-8.133,11.349) (-8.353,11.362) (-8.593,11.287) (-8.913,11.269) (-9.242,11.139) (-9.812,11.088) (-9.881,11.190) (-9.815,11.321) (-9.588,11.407) (-9.384,11.665) (-9.227,11.748) (-9.001,11.777) (-8.942,11.864) (-8.958,11.882).
+35. **CUT silhouette** "Line drawn over the inlay 32": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-7.401,10.768) (-7.094,11.044) (-6.934,11.289) (-6.879,11.504) (-6.890,11.527) (-6.915,11.520) (-7.430,10.795) (-7.428,10.768).
+36. **CUT silhouette** "Line drawn over the inlay 33": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-7.776,10.316) (-7.605,10.446) (-7.424,10.740) (-7.429,10.767) (-7.456,10.763) (-7.803,10.345) (-7.803,10.318).
+37. **CUT silhouette** "Line drawn over the inlay 34": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (-7.173,12.137) (-6.947,11.990) (-6.919,11.997) (-6.937,12.076) (-7.054,12.195) (-7.446,12.354) (-7.904,12.376) (-8.210,12.463) (-8.231,12.457) (-8.381,12.263) (-8.375,12.188) (-8.272,12.091) (-8.044,12.090) (-7.485,12.227).
+38. **CUT silhouette** "Line drawn over the inlay 35": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (13.140,-7.229) (12.824,-7.435) (12.418,-7.595) (12.032,-7.686) (11.731,-7.634) (11.712,-7.642) (11.596,-7.804) (11.232,-8.115) (11.234,-8.197) (11.484,-8.223) (11.942,-7.968) (12.268,-8.001) (12.408,-7.929) (12.603,-7.899) (12.829,-7.704) (13.293,-7.672) (13.662,-7.351) (13.730,-7.368) (13.753,-7.444) (13.595,-7.628) (13.595,-7.654) (13.621,-7.658) (13.888,-7.496) (14.171,-7.004) (14.656,-6.486) (14.882,-5.879) (14.895,-5.524) (14.691,-4.929) (14.665,-4.934) (14.416,-5.234) (14.242,-5.268) (13.862,-5.612) (13.454,-5.807) (12.881,-6.246) (12.670,-6.172) (12.572,-6.075) (12.377,-5.279) (12.279,-5.114) (12.259,-5.104) (12.169,-5.119) (12.094,-5.196) (12.062,-5.501) (11.997,-5.679) (12.073,-6.456) (11.935,-6.864) (11.955,-6.942) (12.024,-6.968) (13.382,-6.248) (13.815,-5.907) (14.327,-5.309) (14.730,-5.340) (14.826,-5.445) (14.828,-5.662) (14.670,-6.064) (14.464,-6.300) (14.346,-6.550) (14.127,-6.776) (13.974,-6.862) (13.788,-7.108) (13.384,-7.148).
+39. **CUT silhouette** "Line drawn over the inlay 36": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (12.235,-4.566) (12.331,-4.872) (12.424,-4.914) (12.501,-4.899) (12.546,-4.801) (12.546,-4.407) (12.456,-4.015) (12.351,-3.857) (12.270,-3.896) (12.236,-4.006).
+40. **CUT silhouette** "Line drawn over the inlay 37": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (14.563,-3.901) (14.210,-4.406) (13.739,-4.800) (13.663,-4.969) (13.670,-4.993) (13.940,-4.978) (14.208,-4.723) (14.453,-4.408) (14.636,-4.370) (14.743,-4.404) (14.767,-4.395) (15.098,-3.767) (15.378,-3.457) (15.532,-2.989) (15.509,-2.898) (15.402,-2.911) (15.287,-3.073) (15.083,-3.219) (14.957,-3.494).
+41. **CUT silhouette** "Line drawn over the inlay 38": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (14.071,-2.827) (13.882,-3.066) (13.768,-3.101) (13.540,-3.075) (13.323,-2.592) (13.242,-2.536) (13.212,-2.545) (13.139,-2.752) (13.195,-3.134) (13.326,-3.301) (13.413,-3.526) (13.280,-4.007) (13.301,-4.097) (13.386,-4.104) (13.614,-3.889) (14.010,-3.347) (14.667,-2.592) (14.903,-2.196) (14.946,-2.022) (15.219,-1.723) (15.360,-1.462) (15.534,-1.414) (15.698,-1.579) (15.709,-2.038) (15.603,-2.456) (15.625,-2.467) (15.675,-2.453) (15.829,-2.312) (15.916,-1.872) (15.852,-1.646) (15.843,-1.176) (15.666,-0.585) (15.616,-0.558) (15.587,-0.571) (15.537,-0.771) (15.296,-1.242) (15.036,-1.453) (14.900,-1.728) (14.385,-2.348) (14.190,-2.744).
+42. **CUT silhouette** "Line drawn over the inlay 39": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (12.803,-1.715) (12.719,-2.044) (12.978,-2.212) (13.046,-2.210) (13.064,-2.192) (13.083,-1.875) (12.804,-1.484) (12.770,-1.091) (12.697,-1.006) (12.666,-1.007).
+43. **CUT silhouette** "Line drawn over the inlay 40": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (13.223,0.936) (13.314,0.971) (13.324,1.118) (13.139,1.323) (13.049,1.204) (12.586,0.839) (12.542,0.571) (12.570,0.092) (12.644,-0.136) (12.741,-0.235) (12.901,-0.229) (12.929,0.011) (12.723,0.418) (12.710,0.734) (12.744,0.839) (12.915,0.992).
+44. **CUT silhouette** "Line drawn over the inlay 41": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (14.905,1.368) (14.957,1.938) (14.932,1.959) (14.779,1.908) (14.508,1.278) (14.128,0.580) (13.858,0.550) (13.624,0.746) (13.525,0.728) (13.517,0.488) (13.797,0.101) (13.910,-0.372) (14.005,-0.469) (14.078,-0.471) (14.095,-0.458) (14.193,-0.219) (14.226,0.022) (14.325,0.209) (14.590,0.499) (14.699,0.967).
+45. **CUT silhouette** "Line drawn over the inlay 42": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (15.698,2.437) (15.709,1.280) (15.616,0.968) (15.097,-0.054) (15.116,-0.296) (15.135,-0.314) (15.202,-0.315) (15.378,-0.212) (15.539,0.101) (15.647,0.570) (15.849,0.765) (15.923,1.142) (15.910,2.039) (15.752,2.432) (15.717,2.458).
+46. **CUT silhouette** "Line drawn over the inlay 43": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (12.572,2.936) (12.693,2.785) (12.884,2.395) (13.057,2.294) (13.139,2.303) (13.161,2.397) (13.005,2.790) (12.678,3.115) (12.577,3.100).
+47. **CUT silhouette** "Line drawn over the inlay 44": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (15.143,3.264) (15.231,3.588) (15.125,3.864) (15.100,3.876) (14.954,3.825) (14.856,3.659) (14.699,3.265) (14.712,2.791) (14.789,2.773) (14.809,2.781).
+48. **CUT silhouette** "Line drawn over the inlay 45": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (14.150,5.384) (14.011,5.047) (13.873,4.914) (13.796,4.905) (13.593,5.240) (13.471,5.788) (13.219,5.813) (13.034,5.713) (12.965,5.564) (13.163,5.239) (13.204,4.992) (13.293,4.903) (13.455,4.866) (13.533,4.800) (13.797,4.369) (13.801,4.067) (13.654,3.821) (13.463,3.792) (13.292,3.912) (13.221,3.900) (13.201,3.821) (13.278,3.652) (13.484,3.418) (13.561,3.259) (13.599,3.016) (13.853,2.791) (13.956,2.878) (13.974,3.503) (14.253,4.686) (14.264,5.373) (14.244,5.394) (14.169,5.396).
+49. **CUT silhouette** "Line drawn over the inlay 46": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (12.424,5.179) (12.421,5.151) (12.640,4.609) (12.959,4.323) (12.984,4.322) (13.019,4.455) (12.924,4.846) (12.698,5.080) (12.452,5.192).
+50. **CUT silhouette** "Line drawn over the inlay 47": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (15.277,4.970) (15.197,5.198) (15.060,5.346) (15.029,5.344) (15.076,5.161) (15.093,4.531) (15.177,4.225) (15.196,4.210) (15.351,4.212) (15.370,4.234).
+51. **CUT silhouette** "Line drawn over the inlay 48": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (14.164,7.887) (14.274,7.764) (14.430,7.369) (14.445,6.982) (14.370,6.653) (14.460,6.268) (14.560,6.094) (14.693,6.026) (14.706,6.051) (14.666,6.180) (14.659,6.723) (14.587,6.971) (14.565,7.421) (14.407,7.729) (14.191,7.915) (14.164,7.914).
+52. **CUT silhouette** "Line drawn over the inlay 49": an outline with holes, extruded Z 5.75 to 6.1. loop 1 (outside): (13.621,6.326) (13.712,6.415) (13.730,6.497) (13.658,6.736) (13.640,7.214) (13.514,7.529) (13.480,7.770) (13.301,8.114) (13.147,8.215) (13.103,8.081) (13.117,7.773) (13.327,7.201) (13.438,6.362) (13.455,6.345).
 
 <a id="er_rampage"></a>
 ### Rampage
 
-Heavy smash: two great hooked horns.
+Heavy smash: a charging bull. Two great horns sweep out and up from the crown, two more curl down to the base; the face at the crown.
 
-Computed mass 3.73 g.
+Computed mass 4.00 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Rampage energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent crimson red** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 3112 mm³, mass 3.73 g, Z 0 to 7, largest radius 18.60 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent crimson red** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 3333 mm³, mass 4.00 g, Z 0 to 6.4, largest radius 18.60 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 6) (5.1, 6) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = per 180: a horn rising 16.2 -> 18.6 over 10..60 deg, hooked step 70..76, then a low head bump; z_bottom = 1.6; z_top = 6.4 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 16.20     2.00: 16.20     4.00: 16.20     6.00: 16.20     8.00: 16.20    10.00: 16.20
-     12.00: 16.21    14.00: 16.24    16.00: 16.30    18.00: 16.36    20.00: 16.45    22.00: 16.55
-     24.00: 16.66    26.00: 16.78    28.00: 16.91    30.00: 17.04    32.00: 17.19    34.00: 17.33
-     36.00: 17.47    38.00: 17.61    40.00: 17.76    42.00: 17.89    44.00: 18.02    46.00: 18.14
-     48.00: 18.25    50.00: 18.35    52.00: 18.44    54.00: 18.50    56.00: 18.56    58.00: 18.59
-     60.00: 18.60
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 5.5) (7.2, 5.5) (7.2, 6.5) (0, 6.5) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 90": from 45 to 135 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.5.
-6. **CUT polar sweep** "Window at 270": from 225 to 315 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.5.
-7. **ADD polar sweep** "Horn ridge 0": from 20 to 68 deg (one column every 0.5 deg, 2 across the radius); r_in = outline - 2.4; r_out = outline - 0.9; z_bottom = 5.6; z_top = 7.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-     20.00: 15.55    22.00: 15.65    24.00: 15.76    26.00: 15.88    28.00: 16.01    30.00: 16.14
-     32.00: 16.29    34.00: 16.43    36.00: 16.57    38.00: 16.71    40.00: 16.86    42.00: 16.99
-     44.00: 17.12    46.00: 17.24    48.00: 17.35    50.00: 17.45    52.00: 17.54    54.00: 17.60
-     56.00: 17.66    58.00: 17.69    60.00: 17.70    62.00: 17.70    64.00: 17.70    66.00: 17.70
-     68.00: 17.70
-   ```
-8. **ADD polar sweep** "Horn ridge 1": from 200 to 248 deg (one column every 0.5 deg, 2 across the radius); r_in = outline - 2.4; r_out = outline - 0.9; z_bottom = 5.6; z_top = 7.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    200.00: 15.55   202.00: 15.65   204.00: 15.76   206.00: 15.88   208.00: 16.01   210.00: 16.14
-    212.00: 16.29   214.00: 16.43   216.00: 16.57   218.00: 16.71   220.00: 16.86   222.00: 16.99
-    224.00: 17.12   226.00: 17.24   228.00: 17.35   230.00: 17.45   232.00: 17.54   234.00: 17.60
-    236.00: 17.66   238.00: 17.69   240.00: 17.70   242.00: 17.70   244.00: 17.70   246.00: 17.70
-    248.00: 17.70
-   ```
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 5.7. 2 loop(s), 282 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 5.65 to 5.98. 27 loop(s), 1524 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 5.65 to 5.98. loop 1 (outside): (-12.899,2.485) (-12.605,2.322) (-12.125,2.370) (-12.107,2.390) (-12.126,2.410) (-12.592,2.438) (-12.883,2.521) (-12.907,2.510).
+5. **ADD silhouette** "Relief step 1, 0.06 in from the lines (3)": an outline with holes, extruded Z 5.65 to 5.98. loop 1 (outside): (-14.220,3.069) (-13.890,2.841) (-13.769,2.658) (-13.232,2.661) (-13.089,2.593) (-13.062,2.600) (-13.068,2.628) (-13.217,2.723) (-13.641,2.822) (-13.819,2.952) (-14.201,3.104) (-14.226,3.095).
+6. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 5.93 to 6.2. 20 loop(s), 1557 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+7. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 5.93 to 6.2. loop 1 (outside): (14.696,-9.579) (14.893,-9.304) (14.912,-9.252) (14.902,-9.228) (14.877,-9.234) (14.676,-9.511) (14.662,-9.576).
+8. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 6.15 to 6.34. loop 1 (outside): (-14.700,-10.455) (-14.794,-10.493) (-14.793,-10.520) (-14.174,-11.138) (-13.760,-11.423) (-13.528,-11.624) (-13.502,-11.625) (-13.497,-11.600) (-13.533,-11.501) (-13.560,-11.328) (-13.947,-11.104) (-14.071,-10.956) (-14.239,-10.877) (-14.321,-10.804) (-14.422,-10.622) (-14.590,-10.537).
+9. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 6.15 to 6.34. 2 loop(s), 1091 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+10. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 6.15 to 6.34. loop 1 (outside): (7.928,13.140) (7.841,13.322) (7.716,13.464) (7.689,13.467) (7.685,13.440) (7.893,13.121) (7.919,13.114).
+11. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 6.15 to 6.34. loop 1 (outside): (13.828,-10.971) (13.702,-11.057) (13.558,-11.256) (13.098,-11.667) (12.947,-11.918) (12.949,-11.960) (12.974,-11.961) (14.076,-11.192) (14.110,-11.150) (14.109,-11.125) (13.951,-11.059) (13.856,-10.974).
+12. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 6.15 to 6.34. loop 1 (outside): (-7.849,14.041) (-7.686,13.980) (-7.561,13.884) (-7.476,14.057) (-7.438,14.203) (-7.461,14.215) (-7.660,14.217) (-7.748,14.137) (-7.852,14.079) (-7.864,14.067).
+13. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 6.29 to 6.4. 2 loop(s), 907 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+14. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 6.29 to 6.4. loop 1 (outside): (7.397,15.163) (7.592,15.249) (7.759,15.268) (7.940,15.247) (7.963,15.262) (7.774,15.589) (7.437,15.989) (7.415,15.976) (7.356,15.807) (7.365,15.179).
+15. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 6.5.
+16. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 6.1) (10.6, 6.1) (10.6, 6.5) (0, 6.5) a full 360 deg about Z (144 segments).
+17. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 5.8) (7.35, 5.8) (7.35, 6.5) (7.15, 6.5) a full 360 deg about Z (144 segments).
+18. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 6.5. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+19. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 6.5. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
 
 <a id="er_aquila"></a>
 ### Aquila
 
-Aero stamina: two spread wings, five feathers each.
+Aero stamina: an eagle at the crown, wings swept round both sides, tail feathers at the base.
 
-Computed mass 3.14 g.
+Computed mass 3.43 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Aquila energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent amber gold** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2620 mm³, mass 3.14 g, Z 0 to 5.5, largest radius 18.43 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent amber gold** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 2857 mm³, mass 3.43 g, Z 0 to 5.5, largest radius 18.30 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 5.1) (5.1, 5.1) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = per 180: two wings 20..150 deg, 16.0 + 2.5*sin(pi t)^0.6 with five feather steps; z_bottom = 1.6; z_top = 5.5 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 16.00     2.00: 16.00     4.00: 16.00     6.00: 16.00     8.00: 16.00    10.00: 16.00
-     12.00: 16.00    14.00: 16.00    16.00: 16.00    18.00: 16.00    20.00: 16.00    22.00: 16.41
-     24.00: 16.61    26.00: 16.78    28.00: 16.93    30.00: 17.06    32.00: 17.18    34.00: 17.29
-     36.00: 17.39    38.00: 17.49    40.00: 17.58    42.00: 17.66    44.00: 17.74    46.00: 17.82
-     48.00: 17.85    50.00: 17.88    52.00: 17.90    54.00: 17.92    56.00: 17.94    58.00: 17.95
-     60.00: 17.95
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 4.6) (7.2, 4.6) (7.2, 5.6) (0, 5.6) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 0": from -45 to 45 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.6.
-6. **CUT polar sweep** "Window at 180": from 135 to 225 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.6.
-7. **CUT prism** "Wing feather slot 0.0": 26-point outline centred near (11.03, 11.03), extruded Z 4.9 to 5.6. Points (x, y):
-
-   ```
-   (11.754,12.183) (11.767,12.287) (11.754,12.390) (11.714,12.487) (11.650,12.569) (11.567,12.633)
-   (11.471,12.673) (11.367,12.687) (11.264,12.673) (11.167,12.633) (11.084,12.569) (11.021,12.487)
-   (10.981,12.390) (10.308,9.879) (10.294,9.775) (10.308,9.672) (10.348,9.575) (10.412,9.492)
-   (10.494,9.429) (10.591,9.389) (10.694,9.375) (10.798,9.389) (10.894,9.429) (10.977,9.492)
-   (11.041,9.575) (11.081,9.672)
-   ```
-8. **CUT prism** "Wing feather slot 0.1": 26-point outline centred near (6.10, 14.36), extruded Z 4.9 to 5.6. Points (x, y):
-
-   ```
-   (6.334,15.699) (6.308,15.800) (6.256,15.891) (6.183,15.965) (6.093,16.018) (5.993,16.046)
-   (5.888,16.047) (5.787,16.021) (5.696,15.970) (5.622,15.896) (5.569,15.806) (5.541,15.706)
-   (5.540,15.601) (5.857,13.021) (5.883,12.920) (5.934,12.829) (6.008,12.754) (6.098,12.701)
-   (6.198,12.673) (6.303,12.673) (6.404,12.699) (6.495,12.750) (6.569,12.823) (6.622,12.913)
-   (6.650,13.014) (6.651,13.118)
-   ```
-9. **CUT prism** "Wing feather slot 0.2": 26-point outline centred near (0.27, 15.60), extruded Z 4.9 to 5.6. Points (x, y):
-
-   ```
-   (-0.008,16.929) (-0.070,17.012) (-0.152,17.077) (-0.248,17.119) (-0.351,17.135) (-0.455,17.123)
-   (-0.552,17.084) (-0.636,17.022) (-0.701,16.941) (-0.742,16.845) (-0.758,16.742) (-0.746,16.638)
-   (-0.708,16.541) (0.553,14.267) (0.615,14.183) (0.696,14.118) (0.792,14.076) (0.896,14.061)
-   (0.999,14.073) (1.096,14.111) (1.180,14.173) (1.245,14.255) (1.287,14.350) (1.302,14.454)
-   (1.291,14.557) (1.252,14.655)
-   ```
-10. **CUT prism** "Wing feather slot 0.3": 26-point outline centred near (-5.59, 14.56), extruded Z 4.9 to 5.6. Points (x, y):
-
-   ```
-   (-6.349,15.693) (-6.438,15.747) (-6.538,15.777) (-6.643,15.780) (-6.744,15.755) (-6.836,15.706)
-   (-6.912,15.634) (-6.966,15.545) (-6.996,15.445) (-6.999,15.340) (-6.974,15.239) (-6.924,15.147)
-   (-6.853,15.071) (-4.832,13.435) (-4.743,13.380) (-4.643,13.351) (-4.538,13.348) (-4.437,13.372)
-   (-4.345,13.422) (-4.269,13.494) (-4.215,13.583) (-4.185,13.683) (-4.182,13.788) (-4.207,13.889)
-   (-4.257,13.981) (-4.329,14.057)
-   ```
-11. **CUT prism** "Wing feather slot 1.0": 26-point outline centred near (-11.03, -11.03), extruded Z 4.9 to 5.6. Points (x, y):
-
-   ```
-   (-11.754,-12.183) (-11.767,-12.287) (-11.754,-12.390) (-11.714,-12.487) (-11.650,-12.569) (-11.567,-12.633)
-   (-11.471,-12.673) (-11.367,-12.687) (-11.264,-12.673) (-11.167,-12.633) (-11.084,-12.569) (-11.021,-12.487)
-   (-10.981,-12.390) (-10.308,-9.879) (-10.294,-9.775) (-10.308,-9.672) (-10.348,-9.575) (-10.412,-9.492)
-   (-10.494,-9.429) (-10.591,-9.389) (-10.694,-9.375) (-10.798,-9.389) (-10.894,-9.429) (-10.977,-9.492)
-   (-11.041,-9.575) (-11.081,-9.672)
-   ```
-12. **CUT prism** "Wing feather slot 1.1": 26-point outline centred near (-6.10, -14.36), extruded Z 4.9 to 5.6. Points (x, y):
-
-   ```
-   (-6.334,-15.699) (-6.308,-15.800) (-6.256,-15.891) (-6.183,-15.965) (-6.093,-16.018) (-5.993,-16.046)
-   (-5.888,-16.047) (-5.787,-16.021) (-5.696,-15.970) (-5.622,-15.896) (-5.569,-15.806) (-5.541,-15.706)
-   (-5.540,-15.601) (-5.857,-13.021) (-5.883,-12.920) (-5.934,-12.829) (-6.008,-12.754) (-6.098,-12.701)
-   (-6.198,-12.673) (-6.303,-12.673) (-6.404,-12.699) (-6.495,-12.750) (-6.569,-12.823) (-6.622,-12.913)
-   (-6.650,-13.014) (-6.651,-13.118)
-   ```
-13. **CUT prism** "Wing feather slot 1.2": 26-point outline centred near (-0.27, -15.60), extruded Z 4.9 to 5.6. Points (x, y):
-
-   ```
-   (0.008,-16.929) (0.070,-17.012) (0.152,-17.077) (0.248,-17.119) (0.351,-17.135) (0.455,-17.123)
-   (0.552,-17.084) (0.636,-17.022) (0.701,-16.941) (0.742,-16.845) (0.758,-16.742) (0.746,-16.638)
-   (0.708,-16.541) (-0.553,-14.267) (-0.615,-14.183) (-0.696,-14.118) (-0.792,-14.076) (-0.896,-14.061)
-   (-0.999,-14.073) (-1.096,-14.111) (-1.180,-14.173) (-1.245,-14.255) (-1.287,-14.350) (-1.302,-14.454)
-   (-1.291,-14.557) (-1.252,-14.655)
-   ```
-14. **CUT prism** "Wing feather slot 1.3": 26-point outline centred near (5.59, -14.56), extruded Z 4.9 to 5.6. Points (x, y):
-
-   ```
-   (6.349,-15.693) (6.438,-15.747) (6.538,-15.777) (6.643,-15.780) (6.744,-15.755) (6.836,-15.706)
-   (6.912,-15.634) (6.966,-15.545) (6.996,-15.445) (6.999,-15.340) (6.974,-15.239) (6.924,-15.147)
-   (6.853,-15.071) (4.832,-13.435) (4.743,-13.380) (4.643,-13.351) (4.538,-13.348) (4.437,-13.372)
-   (4.345,-13.422) (4.269,-13.494) (4.215,-13.583) (4.185,-13.683) (4.182,-13.788) (4.207,-13.889)
-   (4.257,-13.981) (4.329,-14.057)
-   ```
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 4.8. 2 loop(s), 257 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 4.75 to 5.08. 23 loop(s), 1600 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 4.75 to 5.08. loop 1 (outside): (9.146,-8.059) (10.078,-7.360) (10.433,-7.025) (10.704,-6.888) (11.011,-6.581) (11.072,-6.319) (11.416,-5.714) (11.418,-5.508) (11.405,-5.484) (11.337,-5.469) (11.290,-5.499) (10.636,-6.299) (9.797,-7.138) (9.635,-7.375) (9.138,-7.880) (8.981,-8.097) (8.989,-8.126).
+5. **ADD silhouette** "Relief step 1, 0.06 in from the lines (3)": an outline with holes, extruded Z 4.75 to 5.08. loop 1 (outside): (-0.296,-13.972) (-0.352,-14.058) (-0.432,-14.329) (-0.452,-15.185) (-0.665,-15.509) (-0.681,-15.864) (-0.815,-16.329) (-0.808,-16.415) (-0.782,-16.448) (-0.655,-16.502) (-0.370,-16.482) (-0.317,-16.491) (-0.071,-16.696) (0.120,-16.762) (0.354,-16.691) (0.591,-16.493) (0.959,-16.388) (1.081,-16.266) (1.094,-16.091) (1.025,-15.869) (1.009,-15.498) (0.873,-15.033) (0.865,-14.484) (0.793,-14.238) (0.810,-13.902) (0.913,-13.765) (0.896,-13.744) (0.757,-13.720) (0.640,-13.768) (0.267,-14.185) (0.200,-14.223) (-0.056,-14.218) (-0.107,-14.205) (-0.153,-14.164) (-0.261,-13.975).
+6. **ADD silhouette** "Relief step 1, 0.06 in from the lines (4)": an outline with holes, extruded Z 4.75 to 5.08. loop 1 (outside): (-0.866,15.496) (-1.028,15.330) (-1.028,15.264) (-0.990,15.230) (-0.767,15.190) (-0.630,15.247) (-0.612,15.279) (-0.619,15.328) (-0.789,15.499).
+7. **ADD silhouette** "Relief step 1, 0.06 in from the lines (5)": an outline with holes, extruded Z 4.75 to 5.08. loop 1 (outside): (-2.272,-14.748) (-2.272,-15.574) (-2.206,-15.698) (-1.845,-15.879) (-1.686,-16.006) (-1.560,-16.067) (-1.420,-16.064) (-1.286,-15.938) (-1.228,-15.822) (-1.189,-15.577) (-1.067,-15.338) (-0.968,-14.607) (-0.911,-14.443) (-0.992,-13.895) (-1.365,-13.146) (-1.661,-12.866) (-1.681,-12.883) (-1.769,-13.353) (-1.975,-13.801) (-1.998,-14.275).
+8. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 5.03 to 5.3. 14 loop(s), 1570 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+9. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 5.03 to 5.3. loop 1 (outside): (-12.073,-2.851) (-12.082,-2.728) (-12.209,-2.320) (-12.237,-1.818) (-12.283,-1.725) (-12.477,-1.499) (-12.518,-1.382) (-12.538,-1.366) (-12.557,-1.384) (-12.698,-1.950) (-12.731,-2.347) (-12.854,-2.666) (-12.871,-2.900) (-12.866,-2.914) (-12.839,-2.917) (-12.790,-2.768) (-12.723,-2.692) (-12.590,-2.595) (-12.474,-2.564) (-12.393,-2.574) (-12.309,-2.617) (-12.181,-2.719) (-12.143,-2.770) (-12.105,-2.869) (-12.090,-2.873).
+10. **ADD silhouette** "Relief step 2, 0.2 in from the lines (3)": an outline with holes, extruded Z 5.03 to 5.3. loop 1 (outside): (-12.509,-1.157) (-12.395,-0.752) (-12.420,-0.683) (-12.448,-0.696) (-12.543,-1.024) (-12.548,-1.151) (-12.531,-1.171).
+11. **ADD silhouette** "Relief step 2, 0.2 in from the lines (4)": an outline with holes, extruded Z 5.03 to 5.3. loop 1 (outside): (9.702,-9.700) (10.479,-9.694) (10.900,-9.613) (11.423,-9.464) (11.898,-9.260) (12.137,-9.223) (12.779,-8.939) (13.814,-8.288) (14.365,-7.737) (14.945,-7.010) (15.453,-6.511) (15.485,-6.367) (15.515,-6.303) (15.783,-6.003) (15.894,-5.772) (16.059,-5.575) (16.098,-5.220) (16.150,-5.122) (16.302,-4.945) (16.336,-4.812) (16.441,-4.587) (16.411,-4.579) (15.732,-5.076) (14.357,-5.792) (14.185,-5.927) (13.425,-6.261) (13.250,-6.395) (12.937,-6.507) (12.494,-6.771) (12.322,-6.824) (12.116,-6.998) (11.925,-7.056) (11.566,-7.312) (11.493,-7.341) (11.279,-7.372) (11.026,-7.498) (10.646,-7.752) (10.642,-7.782) (10.657,-7.789) (10.775,-7.793) (10.860,-7.819) (10.958,-7.906) (10.994,-7.988) (11.023,-8.186) (11.008,-8.313) (10.950,-8.404) (9.771,-9.598) (9.688,-9.664) (9.681,-9.679).
+12. **ADD silhouette** "Relief step 2, 0.2 in from the lines (5)": an outline with holes, extruded Z 5.03 to 5.3. loop 1 (outside): (9.882,-7.331) (9.989,-7.251) (10.353,-6.910) (10.621,-6.772) (10.882,-6.511) (10.934,-6.287) (11.044,-6.083) (11.038,-6.057) (11.011,-6.061) (10.733,-6.400) (9.906,-7.228) (9.851,-7.317).
+13. **ADD silhouette** "Relief step 2, 0.2 in from the lines (6)": an outline with holes, extruded Z 5.03 to 5.3. loop 1 (outside): (-0.274,-14.284) (-0.293,-14.351) (-0.314,-15.208) (-0.355,-15.306) (-0.527,-15.556) (-0.545,-15.900) (-0.667,-16.340) (-0.630,-16.360) (-0.380,-16.343) (-0.273,-16.358) (-0.192,-16.406) (0.001,-16.573) (0.124,-16.615) (0.285,-16.566) (0.537,-16.364) (0.887,-16.263) (0.946,-16.202) (0.952,-16.107) (0.887,-15.893) (0.870,-15.521) (0.732,-15.038) (0.725,-14.507) (0.654,-14.257) (0.662,-14.005) (0.642,-13.984) (0.627,-13.991) (0.372,-14.278) (0.272,-14.347) (0.170,-14.365) (-0.086,-14.356) (-0.163,-14.333) (-0.252,-14.270).
+14. **ADD silhouette** "Relief step 2, 0.2 in from the lines (7)": an outline with holes, extruded Z 5.03 to 5.3. loop 1 (outside): (1.388,-13.675) (1.435,-13.745) (1.458,-13.841) (1.490,-14.631) (1.687,-15.172) (1.722,-15.474) (1.877,-15.766) (2.070,-15.715) (2.343,-15.703) (2.376,-15.622) (2.486,-15.456) (2.486,-15.076) (2.375,-14.858) (2.143,-14.163) (2.035,-13.623) (1.918,-13.382) (1.736,-13.177) (1.681,-13.093) (1.657,-13.096) (1.494,-13.259) (1.456,-13.525) (1.388,-13.649).
+15. **ADD silhouette** "Relief step 2, 0.2 in from the lines (8)": an outline with holes, extruded Z 5.03 to 5.3. loop 1 (outside): (-2.132,-14.787) (-2.132,-15.538) (-2.105,-15.592) (-1.770,-15.762) (-1.607,-15.890) (-1.528,-15.927) (-1.475,-15.924) (-1.400,-15.854) (-1.364,-15.781) (-1.323,-15.535) (-1.202,-15.295) (-1.107,-14.588) (-1.055,-14.427) (-1.128,-13.938) (-1.479,-13.230) (-1.570,-13.148) (-1.590,-13.165) (-1.645,-13.419) (-1.834,-13.826) (-1.851,-14.245) (-1.870,-14.331).
+16. **ADD silhouette** "Relief step 2, 0.2 in from the lines (9)": an outline with holes, extruded Z 5.03 to 5.3. loop 1 (outside): (-10.232,7.482) (-10.160,7.647) (-10.102,7.729) (-9.847,7.972) (-9.507,8.181) (-8.958,8.717) (-8.305,9.158) (-7.983,9.447) (-7.338,9.767) (-7.205,9.989) (-7.117,10.067) (-7.024,10.097) (-6.769,10.128) (-6.692,10.168) (-6.447,10.442) (-6.443,10.470) (-6.892,10.532) (-7.111,10.601) (-7.639,10.607) (-7.881,10.678) (-8.017,10.677) (-8.297,10.554) (-8.514,10.505) (-8.542,10.469) (-8.574,10.276) (-8.664,10.089) (-8.724,10.011) (-8.918,9.830) (-8.901,9.809) (-8.530,9.678) (-8.439,9.617) (-8.378,9.515) (-8.366,9.447) (-8.376,9.364) (-8.429,9.232) (-8.476,9.171) (-8.696,8.966) (-10.021,8.077) (-10.399,7.697) (-10.395,7.670) (-10.311,7.581) (-10.261,7.473).
+17. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-17.591,-3.174) (-17.572,-3.191) (-17.438,-3.131) (-17.310,-3.115) (-17.290,-3.099) (-17.224,-2.834) (-17.037,-2.398) (-17.006,-2.188) (-16.978,-2.104) (-16.726,-1.675) (-16.685,-1.448) (-16.480,-1.043) (-16.367,-0.653) (-16.326,-0.575) (-16.220,-0.438) (-16.034,0.017) (-15.567,0.661) (-15.536,0.835) (-15.490,0.946) (-15.427,1.031) (-15.198,1.228) (-15.095,1.429) (-15.031,1.506) (-14.880,1.629) (-14.765,1.844) (-14.143,2.636) (-13.002,3.780) (-12.809,4.043) (-12.258,4.452) (-12.079,4.631) (-11.807,5.387) (-11.737,5.491) (-11.505,5.747) (-11.347,6.078) (-11.265,6.201) (-11.270,6.230) (-11.463,6.190) (-12.367,5.705) (-12.642,5.481) (-12.957,5.363) (-14.066,4.550) (-15.431,3.184) (-15.633,2.856) (-15.831,2.626) (-16.172,2.008) (-16.385,1.512) (-16.496,0.901) (-16.686,0.528) (-16.751,0.456) (-16.842,0.393) (-16.961,0.352) (-17.074,0.346) (-17.183,0.367) (-17.307,0.430) (-17.327,0.415) (-17.517,-0.275) (-17.524,-0.829) (-17.599,-1.253).
+18. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 5.25 to 5.44. 1 loop(s), 70 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+19. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 5.25 to 5.44. 1 loop(s), 114 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+20. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 5.25 to 5.44. 2 loop(s), 573 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+21. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-3.760,-14.508) (-3.645,-14.507) (-3.546,-14.532) (-3.444,-14.586) (-3.236,-14.783) (-3.208,-14.783) (-3.163,-14.738) (-2.855,-14.119) (-2.819,-13.755) (-2.737,-13.550) (-2.745,-13.525) (-2.771,-13.529) (-2.865,-13.639) (-2.960,-13.707) (-3.055,-13.744) (-3.170,-13.757) (-3.301,-13.736) (-3.393,-13.694) (-3.494,-13.609) (-3.519,-13.604) (-3.931,-14.529) (-3.919,-14.556).
+22. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (1.597,-13.668) (1.638,-13.834) (1.669,-14.595) (1.863,-15.132) (1.897,-15.422) (1.967,-15.549) (2.212,-15.530) (2.306,-15.399) (2.306,-15.120) (2.205,-14.915) (1.973,-14.220) (1.863,-13.680) (1.767,-13.483) (1.675,-13.388) (1.654,-13.405) (1.630,-13.572).
+23. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-0.117,-14.555) (-0.136,-15.238) (-0.179,-15.362) (-0.349,-15.617) (-0.365,-15.916) (-0.426,-16.138) (-0.405,-16.164) (-0.230,-16.183) (-0.126,-16.231) (0.094,-16.415) (0.130,-16.426) (0.197,-16.404) (0.386,-16.244) (0.470,-16.197) (0.756,-16.106) (0.710,-15.925) (0.692,-15.555) (0.557,-15.080) (0.546,-14.535) (0.505,-14.421) (0.480,-14.423) (0.359,-14.505) (0.238,-14.540) (-0.095,-14.535).
+24. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (2.561,-12.173) (2.481,-12.268) (2.559,-12.451) (2.590,-12.851) (2.760,-13.124) (2.945,-13.657) (3.154,-13.995) (3.269,-14.461) (3.307,-14.534) (3.381,-14.592) (3.575,-14.535) (3.972,-14.515) (4.082,-14.536) (4.193,-14.590) (4.219,-14.587) (4.224,-14.516) (4.143,-14.193) (3.656,-13.043) (3.625,-13.035) (3.498,-13.105) (3.373,-13.127) (3.277,-13.120) (3.172,-13.086) (3.077,-13.025) (2.807,-12.716) (2.596,-12.181).
+25. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (7.277,-10.361) (8.199,-10.350) (8.204,-10.325) (8.150,-10.223) (8.126,-10.124) (8.128,-10.004) (8.216,-9.707) (8.287,-9.559) (8.259,-9.546) (8.201,-9.574) (7.683,-9.991) (7.266,-10.241) (7.166,-10.283) (7.154,-10.310).
+26. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (11.043,-7.730) (11.118,-7.823) (11.167,-7.939) (11.204,-8.220) (11.178,-8.370) (11.078,-8.530) (10.139,-9.481) (10.139,-9.510) (10.465,-9.514) (10.858,-9.438) (11.362,-9.294) (11.849,-9.087) (12.088,-9.048) (12.694,-8.780) (13.701,-8.146) (14.229,-7.618) (14.806,-6.895) (15.285,-6.413) (15.320,-6.292) (15.367,-6.201) (15.631,-5.903) (15.743,-5.674) (15.884,-5.502) (15.912,-5.194) (15.884,-5.189) (14.457,-5.944) (14.234,-6.104) (13.520,-6.416) (13.338,-6.552) (13.009,-6.673) (12.587,-6.926) (12.404,-6.991) (12.216,-7.148) (12.127,-7.191) (11.999,-7.225) (11.640,-7.477) (11.538,-7.515) (11.332,-7.546) (11.116,-7.654) (11.047,-7.700).
+27. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (17.023,1.369) (16.843,1.218) (16.637,0.944) (16.143,0.093) (15.497,-0.733) (15.366,-0.996) (15.084,-1.310) (14.864,-1.664) (14.559,-1.986) (14.314,-2.370) (14.086,-2.563) (13.956,-2.798) (13.490,-3.359) (13.365,-3.612) (13.169,-3.841) (12.985,-4.220) (12.752,-4.485) (12.702,-4.639) (12.470,-5.105) (12.330,-5.325) (12.338,-5.431) (12.364,-5.433) (12.511,-5.375) (12.882,-5.342) (13.092,-5.180) (14.061,-4.705) (14.908,-4.083) (15.342,-3.569) (16.134,-2.344) (16.252,-1.955) (16.446,-1.643) (16.544,-1.226) (16.745,-0.755) (16.806,-0.512) (16.838,0.026) (17.047,0.785) (17.056,1.354) (17.051,1.368).
+28. **ADD silhouette** "Relief step 3, 0.38 in from the lines (12)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (13.292,-1.406) (13.997,-0.527) (14.107,-0.231) (14.196,-0.099) (14.236,0.215) (14.270,0.304) (14.329,0.393) (14.411,0.467) (14.521,0.522) (14.705,0.563) (14.858,0.562) (15.058,0.723) (15.606,1.607) (15.889,2.412) (15.899,2.868) (16.044,3.481) (16.044,4.273) (15.976,4.518) (15.968,4.965) (15.899,5.207) (15.880,5.743) (15.820,5.980) (15.614,6.470) (15.576,6.866) (15.382,7.396) (15.346,7.628) (15.033,8.377) (15.007,8.359) (14.990,8.053) (14.924,7.826) (14.924,7.653) (14.976,7.485) (14.997,7.352) (14.997,6.277) (14.977,6.147) (14.923,5.968) (14.915,5.370) (14.776,4.875) (14.743,4.491) (14.621,4.100) (14.585,3.705) (14.465,3.387) (14.434,3.099) (14.226,2.450) (14.041,1.527) (13.839,1.052) (13.727,0.508) (13.521,0.099) (13.408,-0.292) (13.151,-0.796) (13.120,-0.995) (13.088,-1.087) (12.906,-1.377) (12.795,-1.900) (12.535,-2.333) (12.512,-2.495) (12.531,-2.518).
+29. **ADD silhouette** "Relief step 3, 0.38 in from the lines (13)": an outline with holes, extruded Z 5.25 to 5.44. 1 loop(s), 85 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+30. **ADD silhouette** "Relief step 3, 0.38 in from the lines (14)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (10.140,11.067) (10.142,10.564) (10.202,10.208) (10.148,9.758) (10.201,9.475) (10.199,9.377) (10.142,9.140) (10.134,8.680) (10.064,8.432) (10.041,7.661) (9.925,7.351) (9.949,7.339) (10.048,7.353) (10.191,7.347) (10.301,7.316) (10.400,7.256) (10.573,7.080) (10.634,6.975) (10.669,6.860) (10.953,6.554) (11.092,6.360) (11.115,6.378) (11.136,6.492) (11.227,6.723) (11.147,6.875) (11.116,6.995) (11.110,7.819) (11.040,8.070) (11.031,8.664) (10.831,9.179) (10.791,9.661) (10.680,9.992) (10.579,10.127) (10.534,10.219) (10.434,10.695) (10.278,10.884) (10.178,11.076) (10.164,11.087).
+31. **ADD silhouette** "Relief step 3, 0.38 in from the lines (15)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-12.529,-2.391) (-12.405,-2.391) (-12.383,-2.367) (-12.413,-1.872) (-12.458,-1.807) (-12.479,-1.822) (-12.520,-1.982) (-12.551,-2.368).
+32. **ADD silhouette** "Relief step 3, 0.38 in from the lines (16)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-14.826,8.067) (-15.264,7.536) (-15.130,7.468) (-15.053,7.409) (-14.974,7.309) (-14.932,7.207) (-14.916,7.096) (-14.926,6.999) (-14.963,6.895) (-15.808,5.671) (-15.970,5.321) (-15.957,5.294) (-15.805,5.379) (-15.575,5.579) (-15.101,5.851) (-15.012,5.878) (-14.905,5.884) (-14.758,5.858) (-14.634,5.815) (-14.481,5.969) (-13.795,6.311) (-13.547,6.518) (-13.227,6.644) (-13.020,6.818) (-12.934,6.863) (-12.653,6.944) (-12.528,7.084) (-12.431,7.149) (-12.072,7.263) (-11.832,7.453) (-11.541,7.564) (-11.529,7.586) (-11.543,7.836) (-11.520,7.956) (-11.362,8.256) (-10.893,8.746) (-10.722,9.039) (-10.622,9.157) (-10.228,9.408) (-10.306,9.640) (-10.320,9.744) (-10.308,9.850) (-10.268,9.982) (-10.294,9.992) (-10.888,9.759) (-11.494,9.651) (-11.931,9.462) (-12.288,9.360) (-13.089,8.848) (-13.483,8.529) (-14.082,7.931) (-14.226,7.837) (-14.319,7.810) (-14.428,7.805) (-14.550,7.832) (-14.648,7.885) (-14.729,7.959) (-14.801,8.072).
+33. **ADD silhouette** "Relief step 3, 0.38 in from the lines (17)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-8.166,9.529) (-8.038,9.623) (-7.467,9.905) (-7.342,10.106) (-7.281,10.171) (-7.198,10.228) (-7.089,10.268) (-6.826,10.302) (-6.813,10.335) (-7.140,10.421) (-7.667,10.429) (-7.909,10.498) (-7.980,10.497) (-8.242,10.383) (-8.373,10.349) (-8.425,10.167) (-8.573,9.897) (-8.407,9.818) (-8.325,9.758) (-8.244,9.656) (-8.192,9.529).
+34. **ADD silhouette** "Relief step 3, 0.38 in from the lines (18)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-1.941,-15.476) (-1.673,-15.610) (-1.563,-15.694) (-1.537,-15.693) (-1.494,-15.480) (-1.376,-15.240) (-1.285,-14.564) (-1.240,-14.406) (-1.302,-13.992) (-1.506,-13.592) (-1.532,-13.602) (-1.656,-13.869) (-1.671,-14.251) (-1.705,-14.403) (-1.952,-14.836) (-1.952,-15.458).
+35. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-17.179,0.124) (-17.297,-0.306) (-17.304,-0.831) (-17.379,-1.274) (-17.378,-2.536) (-17.353,-2.555) (-17.251,-2.339) (-17.220,-2.136) (-17.177,-2.010) (-16.938,-1.601) (-16.894,-1.381) (-16.684,-0.958) (-16.572,-0.572) (-16.511,-0.456) (-16.412,-0.326) (-16.226,0.124) (-15.776,0.747) (-15.745,0.906) (-15.683,1.053) (-15.589,1.180) (-15.376,1.365) (-15.281,1.546) (-15.194,1.654) (-15.055,1.771) (-14.938,1.980) (-14.308,2.782) (-13.171,3.922) (-12.966,4.196) (-12.402,4.620) (-12.270,4.752) (-12.011,5.470) (-11.944,5.584) (-11.858,5.684) (-11.857,5.710) (-11.883,5.715) (-12.242,5.523) (-12.532,5.290) (-12.853,5.166) (-13.920,4.385) (-15.256,3.047) (-15.455,2.726) (-15.649,2.499) (-15.975,1.907) (-16.174,1.444) (-16.293,0.814) (-16.496,0.416) (-16.607,0.289) (-16.758,0.189) (-16.917,0.137) (-17.071,0.125) (-17.156,0.139).
+36. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 5.39 to 5.5. 1 loop(s), 66 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+37. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 5.39 to 5.5. 2 loop(s), 435 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+38. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-3.431,-13.939) (-3.578,-14.292) (-3.452,-14.332) (-3.268,-14.437) (-3.071,-14.059) (-3.064,-13.989) (-3.086,-13.968) (-3.192,-13.977) (-3.404,-13.928).
+39. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-0.139,-15.982) (-0.004,-16.048) (0.139,-16.157) (0.273,-16.054) (0.488,-15.955) (0.473,-15.591) (0.339,-15.113) (0.320,-14.752) (0.120,-14.764) (0.099,-14.783) (0.081,-15.275) (0.018,-15.460) (-0.132,-15.690) (-0.150,-15.961).
+40. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-1.732,-14.896) (-1.732,-15.321) (-1.700,-15.349) (-1.673,-15.339) (-1.589,-15.172) (-1.511,-14.592) (-1.533,-14.570).
+41. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (3.060,-13.312) (3.145,-13.561) (3.356,-13.909) (3.470,-14.328) (3.932,-14.287) (3.934,-14.263) (3.541,-13.337) (3.519,-13.325) (3.385,-13.347) (3.234,-13.335) (3.085,-13.287).
+42. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (12.088,-10.654) (12.249,-10.744) (12.390,-10.896) (12.420,-10.901) (13.217,-10.221) (13.192,-10.202) (12.936,-10.274) (12.476,-10.543) (12.337,-10.588) (12.094,-10.615) (12.077,-10.629).
+43. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (10.095,-11.381) (10.450,-11.269) (10.598,-11.173) (10.601,-11.142) (10.477,-11.152) (10.086,-11.342) (10.073,-11.366).
+44. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (11.349,-7.805) (11.379,-7.879) (11.419,-8.133) (11.424,-8.243) (11.387,-8.439) (11.293,-8.615) (10.723,-9.203) (10.725,-9.232) (10.808,-9.223) (11.288,-9.087) (11.791,-8.875) (12.028,-8.834) (12.588,-8.586) (13.563,-7.973) (14.065,-7.472) (14.641,-6.749) (15.087,-6.297) (15.186,-6.075) (15.446,-5.779) (15.486,-5.680) (15.458,-5.670) (14.578,-6.129) (14.407,-6.260) (14.322,-6.306) (13.636,-6.605) (13.444,-6.744) (13.103,-6.873) (12.699,-7.115) (12.508,-7.192) (12.336,-7.332) (12.199,-7.400) (12.089,-7.431) (11.745,-7.670) (11.593,-7.728) (11.397,-7.760) (11.358,-7.779).
+45. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (16.759,0.714) (16.326,-0.031) (15.686,-0.849) (15.549,-1.118) (15.261,-1.443) (15.039,-1.798) (14.733,-2.122) (14.479,-2.516) (14.263,-2.704) (14.126,-2.939) (13.677,-3.478) (13.549,-3.732) (13.355,-3.963) (13.168,-4.343) (12.953,-4.591) (12.899,-4.737) (12.715,-5.107) (12.721,-5.132) (12.794,-5.128) (12.995,-4.982) (13.946,-4.516) (14.757,-3.921) (15.165,-3.438) (15.932,-2.252) (16.052,-1.863) (16.240,-1.555) (16.335,-1.158) (16.536,-0.684) (16.588,-0.480) (16.619,0.049) (16.795,0.699) (16.784,0.723).
+46. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (13.391,-0.931) (13.805,-0.413) (13.914,-0.126) (13.985,-0.012) (14.019,0.253) (14.074,0.405) (14.166,0.541) (14.288,0.649) (14.431,0.724) (14.607,0.770) (14.763,0.781) (14.893,0.874) (15.407,1.702) (15.669,2.450) (15.680,2.895) (15.824,3.507) (15.824,4.239) (15.758,4.484) (15.748,4.931) (15.682,5.171) (15.661,5.712) (15.611,5.909) (15.400,6.417) (15.358,6.819) (15.247,7.107) (15.217,7.090) (15.217,6.277) (15.207,6.169) (15.142,5.934) (15.133,5.337) (14.994,4.836) (14.959,4.450) (14.839,4.058) (14.800,3.657) (14.681,3.336) (14.650,3.055) (14.440,2.394) (14.250,1.461) (14.050,0.986) (13.929,0.420) (13.727,0.018) (13.613,-0.372) (13.364,-0.863) (13.360,-0.932).
+47. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 5.39 to 5.5. 1 loop(s), 75 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+48. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (10.895,7.009) (10.890,7.786) (10.823,8.036) (10.813,8.614) (10.616,9.131) (10.573,9.618) (10.484,9.886) (10.417,9.963) (10.394,9.946) (10.371,9.771) (10.420,9.492) (10.417,9.345) (10.361,9.111) (10.352,8.645) (10.283,8.395) (10.270,7.731) (10.249,7.564) (10.386,7.519) (10.535,7.430) (10.749,7.212) (10.865,6.991).
+49. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-3.669,15.169) (-3.270,15.264) (-2.904,15.237) (-2.710,15.289) (-2.479,15.307) (-2.499,15.423) (-2.503,15.602) (-2.460,15.775) (-2.367,15.945) (-2.392,15.961) (-2.607,15.903) (-3.343,15.501) (-3.688,15.203) (-3.695,15.187).
+50. **ADD silhouette** "Relief step 4, 0.6 in from the lines (16)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-15.033,6.097) (-14.888,6.103) (-14.691,6.077) (-14.536,6.191) (-13.918,6.496) (-13.639,6.719) (-13.334,6.841) (-13.146,6.998) (-13.017,7.067) (-12.780,7.137) (-12.677,7.246) (-12.524,7.348) (-12.180,7.460) (-11.962,7.633) (-11.773,7.714) (-11.760,7.734) (-11.761,7.868) (-11.726,8.033) (-11.540,8.385) (-11.070,8.880) (-10.862,9.224) (-10.747,9.339) (-10.497,9.502) (-10.537,9.650) (-10.828,9.548) (-11.426,9.440) (-11.858,9.254) (-12.197,9.157) (-12.961,8.669) (-13.336,8.366) (-13.927,7.776) (-13.995,7.717) (-14.126,7.640) (-14.298,7.590) (-14.464,7.587) (-14.625,7.626) (-14.798,7.726) (-14.827,7.724) (-14.927,7.595) (-14.793,7.434) (-14.725,7.282) (-14.697,7.103) (-14.715,6.936) (-14.768,6.792) (-14.814,6.714) (-15.274,6.054) (-15.265,6.024).
+51. **ADD silhouette** "Relief step 4, 0.6 in from the lines (17)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-14.515,-8.306) (-14.554,-8.066) (-14.552,-6.218) (-14.542,-6.109) (-14.478,-5.877) (-14.466,-4.498) (-14.326,-4.061) (-14.292,-3.763) (-14.247,-3.623) (-14.243,-2.899) (-14.233,-2.794) (-14.169,-2.561) (-14.154,-1.927) (-14.019,-1.522) (-13.992,-1.185) (-13.830,-0.447) (-13.709,-0.115) (-13.676,0.241) (-13.380,1.113) (-13.401,1.142) (-14.065,0.322) (-14.412,-0.521) (-14.515,-0.660) (-14.690,-0.805) (-14.733,-0.866) (-14.936,-1.497) (-15.129,-1.874) (-15.299,-2.083) (-15.387,-2.347) (-15.422,-2.802) (-15.521,-3.108) (-15.362,-3.551) (-15.354,-3.734) (-15.392,-3.918) (-15.391,-4.564) (-15.324,-4.810) (-15.314,-5.566) (-15.249,-5.801) (-15.231,-6.140) (-15.114,-6.459) (-14.874,-7.523) (-14.758,-7.751) (-14.647,-8.135) (-14.552,-8.320) (-14.527,-8.329).
+52. **ADD silhouette** "Relief step 4, 0.6 in from the lines (18)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-8.192,10.160) (-8.263,9.988) (-8.104,9.840) (-7.624,10.072) (-7.559,10.187) (-7.579,10.204) (-7.721,10.215) (-7.927,10.274).
+53. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 5.6.
+54. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 5.2) (10.6, 5.2) (10.6, 5.6) (0, 5.6) a full 360 deg about Z (144 segments).
+55. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 4.9) (7.35, 4.9) (7.35, 5.6) (7.15, 5.6) a full 360 deg about Z (144 segments).
+56. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 5.6. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+57. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 5.6. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
 
 <a id="er_warden"></a>
 ### Warden
 
-Barrage: three heads on a chain.
+Barrage: three hound heads on a chain that runs round the ring.
 
-Computed mass 3.65 g.
+Computed mass 4.76 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Warden energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent molten orange** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 3041 mm³, mass 3.65 g, Z 0 to 7, largest radius 18.55 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent molten orange** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 3967 mm³, mass 4.76 g, Z 0 to 6.3, largest radius 18.55 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 5.9) (5.1, 5.9) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = 16.4, rising to 18.55 within 10..18 deg of each head (0/120/240); z_bottom = 1.6; z_top = 6.3 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 18.55     2.00: 18.55     4.00: 18.55     6.00: 18.55     8.00: 18.55    10.00: 18.55
-     12.00: 18.21    14.00: 17.47    16.00: 16.74    18.00: 16.40    20.00: 16.40    22.00: 16.40
-     24.00: 16.40    26.00: 16.40    28.00: 16.40    30.00: 16.40    32.00: 16.40    34.00: 16.40
-     36.00: 16.40    38.00: 16.40    40.00: 16.40    42.00: 16.40    44.00: 16.40    46.00: 16.40
-     48.00: 16.40    50.00: 16.40    52.00: 16.40    54.00: 16.40    56.00: 16.40    58.00: 16.40
-     60.00: 16.40
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 5.4) (7.2, 5.4) (7.2, 6.4) (0, 6.4) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 60": from 30 to 90 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.4.
-6. **CUT polar sweep** "Window at 180": from 150 to 210 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.4.
-7. **CUT polar sweep** "Window at 300": from 270 to 330 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 6.4.
-8. **CUT prism** "Chain link at 60": 26-point outline centred near (11.39, 11.80), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (11.085,13.206) (10.917,13.330) (10.723,13.407) (10.515,13.431) (10.309,13.400) (10.117,13.316)
-   (9.954,13.186) (9.829,13.019) (9.753,12.824) (9.729,12.617) (9.760,12.410) (9.843,12.219)
-   (9.973,12.055) (11.700,10.388) (11.868,10.264) (12.062,10.187) (12.270,10.164) (12.476,10.195)
-   (12.668,10.278) (12.831,10.408) (12.955,10.576) (13.032,10.770) (13.055,10.978) (13.025,11.184)
-   (12.941,11.376) (12.811,11.539)
-   ```
-9. **CUT prism** "Chain link at 74": 26-point outline centred near (8.20, 14.20), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (7.561,15.496) (7.368,15.576) (7.161,15.603) (6.954,15.576) (6.761,15.496) (6.595,15.369)
-   (6.468,15.203) (6.388,15.010) (6.361,14.803) (6.388,14.596) (6.468,14.403) (6.595,14.237)
-   (6.761,14.110) (8.839,12.910) (9.032,12.830) (9.239,12.803) (9.446,12.830) (9.639,12.910)
-   (9.805,13.037) (9.932,13.203) (10.012,13.396) (10.039,13.603) (10.012,13.810) (9.932,14.003)
-   (9.805,14.169) (9.639,14.296)
-   ```
-10. **CUT prism** "Chain link at 88": 26-point outline centred near (4.52, 15.76), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (3.587,16.864) (3.381,16.895) (3.173,16.872) (2.979,16.795) (2.811,16.671) (2.681,16.507)
-   (2.598,16.316) (2.567,16.109) (2.591,15.902) (2.667,15.708) (2.791,15.540) (2.955,15.410)
-   (3.146,15.326) (5.453,14.665) (5.660,14.634) (5.868,14.658) (6.062,14.734) (6.230,14.858)
-   (6.360,15.022) (6.443,15.213) (6.474,15.420) (6.450,15.627) (6.374,15.822) (6.249,15.990)
-   (6.086,16.120) (5.894,16.203)
-   ```
-11. **CUT prism** "Chain link at 180": 26-point outline centred near (-15.91, 3.97), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (-16.979,2.997) (-17.003,2.789) (-16.972,2.583) (-16.889,2.391) (-16.759,2.228) (-16.591,2.103)
-   (-16.397,2.027) (-16.189,2.003) (-15.983,2.034) (-15.791,2.117) (-15.628,2.247) (-15.503,2.415)
-   (-15.427,2.610) (-14.846,4.938) (-14.823,5.146) (-14.854,5.352) (-14.937,5.544) (-15.067,5.707)
-   (-15.235,5.832) (-15.429,5.908) (-15.637,5.932) (-15.843,5.901) (-16.035,5.818) (-16.198,5.688)
-   (-16.322,5.520) (-16.399,5.325)
-   ```
-12. **CUT prism** "Chain link at 194": 26-point outline centred near (-16.40, 0.00), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (-17.200,-1.200) (-17.173,-1.407) (-17.093,-1.600) (-16.966,-1.766) (-16.800,-1.893) (-16.607,-1.973)
-   (-16.400,-2.000) (-16.193,-1.973) (-16.000,-1.893) (-15.834,-1.766) (-15.707,-1.600) (-15.627,-1.407)
-   (-15.600,-1.200) (-15.600,1.200) (-15.627,1.407) (-15.707,1.600) (-15.834,1.766) (-16.000,1.893)
-   (-16.193,1.973) (-16.400,2.000) (-16.607,1.973) (-16.800,1.893) (-16.966,1.766) (-17.093,1.600)
-   (-17.173,1.407) (-17.200,1.200)
-   ```
-13. **CUT prism** "Chain link at 208": 26-point outline centred near (-15.91, -3.97), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (-16.399,-5.325) (-16.322,-5.520) (-16.198,-5.688) (-16.035,-5.818) (-15.843,-5.901) (-15.637,-5.932)
-   (-15.429,-5.908) (-15.235,-5.832) (-15.067,-5.707) (-14.937,-5.544) (-14.854,-5.352) (-14.823,-5.146)
-   (-14.846,-4.938) (-15.427,-2.610) (-15.503,-2.415) (-15.628,-2.247) (-15.791,-2.117) (-15.983,-2.034)
-   (-16.189,-2.003) (-16.397,-2.027) (-16.591,-2.103) (-16.759,-2.228) (-16.889,-2.391) (-16.972,-2.583)
-   (-17.003,-2.789) (-16.979,-2.997)
-   ```
-14. **CUT prism** "Chain link at 300": 26-point outline centred near (4.52, -15.76), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (5.894,-16.203) (6.086,-16.120) (6.249,-15.990) (6.374,-15.822) (6.450,-15.627) (6.474,-15.420)
-   (6.443,-15.213) (6.360,-15.022) (6.230,-14.858) (6.062,-14.734) (5.868,-14.658) (5.660,-14.634)
-   (5.453,-14.665) (3.146,-15.326) (2.955,-15.410) (2.791,-15.540) (2.667,-15.708) (2.591,-15.902)
-   (2.567,-16.109) (2.598,-16.316) (2.681,-16.507) (2.811,-16.671) (2.979,-16.795) (3.173,-16.872)
-   (3.381,-16.895) (3.587,-16.864)
-   ```
-15. **CUT prism** "Chain link at 314": 26-point outline centred near (8.20, -14.20), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (9.639,-14.296) (9.805,-14.169) (9.932,-14.003) (10.012,-13.810) (10.039,-13.603) (10.012,-13.396)
-   (9.932,-13.203) (9.805,-13.037) (9.639,-12.910) (9.446,-12.830) (9.239,-12.803) (9.032,-12.830)
-   (8.839,-12.910) (6.761,-14.110) (6.595,-14.237) (6.468,-14.403) (6.388,-14.596) (6.361,-14.803)
-   (6.388,-15.010) (6.468,-15.203) (6.595,-15.369) (6.761,-15.496) (6.954,-15.576) (7.161,-15.603)
-   (7.368,-15.576) (7.561,-15.496)
-   ```
-16. **CUT prism** "Chain link at 328": 26-point outline centred near (11.39, -11.80), extruded Z 5.6 to 6.4. Points (x, y):
-
-   ```
-   (12.811,-11.539) (12.941,-11.376) (13.025,-11.184) (13.055,-10.978) (13.032,-10.770) (12.955,-10.576)
-   (12.831,-10.408) (12.668,-10.278) (12.476,-10.195) (12.270,-10.164) (12.062,-10.187) (11.868,-10.264)
-   (11.700,-10.388) (9.973,-12.055) (9.843,-12.219) (9.760,-12.410) (9.729,-12.617) (9.753,-12.824)
-   (9.829,-13.019) (9.954,-13.186) (10.117,-13.316) (10.309,-13.400) (10.515,-13.431) (10.723,-13.407)
-   (10.917,-13.330) (11.085,-13.206)
-   ```
-17. **ADD polar sweep** "Head crest at 0": from -8 to 8 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 17.4; z_bottom = 5.8; z_top = 7.
-18. **ADD polar sweep** "Head crest at 120": from 112 to 128 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 17.4; z_bottom = 5.8; z_top = 7.
-19. **ADD polar sweep** "Head crest at 240": from 232 to 248 deg (one column every 1 deg, 2 across the radius); r_in = 14.6; r_out = 17.4; z_bottom = 5.8; z_top = 7.
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 5.6. 2 loop(s), 209 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 5.55 to 5.88. 28 loop(s), 2610 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (5.511,-11.857) (5.719,-11.829) (5.925,-11.650) (6.544,-11.312) (6.836,-11.045) (7.195,-10.858) (7.245,-10.846) (7.855,-10.831) (8.129,-10.750) (8.751,-10.315) (9.094,-10.177) (9.098,-10.150) (8.750,-9.602) (8.749,-9.404) (8.865,-9.171) (8.861,-9.148) (8.832,-9.127) (8.709,-9.129) (8.547,-9.272) (8.274,-9.621) (8.066,-9.756) (7.708,-10.093) (6.925,-10.641) (6.605,-10.756) (6.371,-10.959) (5.871,-11.246) (5.750,-11.377) (5.548,-11.770) (5.489,-11.835).
+5. **ADD silhouette** "Relief step 1, 0.06 in from the lines (3)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (3.071,11.644) (3.199,11.760) (3.472,12.099) (3.469,12.127) (3.441,12.124) (3.043,11.672) (3.044,11.644).
+6. **ADD silhouette** "Relief step 1, 0.06 in from the lines (4)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (-4.291,15.345) (-3.998,15.295) (-3.880,15.369) (-3.828,15.483) (-3.828,15.644) (-3.891,15.860) (-3.919,15.852) (-4.018,15.666) (-4.307,15.379) (-4.312,15.365).
+7. **ADD silhouette** "Relief step 1, 0.06 in from the lines (5)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (-9.079,-7.891) (-9.228,-8.012) (-9.375,-8.414) (-9.366,-8.604) (-9.303,-8.792) (-9.280,-8.812) (-9.231,-8.741) (-9.081,-8.361) (-9.047,-7.911) (-9.050,-7.895).
+8. **ADD silhouette** "Relief step 1, 0.06 in from the lines (6)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (9.798,11.559) (9.867,11.527) (10.375,11.044) (10.621,10.936) (10.774,10.929) (10.829,10.902) (10.867,10.838) (10.877,10.624) (10.993,10.501) (11.122,10.438) (11.280,10.446) (11.297,10.700) (10.963,11.118) (10.532,11.491) (10.409,11.650) (9.940,11.669) (9.792,11.596) (9.781,11.583).
+9. **ADD silhouette** "Relief step 1, 0.06 in from the lines (7)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (15.178,0.205) (15.090,0.147) (14.986,-0.141) (14.715,-0.450) (14.703,-0.530) (14.839,-0.858) (14.874,-1.372) (14.916,-1.415) (15.127,-1.461) (15.162,-1.437) (15.237,-1.104) (15.181,-0.740) (15.184,-0.687) (15.217,-0.634) (15.377,-0.500) (15.395,-0.346) (15.243,0.157) (15.203,0.201).
+10. **ADD silhouette** "Relief step 1, 0.06 in from the lines (8)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (14.765,3.205) (14.848,3.183) (14.920,3.260) (14.982,3.511) (14.792,4.033) (14.757,4.350) (14.693,4.476) (14.578,4.589) (14.515,4.595) (14.401,4.479) (14.400,3.946) (14.516,3.721) (14.555,3.473) (14.620,3.344).
+11. **ADD silhouette** "Relief step 1, 0.06 in from the lines (9)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (5.076,14.260) (5.228,13.985) (5.664,13.558) (5.940,13.435) (6.151,13.407) (6.153,13.436) (6.036,13.556) (6.009,13.612) (6.062,13.871) (6.054,13.966) (5.770,14.262) (5.490,14.413) (5.324,14.405) (5.143,14.341) (5.038,14.345) (5.017,14.322).
+12. **ADD silhouette** "Relief step 1, 0.06 in from the lines (10)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (4.842,14.366) (4.708,14.488) (4.675,14.551) (4.659,14.669) (4.718,14.840) (4.718,14.908) (4.533,15.098) (4.296,15.148) (3.916,15.342) (3.837,15.337) (3.814,15.304) (3.820,14.934) (3.865,14.891) (4.249,14.765) (4.290,14.738) (4.316,14.696) (4.323,14.638) (4.275,14.291) (4.318,14.213) (4.489,14.193) (4.765,14.318) (4.845,14.331).
+13. **ADD silhouette** "Relief step 1, 0.06 in from the lines (11)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (3.696,15.942) (3.660,15.977) (3.623,15.988) (3.588,15.962) (3.585,15.727) (3.603,15.703) (3.662,15.713) (3.699,15.784) (3.710,15.892).
+14. **ADD silhouette** "Relief step 1, 0.06 in from the lines (12)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (-9.929,11.505) (-9.639,11.555) (-9.414,11.784) (-9.409,11.817) (-9.421,11.836) (-9.535,11.874) (-9.770,11.756) (-9.947,11.537) (-9.952,11.522).
+15. **ADD silhouette** "Relief step 1, 0.06 in from the lines (13)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (-10.502,10.943) (-10.108,11.370) (-10.107,11.397) (-10.133,11.401) (-10.524,11.147) (-10.537,10.957) (-10.531,10.942).
+16. **ADD silhouette** "Relief step 1, 0.06 in from the lines (14)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (-14.316,3.123) (-14.256,3.252) (-14.221,3.566) (-13.949,3.954) (-13.951,4.198) (-14.006,4.311) (-14.058,4.358) (-14.266,4.340) (-14.618,3.714) (-14.617,2.879) (-14.597,2.860).
+17. **ADD silhouette** "Relief step 1, 0.06 in from the lines (15)": an outline with holes, extruded Z 5.55 to 5.88. loop 1 (outside): (-15.260,-1.240) (-15.199,-1.071) (-15.184,-0.625) (-15.111,-0.378) (-15.111,0.123) (-15.186,0.314) (-15.282,0.393) (-15.358,0.375) (-15.393,0.347) (-15.495,0.112) (-15.494,-1.001) (-15.380,-1.226) (-15.282,-1.253).
+18. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 5.83 to 6.1. 8 loop(s), 1763 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+19. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 5.83 to 6.1. 1 loop(s), 91 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+20. **ADD silhouette** "Relief step 2, 0.2 in from the lines (3)": an outline with holes, extruded Z 5.83 to 6.1. 1 loop(s), 129 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+21. **ADD silhouette** "Relief step 2, 0.2 in from the lines (4)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (9.376,-12.908) (9.164,-13.052) (8.891,-13.103) (8.697,-13.207) (8.616,-13.233) (8.032,-13.242) (7.917,-13.217) (7.778,-13.131) (7.714,-13.015) (7.713,-12.901) (7.692,-12.878) (7.586,-13.010) (7.352,-13.208) (7.372,-13.501) (7.355,-13.590) (7.304,-13.675) (6.935,-14.080) (6.936,-14.116) (7.242,-14.124) (7.614,-13.866) (8.008,-13.753) (8.259,-13.623) (8.722,-13.513) (8.967,-13.393) (9.402,-12.939) (9.402,-12.912).
+22. **ADD silhouette** "Relief step 2, 0.2 in from the lines (5)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-11.739,5.622) (-11.616,5.778) (-11.366,6.297) (-11.221,6.488) (-10.784,7.292) (-10.150,8.075) (-10.010,8.181) (-9.678,8.571) (-9.565,8.755) (-8.805,9.514) (-8.350,9.864) (-8.347,9.894) (-8.865,9.920) (-9.071,9.828) (-9.108,9.647) (-9.141,9.571) (-9.500,9.116) (-9.999,8.628) (-10.211,8.534) (-10.353,8.325) (-10.480,8.000) (-10.533,7.926) (-10.791,7.679) (-11.032,7.555) (-11.158,7.380) (-11.359,7.219) (-11.491,7.179) (-11.574,7.189) (-11.637,7.218) (-11.666,7.208) (-11.595,6.986) (-11.613,6.603) (-11.647,6.516) (-11.891,6.126) (-11.778,5.952) (-11.763,5.721) (-11.776,5.638) (-11.764,5.615).
+23. **ADD silhouette** "Relief step 2, 0.2 in from the lines (6)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-11.790,7.341) (-11.832,7.404) (-11.854,7.476) (-11.859,7.610) (-11.843,7.687) (-11.744,7.892) (-11.538,8.133) (-11.419,8.372) (-11.302,8.507) (-11.302,8.536) (-11.483,8.528) (-11.763,8.252) (-11.953,7.933) (-12.018,7.860) (-12.097,7.819) (-12.294,7.779) (-12.313,7.427) (-12.331,7.344) (-12.897,6.346) (-13.420,5.826) (-13.950,5.512) (-14.054,5.391) (-14.052,5.363) (-13.766,5.102) (-13.729,5.106) (-13.642,5.225) (-13.401,5.419) (-13.251,5.622) (-13.024,5.753) (-12.923,6.005) (-12.594,6.437) (-12.560,6.713) (-12.473,6.976) (-12.426,7.060) (-12.231,7.256) (-12.149,7.310) (-12.037,7.331) (-11.812,7.309) (-11.794,7.311).
+24. **ADD silhouette** "Relief step 2, 0.2 in from the lines (7)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-17.315,-0.262) (-17.315,-0.905) (-17.243,-1.156) (-17.237,-1.924) (-17.165,-2.170) (-17.147,-2.616) (-17.029,-2.919) (-16.922,-3.373) (-16.721,-3.767) (-16.681,-4.014) (-16.338,-4.685) (-16.310,-4.695) (-16.249,-4.661) (-16.140,-4.553) (-16.127,-4.449) (-16.244,-4.235) (-16.277,-4.017) (-16.547,-3.560) (-16.567,-3.475) (-16.594,-2.945) (-16.771,-2.725) (-16.950,-2.272) (-16.976,-1.932) (-17.114,-1.455) (-17.132,-1.005) (-17.192,-0.831) (-17.275,-0.259) (-17.296,-0.242).
+25. **ADD silhouette** "Relief step 2, 0.2 in from the lines (8)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-7.716,10.425) (-7.406,10.614) (-6.831,11.070) (-6.011,11.474) (-5.604,11.513) (-5.426,11.571) (-5.029,11.851) (-4.944,11.878) (-4.745,11.904) (-4.309,12.100) (-4.303,12.133) (-4.393,12.223) (-4.483,12.234) (-4.865,12.103) (-5.086,12.124) (-5.125,12.028) (-5.187,11.948) (-5.390,11.774) (-5.519,11.728) (-5.651,11.753) (-5.720,11.801) (-5.776,11.879) (-5.885,12.121) (-5.935,12.150) (-5.975,12.152) (-6.575,11.941) (-6.879,11.674) (-6.948,11.639) (-7.062,11.614) (-7.061,11.413) (-7.096,11.306) (-7.617,10.671) (-7.744,10.452) (-7.745,10.435).
+26. **ADD silhouette** "Relief step 2, 0.2 in from the lines (9)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (3.637,-15.422) (3.934,-15.391) (4.249,-15.195) (5.034,-15.004) (5.448,-14.793) (5.611,-14.572) (5.883,-14.348) (6.000,-14.121) (6.027,-13.968) (5.997,-13.965) (5.862,-14.075) (5.781,-14.097) (5.564,-14.096) (5.389,-14.038) (5.111,-14.048) (4.808,-14.166) (4.618,-14.195) (4.398,-14.375) (4.304,-14.409) (4.111,-14.438) (4.072,-14.459) (3.946,-14.755) (3.802,-14.901) (3.689,-14.959) (3.676,-15.264) (3.615,-15.405).
+27. **ADD silhouette** "Relief step 2, 0.2 in from the lines (10)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-2.987,-15.065) (-2.981,-15.234) (-2.995,-15.308) (-3.143,-15.529) (-3.115,-15.571) (-2.920,-15.629) (-2.536,-15.631) (-2.114,-15.479) (-1.614,-15.490) (-1.467,-15.527) (-1.444,-15.518) (-1.416,-15.253) (-1.433,-15.201) (-1.689,-14.914) (-1.762,-14.744) (-1.892,-14.655) (-2.107,-14.590) (-2.168,-14.596).
+28. **ADD silhouette** "Relief step 2, 0.2 in from the lines (11)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-9.188,-12.871) (-9.142,-13.242) (-8.920,-13.463) (-8.543,-13.645) (-8.375,-13.777) (-7.636,-14.145) (-7.437,-14.211) (-7.126,-14.243) (-6.757,-14.372) (-6.607,-14.363) (-6.590,-14.350) (-6.507,-14.134) (-6.515,-14.110) (-6.615,-14.102) (-7.011,-14.006) (-7.106,-13.961) (-7.159,-13.907) (-7.194,-13.841) (-7.253,-13.540) (-7.381,-13.409) (-7.704,-13.282) (-7.944,-13.080) (-8.253,-12.955) (-8.306,-12.953) (-8.425,-13.083) (-8.523,-13.140) (-8.625,-13.151) (-8.835,-13.129) (-8.959,-13.068) (-9.162,-12.848).
+29. **ADD silhouette** "Relief step 2, 0.2 in from the lines (12)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-11.195,-11.417) (-11.111,-11.427) (-11.050,-11.455) (-10.875,-11.603) (-10.694,-11.908) (-10.469,-12.090) (-10.275,-12.428) (-10.093,-12.592) (-9.998,-12.396) (-9.846,-12.248) (-9.716,-12.200) (-9.593,-12.207) (-9.497,-12.234) (-9.412,-12.304) (-9.277,-12.532) (-9.234,-12.685) (-9.200,-12.694) (-9.192,-12.088) (-9.176,-12.001) (-9.140,-11.933) (-9.057,-11.861) (-8.859,-11.795) (-8.469,-11.810) (-8.381,-11.846) (-8.123,-12.012) (-7.756,-12.047) (-7.679,-12.077) (-7.428,-12.228) (-7.397,-12.209) (-7.553,-12.062) (-7.859,-11.951) (-8.157,-11.759) (-8.474,-11.684) (-8.885,-11.662) (-9.181,-11.563) (-9.245,-11.519) (-9.606,-11.185) (-10.305,-10.824) (-10.512,-10.831) (-11.088,-10.976) (-11.209,-11.040) (-11.315,-11.161) (-11.246,-11.264) (-11.216,-11.397).
+30. **ADD silhouette** "Relief step 2, 0.2 in from the lines (13)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-12.090,-11.464) (-12.223,-11.452) (-12.517,-11.615) (-12.498,-11.639) (-11.978,-11.650) (-11.957,-11.632).
+31. **ADD silhouette** "Relief step 2, 0.2 in from the lines (14)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-7.667,-10.783) (-7.803,-10.802) (-7.885,-10.792) (-8.437,-10.515) (-8.712,-10.464) (-9.057,-10.289) (-9.243,-10.101) (-9.386,-10.252) (-9.367,-10.280) (-8.559,-10.780) (-8.217,-10.916) (-7.781,-10.944) (-7.584,-11.017) (-7.577,-10.987) (-7.611,-10.923) (-7.644,-10.798).
+32. **ADD silhouette** "Relief step 2, 0.2 in from the lines (15)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-7.287,-11.264) (-6.543,-11.940) (-6.204,-12.068) (-6.039,-12.192) (-5.820,-12.249) (-5.817,-12.218) (-6.053,-11.974) (-6.159,-11.810) (-7.264,-11.231) (-7.290,-11.238).
+33. **ADD silhouette** "Relief step 2, 0.2 in from the lines (16)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (7.048,-10.775) (7.208,-10.709) (7.833,-10.691) (8.067,-10.622) (8.665,-10.204) (8.878,-10.113) (8.888,-10.084) (8.628,-9.678) (8.601,-9.466) (8.571,-9.469) (8.353,-9.738) (8.152,-9.867) (7.788,-10.208) (7.028,-10.740) (7.022,-10.767).
+34. **ADD silhouette** "Relief step 2, 0.2 in from the lines (17)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (5.877,-11.517) (6.462,-11.198) (6.741,-10.941) (6.929,-10.835) (6.938,-10.809) (6.913,-10.798) (6.677,-10.880) (6.452,-11.073) (5.964,-11.354) (5.865,-11.459) (5.848,-11.506).
+35. **ADD silhouette** "Relief step 2, 0.2 in from the lines (18)": an outline with holes, extruded Z 5.83 to 6.1. 1 loop(s), 85 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+36. **ADD silhouette** "Relief step 2, 0.2 in from the lines (19)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (3.997,13.298) (3.936,12.986) (3.936,12.863) (3.954,12.843) (4.219,13.025) (4.421,13.070) (4.602,13.055) (4.683,13.033) (4.992,12.844) (5.338,12.823) (5.360,12.843) (4.665,13.519) (4.584,13.559) (4.454,13.559) (4.290,13.369) (4.216,13.320) (4.145,13.300) (4.022,13.313).
+37. **ADD silhouette** "Relief step 2, 0.2 in from the lines (20)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (5.773,12.607) (6.476,11.910) (7.052,11.481) (7.431,11.116) (7.560,11.066) (7.584,11.074) (7.580,11.100) (7.452,11.232) (7.271,11.550) (6.707,12.119) (6.547,12.338) (6.189,12.514) (6.040,12.621) (5.789,12.641) (5.774,12.636).
+38. **ADD silhouette** "Relief step 2, 0.2 in from the lines (21)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (8.060,10.992) (8.273,10.880) (8.719,10.394) (8.835,10.357) (8.859,10.369) (8.779,10.608) (8.501,10.895) (8.378,11.209) (8.249,11.321) (8.216,11.307) (8.180,11.143) (8.124,11.072) (8.049,11.019).
+39. **ADD silhouette** "Relief step 2, 0.2 in from the lines (22)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (6.714,13.238) (6.945,12.959) (7.280,12.795) (7.395,12.712) (7.507,12.722) (7.507,12.749) (7.402,12.860) (7.357,12.969) (7.354,13.192) (7.395,13.342) (7.165,13.544) (7.000,13.540) (6.897,13.375) (6.818,13.310) (6.721,13.272).
+40. **ADD silhouette** "Relief step 2, 0.2 in from the lines (23)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (5.867,13.650) (5.919,13.904) (5.684,14.149) (5.458,14.271) (5.347,14.265) (5.263,14.225) (5.341,14.071) (5.743,13.676) (5.839,13.632).
+41. **ADD silhouette** "Relief step 2, 0.2 in from the lines (24)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (4.586,14.417) (4.545,14.496) (4.519,14.645) (4.567,14.868) (4.455,14.974) (4.252,15.015) (3.983,15.150) (3.958,15.145) (3.958,15.012) (4.311,14.890) (4.372,14.852) (4.428,14.785) (4.463,14.662) (4.430,14.342) (4.464,14.336) (4.578,14.387).
+42. **ADD silhouette** "Relief step 2, 0.2 in from the lines (25)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (10.108,11.490) (10.454,11.162) (10.651,11.076) (10.763,11.078) (10.762,11.107) (10.445,11.381) (10.339,11.512) (10.123,11.525) (10.108,11.519).
+43. **ADD silhouette** "Relief step 2, 0.2 in from the lines (26)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (11.506,11.655) (11.792,11.359) (11.984,11.038) (12.184,10.808) (12.228,10.704) (12.242,10.537) (12.186,10.359) (12.117,10.266) (11.879,10.067) (11.872,10.027) (11.897,9.973) (12.047,9.861) (12.149,9.716) (12.593,9.399) (13.134,8.856) (13.404,8.360) (13.923,7.727) (13.958,7.611) (13.948,7.423) (13.976,7.420) (14.103,7.512) (14.242,7.549) (14.240,7.578) (14.180,7.635) (13.830,8.075) (13.488,8.622) (13.283,8.857) (12.931,9.570) (12.683,9.840) (12.538,10.121) (12.339,10.352) (12.299,10.457) (12.270,10.885) (12.217,10.999) (11.991,11.297) (11.533,11.685) (11.506,11.683).
+44. **ADD silhouette** "Relief step 2, 0.2 in from the lines (27)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (13.249,7.362) (13.207,7.290) (13.210,7.200) (13.450,6.840) (13.477,6.834) (13.716,6.982) (13.774,7.096) (13.766,7.123) (13.668,7.114) (13.552,7.145) (13.271,7.360).
+45. **ADD silhouette** "Relief step 2, 0.2 in from the lines (28)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (11.134,7.916) (11.414,7.789) (11.448,7.787) (11.457,7.801) (11.217,8.123) (11.089,8.562) (10.988,8.636) (10.870,8.641) (10.849,8.620) (10.857,8.606) (10.958,8.518) (11.002,8.459) (11.126,8.168) (11.147,8.069) (11.119,7.942).
+46. **ADD silhouette** "Relief step 2, 0.2 in from the lines (29)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (11.920,7.549) (11.987,7.435) (12.252,6.507) (12.548,5.839) (12.848,5.391) (13.144,5.162) (13.446,4.828) (13.472,4.824) (13.521,4.925) (13.670,5.101) (13.672,5.182) (13.623,5.269) (13.245,5.589) (12.925,6.052) (12.643,6.367) (12.456,6.839) (12.300,7.624) (12.303,7.750) (12.279,7.762) (12.173,7.675) (11.927,7.581).
+47. **ADD silhouette** "Relief step 2, 0.2 in from the lines (30)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (12.461,8.020) (12.526,8.075) (12.624,8.120) (12.636,8.141) (12.534,8.247) (12.425,8.300) (12.415,8.271) (12.444,8.193) (12.448,8.125) (12.426,8.027).
+48. **ADD silhouette** "Relief step 2, 0.2 in from the lines (31)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (12.260,8.492) (12.182,8.603) (11.940,8.837) (11.878,8.837) (11.878,8.802) (12.230,8.466) (12.256,8.465).
+49. **ADD silhouette** "Relief step 2, 0.2 in from the lines (32)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (15.830,0.906) (15.888,0.821) (15.917,0.739) (15.947,0.294) (16.136,-0.147) (16.159,-0.310) (16.179,-0.329) (16.199,-0.309) (16.198,0.335) (16.059,0.717) (15.861,0.932) (15.834,0.934).
+50. **ADD silhouette** "Relief step 2, 0.2 in from the lines (33)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (15.789,1.033) (15.735,1.208) (15.728,1.901) (15.656,2.151) (15.651,2.418) (15.806,3.159) (15.794,4.082) (15.520,4.704) (15.252,5.002) (15.075,5.286) (14.817,5.431) (14.337,5.895) (14.200,5.968) (13.955,6.036) (13.952,6.005) (14.078,5.876) (14.333,5.696) (14.505,5.469) (14.903,5.321) (15.002,5.238) (15.514,4.230) (15.605,3.861) (15.585,3.449) (15.620,3.121) (15.512,2.720) (15.401,2.508) (15.393,2.404) (15.575,2.073) (15.604,1.992) (15.632,1.192) (15.754,1.015) (15.779,1.009).
+51. **ADD silhouette** "Relief step 2, 0.2 in from the lines (34)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (4.612,-13.167) (4.400,-13.109) (4.100,-13.179) (3.664,-13.324) (3.061,-13.670) (2.968,-13.702) (2.858,-13.694) (2.429,-13.568) (2.102,-13.565) (1.487,-13.716) (1.150,-13.731) (0.952,-13.858) (0.764,-14.097) (0.792,-14.110) (0.904,-14.058) (1.416,-13.911) (1.781,-13.910) (2.050,-13.973) (2.301,-13.909) (2.997,-13.896) (3.466,-13.627) (4.140,-13.445) (4.306,-13.323) (4.605,-13.215) (4.628,-13.188).
+52. **ADD silhouette** "Relief step 2, 0.2 in from the lines (35)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-15.238,4.339) (-15.102,4.555) (-14.628,4.980) (-14.606,5.151) (-14.877,5.403) (-14.899,5.383) (-14.913,5.243) (-15.076,4.756) (-15.273,4.358) (-15.265,4.332).
+53. **ADD silhouette** "Relief step 2, 0.2 in from the lines (36)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-15.833,2.426) (-15.741,2.385) (-15.560,2.254) (-15.398,2.011) (-15.372,2.004) (-15.338,2.090) (-15.322,2.459) (-15.253,2.697) (-15.261,2.838) (-15.400,3.330) (-15.391,3.433) (-15.329,3.638) (-15.313,4.150) (-15.299,4.221) (-15.310,4.245) (-15.335,4.238) (-15.658,3.742) (-15.676,3.394) (-15.743,3.203) (-15.848,2.449).
+54. **ADD silhouette** "Relief step 2, 0.2 in from the lines (37)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-14.229,7.915) (-14.141,7.921) (-14.070,7.904) (-14.006,7.868) (-13.956,7.815) (-13.910,7.707) (-13.869,7.451) (-13.889,7.309) (-13.922,7.223) (-14.112,6.997) (-14.164,6.847) (-14.174,6.463) (-14.156,6.443) (-13.913,6.626) (-13.780,6.943) (-13.727,7.008) (-13.418,7.278) (-13.332,7.457) (-13.510,7.504) (-13.704,7.617) (-13.761,7.672) (-13.811,7.791) (-13.822,7.975) (-13.811,8.056) (-13.826,8.080) (-13.946,8.026) (-14.213,7.981) (-14.253,7.932).
+55. **ADD silhouette** "Relief step 2, 0.2 in from the lines (38)": an outline with holes, extruded Z 5.83 to 6.1. 1 loop(s), 63 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+56. **ADD silhouette** "Relief step 2, 0.2 in from the lines (39)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-10.921,11.627) (-10.619,11.951) (-10.589,12.063) (-10.620,12.066) (-10.715,11.972) (-10.952,11.653) (-10.948,11.626).
+57. **ADD silhouette** "Relief step 2, 0.2 in from the lines (40)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-7.309,12.526) (-7.181,12.536) (-6.575,12.881) (-6.329,12.922) (-6.108,13.037) (-5.911,13.088) (-5.896,13.110) (-5.885,13.252) (-5.751,13.543) (-5.779,13.553) (-5.823,13.524) (-5.923,13.272) (-6.019,13.173) (-6.233,13.055) (-6.686,12.944) (-7.060,12.678) (-7.355,12.576) (-7.368,12.548).
+58. **ADD silhouette** "Relief step 2, 0.2 in from the lines (41)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-10.057,12.533) (-9.699,12.660) (-9.586,12.673) (-9.491,12.644) (-9.083,12.431) (-8.931,12.610) (-8.703,12.790) (-8.668,12.862) (-8.642,13.130) (-8.615,13.209) (-8.484,13.440) (-8.283,13.631) (-8.216,13.668) (-8.142,13.683) (-7.869,13.651) (-7.762,13.591) (-7.655,13.419) (-7.628,13.411) (-7.537,13.458) (-7.283,13.693) (-7.217,13.737) (-6.868,13.848) (-6.820,14.036) (-6.784,14.104) (-6.707,14.173) (-6.479,14.298) (-5.898,14.399) (-5.807,14.398) (-5.686,14.372) (-5.593,14.316) (-5.476,14.170) (-5.436,14.039) (-5.447,13.932) (-5.415,13.929) (-5.216,14.139) (-5.160,14.371) (-5.128,14.437) (-4.905,14.639) (-4.901,14.709) (-4.936,14.851) (-4.937,14.919) (-4.916,14.997) (-4.854,15.115) (-4.892,15.128) (-5.232,14.889) (-5.307,14.852) (-6.001,14.743) (-6.481,14.539) (-7.251,14.354) (-7.381,14.284) (-7.668,14.023) (-8.463,13.587) (-9.030,12.968) (-9.098,12.915) (-9.194,12.885) (-9.465,12.854) (-9.812,12.674) (-9.989,12.627) (-10.075,12.569) (-10.082,12.543).
+59. **ADD silhouette** "Relief step 2, 0.2 in from the lines (42)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (14.851,-0.526) (14.970,-0.806) (15.008,-1.277) (15.024,-1.295) (15.045,-1.294) (15.095,-1.092) (15.042,-0.762) (15.045,-0.669) (15.103,-0.551) (15.249,-0.416) (15.253,-0.354) (15.171,-0.108) (15.143,-0.120) (15.071,-0.264) (14.855,-0.504).
+60. **ADD silhouette** "Relief step 2, 0.2 in from the lines (43)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (14.541,4.382) (14.542,3.971) (14.649,3.764) (14.691,3.514) (14.735,3.428) (14.791,3.379) (14.812,3.394) (14.836,3.504) (14.656,4.002) (14.620,4.310) (14.575,4.396) (14.561,4.402).
+61. **ADD silhouette** "Relief step 2, 0.2 in from the lines (44)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-14.393,3.290) (-14.370,3.542) (-14.344,3.631) (-14.090,3.998) (-14.088,4.156) (-14.119,4.216) (-14.182,4.206) (-14.478,3.678) (-14.478,3.206) (-14.459,3.186).
+62. **ADD silhouette** "Relief step 2, 0.2 in from the lines (45)": an outline with holes, extruded Z 5.83 to 6.1. loop 1 (outside): (-15.315,-0.567) (-15.251,-0.356) (-15.251,0.096) (-15.291,0.184) (-15.317,0.174) (-15.355,0.083) (-15.354,-0.562) (-15.337,-0.582).
+63. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 6.05 to 6.24. 1 loop(s), 73 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+64. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 6.05 to 6.24. 3 loop(s), 691 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+65. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (4.132,-11.703) (4.130,-11.871) (4.092,-11.976) (4.033,-12.067) (4.040,-12.096) (4.233,-12.031) (4.600,-11.958) (4.587,-11.929) (4.384,-11.872) (4.286,-11.819) (4.154,-11.680).
+66. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (6.990,13.188) (7.061,13.103) (7.157,13.061) (7.173,13.081) (7.181,13.292) (7.104,13.349) (6.991,13.215).
+67. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (12.139,10.018) (12.218,9.940) (12.283,9.842) (12.565,9.642) (12.591,9.645) (12.591,9.672) (12.497,9.798) (12.387,10.020) (12.279,10.144) (12.250,10.145) (12.138,10.049).
+68. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 6.05 to 6.24. 1 loop(s), 102 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+69. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (16.341,-4.926) (16.401,-4.860) (16.480,-4.806) (16.586,-4.766) (16.711,-4.754) (16.887,-4.796) (17.011,-4.561) (17.026,-4.353) (16.883,-4.356) (16.770,-4.331) (16.678,-4.285) (16.579,-4.197) (16.518,-4.098) (16.485,-3.986) (16.490,-3.818) (16.607,-3.327) (16.799,-2.871) (16.806,-2.764) (16.787,-2.743) (16.453,-3.082) (16.342,-3.301) (16.312,-3.424) (16.335,-3.741) (16.319,-3.891) (16.279,-3.988) (16.217,-4.072) (16.084,-4.192) (16.150,-4.330) (16.176,-4.437) (16.170,-4.710) (16.279,-4.905) (16.315,-4.930).
+70. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-11.537,-12.525) (-11.485,-12.590) (-11.448,-12.672) (-11.379,-12.888) (-11.039,-13.369) (-10.794,-13.651) (-10.770,-13.655) (-10.675,-13.508) (-10.820,-13.414) (-10.890,-13.349) (-10.950,-13.258) (-11.091,-12.851) (-11.318,-12.600) (-11.419,-12.451) (-11.446,-12.445) (-11.529,-12.494).
+71. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (6.259,-15.518) (6.376,-15.588) (6.545,-15.539) (6.931,-15.517) (7.054,-15.476) (7.369,-15.276) (7.463,-15.243) (7.702,-15.207) (7.946,-14.989) (8.343,-14.797) (8.353,-14.772) (8.329,-14.759) (7.465,-14.992) (7.138,-15.123) (6.800,-15.337) (6.645,-15.376) (6.268,-15.400) (6.165,-15.450) (6.156,-15.477).
+72. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (2.809,-16.704) (3.395,-16.695) (3.504,-16.656) (3.638,-16.554) (3.732,-16.510) (4.211,-16.411) (4.368,-16.264) (4.344,-16.244) (3.945,-16.254) (3.723,-16.323) (3.568,-16.325) (3.383,-16.516) (3.290,-16.581) (3.169,-16.622) (2.835,-16.650) (2.789,-16.680).
+73. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-2.026,-16.662) (-1.835,-16.755) (-1.723,-16.686) (-1.567,-16.647) (-1.549,-16.623) (-1.614,-16.577) (-1.807,-16.572) (-2.023,-16.624) (-2.036,-16.634).
+74. **ADD silhouette** "Relief step 3, 0.38 in from the lines (12)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-3.736,-16.547) (-3.592,-16.700) (-3.088,-16.705) (-3.003,-16.684) (-2.988,-16.663) (-3.008,-16.645) (-3.344,-16.637) (-3.715,-16.514) (-3.732,-16.516).
+75. **ADD silhouette** "Relief step 3, 0.38 in from the lines (13)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-6.425,-15.577) (-6.257,-15.722) (-6.020,-15.806) (-5.909,-15.864) (-5.661,-16.083) (-5.389,-16.079) (-5.257,-16.025) (-5.265,-15.997) (-5.388,-15.932) (-5.492,-15.852) (-5.616,-15.817) (-5.701,-15.775) (-6.150,-15.480) (-6.189,-15.477) (-6.415,-15.542) (-6.428,-15.550).
+76. **ADD silhouette** "Relief step 3, 0.38 in from the lines (14)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-8.342,-9.360) (-8.598,-9.445) (-8.611,-9.472) (-8.311,-9.573) (-8.300,-9.549) (-8.315,-9.381).
+77. **ADD silhouette** "Relief step 3, 0.38 in from the lines (15)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (7.729,-10.514) (7.810,-10.511) (7.993,-10.455) (8.610,-10.028) (8.617,-9.999) (8.524,-9.856) (8.493,-9.854) (8.263,-10.011) (7.921,-10.333) (7.717,-10.477) (7.709,-10.491).
+78. **ADD silhouette** "Relief step 3, 0.38 in from the lines (16)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (12.798,-10.313) (12.890,-10.397) (13.170,-10.506) (13.195,-10.501) (13.205,-10.058) (13.270,-9.857) (13.299,-9.572) (13.332,-9.471) (13.553,-9.125) (13.962,-8.288) (14.096,-8.103) (14.217,-7.784) (14.709,-7.177) (14.814,-6.825) (14.903,-6.686) (15.090,-6.494) (15.626,-6.131) (15.764,-6.068) (15.776,-6.057) (15.763,-6.030) (15.631,-5.972) (15.360,-5.795) (15.045,-5.681) (14.961,-5.626) (14.874,-5.542) (14.846,-5.541) (14.810,-5.743) (14.758,-5.837) (14.543,-6.066) (14.398,-6.165) (13.792,-6.421) (13.444,-6.636) (13.095,-6.989) (12.968,-7.304) (12.900,-7.400) (12.684,-7.581) (12.667,-7.628) (12.669,-8.580) (12.799,-9.026) (12.825,-9.316) (12.972,-9.500) (13.018,-9.598) (13.040,-9.706) (13.030,-9.954) (13.004,-10.055) (12.947,-10.157) (12.885,-10.223) (12.801,-10.282).
+79. **ADD silhouette** "Relief step 3, 0.38 in from the lines (17)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (14.456,-2.267) (14.473,-2.532) (14.569,-2.605) (14.799,-2.841) (14.892,-2.986) (14.922,-3.118) (14.915,-3.386) (15.123,-3.438) (15.250,-3.511) (15.308,-3.354) (15.240,-3.027) (15.272,-2.721) (15.311,-2.624) (15.382,-2.530) (15.581,-2.372) (15.642,-2.269) (15.702,-2.003) (15.675,-1.996) (15.574,-2.032) (15.484,-2.144) (15.192,-2.406) (15.098,-2.459) (14.997,-2.487) (14.890,-2.490) (14.774,-2.462) (14.679,-2.412) (14.489,-2.251) (14.475,-2.246).
+80. **ADD silhouette** "Relief step 3, 0.38 in from the lines (18)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (10.227,7.784) (10.485,7.376) (10.813,6.980) (10.840,6.977) (10.846,7.003) (10.726,7.216) (10.613,7.561) (10.506,7.618) (10.256,7.811) (10.230,7.810).
+81. **ADD silhouette** "Relief step 3, 0.38 in from the lines (19)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (12.671,6.005) (12.706,5.926) (12.981,5.516) (13.095,5.427) (13.122,5.430) (13.122,5.457) (12.784,5.939) (12.703,6.027) (12.678,6.030).
+82. **ADD silhouette** "Relief step 3, 0.38 in from the lines (20)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (0.895,-15.843) (1.143,-15.773) (1.434,-15.765) (1.525,-15.729) (1.772,-15.526) (2.063,-15.407) (2.223,-15.379) (2.241,-15.358) (2.165,-15.275) (2.080,-15.133) (1.931,-15.135) (1.689,-15.078) (0.667,-15.050) (0.565,-15.021) (0.474,-14.969) (0.397,-14.896) (0.331,-14.781) (0.305,-14.769) (0.209,-14.906) (0.077,-15.037) (-0.009,-15.094) (-0.121,-15.132) (-0.315,-15.157) (-0.328,-15.199) (-0.298,-15.448) (-0.307,-15.554) (-0.349,-15.667) (-0.400,-15.743) (-0.469,-15.808) (-0.470,-15.837).
+83. **ADD silhouette** "Relief step 3, 0.38 in from the lines (21)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (3.891,-15.207) (4.178,-15.030) (4.971,-14.834) (5.326,-14.653) (5.468,-14.461) (5.640,-14.315) (5.643,-14.285) (5.510,-14.269) (5.358,-14.219) (5.148,-14.227) (4.853,-14.340) (4.695,-14.366) (4.495,-14.526) (4.383,-14.575) (4.217,-14.604) (4.086,-14.868) (3.864,-15.085) (3.861,-15.190).
+84. **ADD silhouette** "Relief step 3, 0.38 in from the lines (22)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (5.912,-12.910) (6.162,-13.043) (6.241,-13.112) (6.302,-13.199) (6.338,-13.199) (6.361,-13.138) (6.308,-12.954) (6.301,-12.837) (6.335,-12.694) (6.472,-12.370) (6.442,-12.361) (6.217,-12.530) (6.019,-12.776) (5.905,-12.875).
+85. **ADD silhouette** "Relief step 3, 0.38 in from the lines (23)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (9.972,-11.041) (10.030,-11.146) (10.136,-11.581) (10.130,-11.701) (10.089,-11.818) (10.020,-11.917) (9.852,-12.073) (9.849,-12.157) (9.869,-12.178) (10.083,-11.964) (10.191,-11.877) (10.254,-11.838) (10.375,-11.794) (10.503,-11.788) (10.714,-11.837) (10.815,-11.892) (10.887,-11.960) (10.949,-12.053) (10.974,-12.061) (11.095,-11.836) (11.322,-11.580) (11.373,-11.318) (11.435,-11.191) (11.507,-11.112) (11.610,-11.045) (11.799,-11.004) (11.818,-10.983) (11.724,-10.888) (11.415,-10.785) (10.942,-10.837) (10.676,-10.915) (9.914,-10.927) (9.894,-10.947).
+86. **ADD silhouette** "Relief step 3, 0.38 in from the lines (24)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (7.537,-13.703) (7.944,-13.583) (8.184,-13.459) (8.196,-13.437) (8.176,-13.421) (7.990,-13.420) (7.880,-13.396) (7.734,-13.325) (7.632,-13.237) (7.603,-13.233) (7.534,-13.302) (7.551,-13.524) (7.511,-13.691).
+87. **ADD silhouette** "Relief step 3, 0.38 in from the lines (25)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-2.832,-15.450) (-2.562,-15.449) (-2.249,-15.328) (-2.129,-15.300) (-1.625,-15.310) (-1.604,-15.291) (-1.836,-15.019) (-1.916,-14.856) (-1.971,-14.819) (-2.125,-14.780) (-2.791,-15.166) (-2.819,-15.349) (-2.851,-15.422).
+88. **ADD silhouette** "Relief step 3, 0.38 in from the lines (26)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-5.383,-14.301) (-5.368,-14.408) (-5.223,-14.558) (-4.311,-15.048) (-4.214,-15.117) (-4.189,-15.117) (-4.153,-14.980) (-4.074,-14.831) (-4.154,-14.706) (-4.195,-14.564) (-4.300,-14.506) (-4.380,-14.433) (-4.488,-14.238) (-4.730,-14.160) (-4.914,-14.250) (-5.013,-14.275) (-5.363,-14.279).
+89. **ADD silhouette** "Relief step 3, 0.38 in from the lines (27)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-7.370,-13.881) (-7.422,-13.625) (-7.483,-13.563) (-7.814,-13.425) (-8.040,-13.235) (-8.243,-13.157) (-8.374,-13.269) (-8.473,-13.313) (-8.581,-13.331) (-8.703,-13.324) (-8.725,-13.339) (-8.714,-13.362) (-8.435,-13.500) (-8.277,-13.625) (-7.567,-13.978) (-7.396,-14.034) (-7.325,-14.041) (-7.303,-14.024).
+90. **ADD silhouette** "Relief step 3, 0.38 in from the lines (28)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-11.048,-11.258) (-10.939,-11.312) (-10.736,-11.489) (-10.557,-11.785) (-10.385,-11.917) (-10.322,-11.986) (-10.149,-12.275) (-10.126,-12.268) (-9.947,-12.099) (-9.825,-12.039) (-9.708,-12.020) (-9.577,-12.028) (-9.376,-12.080) (-9.339,-11.923) (-9.295,-11.841) (-9.230,-11.767) (-9.237,-11.735) (-9.367,-11.651) (-9.710,-11.334) (-10.336,-11.008) (-10.487,-11.011) (-11.023,-11.145) (-11.082,-11.182).
+91. **ADD silhouette** "Relief step 3, 0.38 in from the lines (29)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-15.829,-2.334) (-15.700,-2.594) (-15.562,-2.779) (-15.520,-2.884) (-15.484,-3.269) (-15.365,-3.579) (-15.341,-3.718) (-15.046,-3.842) (-14.811,-3.678) (-14.773,-3.441) (-14.724,-3.319) (-14.583,-3.147) (-14.489,-3.078) (-14.392,-3.040) (-14.068,-2.983) (-13.737,-2.811) (-13.595,-2.767) (-13.022,-2.754) (-13.040,-2.566) (-12.989,-1.887) (-12.994,-1.872) (-13.022,-1.871) (-13.248,-2.011) (-13.369,-2.398) (-13.420,-2.489) (-13.491,-2.564) (-13.630,-2.644) (-13.941,-2.743) (-14.261,-2.731) (-14.374,-2.689) (-14.471,-2.619) (-14.546,-2.525) (-14.589,-2.428) (-14.642,-2.077) (-14.665,-2.059) (-14.951,-2.452) (-15.042,-2.523) (-15.164,-2.572) (-15.362,-2.589) (-15.488,-2.565) (-15.630,-2.483) (-15.806,-2.306) (-15.821,-2.308).
+92. **ADD silhouette** "Relief step 3, 0.38 in from the lines (30)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-14.222,-1.161) (-14.097,-1.086) (-13.945,-1.050) (-13.821,-0.826) (-13.729,-0.730) (-13.726,-0.701) (-13.912,-0.672) (-14.086,-0.594) (-14.197,-1.019) (-14.253,-1.136) (-14.247,-1.161).
+93. **ADD silhouette** "Relief step 3, 0.38 in from the lines (31)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-12.955,0.700) (-12.896,0.769) (-12.787,0.843) (-12.775,0.866) (-12.903,1.012) (-12.957,1.188) (-12.978,1.205) (-13.013,1.175) (-13.050,1.091) (-13.049,1.031) (-12.994,0.860) (-12.990,0.716) (-12.985,0.700).
+94. **ADD silhouette** "Relief step 3, 0.38 in from the lines (32)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-6.127,11.622) (-6.036,11.654) (-5.874,11.679) (-5.873,11.705) (-5.916,11.761) (-5.998,11.934) (-6.023,11.945) (-6.488,11.779) (-6.736,11.558) (-6.877,11.472) (-6.916,11.268) (-6.905,11.241).
+95. **ADD silhouette** "Relief step 3, 0.38 in from the lines (33)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-11.402,6.550) (-11.053,7.182) (-11.065,7.211) (-11.267,7.065) (-11.411,7.004) (-11.436,6.569) (-11.427,6.545).
+96. **ADD silhouette** "Relief step 3, 0.38 in from the lines (34)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-13.570,2.585) (-13.460,2.620) (-13.346,2.626) (-13.246,2.606) (-13.093,2.542) (-13.072,2.546) (-13.013,2.603) (-12.917,2.798) (-12.815,3.383) (-12.646,3.892) (-12.377,4.426) (-12.360,4.589) (-12.374,4.610) (-12.674,4.493) (-12.825,4.342) (-13.071,3.969) (-13.256,3.217) (-13.304,3.120) (-13.425,2.965) (-13.596,2.611) (-13.597,2.595).
+97. **ADD silhouette** "Relief step 3, 0.38 in from the lines (35)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-15.651,2.555) (-15.642,2.535) (-15.520,2.454) (-15.501,2.472) (-15.435,2.713) (-15.439,2.803) (-15.533,3.127) (-15.562,3.139).
+98. **ADD silhouette** "Relief step 3, 0.38 in from the lines (36)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-16.147,0.628) (-16.107,0.677) (-16.004,1.026) (-15.891,1.231) (-15.904,1.261) (-15.989,1.291) (-16.017,1.279) (-16.116,0.974) (-16.181,0.645) (-16.177,0.629).
+99. **ADD silhouette** "Relief step 3, 0.38 in from the lines (37)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-12.225,9.449) (-11.877,9.725) (-11.756,9.773) (-11.536,9.803) (-11.540,9.832) (-11.591,9.872) (-11.657,9.958) (-11.717,10.114) (-11.750,10.103) (-11.773,10.024) (-11.833,9.916) (-12.252,9.478) (-12.253,9.450).
+100. **ADD silhouette** "Relief step 3, 0.38 in from the lines (38)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-5.719,14.565) (-5.538,14.500) (-5.466,14.443) (-5.384,14.347) (-5.357,14.343) (-5.281,14.532) (-5.218,14.609) (-5.098,14.707) (-5.093,14.733) (-5.124,14.745) (-5.179,14.711) (-5.315,14.666) (-5.719,14.604) (-5.736,14.585).
+101. **ADD silhouette** "Relief step 3, 0.38 in from the lines (39)": an outline with holes, extruded Z 6.05 to 6.24. loop 1 (outside): (-6.950,14.241) (-7.182,14.186) (-7.271,14.139) (-7.514,13.915) (-7.697,13.800) (-7.706,13.777) (-7.584,13.668) (-7.373,13.852) (-7.289,13.902) (-7.027,13.987) (-6.925,14.224).
+102. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-16.729,4.762) (-16.627,4.915) (-16.402,5.150) (-16.217,5.294) (-16.100,5.489) (-16.043,5.785) (-16.040,6.811) (-16.056,6.830) (-16.078,6.818) (-16.421,5.943) (-16.546,5.354) (-16.589,5.226) (-16.740,4.900) (-16.766,4.775) (-16.753,4.752).
+103. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-17.133,3.323) (-17.078,3.310) (-17.053,3.329) (-17.033,3.640) (-16.895,4.024) (-16.867,4.190) (-16.880,4.213) (-16.905,4.202) (-17.064,3.834) (-17.149,3.346).
+104. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-14.979,8.874) (-14.751,9.006) (-14.629,9.051) (-14.311,9.365) (-14.040,9.713) (-13.767,9.914) (-13.481,10.196) (-13.304,10.497) (-13.213,10.597) (-13.063,10.710) (-12.906,10.918) (-12.709,11.321) (-12.561,11.504) (-12.502,11.663) (-12.244,12.165) (-12.167,12.283) (-11.752,12.779) (-11.113,13.274) (-11.005,13.378) (-11.004,13.405) (-11.032,13.408) (-11.885,12.748) (-12.780,11.857) (-13.647,10.834) (-14.206,9.975) (-14.863,9.134) (-15.006,8.902) (-15.008,8.885).
+105. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-10.457,13.802) (-10.164,13.908) (-9.962,13.935) (-9.848,14.007) (-9.628,14.092) (-9.425,14.326) (-8.974,14.627) (-8.712,14.874) (-8.709,14.899) (-8.734,14.907) (-8.877,14.843) (-10.149,14.089) (-10.476,13.837) (-10.481,13.811).
+106. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 6.19 to 6.3. 2 loop(s), 536 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+107. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (14.969,-5.907) (14.877,-6.038) (14.702,-6.219) (14.549,-6.336) (13.895,-6.616) (13.582,-6.809) (13.284,-7.111) (13.153,-7.425) (13.057,-7.554) (12.895,-7.691) (12.888,-8.543) (13.015,-8.985) (13.039,-9.227) (13.134,-9.342) (13.157,-9.333) (13.362,-9.016) (13.764,-8.191) (13.901,-7.994) (14.025,-7.676) (14.510,-7.073) (14.611,-6.741) (14.688,-6.601) (14.948,-6.326) (15.333,-6.058) (15.325,-6.035) (15.262,-5.994) (14.994,-5.899).
+108. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (10.376,-11.576) (10.503,-11.567) (10.607,-11.581) (10.775,-11.625) (10.922,-11.694) (11.115,-11.480) (11.163,-11.251) (11.261,-11.059) (11.259,-11.030) (10.989,-11.054) (10.711,-11.132) (10.269,-11.151) (10.355,-11.557).
+109. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-0.073,-15.623) (0.861,-15.623) (1.108,-15.556) (1.391,-15.546) (1.674,-15.321) (1.655,-15.297) (0.635,-15.268) (0.483,-15.225) (0.311,-15.124) (0.205,-15.217) (0.086,-15.293) (-0.080,-15.354) (-0.093,-15.601).
+110. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (4.899,-14.624) (5.068,-14.538) (5.077,-14.512) (5.052,-14.501) (4.908,-14.554) (4.789,-14.576) (4.723,-14.628) (4.724,-14.659).
+111. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-4.380,-14.723) (-4.549,-14.574) (-4.657,-14.412) (-4.715,-14.399) (-4.873,-14.473) (-4.865,-14.500) (-4.408,-14.746) (-4.381,-14.738).
+112. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-10.076,-11.921) (-9.894,-11.830) (-9.734,-11.801) (-9.576,-11.807) (-9.554,-11.787) (-9.838,-11.515) (-10.387,-11.230) (-10.456,-11.230) (-10.616,-11.275) (-10.614,-11.300) (-10.494,-11.450) (-10.389,-11.636) (-10.227,-11.762) (-10.105,-11.916).
+113. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-14.699,-6.924) (-14.492,-7.263) (-13.953,-7.898) (-13.847,-8.073) (-13.732,-8.460) (-13.380,-9.079) (-13.122,-9.845) (-13.078,-10.123) (-13.022,-10.208) (-12.994,-10.213) (-12.839,-10.097) (-12.898,-9.858) (-12.885,-9.676) (-12.770,-9.346) (-12.673,-9.169) (-12.658,-8.846) (-12.592,-8.611) (-12.589,-8.242) (-12.569,-8.082) (-12.795,-7.802) (-13.109,-7.036) (-13.403,-6.831) (-13.609,-6.729) (-13.787,-6.684) (-13.888,-6.685) (-14.246,-6.807) (-14.402,-6.825) (-14.648,-6.797) (-14.788,-6.757) (-14.815,-6.772).
+114. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-15.083,-6.535) (-15.132,-6.468) (-15.196,-6.308) (-15.230,-6.067) (-15.214,-5.899) (-15.161,-5.753) (-15.076,-5.624) (-14.973,-5.525) (-14.811,-5.416) (-14.832,-5.392) (-14.936,-5.395) (-15.096,-5.358) (-15.194,-5.311) (-15.451,-5.567) (-15.621,-5.804) (-15.866,-6.009) (-15.110,-6.563) (-15.084,-6.561).
+115. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (-15.306,-2.835) (-15.265,-3.225) (-15.144,-3.558) (-15.076,-3.585) (-15.009,-3.532) (-14.982,-3.369) (-14.901,-3.189) (-14.732,-2.986) (-14.553,-2.868) (-14.541,-2.845) (-14.621,-2.780) (-14.773,-2.589) (-14.949,-2.723) (-15.117,-2.787) (-15.288,-2.808).
+116. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (16.382,-4.363) (16.397,-4.435) (16.395,-4.573) (16.409,-4.593) (16.634,-4.533) (16.626,-4.504) (16.542,-4.459) (16.417,-4.345) (16.401,-4.338).
+117. **ADD silhouette** "Relief step 4, 0.6 in from the lines (16)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (17.121,1.384) (17.240,1.449) (17.385,1.487) (17.400,1.508) (17.269,3.099) (17.159,3.479) (17.137,3.493) (17.119,3.473) (17.111,3.112) (17.043,2.866) (17.033,2.171) (16.966,1.926) (16.966,1.731) (17.018,1.554) (17.093,1.393).
+118. **ADD silhouette** "Relief step 4, 0.6 in from the lines (17)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (15.667,7.858) (15.771,7.353) (15.882,7.133) (15.922,6.984) (15.945,6.230) (16.227,5.896) (16.442,5.386) (16.632,5.345) (16.641,5.371) (16.532,5.641) (16.178,7.002) (15.847,7.668) (15.702,7.875) (15.678,7.881).
+119. **ADD silhouette** "Relief step 4, 0.6 in from the lines (18)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (13.945,10.373) (14.012,10.237) (14.091,10.002) (14.128,9.836) (14.256,9.678) (14.408,9.377) (14.511,9.295) (14.602,9.193) (14.665,9.092) (14.873,8.920) (15.010,8.742) (15.169,8.622) (15.227,8.557) (15.253,8.552) (15.260,8.578) (15.210,8.687) (14.850,9.070) (14.751,9.212) (14.560,9.591) (13.979,10.395) (13.950,10.400).
+120. **ADD silhouette** "Relief step 4, 0.6 in from the lines (19)": an outline with holes, extruded Z 6.19 to 6.3. loop 1 (outside): (10.966,13.417) (10.798,13.520) (10.389,13.838) (10.359,13.831) (10.504,13.453) (10.747,13.443) (10.950,13.381) (10.975,13.392).
+121. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 6.4.
+122. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 6) (10.6, 6) (10.6, 6.4) (0, 6.4) a full 360 deg about Z (144 segments).
+123. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 5.7) (7.35, 5.7) (7.35, 6.4) (7.15, 6.4) a full 360 deg about Z (144 segments).
+124. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 6.4. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+125. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 6.4. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
 
 <a id="er_tide"></a>
 ### Tide
 
-Wave defense: six rolling waves with swirl grooves.
+Wave defense: braided waves flowing round the ring, crests curling over.
 
-Computed mass 3.54 g.
+Computed mass 3.84 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Tide energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent aquamarine** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2953 mm³, mass 3.54 g, Z 0 to 5.6, largest radius 18.35 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent aquamarine** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 3198 mm³, mass 3.84 g, Z 0 to 5.6, largest radius 18.34 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 5.2) (5.1, 5.2) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = 17.35 + 1.0*sin(pi*frac(a/60))^1.5 shifted (six waves, steep fronts); z_bottom = 1.6; z_top = 5.6 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 17.35     2.00: 17.35     4.00: 17.37     6.00: 17.39     8.00: 17.43    10.00: 17.48
-     12.00: 17.53    14.00: 17.60    16.00: 17.68    18.00: 17.76    20.00: 17.84    22.00: 17.93
-     24.00: 18.02    26.00: 18.10    28.00: 18.18    30.00: 18.24    32.00: 18.30    34.00: 18.33
-     36.00: 18.35    38.00: 18.34    40.00: 18.32    42.00: 18.27    44.00: 18.20    46.00: 18.10
-     48.00: 18.00    50.00: 17.87    52.00: 17.75    54.00: 17.62    56.00: 17.50    58.00: 17.41
-     60.00: 17.35
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 4.7) (7.2, 4.7) (7.2, 5.7) (0, 5.7) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 30": from 15 to 45 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.7.
-6. **CUT polar sweep** "Window at 90": from 75 to 105 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.7.
-7. **CUT polar sweep** "Window at 150": from 135 to 165 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.7.
-8. **CUT polar sweep** "Window at 210": from 195 to 225 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.7.
-9. **CUT polar sweep** "Window at 270": from 255 to 285 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.7.
-10. **CUT polar sweep** "Window at 330": from 315 to 345 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.7.
-11. **CUT polar sweep** "Swirl groove from 0": from 0 to 46 deg (one column every 1 deg, 2 across the radius); r_in = 14.8 + 2.4*(a - a0)/46; r_out = 15.5 + 2.4*(a - a0)/46; z_bottom = 5; z_top = 5.8.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-      0.00: 15.50     2.00: 15.60     4.00: 15.71     6.00: 15.81     8.00: 15.92    10.00: 16.02
-     12.00: 16.13    14.00: 16.23    16.00: 16.33    18.00: 16.44    20.00: 16.54    22.00: 16.65
-     24.00: 16.75    26.00: 16.86    28.00: 16.96    30.00: 17.07    32.00: 17.17    34.00: 17.27
-     36.00: 17.38    38.00: 17.48    40.00: 17.59    42.00: 17.69    44.00: 17.80    46.00: 17.90
-   ```
-12. **CUT polar sweep** "Swirl groove from 60": from 60 to 106 deg (one column every 1 deg, 2 across the radius); r_in = 14.8 + 2.4*(a - a0)/46; r_out = 15.5 + 2.4*(a - a0)/46; z_bottom = 5; z_top = 5.8.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-     60.00: 15.50    62.00: 15.60    64.00: 15.71    66.00: 15.81    68.00: 15.92    70.00: 16.02
-     72.00: 16.13    74.00: 16.23    76.00: 16.33    78.00: 16.44    80.00: 16.54    82.00: 16.65
-     84.00: 16.75    86.00: 16.86    88.00: 16.96    90.00: 17.07    92.00: 17.17    94.00: 17.27
-     96.00: 17.38    98.00: 17.48   100.00: 17.59   102.00: 17.69   104.00: 17.80   106.00: 17.90
-   ```
-13. **CUT polar sweep** "Swirl groove from 120": from 120 to 166 deg (one column every 1 deg, 2 across the radius); r_in = 14.8 + 2.4*(a - a0)/46; r_out = 15.5 + 2.4*(a - a0)/46; z_bottom = 5; z_top = 5.8.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    120.00: 15.50   122.00: 15.60   124.00: 15.71   126.00: 15.81   128.00: 15.92   130.00: 16.02
-    132.00: 16.13   134.00: 16.23   136.00: 16.33   138.00: 16.44   140.00: 16.54   142.00: 16.65
-    144.00: 16.75   146.00: 16.86   148.00: 16.96   150.00: 17.07   152.00: 17.17   154.00: 17.27
-    156.00: 17.38   158.00: 17.48   160.00: 17.59   162.00: 17.69   164.00: 17.80   166.00: 17.90
-   ```
-14. **CUT polar sweep** "Swirl groove from 180": from 180 to 226 deg (one column every 1 deg, 2 across the radius); r_in = 14.8 + 2.4*(a - a0)/46; r_out = 15.5 + 2.4*(a - a0)/46; z_bottom = 5; z_top = 5.8.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    180.00: 15.50   182.00: 15.60   184.00: 15.71   186.00: 15.81   188.00: 15.92   190.00: 16.02
-    192.00: 16.13   194.00: 16.23   196.00: 16.33   198.00: 16.44   200.00: 16.54   202.00: 16.65
-    204.00: 16.75   206.00: 16.86   208.00: 16.96   210.00: 17.07   212.00: 17.17   214.00: 17.27
-    216.00: 17.38   218.00: 17.48   220.00: 17.59   222.00: 17.69   224.00: 17.80   226.00: 17.90
-   ```
-15. **CUT polar sweep** "Swirl groove from 240": from 240 to 286 deg (one column every 1 deg, 2 across the radius); r_in = 14.8 + 2.4*(a - a0)/46; r_out = 15.5 + 2.4*(a - a0)/46; z_bottom = 5; z_top = 5.8.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    240.00: 15.50   242.00: 15.60   244.00: 15.71   246.00: 15.81   248.00: 15.92   250.00: 16.02
-    252.00: 16.13   254.00: 16.23   256.00: 16.33   258.00: 16.44   260.00: 16.54   262.00: 16.65
-    264.00: 16.75   266.00: 16.86   268.00: 16.96   270.00: 17.07   272.00: 17.17   274.00: 17.27
-    276.00: 17.38   278.00: 17.48   280.00: 17.59   282.00: 17.69   284.00: 17.80   286.00: 17.90
-   ```
-16. **CUT polar sweep** "Swirl groove from 300": from 300 to 346 deg (one column every 1 deg, 2 across the radius); r_in = 14.8 + 2.4*(a - a0)/46; r_out = 15.5 + 2.4*(a - a0)/46; z_bottom = 5; z_top = 5.8.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    300.00: 15.50   302.00: 15.60   304.00: 15.71   306.00: 15.81   308.00: 15.92   310.00: 16.02
-    312.00: 16.13   314.00: 16.23   316.00: 16.33   318.00: 16.44   320.00: 16.54   322.00: 16.65
-    324.00: 16.75   326.00: 16.86   328.00: 16.96   330.00: 17.07   332.00: 17.17   334.00: 17.27
-    336.00: 17.38   338.00: 17.48   340.00: 17.59   342.00: 17.69   344.00: 17.80   346.00: 17.90
-   ```
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 4.9. 2 loop(s), 206 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 4.85 to 5.18. 49 loop(s), 2535 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 4.85 to 5.18. loop 1 (outside): (16.160,-2.577) (16.159,-2.626) (16.229,-2.805) (16.346,-2.954) (16.372,-2.959) (16.380,-2.933) (16.198,-2.570) (16.185,-2.559).
+5. **ADD silhouette** "Relief step 1, 0.06 in from the lines (3)": an outline with holes, extruded Z 4.85 to 5.18. loop 1 (outside): (-8.877,-14.690) (-8.312,-14.909) (-8.020,-14.979) (-7.972,-15.004) (-7.289,-14.992) (-7.270,-14.975) (-7.283,-14.953) (-7.361,-14.929) (-7.836,-14.909) (-8.026,-14.771) (-8.654,-14.492) (-8.672,-14.489) (-8.729,-14.559) (-8.885,-14.653) (-8.895,-14.666).
+6. **ADD silhouette** "Relief step 1, 0.06 in from the lines (4)": an outline with holes, extruded Z 4.85 to 5.18. loop 1 (outside): (-10.347,-14.011) (-9.912,-14.302) (-9.770,-14.369) (-9.745,-14.362) (-9.748,-14.336) (-9.962,-14.149) (-10.327,-13.976) (-10.353,-13.984).
+7. **ADD silhouette** "Relief step 1, 0.06 in from the lines (5)": an outline with holes, extruded Z 4.85 to 5.18. loop 1 (outside): (10.812,-13.285) (11.011,-13.127) (11.090,-13.100) (11.108,-13.033) (11.143,-12.984) (11.142,-12.958) (11.116,-12.955) (10.811,-13.062) (10.780,-13.264) (10.783,-13.280).
+8. **ADD silhouette** "Relief step 1, 0.06 in from the lines (6)": an outline with holes, extruded Z 4.85 to 5.18. loop 1 (outside): (7.257,13.132) (7.441,12.990) (7.583,12.404) (7.792,12.058) (8.085,11.906) (8.180,11.901) (8.341,11.959) (8.702,11.980) (8.711,12.320) (8.496,12.753) (8.133,13.044) (7.817,13.164) (7.658,13.341) (7.114,13.355) (7.093,13.336).
+9. **ADD silhouette** "Relief step 1, 0.06 in from the lines (7)": an outline with holes, extruded Z 4.85 to 5.18. loop 1 (outside): (6.732,-11.102) (6.744,-11.236) (6.787,-11.274) (7.049,-11.272) (7.088,-11.233) (7.088,-11.120) (7.039,-11.073) (6.751,-11.080).
+10. **ADD silhouette** "Relief step 1, 0.06 in from the lines (8)": an outline with holes, extruded Z 4.85 to 5.18. loop 1 (outside): (1.129,14.216) (1.598,13.693) (1.757,13.641) (1.763,13.671) (1.707,13.741) (1.530,13.868) (1.443,14.021) (1.085,14.384) (0.890,14.508) (0.784,14.662) (0.598,14.734) (0.571,14.720).
+11. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 5.13 to 5.4. 20 loop(s), 2507 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+12. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 5.13 to 5.4. loop 1 (outside): (4.315,-12.968) (4.561,-13.075) (5.023,-13.183) (5.654,-13.420) (5.961,-13.627) (6.059,-13.743) (6.177,-13.719) (6.637,-13.712) (6.728,-13.727) (7.031,-13.834) (7.247,-13.791) (7.323,-13.798) (7.473,-13.851) (7.915,-13.853) (8.451,-13.703) (8.944,-13.688) (9.042,-13.621) (9.022,-13.598) (6.844,-13.595) (6.424,-13.453) (6.138,-13.427) (5.866,-13.338) (5.777,-13.286) (5.650,-13.143) (5.517,-13.195) (5.306,-13.196) (5.192,-13.156) (4.928,-12.987) (4.471,-12.967) (4.329,-12.931) (4.304,-12.943).
+13. **ADD silhouette** "Relief step 2, 0.2 in from the lines (3)": an outline with holes, extruded Z 5.13 to 5.4. loop 1 (outside): (5.671,-14.374) (5.958,-14.448) (5.983,-14.431) (5.896,-14.268) (5.662,-14.340).
+14. **ADD silhouette** "Relief step 2, 0.2 in from the lines (4)": an outline with holes, extruded Z 5.13 to 5.4. loop 1 (outside): (15.684,-6.947) (15.744,-6.973) (15.840,-7.046) (15.870,-7.040) (15.919,-6.954) (15.933,-6.760) (15.904,-6.758) (15.724,-6.871) (15.671,-6.925).
+15. **ADD silhouette** "Relief step 2, 0.2 in from the lines (5)": an outline with holes, extruded Z 5.13 to 5.4. loop 1 (outside): (13.325,-8.636) (13.072,-8.661) (12.897,-8.798) (12.921,-8.819) (13.251,-8.750) (13.342,-8.670) (13.348,-8.655).
+16. **ADD silhouette** "Relief step 2, 0.2 in from the lines (6)": an outline with holes, extruded Z 5.13 to 5.4. loop 1 (outside): (7.516,13.118) (7.579,13.026) (7.714,12.457) (7.892,12.163) (8.124,12.043) (8.303,12.095) (8.564,12.114) (8.571,12.289) (8.384,12.663) (8.063,12.920) (7.752,13.040) (7.696,13.083) (7.604,13.195) (7.459,13.206) (7.439,13.184).
+17. **ADD silhouette** "Relief step 2, 0.2 in from the lines (7)": an outline with holes, extruded Z 5.13 to 5.4. loop 1 (outside): (-6.130,14.543) (-6.312,14.605) (-7.141,14.605) (-7.368,14.536) (-7.611,14.530) (-7.630,14.505) (-7.591,14.482) (-6.136,14.504) (-6.116,14.521).
+18. **ADD silhouette** "Relief step 2, 0.2 in from the lines (8)": an outline with holes, extruded Z 5.13 to 5.4. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+19. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 5.35 to 5.54. 1 loop(s), 119 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+20. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-16.394,-6.724) (-16.046,-7.267) (-15.515,-7.787) (-15.489,-7.789) (-15.469,-7.739) (-15.475,-7.714) (-15.631,-7.601) (-15.775,-7.408) (-16.012,-7.217) (-16.086,-7.109) (-16.154,-6.923) (-16.362,-6.700) (-16.389,-6.697).
+21. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-17.116,-1.649) (-17.088,-1.631) (-17.058,-1.498) (-17.009,-1.395) (-16.808,-1.157) (-16.788,-1.113) (-16.739,-0.839) (-16.917,-0.726) (-17.044,-0.951) (-17.139,-1.625).
+22. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-15.772,0.156) (-15.679,0.132) (-15.547,0.045) (-15.515,0.050) (-15.443,0.175) (-15.316,0.296) (-15.136,0.645) (-14.610,1.338) (-14.319,1.586) (-13.995,2.240) (-13.738,2.533) (-13.625,2.830) (-13.462,3.040) (-13.430,3.281) (-13.313,3.558) (-13.321,3.807) (-13.500,4.122) (-13.565,4.134) (-13.632,4.071) (-13.604,3.670) (-13.632,3.546) (-13.695,3.434) (-13.946,3.182) (-14.053,3.119) (-14.146,3.092) (-14.255,3.087) (-14.437,3.120) (-14.449,3.098) (-14.441,2.968) (-14.461,2.768) (-14.491,2.672) (-14.542,2.585) (-14.713,2.410) (-14.810,2.350) (-14.922,2.317) (-15.027,2.306) (-15.030,2.279) (-14.976,2.198) (-14.931,2.051) (-14.919,1.918) (-14.959,1.742) (-15.375,1.060) (-15.484,0.613) (-15.547,0.497) (-15.784,0.187).
+23. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-14.027,5.276) (-13.844,5.323) (-13.228,5.337) (-13.117,5.325) (-12.663,5.212) (-12.558,5.151) (-12.315,4.922) (-11.950,5.460) (-11.740,5.893) (-11.366,6.276) (-11.284,6.337) (-11.276,6.364) (-11.438,6.462) (-11.506,6.538) (-11.566,6.644) (-11.749,6.621) (-12.014,6.451) (-12.439,6.281) (-12.693,6.075) (-13.027,5.951) (-13.996,5.352) (-14.056,5.297).
+24. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-16.875,2.878) (-16.998,2.848) (-17.146,2.856) (-17.157,2.833) (-17.042,2.361) (-16.700,1.675) (-16.595,1.547) (-16.552,1.592) (-16.525,1.800) (-16.424,2.002) (-16.561,2.142) (-16.618,2.225) (-16.826,2.715) (-16.852,2.871).
+25. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 5.35 to 5.54. 1 loop(s), 117 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+26. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 5.35 to 5.54. 3 loop(s), 1008 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+27. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 5.35 to 5.54. 1 loop(s), 78 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+28. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 5.35 to 5.54. 1 loop(s), 65 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+29. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (3.540,15.747) (3.608,15.734) (3.762,15.647) (4.547,14.960) (4.691,14.876) (4.776,14.809) (4.854,14.852) (4.848,14.876) (3.573,15.884) (3.554,15.868) (3.524,15.773).
+30. **ADD silhouette** "Relief step 3, 0.38 in from the lines (12)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (6.613,14.354) (6.722,14.229) (6.913,14.285) (7.414,14.288) (7.552,14.266) (7.774,14.192) (7.800,14.213) (7.795,14.326) (7.775,14.349) (6.812,14.348) (6.622,14.388).
+31. **ADD silhouette** "Relief step 3, 0.38 in from the lines (13)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (7.823,12.785) (7.886,12.520) (8.021,12.299) (8.155,12.236) (8.356,12.284) (8.361,12.308) (8.240,12.548) (7.974,12.762) (7.850,12.808).
+32. **ADD silhouette** "Relief step 3, 0.38 in from the lines (14)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-2.009,14.776) (-1.863,14.619) (-1.811,14.526) (-1.779,14.378) (-1.767,14.069) (-1.781,13.944) (-1.855,13.753) (-1.947,13.630) (-1.927,13.610) (-1.576,13.618) (-0.972,13.882) (-0.836,13.899) (-0.741,13.892) (-0.634,14.058) (-0.550,14.124) (-0.468,14.163) (-0.473,14.188) (-0.599,14.319) (-0.775,14.585) (-0.846,14.757) (-1.062,14.737) (-1.546,14.737) (-1.680,14.758) (-1.846,14.811) (-1.996,14.811) (-2.010,14.805).
+33. **ADD silhouette** "Relief step 3, 0.38 in from the lines (15)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (14.609,-1.945) (14.769,-1.959) (14.902,-2.010) (14.999,-2.087) (15.064,-2.174) (15.121,-2.310) (15.148,-2.322) (15.226,-2.152) (15.458,-1.828) (15.570,-1.452) (15.865,-0.960) (15.935,-0.891) (16.032,-0.834) (16.159,-0.801) (16.258,-0.802) (16.367,-0.829) (16.468,-0.886) (16.521,-0.936) (16.554,-0.929) (16.742,-0.418) (16.794,-0.323) (17.034,0.004) (17.094,0.355) (17.276,0.845) (17.410,1.566) (17.399,1.588) (17.217,1.574) (17.048,1.629) (16.835,1.398) (16.736,1.067) (16.689,0.978) (16.440,0.698) (16.322,0.393) (16.118,0.144) (15.999,-0.098) (15.514,-0.823) (15.019,-1.342) (14.594,-1.913).
+34. **ADD silhouette** "Relief step 3, 0.38 in from the lines (16)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (17.007,-4.027) (16.918,-4.138) (17.012,-4.274) (17.078,-4.475) (17.100,-4.490) (17.117,-4.470) (17.115,-3.999) (17.097,-3.910) (17.070,-3.896).
+35. **ADD silhouette** "Relief step 3, 0.38 in from the lines (17)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (15.804,-7.966) (15.753,-7.963) (15.174,-8.592) (14.248,-9.273) (14.107,-9.341) (13.810,-9.427) (13.703,-9.519) (13.710,-9.621) (13.735,-9.627) (14.253,-9.357) (15.004,-8.832) (15.737,-8.108) (15.818,-7.997).
+36. **ADD silhouette** "Relief step 3, 0.38 in from the lines (18)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (12.503,-11.102) (12.454,-11.238) (12.575,-11.336) (12.632,-11.227) (12.662,-11.092) (12.639,-11.081).
+37. **ADD silhouette** "Relief step 3, 0.38 in from the lines (19)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-2.570,-16.746) (-2.583,-16.682) (-2.575,-16.566) (-2.507,-16.400) (-2.583,-16.336) (-2.694,-16.478) (-2.843,-16.571) (-2.713,-16.760) (-2.590,-16.770).
+38. **ADD silhouette** "Relief step 3, 0.38 in from the lines (20)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (3.252,-15.360) (3.340,-15.303) (3.470,-15.253) (3.696,-15.043) (3.697,-15.015) (3.465,-14.990) (3.311,-14.925) (3.283,-14.929) (3.270,-15.119) (3.224,-15.226) (3.044,-15.464) (3.061,-15.484) (3.133,-15.492).
+39. **ADD silhouette** "Relief step 3, 0.38 in from the lines (21)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (2.031,-14.394) (2.146,-14.439) (2.315,-14.577) (2.457,-14.533) (2.555,-14.523) (3.011,-14.591) (3.019,-14.562) (2.972,-14.480) (2.938,-14.359) (2.949,-14.074) (2.997,-13.940) (3.060,-13.852) (3.164,-13.769) (3.172,-13.743) (2.955,-13.631) (2.557,-13.616) (2.487,-13.821) (2.423,-13.923) (2.060,-14.247) (2.016,-14.368).
+40. **ADD silhouette** "Relief step 3, 0.38 in from the lines (22)": an outline with holes, extruded Z 5.35 to 5.54. 1 loop(s), 91 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+41. **ADD silhouette** "Relief step 3, 0.38 in from the lines (23)": an outline with holes, extruded Z 5.35 to 5.54. 1 loop(s), 75 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+42. **ADD silhouette** "Relief step 3, 0.38 in from the lines (24)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-11.913,-3.741) (-11.902,-3.395) (-11.884,-3.289) (-11.984,-3.174) (-12.013,-3.118) (-12.125,-2.851) (-12.145,-2.758) (-12.123,-1.741) (-12.180,-1.630) (-12.204,-1.537) (-12.221,-0.908) (-12.244,-0.889) (-12.270,-0.923) (-12.305,-1.207) (-12.422,-1.491) (-12.393,-2.264) (-12.422,-2.379) (-12.471,-2.469) (-12.554,-2.566) (-12.460,-2.673) (-12.407,-2.760) (-12.218,-3.301) (-11.951,-3.751) (-11.937,-3.761).
+43. **ADD silhouette** "Relief step 3, 0.38 in from the lines (25)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-13.862,-5.837) (-13.665,-5.751) (-13.575,-5.731) (-13.293,-5.727) (-13.113,-5.766) (-12.880,-5.913) (-12.853,-5.908) (-12.849,-5.894) (-12.918,-5.297) (-13.015,-5.149) (-13.131,-4.794) (-13.134,-4.675) (-13.092,-4.470) (-13.149,-4.174) (-13.261,-3.950) (-13.507,-3.661) (-13.536,-3.672) (-13.596,-3.804) (-13.766,-4.067) (-14.083,-5.043) (-13.987,-5.173) (-13.920,-5.340) (-13.890,-5.820).
+44. **ADD silhouette** "Relief step 3, 0.38 in from the lines (26)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-4.857,-14.271) (-4.566,-14.502) (-4.549,-14.478) (-4.559,-14.368) (-4.533,-14.152) (-4.467,-13.973) (-4.388,-13.882) (-4.286,-13.814) (-4.170,-13.778) (-3.999,-13.766) (-3.980,-13.744) (-4.144,-13.592) (-4.483,-13.127) (-4.561,-13.076) (-4.580,-13.092) (-4.619,-13.232) (-4.672,-13.325) (-4.787,-13.439) (-4.665,-13.609) (-4.617,-13.716) (-4.599,-13.832) (-4.612,-13.948) (-4.663,-14.071) (-4.736,-14.161) (-4.862,-14.246).
+45. **ADD silhouette** "Relief step 3, 0.38 in from the lines (27)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-5.937,-12.932) (-6.061,-12.843) (-6.644,-12.270) (-6.792,-12.182) (-7.071,-11.929) (-7.267,-11.935) (-7.368,-11.960) (-7.482,-12.213) (-7.585,-12.331) (-7.574,-12.419) (-7.410,-12.644) (-7.113,-12.882) (-6.299,-12.903) (-5.951,-12.968) (-5.929,-12.956).
+46. **ADD silhouette** "Relief step 3, 0.38 in from the lines (28)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (-0.856,-13.164) (-0.743,-13.046) (-0.637,-12.983) (-0.520,-12.951) (-0.415,-12.950) (-0.298,-12.980) (-0.068,-13.121) (0.082,-13.287) (0.324,-13.312) (0.410,-13.340) (0.498,-13.392) (0.643,-13.533) (0.721,-13.637) (0.746,-13.627) (0.840,-13.442) (0.983,-13.300) (0.965,-13.277) (0.876,-13.262) (0.764,-13.214) (0.671,-13.140) (0.600,-13.041) (0.559,-12.930) (0.550,-12.809) (0.586,-12.614) (0.656,-12.469) (0.602,-12.438) (0.303,-12.436) (0.057,-12.517) (-0.079,-12.539) (-0.927,-12.543) (-1.209,-12.488) (-1.216,-12.520) (-1.083,-12.664) (-0.974,-12.875) (-0.946,-12.951) (-0.914,-13.128) (-0.887,-13.163).
+47. **ADD silhouette** "Relief step 3, 0.38 in from the lines (29)": an outline with holes, extruded Z 5.35 to 5.54. loop 1 (outside): (14.609,-4.066) (14.708,-4.076) (14.859,-4.149) (14.889,-4.142) (15.022,-3.634) (15.076,-3.537) (15.345,-3.232) (15.346,-3.058) (15.149,-2.647) (15.121,-2.659) (15.078,-2.782) (15.011,-2.882) (14.575,-3.277) (14.542,-3.398) (14.544,-3.664) (14.598,-3.894) (14.592,-4.041).
+48. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-16.702,-5.715) (-16.676,-5.707) (-16.579,-5.564) (-16.597,-5.544) (-16.763,-5.506) (-16.788,-5.518).
+49. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 5.49 to 5.6. 1 loop(s), 68 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+50. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-13.539,-7.663) (-13.495,-7.750) (-13.399,-7.822) (-13.261,-7.963) (-13.230,-7.960) (-13.262,-7.839) (-13.399,-7.577) (-13.428,-7.569) (-13.530,-7.635).
+51. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-12.550,-8.908) (-12.421,-9.057) (-12.349,-9.192) (-12.320,-9.279) (-12.214,-9.740) (-12.210,-9.874) (-12.251,-10.127) (-12.148,-10.285) (-12.083,-10.461) (-12.054,-10.919) (-12.057,-11.016) (-12.093,-11.172) (-12.176,-11.330) (-12.308,-11.468) (-12.501,-11.568) (-12.513,-11.597) (-12.053,-12.452) (-12.026,-12.460) (-11.951,-12.280) (-11.865,-12.152) (-11.727,-12.029) (-11.573,-11.954) (-11.407,-11.921) (-11.192,-11.931) (-11.170,-11.905) (-11.254,-11.625) (-11.391,-11.349) (-11.440,-11.088) (-11.779,-10.341) (-11.813,-10.151) (-11.827,-9.630) (-11.894,-9.391) (-11.903,-9.199) (-12.064,-8.814) (-12.092,-8.804) (-12.205,-8.844) (-12.372,-8.877) (-12.535,-8.874) (-12.549,-8.880).
+52. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-9.136,-13.425) (-9.003,-13.490) (-8.867,-13.592) (-8.755,-13.534) (-8.621,-13.496) (-8.605,-13.475) (-8.791,-13.274) (-9.039,-12.891) (-9.062,-12.912) (-9.057,-13.129) (-9.092,-13.289) (-9.147,-13.397).
+53. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-0.118,-15.266) (-0.047,-15.417) (-0.015,-15.578) (-0.024,-15.866) (0.137,-15.931) (0.401,-16.098) (0.427,-16.095) (0.490,-16.030) (0.625,-15.937) (0.795,-15.876) (1.123,-15.850) (1.332,-15.874) (1.356,-15.853) (1.093,-15.654) (0.793,-15.542) (0.539,-15.383) (0.375,-15.354) (0.251,-15.308) (0.007,-15.159) (-0.168,-15.145) (-0.190,-15.163).
+54. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (2.716,-14.296) (2.734,-14.031) (2.788,-13.869) (2.770,-13.842) (2.718,-13.843) (2.588,-14.069) (2.343,-14.302) (2.378,-14.327) (2.559,-14.303) (2.693,-14.316).
+55. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (0.078,-12.957) (0.197,-13.076) (0.355,-13.093) (0.376,-13.080) (0.345,-12.978) (0.330,-12.815) (0.346,-12.684) (0.334,-12.662) (0.034,-12.748) (-0.163,-12.759) (-0.183,-12.783).
+56. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-2.329,-13.550) (-1.800,-14.083) (-1.537,-14.295) (-1.511,-14.295) (-1.507,-14.270) (-1.572,-14.161) (-1.772,-14.030) (-2.299,-13.524) (-2.325,-13.524).
+57. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 5.49 to 5.6. 2 loop(s), 455 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+58. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-10.159,-9.898) (-10.124,-10.124) (-10.009,-10.479) (-9.986,-10.492) (-9.970,-10.471) (-9.982,-10.211) (-10.121,-9.887) (-10.145,-9.875).
+59. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-11.728,-7.514) (-11.533,-7.421) (-11.373,-7.399) (-11.211,-7.416) (-11.058,-7.472) (-10.897,-7.575) (-10.824,-7.632) (-10.721,-7.749) (-10.638,-7.917) (-10.523,-8.453) (-10.510,-8.790) (-10.413,-8.962) (-10.240,-9.408) (-10.206,-9.414) (-10.212,-9.193) (-10.339,-8.817) (-10.355,-8.600) (-10.331,-8.380) (-10.284,-8.235) (-10.203,-8.103) (-10.119,-8.003) (-10.239,-7.848) (-10.337,-7.777) (-10.453,-7.649) (-10.506,-7.560) (-11.423,-5.676) (-11.448,-5.696) (-11.463,-6.276) (-11.507,-6.442) (-11.577,-6.570) (-11.682,-6.687) (-11.888,-6.812) (-11.836,-6.995) (-11.815,-7.393) (-11.758,-7.507).
+60. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-6.776,-12.448) (-6.921,-12.360) (-7.141,-12.157) (-7.203,-12.153) (-7.221,-12.166) (-7.324,-12.388) (-7.246,-12.494) (-7.034,-12.663) (-6.593,-12.676) (-6.573,-12.656).
+61. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-13.115,-5.509) (-13.130,-5.381) (-13.248,-5.161) (-13.344,-4.849) (-13.354,-4.670) (-13.317,-4.465) (-13.359,-4.245) (-13.444,-4.074) (-13.479,-4.044) (-13.566,-4.163) (-13.833,-5.013) (-13.738,-5.177) (-13.702,-5.305) (-13.679,-5.522) (-13.293,-5.507) (-13.141,-5.530).
+62. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-14.950,1.253) (-14.733,1.530) (-14.494,1.728) (-14.177,2.363) (-13.931,2.649) (-13.863,2.840) (-13.797,2.970) (-13.806,3.000) (-13.967,2.916) (-14.112,2.875) (-14.224,2.864) (-14.248,2.711) (-14.291,2.581) (-14.368,2.450) (-14.577,2.237) (-14.721,2.145) (-14.699,1.933) (-14.716,1.774) (-14.766,1.635) (-14.983,1.275) (-14.978,1.248).
+63. **ADD silhouette** "Relief step 4, 0.6 in from the lines (16)": an outline with holes, extruded Z 5.49 to 5.6. 1 loop(s), 101 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+64. **ADD silhouette** "Relief step 4, 0.6 in from the lines (17)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-13.180,5.555) (-12.600,5.424) (-12.439,5.337) (-12.350,5.270) (-12.143,5.568) (-11.932,6.002) (-11.632,6.321) (-11.631,6.349) (-11.669,6.390) (-11.695,6.393) (-11.914,6.255) (-12.323,6.090) (-12.563,5.896) (-12.932,5.751) (-13.189,5.592) (-13.199,5.578).
+65. **ADD silhouette** "Relief step 4, 0.6 in from the lines (18)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-1.827,12.185) (-1.739,12.100) (-1.718,12.112) (-1.634,12.282) (-1.657,12.298) (-1.904,12.280) (-1.925,12.257).
+66. **ADD silhouette** "Relief step 4, 0.6 in from the lines (19)": an outline with holes, extruded Z 5.49 to 5.6. 1 loop(s), 61 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+67. **ADD silhouette** "Relief step 4, 0.6 in from the lines (20)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-1.539,13.875) (-1.117,14.063) (-1.012,14.099) (-0.861,14.122) (-0.802,14.201) (-0.801,14.225) (-0.986,14.511) (-1.571,14.510) (-1.548,14.077) (-1.567,13.897).
+68. **ADD silhouette** "Relief step 4, 0.6 in from the lines (21)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-3.827,15.425) (-3.690,15.389) (-3.496,15.621) (-3.363,15.717) (-3.021,15.856) (-2.603,16.142) (-2.472,16.189) (-2.112,16.275) (-2.097,16.299) (-2.185,16.359) (-2.295,16.470) (-2.387,16.630) (-2.416,16.639) (-3.154,16.190) (-3.992,15.477) (-3.994,15.449).
+69. **ADD silhouette** "Relief step 4, 0.6 in from the lines (22)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (-0.984,16.037) (-0.569,15.881) (-0.364,15.724) (-0.197,15.859) (-0.132,15.895) (-0.141,15.921) (-0.224,15.963) (-0.351,16.063) (-0.443,16.176) (-0.704,16.081) (-0.897,16.065) (-0.988,16.073).
+70. **ADD silhouette** "Relief step 4, 0.6 in from the lines (23)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (6.533,12.124) (6.588,11.923) (6.595,11.764) (6.567,11.619) (6.494,11.461) (6.401,11.346) (6.302,11.269) (6.303,11.236) (6.562,11.021) (7.332,10.601) (7.655,10.311) (8.863,9.406) (8.888,9.404) (8.895,9.428) (8.828,9.653) (8.827,9.793) (8.845,9.898) (8.736,10.018) (8.647,10.173) (8.602,10.347) (8.609,10.574) (8.337,10.595) (8.204,10.627) (7.976,10.734) (7.863,10.804) (7.412,11.158) (6.916,11.662) (6.569,12.139) (6.544,12.148).
+71. **ADD silhouette** "Relief step 4, 0.6 in from the lines (24)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (5.413,13.324) (5.731,13.079) (6.033,12.774) (6.175,12.578) (6.200,12.561) (6.227,12.564) (6.226,12.591) (6.100,12.775) (6.050,12.938) (6.035,13.079) (5.886,13.132) (5.434,13.357) (5.408,13.350).
+72. **ADD silhouette** "Relief step 4, 0.6 in from the lines (25)": an outline with holes, extruded Z 5.49 to 5.6. 1 loop(s), 70 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+73. **ADD silhouette** "Relief step 4, 0.6 in from the lines (26)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (15.954,-0.628) (16.132,-0.583) (16.287,-0.584) (16.415,-0.616) (16.439,-0.604) (16.535,-0.343) (16.616,-0.192) (16.824,0.091) (16.888,0.432) (17.063,0.904) (17.146,1.346) (17.131,1.369) (17.101,1.366) (17.032,1.289) (16.940,0.983) (16.868,0.850) (16.633,0.583) (16.512,0.281) (16.301,0.018) (16.207,-0.180) (15.930,-0.598) (15.927,-0.615).
+74. **ADD silhouette** "Relief step 4, 0.6 in from the lines (27)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (5.667,-12.103) (5.764,-12.140) (5.933,-12.246) (6.312,-12.233) (6.334,-12.210) (6.137,-12.063) (5.674,-12.064) (5.654,-12.081).
+75. **ADD silhouette** "Relief step 4, 0.6 in from the lines (28)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (11.532,-4.902) (11.645,-4.958) (11.762,-5.057) (11.860,-5.193) (11.912,-5.309) (12.007,-5.285) (11.829,-4.596) (11.824,-4.438) (11.840,-4.298) (11.809,-4.297) (11.749,-4.372) (11.606,-4.734) (11.525,-4.871).
+76. **ADD silhouette** "Relief step 4, 0.6 in from the lines (29)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (14.468,1.620) (14.486,1.483) (14.508,1.463) (14.653,1.673) (14.627,1.688) (14.485,1.645).
+77. **ADD silhouette** "Relief step 4, 0.6 in from the lines (30)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (14.656,6.614) (14.718,6.532) (14.837,6.296) (15.018,6.081) (15.085,5.956) (15.172,5.682) (15.429,5.454) (15.534,5.296) (15.661,4.891) (15.682,4.778) (15.675,4.586) (15.611,4.383) (15.556,3.922) (15.497,3.763) (15.419,3.643) (15.441,3.281) (15.407,3.104) (15.150,2.586) (15.117,2.320) (15.071,2.185) (14.942,1.961) (14.940,1.945) (14.966,1.932) (15.280,2.024) (15.453,2.027) (15.546,2.008) (15.735,2.252) (15.989,3.102) (15.993,4.010) (16.003,4.120) (16.067,4.344) (16.067,4.563) (15.946,4.868) (15.907,5.306) (15.610,5.901) (15.385,6.195) (15.236,6.340) (15.106,6.371) (14.956,6.439) (14.837,6.531) (14.736,6.640) (14.660,6.641).
+78. **ADD silhouette** "Relief step 4, 0.6 in from the lines (31)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (12.512,5.568) (12.722,5.503) (13.002,5.318) (13.119,5.206) (13.300,5.157) (13.456,5.070) (13.582,4.944) (13.681,4.780) (13.714,4.777) (13.744,4.808) (13.745,4.835) (13.638,4.968) (13.564,5.130) (13.522,5.329) (12.996,5.807) (12.684,6.240) (12.660,6.222) (12.643,6.103) (12.590,5.956) (12.442,5.729) (12.333,5.615) (12.332,5.585).
+79. **ADD silhouette** "Relief step 4, 0.6 in from the lines (32)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (14.981,-1.804) (15.113,-1.897) (15.141,-1.892) (15.260,-1.725) (15.381,-1.338) (15.375,-1.313) (15.349,-1.316) (15.187,-1.485) (14.972,-1.774).
+80. **ADD silhouette** "Relief step 4, 0.6 in from the lines (33)": an outline with holes, extruded Z 5.49 to 5.6. loop 1 (outside): (14.802,-3.599) (14.896,-3.411) (15.122,-3.155) (15.122,-3.108) (15.094,-3.106) (14.776,-3.389) (14.762,-3.428) (14.763,-3.593) (14.780,-3.613).
+81. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 5.7.
+82. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 5.3) (10.6, 5.3) (10.6, 5.7) (0, 5.7) a full 360 deg about Z (144 segments).
+83. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 5) (7.35, 5) (7.35, 5.7) (7.15, 5.7) a full 360 deg about Z (144 segments).
+84. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 5.7. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+85. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 5.7. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
 
 <a id="er_swanwing"></a>
 ### Swanwing
 
-Deflection: two long swept wings of fine feathers.
+Deflection: a swan, its neck curled at the crown, its wings swept round the ring.
 
-Computed mass 3.36 g.
+Computed mass 3.50 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Swanwing energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent ice white** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2798 mm³, mass 3.36 g, Z 0 to 5.5, largest radius 18.30 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent ice white** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 2918 mm³, mass 3.50 g, Z 0 to 5.5, largest radius 17.91 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 5.1) (5.1, 5.1) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = per 180: 16.6 + 1.7*sin(pi*d/160)^0.5, fine feathers every 13 deg; z_bottom = 1.6; z_top = 5.5 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 16.60     2.00: 16.88     4.00: 16.97     6.00: 17.02     8.00: 17.06    10.00: 17.08
-     12.00: 17.10    14.00: 17.46    16.00: 17.46    18.00: 17.47    20.00: 17.46    22.00: 17.46
-     24.00: 17.45    26.00: 17.44    28.00: 17.77    30.00: 17.76    32.00: 17.74    34.00: 17.72
-     36.00: 17.70    38.00: 17.68    40.00: 18.00    42.00: 17.98    44.00: 17.95    46.00: 17.92
-     48.00: 17.89    50.00: 17.85    52.00: 17.82    54.00: 18.13    56.00: 18.10    58.00: 18.06
-     60.00: 18.02
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 4.6) (7.2, 4.6) (7.2, 5.6) (0, 5.6) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 45": from 22.5 to 67.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.6.
-6. **CUT polar sweep** "Window at 135": from 112.5 to 157.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.6.
-7. **CUT polar sweep** "Window at 225": from 202.5 to 247.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.6.
-8. **CUT polar sweep** "Window at 315": from 292.5 to 337.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.6.
-9. **CUT prism** "Wing sweep 0": 26-point outline centred near (2.67, 15.17), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (-1.178,17.794) (-1.262,17.829) (-1.353,17.841) (-1.443,17.829) (-1.528,17.794) (-1.600,17.739)
-   (-1.656,17.666) (-1.691,17.582) (-1.703,17.491) (-1.691,17.400) (-1.656,17.316) (-1.600,17.244)
-   (-1.528,17.188) (6.526,12.538) (6.611,12.503) (6.701,12.491) (6.792,12.503) (6.876,12.538)
-   (6.949,12.594) (7.004,12.666) (7.039,12.750) (7.051,12.841) (7.039,12.932) (7.004,13.016)
-   (6.949,13.089) (6.876,13.144)
-   ```
-10. **CUT prism** "Wing sweep 1": 26-point outline centred near (-2.67, -15.17), extruded Z 5 to 5.6. Points (x, y):
-
-   ```
-   (1.178,-17.794) (1.262,-17.829) (1.353,-17.841) (1.443,-17.829) (1.528,-17.794) (1.600,-17.739)
-   (1.656,-17.666) (1.691,-17.582) (1.703,-17.491) (1.691,-17.400) (1.656,-17.316) (1.600,-17.244)
-   (1.528,-17.188) (-6.526,-12.538) (-6.611,-12.503) (-6.701,-12.491) (-6.792,-12.503) (-6.876,-12.538)
-   (-6.949,-12.594) (-7.004,-12.666) (-7.039,-12.750) (-7.051,-12.841) (-7.039,-12.932) (-7.004,-13.016)
-   (-6.949,-13.089) (-6.876,-13.144)
-   ```
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 4.8. 2 loop(s), 316 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 4.75 to 5.08. 22 loop(s), 1666 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 4.75 to 5.08. loop 1 (outside): (8.528,9.053) (8.584,8.879) (8.673,8.778) (8.704,8.779) (8.628,9.105) (8.598,9.117) (8.538,9.082).
+5. **ADD silhouette** "Relief step 1, 0.06 in from the lines (3)": an outline with holes, extruded Z 4.75 to 5.08. loop 1 (outside): (8.813,8.550) (8.925,8.273) (8.921,8.130) (8.939,8.108) (8.990,8.152) (8.991,8.351) (8.931,8.474) (8.847,8.571) (8.822,8.575).
+6. **ADD silhouette** "Relief step 1, 0.06 in from the lines (4)": an outline with holes, extruded Z 4.75 to 5.08. loop 1 (outside): (2.343,12.745) (2.382,12.789) (2.386,13.000) (2.317,13.118) (2.226,13.164) (2.149,13.160) (2.126,13.040) (2.192,12.874) (2.315,12.746).
+7. **ADD silhouette** "Relief step 1, 0.06 in from the lines (5)": an outline with holes, extruded Z 4.75 to 5.08. loop 1 (outside): (-1.814,-13.488) (-1.821,-13.343) (-1.977,-13.189) (-2.016,-13.188) (-2.040,-13.237) (-2.004,-13.380) (-1.891,-13.498) (-1.836,-13.508).
+8. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 5.03 to 5.3. 16 loop(s), 1843 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+9. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 5.25 to 5.44. 2 loop(s), 1078 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+10. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-15.866,4.275) (-14.814,5.320) (-14.702,5.401) (-14.480,5.513) (-13.889,6.000) (-13.150,6.399) (-12.882,6.618) (-12.559,6.738) (-12.280,6.921) (-11.848,7.095) (-11.637,7.240) (-11.282,7.343) (-10.934,7.551) (-10.664,7.638) (-10.404,7.666) (-10.329,7.700) (-9.991,7.903) (-9.519,8.295) (-9.514,8.319) (-9.617,8.374) (-9.756,8.489) (-9.834,8.495) (-10.055,8.439) (-10.538,8.237) (-10.888,8.208) (-11.141,8.148) (-11.466,7.951) (-11.972,7.843) (-12.283,7.654) (-12.727,7.543) (-13.370,7.145) (-13.680,7.022) (-14.136,6.635) (-14.921,5.850) (-15.110,5.588) (-15.207,5.507) (-15.295,5.465) (-15.404,5.442) (-15.530,5.450) (-15.623,5.481) (-15.717,5.540) (-15.813,5.653) (-15.837,5.662) (-16.077,5.300) (-16.188,4.973) (-16.396,4.592) (-16.387,4.569) (-16.192,4.557) (-16.081,4.509) (-15.978,4.422) (-15.891,4.272).
+11. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-15.065,7.822) (-14.979,7.805) (-14.838,7.741) (-14.380,7.931) (-13.759,8.388) (-13.643,8.448) (-13.425,8.525) (-13.210,8.702) (-13.072,8.761) (-12.687,8.853) (-12.247,9.112) (-12.155,9.141) (-11.895,9.170) (-11.522,9.354) (-10.863,9.461) (-10.548,9.624) (-10.416,9.668) (-9.943,9.688) (-9.587,9.760) (-9.230,9.939) (-8.606,10.469) (-8.432,10.570) (-8.425,10.600) (-9.069,10.608) (-9.301,10.541) (-9.729,10.524) (-10.330,10.332) (-11.031,10.234) (-11.387,10.053) (-11.857,9.939) (-12.444,9.679) (-12.867,9.357) (-13.029,9.281) (-13.145,9.269) (-13.257,9.286) (-13.350,9.326) (-13.452,9.406) (-13.513,9.486) (-13.543,9.558) (-13.576,9.565) (-14.576,8.601) (-15.078,7.853).
+12. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-12.843,11.026) (-12.775,11.008) (-12.657,10.946) (-12.469,11.097) (-12.368,11.148) (-11.830,11.261) (-11.364,11.458) (-10.308,11.640) (-9.803,11.783) (-9.280,11.790) (-8.918,11.864) (-8.245,11.863) (-8.114,11.843) (-7.947,11.791) (-7.371,11.800) (-7.099,11.905) (-6.834,12.078) (-6.749,12.121) (-6.610,12.157) (-6.516,12.227) (-6.565,12.274) (-6.865,12.333) (-7.723,12.336) (-7.853,12.356) (-8.014,12.407) (-8.177,12.408) (-8.407,12.341) (-8.993,12.323) (-9.657,12.133) (-10.539,12.030) (-11.160,11.835) (-11.316,11.816) (-11.439,11.841) (-11.539,11.892) (-11.622,11.965) (-11.683,12.055) (-11.718,12.145) (-11.738,12.160) (-11.921,12.010) (-12.794,11.134) (-12.855,11.058).
+13. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-10.054,13.381) (-9.602,13.558) (-9.447,13.587) (-9.060,13.541) (-8.842,13.588) (-7.270,13.590) (-6.669,13.494) (-6.542,13.451) (-6.390,13.375) (-6.082,13.368) (-5.158,13.733) (-5.147,13.758) (-5.400,13.914) (-6.051,14.021) (-6.410,14.208) (-6.593,14.209) (-6.758,14.158) (-6.887,14.137) (-7.171,14.138) (-7.281,14.164) (-7.393,14.226) (-7.463,14.293) (-7.523,14.386) (-7.561,14.509) (-7.561,14.630) (-7.584,14.654) (-7.781,14.625) (-9.261,14.055) (-10.143,13.419) (-10.147,13.389).
+14. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-5.962,15.380) (-5.885,15.326) (-5.800,15.237) (-5.357,15.172) (-5.334,15.191) (-5.419,15.283) (-5.473,15.371) (-5.508,15.484) (-5.520,15.589) (-5.959,15.415).
+15. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 5.25 to 5.44. 1 loop(s), 73 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+16. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (15.845,-4.667) (15.934,-4.597) (16.026,-4.555) (16.141,-4.535) (16.273,-4.549) (16.403,-4.611) (16.429,-4.609) (16.471,-4.340) (16.458,-4.076) (16.431,-4.074) (16.340,-4.139) (16.148,-4.219) (15.817,-4.640) (15.819,-4.666).
+17. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (15.775,-4.693) (15.663,-4.830) (15.049,-5.445) (14.140,-6.181) (12.206,-7.340) (11.877,-7.457) (11.205,-7.793) (11.031,-7.925) (10.918,-7.971) (10.616,-8.016) (10.153,-8.505) (10.154,-8.533) (10.241,-8.534) (10.540,-8.380) (10.671,-8.338) (11.118,-8.319) (11.267,-8.275) (11.465,-8.111) (11.565,-8.059) (12.033,-7.960) (12.209,-7.815) (12.293,-7.768) (12.676,-7.656) (13.730,-7.095) (14.800,-6.311) (14.975,-6.083) (15.231,-5.884) (15.474,-5.575) (15.746,-4.824) (15.807,-4.717) (15.802,-4.690).
+18. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (15.097,-7.554) (14.709,-7.883) (14.709,-7.914) (14.771,-7.986) (14.803,-7.986) (15.126,-7.581) (15.124,-7.554).
+19. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (13.442,-10.394) (13.630,-10.203) (13.894,-9.870) (13.892,-9.843) (13.864,-9.844) (13.741,-9.968) (13.536,-10.094) (13.506,-10.205) (13.412,-10.368) (13.414,-10.395).
+20. **ADD silhouette** "Relief step 3, 0.38 in from the lines (12)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (12.282,-11.088) (12.348,-11.185) (12.388,-11.321) (12.406,-11.339) (12.548,-11.259) (12.810,-11.205) (12.994,-10.873) (13.122,-10.719) (13.123,-10.692) (13.096,-10.689) (12.429,-11.017) (12.294,-11.056).
+21. **ADD silhouette** "Relief step 3, 0.38 in from the lines (13)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (10.200,-13.440) (10.074,-13.462) (9.611,-13.476) (9.370,-13.544) (8.856,-13.552) (8.618,-13.620) (8.039,-13.624) (7.908,-13.604) (7.737,-13.552) (7.141,-13.543) (6.626,-13.403) (6.105,-13.395) (5.981,-13.362) (5.754,-13.261) (5.582,-13.255) (5.312,-13.367) (5.092,-13.404) (4.789,-13.561) (4.658,-13.606) (4.644,-13.631) (4.689,-13.664) (5.053,-13.768) (5.408,-13.950) (5.959,-14.047) (6.319,-14.159) (7.012,-14.159) (7.230,-14.056) (7.841,-13.945) (8.342,-13.748) (8.516,-13.719) (8.612,-13.732) (8.716,-13.774) (8.818,-13.851) (8.878,-13.929) (8.924,-14.031) (8.956,-14.187) (9.652,-13.871) (10.216,-13.476) (10.223,-13.451).
+22. **ADD silhouette** "Relief step 3, 0.38 in from the lines (14)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (1.341,-16.494) (1.754,-16.555) (1.945,-16.547) (1.964,-16.530) (1.950,-16.508) (1.701,-16.422) (1.626,-16.378) (1.485,-16.258) (1.354,-16.244) (1.333,-16.268) (1.338,-16.411) (1.324,-16.469).
+23. **ADD silhouette** "Relief step 3, 0.38 in from the lines (15)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-1.893,-16.578) (-1.928,-16.648) (-1.993,-16.721) (-2.158,-16.815) (-2.165,-16.845) (-1.518,-16.855) (-1.358,-16.822) (-1.361,-16.795) (-1.417,-16.746) (-1.688,-16.669) (-1.754,-16.645) (-1.861,-16.574).
+24. **ADD silhouette** "Relief step 3, 0.38 in from the lines (16)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (7.116,-12.219) (7.962,-12.222) (8.090,-12.242) (8.246,-12.288) (8.727,-12.254) (8.900,-12.280) (9.150,-12.222) (9.769,-12.209) (10.277,-12.082) (10.527,-11.958) (10.690,-11.926) (10.757,-11.713) (10.808,-11.618) (10.931,-11.476) (11.073,-11.386) (11.083,-11.362) (11.061,-11.348) (10.931,-11.366) (10.810,-11.449) (10.727,-11.487) (10.260,-11.595) (9.538,-11.601) (9.365,-11.653) (9.238,-11.673) (7.684,-11.686) (7.164,-11.879) (6.734,-12.100) (6.726,-12.128).
+25. **ADD silhouette** "Relief step 3, 0.38 in from the lines (17)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (8.724,-10.420) (9.238,-10.418) (9.503,-10.348) (9.975,-10.380) (10.178,-10.353) (10.715,-10.146) (11.130,-10.119) (11.384,-10.059) (11.701,-9.866) (12.174,-9.749) (12.597,-9.560) (12.664,-9.398) (12.778,-9.250) (13.122,-8.912) (13.457,-8.672) (13.463,-8.646) (13.439,-8.636) (13.402,-8.650) (13.078,-8.851) (12.675,-8.952) (12.488,-9.106) (12.386,-9.158) (11.918,-9.257) (11.722,-9.415) (11.594,-9.471) (11.201,-9.507) (10.214,-9.790) (9.582,-9.811) (9.228,-9.986) (9.027,-10.024) (8.850,-10.155) (8.707,-10.389).
+26. **ADD silhouette** "Relief step 3, 0.38 in from the lines (18)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-2.177,16.557) (-2.362,16.657) (-2.701,16.708) (-3.243,16.639) (-3.259,16.612) (-3.217,16.592) (-2.500,16.587) (-2.192,16.520) (-2.168,16.532).
+27. **ADD silhouette** "Relief step 3, 0.38 in from the lines (19)": an outline with holes, extruded Z 5.25 to 5.44. loop 1 (outside): (-4.939,16.498) (-4.840,16.556) (-4.679,16.595) (-4.677,16.621) (-4.841,16.657) (-5.032,16.618) (-5.032,16.593) (-4.966,16.504).
+28. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-15.889,-5.683) (-15.873,-5.766) (-15.804,-5.917) (-15.778,-5.927) (-15.727,-5.827) (-15.614,-5.676) (-15.560,-5.629) (-15.557,-5.519) (-15.584,-5.517) (-15.670,-5.584) (-15.811,-5.648) (-15.872,-5.660).
+29. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-14.027,-8.750) (-13.969,-8.835) (-13.890,-8.999) (-13.775,-9.384) (-13.228,-10.424) (-12.958,-10.830) (-12.702,-11.085) (-12.536,-10.958) (-12.420,-10.909) (-12.340,-10.798) (-12.580,-10.246) (-12.620,-9.887) (-12.797,-9.523) (-12.908,-8.915) (-13.037,-8.569) (-13.135,-7.732) (-13.208,-7.468) (-13.220,-6.950) (-13.282,-6.729) (-13.292,-6.618) (-13.293,-5.045) (-13.275,-4.892) (-13.219,-4.657) (-13.208,-4.121) (-13.145,-3.890) (-13.132,-3.365) (-12.915,-2.701) (-12.807,-1.953) (-12.628,-1.458) (-12.608,-0.973) (-12.624,-0.952) (-12.647,-0.964) (-12.814,-1.376) (-12.978,-1.636) (-13.075,-2.034) (-13.322,-2.589) (-13.361,-2.886) (-13.425,-3.043) (-13.526,-3.186) (-13.541,-3.229) (-13.560,-3.576) (-13.624,-3.806) (-13.632,-4.157) (-13.772,-4.683) (-13.784,-4.994) (-13.849,-5.231) (-13.856,-5.646) (-13.924,-5.952) (-13.923,-6.360) (-13.859,-6.592) (-13.840,-7.095) (-13.586,-7.894) (-13.564,-7.989) (-13.558,-8.154) (-13.604,-8.343) (-13.694,-8.499) (-13.823,-8.624) (-14.015,-8.719).
+30. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 5.39 to 5.5. 2 loop(s), 615 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+31. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (0.705,-13.344) (0.879,-13.820) (0.897,-13.976) (0.881,-14.117) (0.847,-14.225) (0.881,-14.256) (1.049,-14.340) (1.284,-14.413) (1.886,-14.720) (2.303,-14.820) (2.777,-14.994) (3.028,-15.010) (3.687,-15.150) (3.814,-15.148) (4.090,-15.075) (4.082,-15.045) (3.690,-14.814) (3.490,-14.775) (3.326,-14.699) (3.099,-14.507) (2.869,-14.438) (2.594,-14.267) (2.143,-14.149) (1.819,-13.950) (1.488,-13.822) (1.203,-13.592) (0.733,-13.320) (0.718,-13.318).
+32. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (5.479,-13.739) (6.011,-13.833) (6.354,-13.939) (6.958,-13.939) (7.142,-13.853) (7.338,-13.809) (7.354,-13.788) (7.335,-13.770) (7.127,-13.763) (7.032,-13.744) (6.595,-13.622) (6.080,-13.614) (5.949,-13.584) (5.697,-13.478) (5.617,-13.478) (5.451,-13.550) (5.284,-13.598) (5.269,-13.623).
+33. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (10.225,-11.818) (9.571,-11.821) (9.346,-11.883) (9.240,-11.893) (7.724,-11.906) (7.570,-11.962) (7.558,-11.984) (7.577,-12.001) (8.051,-12.009) (8.270,-12.066) (8.660,-12.035) (8.895,-12.053) (9.146,-12.002) (9.740,-11.989) (10.197,-11.875) (10.246,-11.841).
+34. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (2.421,-12.265) (2.518,-12.334) (2.880,-12.447) (3.014,-12.449) (3.033,-12.432) (3.019,-12.409) (2.440,-12.231) (2.423,-12.234).
+35. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (11.342,-6.028) (11.539,-5.972) (11.708,-5.833) (11.830,-5.765) (12.068,-5.690) (12.167,-5.587) (12.304,-5.490) (12.574,-5.387) (12.828,-5.162) (12.942,-5.096) (13.202,-5.002) (13.754,-4.584) (14.809,-3.524) (15.372,-2.752) (15.611,-2.271) (15.721,-1.823) (15.816,-1.622) (15.820,-1.411) (15.789,-1.417) (15.723,-1.532) (14.696,-2.950) (14.199,-3.456) (13.910,-3.818) (13.227,-4.354) (12.731,-4.797) (12.606,-4.965) (12.529,-5.038) (11.324,-5.993) (11.316,-6.009).
+36. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (16.607,0.051) (16.728,0.076) (16.854,0.071) (16.875,0.086) (16.924,0.267) (16.921,0.410) (16.834,0.661) (16.807,0.649) (16.703,0.343) (16.585,0.079).
+37. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (12.103,-9.540) (12.328,-9.440) (12.339,-9.415) (12.316,-9.402) (12.017,-9.461) (11.915,-9.545) (11.916,-9.576).
+38. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (10.689,-9.926) (11.100,-9.900) (11.296,-9.854) (11.475,-9.731) (11.453,-9.709) (11.240,-9.725) (10.681,-9.887) (10.667,-9.910).
+39. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (9.969,-10.158) (10.122,-10.139) (10.566,-9.962) (10.578,-9.937) (10.553,-9.924) (10.232,-10.010) (9.646,-10.028) (9.517,-10.091) (9.510,-10.122).
+40. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (12.470,-7.486) (12.594,-7.451) (13.613,-6.908) (14.642,-6.154) (14.723,-6.044) (14.720,-6.018) (14.694,-6.017) (14.266,-6.361) (12.454,-7.450) (12.446,-7.475).
+41. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (13.333,-1.921) (13.570,-1.623) (13.700,-1.375) (13.841,-1.222) (13.997,-0.920) (14.189,-0.694) (14.560,-0.005) (14.689,0.174) (14.853,0.579) (15.000,0.814) (15.031,0.979) (15.065,1.078) (15.317,1.637) (15.448,2.097) (15.516,2.451) (15.533,3.034) (15.653,3.382) (15.749,3.525) (15.889,3.646) (16.044,3.718) (16.253,3.746) (16.274,3.761) (16.214,3.956) (16.100,4.813) (15.635,5.941) (15.609,5.927) (15.490,5.513) (15.486,4.484) (15.474,4.359) (15.312,3.534) (15.190,3.195) (15.162,2.863) (15.123,2.733) (14.945,2.384) (14.838,1.873) (14.640,1.474) (14.536,1.040) (14.139,0.159) (13.938,-0.163) (13.813,-0.490) (13.462,-0.956) (13.276,-1.337) (12.793,-1.997) (12.656,-2.268) (12.428,-2.528) (12.345,-2.747) (12.360,-2.775).
+42. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (12.751,1.451) (12.851,1.607) (13.024,2.240) (13.191,2.572) (13.222,2.824) (13.316,3.116) (13.367,3.230) (13.481,3.404) (13.506,3.788) (13.607,4.287) (13.715,4.569) (13.743,4.829) (13.783,4.967) (13.794,5.475) (13.840,5.718) (13.794,5.978) (13.780,6.992) (13.521,7.802) (13.487,8.131) (13.165,8.780) (13.119,9.033) (12.916,9.502) (12.886,9.664) (12.899,9.830) (12.958,9.999) (13.042,10.125) (13.184,10.250) (13.192,10.278) (12.841,10.721) (12.496,11.053) (12.475,11.035) (12.458,10.910) (12.341,10.600) (12.493,10.224) (12.621,10.041) (12.738,9.719) (12.854,9.023) (12.986,8.658) (13.082,8.143) (13.088,7.589) (13.150,7.370) (13.160,7.260) (13.163,6.318) (13.226,6.089) (13.235,5.980) (13.227,5.516) (13.163,5.275) (13.160,4.259) (13.150,4.150) (13.088,3.929) (13.080,3.435) (12.961,2.846) (12.837,2.591) (12.723,2.138) (12.714,1.462) (12.721,1.447).
+43. **ADD silhouette** "Relief step 4, 0.6 in from the lines (16)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-12.832,2.300) (-13.436,1.692) (-13.728,1.268) (-13.952,1.023) (-14.278,0.436) (-14.450,0.230) (-14.610,-0.165) (-15.073,-0.942) (-15.171,-1.345) (-15.414,-1.963) (-15.422,-3.823) (-15.404,-3.843) (-15.382,-3.827) (-15.251,-3.216) (-15.219,-2.826) (-15.180,-2.694) (-15.069,-2.477) (-15.026,-2.304) (-14.994,-1.924) (-14.932,-1.742) (-14.693,-1.278) (-14.584,-0.901) (-14.185,-0.098) (-14.057,0.086) (-13.936,0.395) (-13.681,0.817) (-13.494,1.037) (-13.017,1.927) (-12.852,2.125) (-12.799,2.279) (-12.801,2.297).
+44. **ADD silhouette** "Relief step 4, 0.6 in from the lines (17)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-16.986,-1.078) (-16.797,-0.751) (-16.681,-0.296) (-16.483,0.036) (-16.378,0.387) (-16.309,0.512) (-16.158,0.692) (-16.045,0.978) (-15.817,1.264) (-15.405,2.012) (-15.322,2.108) (-15.207,2.205) (-15.099,2.405) (-14.790,2.805) (-13.589,4.012) (-13.334,4.191) (-12.470,4.974) (-12.288,5.108) (-12.280,5.120) (-12.294,5.143) (-12.597,5.005) (-12.896,4.743) (-13.135,4.621) (-13.328,4.455) (-13.864,4.114) (-15.235,2.743) (-15.632,2.151) (-15.817,1.699) (-16.061,1.334) (-16.194,1.219) (-16.354,1.144) (-16.529,1.113) (-16.768,1.145) (-16.854,0.393) (-17.058,-0.659) (-17.053,-1.078) (-17.026,-1.097).
+45. **ADD silhouette** "Relief step 4, 0.6 in from the lines (18)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-16.046,4.733) (-15.950,4.687) (-15.863,4.613) (-15.836,4.614) (-15.232,5.215) (-15.233,5.245) (-15.405,5.221) (-15.559,5.231) (-15.793,5.322) (-15.878,5.202) (-15.943,4.986) (-16.055,4.761).
+46. **ADD silhouette** "Relief step 4, 0.6 in from the lines (19)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-14.624,8.070) (-14.483,8.127) (-13.814,8.612) (-13.530,8.722) (-13.332,8.885) (-13.191,8.955) (-12.771,9.059) (-12.340,9.311) (-12.200,9.356) (-11.959,9.384) (-11.591,9.564) (-10.933,9.673) (-10.589,9.847) (-10.448,9.885) (-9.968,9.908) (-9.664,9.968) (-9.352,10.124) (-9.112,10.338) (-9.138,10.356) (-9.346,10.316) (-9.690,10.305) (-10.280,10.118) (-10.970,10.019) (-11.311,9.847) (-11.787,9.729) (-12.331,9.488) (-12.799,9.139) (-12.973,9.068) (-13.145,9.049) (-13.302,9.071) (-13.462,9.136) (-13.596,9.233) (-14.407,8.459) (-14.648,8.100) (-14.651,8.083).
+47. **ADD silhouette** "Relief step 4, 0.6 in from the lines (20)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-12.144,11.423) (-11.893,11.473) (-11.558,11.619) (-11.547,11.644) (-11.658,11.707) (-11.794,11.817) (-12.162,11.456) (-12.168,11.441).
+48. **ADD silhouette** "Relief step 4, 0.6 in from the lines (21)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-8.382,12.083) (-8.154,12.076) (-7.915,12.012) (-7.414,12.019) (-7.266,12.076) (-7.254,12.098) (-7.273,12.115) (-7.813,12.123) (-8.048,12.187) (-8.142,12.188) (-8.384,12.123) (-8.402,12.102).
+49. **ADD silhouette** "Relief step 4, 0.6 in from the lines (22)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-9.205,13.782) (-9.082,13.766) (-8.842,13.808) (-7.219,13.808) (-6.632,13.710) (-6.525,13.682) (-6.334,13.593) (-6.122,13.589) (-5.787,13.728) (-5.803,13.754) (-6.143,13.820) (-6.467,13.988) (-6.566,13.988) (-6.778,13.927) (-6.886,13.917) (-7.198,13.919) (-7.362,13.959) (-7.511,14.039) (-7.633,14.153) (-7.724,14.297) (-7.751,14.378) (-7.777,14.391) (-9.155,13.860) (-9.214,13.818) (-9.222,13.805).
+50. **ADD silhouette** "Relief step 4, 0.6 in from the lines (23)": an outline with holes, extruded Z 5.39 to 5.5. loop 1 (outside): (-14.601,5.698) (-14.012,6.182) (-13.276,6.581) (-12.992,6.808) (-12.657,6.937) (-12.382,7.116) (-11.960,7.287) (-11.826,7.389) (-11.718,7.444) (-11.368,7.548) (-11.074,7.731) (-10.709,7.853) (-10.456,7.883) (-10.121,8.081) (-10.002,8.179) (-9.998,8.205) (-10.023,8.213) (-10.487,8.023) (-10.853,7.990) (-11.053,7.943) (-11.383,7.748) (-11.888,7.635) (-12.197,7.452) (-12.641,7.337) (-13.272,6.948) (-13.567,6.830) (-13.987,6.474) (-14.752,5.707) (-14.800,5.640) (-14.792,5.610).
+51. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 5.6.
+52. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 5.2) (10.6, 5.2) (10.6, 5.6) (0, 5.6) a full 360 deg about Z (144 segments).
+53. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 4.9) (7.35, 4.9) (7.35, 5.6) (7.15, 5.6) a full 360 deg about Z (144 segments).
+54. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 5.6. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+55. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 5.6. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
 
 <a id="er_nova"></a>
 ### Nova
 
-Ultra stamina: a smooth round ring with four star marks.
+Ultra stamina: a plain heavy ring, a gold star at each quarter and an orbit line round it.
 
-Computed mass 3.48 g.
+Computed mass 3.68 g.
+
+> Outline, lines and inlays traced from the owner's reference sheet (tools/trace_rings.py).
 
 #### Nova energy ring
 
-Object name **`Ring`** · material **Polycarbonate, translucent smoked charcoal** · bevel 0.15 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 2897 mm³, mass 3.48 g, Z 0 to 5.8, largest radius 18.20 mm.
+Object name **`Ring`** · material **Polycarbonate, translucent smoked charcoal** · bevel 0.12 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 3058 mm³, mass 3.67 g, Z 0 to 5.3, largest radius 18.20 mm.
 
-1. **ADD revolve** "Boss into the wheel bore (dia 21.6) and bolt seat": turn the closed (r, z) profile (5.1, 0) (10.8, 0) (10.8, 1.6) (7.8, 4.9) (5.1, 4.9) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Ring body": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 10.6; r_out = 18.2 (round); z_bottom = 1.6; z_top = 5.3 - 0.7*((r - (outline - 1.2))/1.2)^2 near the edge (rounded).
+1. **ADD revolve** "Boss into the wheel bore (dia 21.6)": turn the closed (r, z) profile (5.3, 0) (10.8, 0) (10.8, 1.7) (5.3, 1.7) a full 360 deg about Z (144 segments).
+2. **ADD silhouette** "Ring body: the traced outline": an outline with holes, extruded Z 1.6 to 4.6. 2 loop(s), 162 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+3. **ADD silhouette** "Relief step 1, 0.06 in from the lines (1)": an outline with holes, extruded Z 4.55 to 4.88. 4 loop(s), 379 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+4. **ADD silhouette** "Relief step 1, 0.06 in from the lines (2)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (13.989,-9.737) (14.242,-9.455) (14.268,-9.294) (14.251,-9.271) (14.226,-9.284) (13.973,-9.615) (13.953,-9.721) (13.958,-9.738).
+5. **ADD silhouette** "Relief step 1, 0.06 in from the lines (3)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (-16.083,-5.017) (-16.123,-5.182) (-16.112,-5.417) (-15.838,-5.743) (-15.805,-6.326) (-15.772,-6.356) (-15.753,-6.339) (-15.685,-5.954) (-15.756,-5.752) (-15.953,-5.517) (-16.043,-5.016) (-16.063,-5.000).
+6. **ADD silhouette** "Relief step 1, 0.06 in from the lines (4)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (-16.450,-3.774) (-16.433,-4.146) (-16.353,-4.545) (-16.222,-4.647) (-16.209,-4.618) (-16.272,-4.478) (-16.299,-4.110) (-16.411,-3.767) (-16.433,-3.753).
+7. **ADD silhouette** "Relief step 1, 0.06 in from the lines (5)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (-17.120,-0.468) (-17.130,-0.650) (-16.981,-1.117) (-16.966,-1.767) (-16.848,-1.937) (-16.764,-2.190) (-16.745,-2.732) (-16.671,-2.977) (-16.655,-3.348) (-16.585,-3.556) (-16.474,-3.698) (-16.449,-3.705) (-16.439,-3.680) (-16.503,-3.480) (-16.595,-3.006) (-16.600,-2.458) (-16.736,-1.927) (-16.754,-1.538) (-16.827,-1.297) (-16.833,-0.456) (-16.956,-0.137) (-16.985,-0.127).
+8. **ADD silhouette** "Relief step 1, 0.06 in from the lines (6)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (5.432,-15.947) (5.694,-15.924) (5.780,-15.896) (5.794,-15.873) (5.773,-15.857) (5.471,-15.877) (5.411,-15.925).
+9. **ADD silhouette** "Relief step 1, 0.06 in from the lines (7)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (3.465,-16.553) (3.701,-16.480) (3.984,-16.465) (4.448,-16.268) (4.458,-16.239) (4.283,-16.202) (3.978,-16.389) (2.923,-16.493) (2.834,-16.547) (2.830,-16.578).
+10. **ADD silhouette** "Relief step 1, 0.06 in from the lines (8)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (0.927,-16.749) (0.831,-16.719) (0.543,-16.717) (0.419,-16.732) (0.312,-16.803) (0.328,-16.827) (0.539,-16.861) (0.823,-16.791) (0.921,-16.788) (0.941,-16.771).
+11. **ADD silhouette** "Relief step 1, 0.06 in from the lines (9)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (-0.126,-16.807) (-0.320,-16.761) (-0.451,-16.791) (-0.582,-16.793) (-0.601,-16.811) (-0.586,-16.833) (-0.453,-16.865) (-0.172,-16.861) (-0.113,-16.834).
+12. **ADD silhouette** "Relief step 1, 0.06 in from the lines (10)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (-6.317,-15.734) (-6.158,-15.844) (-5.774,-15.881) (-5.453,-16.085) (-5.009,-16.233) (-4.688,-16.268) (-4.308,-16.463) (-3.775,-16.495) (-3.163,-16.707) (-2.805,-16.709) (-2.785,-16.688) (-2.928,-16.570) (-3.523,-16.465) (-4.834,-16.034) (-5.160,-15.997) (-5.626,-15.796) (-5.987,-15.710) (-6.304,-15.697) (-6.320,-15.704).
+13. **ADD silhouette** "Relief step 1, 0.06 in from the lines (11)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (-7.268,-15.293) (-7.007,-15.462) (-6.627,-15.551) (-6.602,-15.532) (-6.659,-15.475) (-7.245,-15.258) (-7.272,-15.263).
+14. **ADD silhouette** "Relief step 1, 0.06 in from the lines (12)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (15.356,7.094) (15.361,7.046) (15.485,6.730) (15.508,6.441) (15.648,6.444) (15.665,6.471) (15.494,6.952) (15.392,7.107) (15.378,7.116).
+15. **ADD silhouette** "Relief step 1, 0.06 in from the lines (13)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (15.494,5.692) (15.562,5.569) (15.595,5.338) (15.718,5.100) (15.876,4.471) (15.894,4.074) (15.972,3.747) (16.023,3.704) (16.181,3.825) (16.181,3.842) (16.094,3.909) (15.969,4.259) (15.984,4.620) (16.022,4.694) (16.228,4.833) (16.188,5.017) (16.106,5.132) (15.959,5.085) (15.851,5.098) (15.806,5.123) (15.774,5.170) (15.734,5.289) (15.731,5.614) (15.743,5.702) (15.512,5.722).
+16. **ADD silhouette** "Relief step 1, 0.06 in from the lines (14)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (15.198,-7.624) (15.208,-7.533) (15.230,-7.491) (15.414,-7.330) (15.469,-7.103) (15.457,-7.080) (15.432,-7.090) (15.374,-7.188) (15.147,-7.379) (15.158,-7.624) (15.178,-7.642).
+17. **ADD silhouette** "Relief step 1, 0.06 in from the lines (15)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (14.523,-8.947) (14.555,-8.909) (14.600,-8.742) (14.799,-8.512) (14.984,-8.127) (15.170,-7.913) (15.192,-7.687) (15.176,-7.666) (15.153,-7.680) (15.079,-7.934) (14.886,-8.099) (14.780,-8.392) (14.568,-8.643) (14.506,-8.777) (14.489,-8.932) (14.493,-8.947).
+18. **ADD silhouette** "Relief step 1, 0.06 in from the lines (16)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (15.604,-6.795) (15.722,-6.659) (15.791,-6.461) (15.793,-6.428) (15.774,-6.407) (15.592,-6.552) (15.569,-6.780) (15.574,-6.796).
+19. **ADD silhouette** "Relief step 1, 0.06 in from the lines (17)": an outline with holes, extruded Z 4.55 to 4.88. 24 loop(s), 1661 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+20. **ADD silhouette** "Relief step 1, 0.06 in from the lines (18)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (8.790,-13.607) (9.016,-13.521) (9.293,-13.267) (9.453,-13.185) (9.463,-13.159) (9.438,-13.148) (9.229,-13.221) (9.141,-13.337) (8.892,-13.462) (8.770,-13.574) (8.766,-13.599).
+21. **ADD silhouette** "Relief step 1, 0.06 in from the lines (19)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (9.818,-12.930) (10.246,-12.602) (10.290,-12.543) (10.285,-12.514) (10.105,-12.558) (9.968,-12.756) (9.797,-12.897) (9.792,-12.923).
+22. **ADD silhouette** "Relief step 1, 0.06 in from the lines (20)": an outline with holes, extruded Z 4.55 to 4.88. loop 1 (outside): (1.741,13.763) (1.955,13.772) (1.974,13.789) (1.981,13.843) (1.812,13.985) (1.778,13.991) (1.718,13.923) (1.720,13.783).
+23. **ADD silhouette** "Relief step 2, 0.2 in from the lines (1)": an outline with holes, extruded Z 4.83 to 5.1. 2 loop(s), 290 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+24. **ADD silhouette** "Relief step 2, 0.2 in from the lines (2)": an outline with holes, extruded Z 4.83 to 5.1. 10 loop(s), 1671 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+25. **ADD silhouette** "Relief step 2, 0.2 in from the lines (3)": an outline with holes, extruded Z 4.83 to 5.1. loop 1 (outside): (13.663,8.751) (12.658,10.216) (12.386,10.547) (11.906,10.915) (11.770,11.106) (11.330,11.542) (10.559,12.160) (10.503,12.191) (10.476,12.184) (10.481,12.157) (11.110,11.650) (11.846,10.913) (12.053,10.620) (12.591,10.163) (12.734,9.905) (12.829,9.833) (12.872,9.780) (12.990,9.541) (13.631,8.728) (13.658,8.724).
+26. **ADD silhouette** "Relief step 2, 0.2 in from the lines (4)": an outline with holes, extruded Z 4.83 to 5.1. loop 1 (outside): (8.149,13.665) (8.317,13.514) (8.476,13.499) (8.473,13.530) (8.324,13.625) (8.170,13.699) (8.144,13.692).
+27. **ADD silhouette** "Relief step 2, 0.2 in from the lines (5)": an outline with holes, extruded Z 4.83 to 5.1. loop 1 (outside): (-11.478,8.615) (-11.107,8.720) (-10.706,9.107) (-10.566,9.326) (-10.406,9.435) (-10.233,9.666) (-9.975,9.862) (-9.859,10.020) (-9.537,10.205) (-9.214,10.526) (-9.032,10.637) (-8.241,11.335) (-8.164,11.382) (-8.015,11.421) (-7.358,11.969) (-7.285,12.002) (-7.144,12.021) (-6.736,12.289) (-6.552,12.344) (-6.404,12.447) (-6.298,12.481) (-6.172,12.600) (-5.971,12.646) (-5.456,12.929) (-5.379,12.949) (-5.182,12.953) (-4.637,13.175) (-4.183,13.189) (-3.817,13.389) (-3.812,13.420) (-4.445,13.365) (-6.324,12.688) (-6.785,12.411) (-7.550,12.077) (-8.236,11.572) (-8.635,11.379) (-9.661,10.565) (-9.786,10.390) (-10.054,10.187) (-10.326,9.848) (-10.572,9.673) (-10.923,9.326) (-11.046,9.135) (-11.485,8.683) (-11.502,8.627).
+28. **ADD silhouette** "Relief step 2, 0.2 in from the lines (6)": an outline with holes, extruded Z 4.83 to 5.1. loop 1 (outside): (6.902,12.028) (7.307,11.731) (7.334,11.734) (7.332,11.762) (7.134,11.935) (6.925,12.061) (6.898,12.055).
+29. **ADD silhouette** "Relief step 2, 0.2 in from the lines (7)": an outline with holes, extruded Z 4.83 to 5.1. loop 1 (outside): (8.179,11.123) (8.277,10.994) (8.515,10.822) (8.542,10.825) (8.540,10.852) (8.307,11.076) (8.207,11.151) (8.181,11.150).
+30. **ADD silhouette** "Relief step 3, 0.38 in from the lines (1)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (7.042,-15.781) (7.810,-15.449) (8.305,-15.155) (8.313,-15.129) (8.287,-15.120) (8.006,-15.231) (7.025,-15.731) (7.018,-15.774).
+31. **ADD silhouette** "Relief step 3, 0.38 in from the lines (2)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (-14.725,9.358) (-14.605,9.328) (-14.500,9.265) (-14.470,9.271) (-14.384,9.402) (-14.157,9.649) (-14.010,9.928) (-12.532,11.711) (-12.431,11.800) (-12.124,11.998) (-11.835,12.343) (-11.834,12.370) (-11.957,12.410) (-12.083,12.473) (-12.106,12.469) (-12.985,11.591) (-13.929,10.491) (-14.661,9.515) (-14.741,9.389).
+32. **ADD silhouette** "Relief step 3, 0.38 in from the lines (3)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (-10.052,13.775) (-9.994,13.802) (-9.307,14.306) (-8.929,14.490) (-8.696,14.687) (-8.608,14.731) (-8.478,14.765) (-8.133,15.009) (-8.048,15.048) (-7.923,15.078) (-7.635,15.260) (-7.219,15.384) (-6.682,15.657) (-6.290,15.770) (-5.900,15.970) (-5.413,16.088) (-5.000,16.268) (-4.990,16.295) (-5.030,16.402) (-5.040,16.501) (-5.066,16.518) (-6.472,16.064) (-6.688,15.915) (-6.794,15.863) (-7.228,15.731) (-8.933,14.849) (-9.332,14.547) (-10.075,13.807) (-10.077,13.782).
+33. **ADD silhouette** "Relief step 3, 0.38 in from the lines (4)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (-2.176,16.838) (-2.021,16.867) (-1.607,16.870) (-1.348,16.932) (-1.228,16.945) (-0.775,16.922) (-0.571,16.854) (-0.291,16.987) (-0.008,17.023) (0.308,17.000) (0.474,16.947) (1.009,16.944) (1.139,16.923) (1.313,16.869) (1.620,16.868) (1.640,16.887) (1.697,17.066) (1.680,17.084) (0.818,17.208) (-0.539,17.167) (-0.926,17.206) (-2.214,17.059) (-2.231,17.032) (-2.202,16.860).
+34. **ADD silhouette** "Relief step 3, 0.38 in from the lines (5)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (10.498,-13.735) (10.787,-13.504) (10.791,-13.477) (10.764,-13.471) (10.584,-13.552) (10.469,-13.708) (10.472,-13.734).
+35. **ADD silhouette** "Relief step 3, 0.38 in from the lines (6)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (9.606,-14.383) (9.924,-14.194) (10.294,-13.899) (10.298,-13.873) (10.274,-13.864) (10.127,-13.914) (9.865,-14.147) (9.683,-14.230) (9.580,-14.353) (9.580,-14.379).
+36. **ADD silhouette** "Relief step 3, 0.38 in from the lines (7)": an outline with holes, extruded Z 5.05 to 5.24. 1 loop(s), 210 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+37. **ADD silhouette** "Relief step 3, 0.38 in from the lines (8)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (-12.250,8.202) (-12.163,8.077) (-12.130,7.976) (-12.107,7.740) (-12.075,7.726) (-12.038,7.764) (-12.026,8.008) (-11.989,8.171) (-12.084,8.184) (-12.239,8.236).
+38. **ADD silhouette** "Relief step 3, 0.38 in from the lines (9)": an outline with holes, extruded Z 5.05 to 5.24. 6 loop(s), 1268 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+39. **ADD silhouette** "Relief step 3, 0.38 in from the lines (10)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (-7.152,10.885) (-7.028,10.784) (-6.953,10.646) (-6.930,10.632) (-6.825,10.758) (-6.729,10.828) (-6.425,10.939) (-6.232,11.110) (-5.789,11.377) (-5.197,11.628) (-5.053,11.741) (-4.964,11.786) (-4.557,11.885) (-4.362,12.046) (-4.261,12.098) (-3.767,12.202) (-3.579,12.325) (-3.122,12.501) (-2.337,12.524) (-2.211,12.509) (-2.112,12.587) (-2.015,12.636) (-1.585,12.744) (-1.396,12.748) (-1.274,12.715) (-1.159,12.750) (-1.082,12.755) (-1.062,12.777) (-1.050,13.012) (-1.074,13.023) (-1.239,13.005) (-1.574,13.033) (-1.945,12.909) (-2.442,12.879) (-3.056,12.611) (-3.719,12.509) (-3.897,12.444) (-4.226,12.436) (-4.742,12.185) (-4.862,12.160) (-4.990,12.161) (-5.056,12.088) (-5.211,11.997) (-5.506,11.903) (-5.821,11.893) (-5.850,11.870) (-5.890,11.766) (-5.950,11.677) (-6.044,11.596) (-6.652,11.328) (-6.748,11.300) (-6.857,11.172) (-7.155,10.918).
+40. **ADD silhouette** "Relief step 3, 0.38 in from the lines (11)": an outline with holes, extruded Z 5.05 to 5.24. loop 1 (outside): (-13.097,0.311) (-13.202,0.303) (-13.315,0.323) (-13.492,0.407) (-13.580,0.479) (-13.719,0.654) (-13.844,0.703) (-13.929,0.758) (-14.041,0.873) (-14.063,0.879) (-14.519,0.697) (-14.695,0.438) (-15.043,0.117) (-15.049,0.095) (-14.992,-0.054) (-14.876,-0.208) (-14.837,-0.290) (-14.806,-0.419) (-14.568,-0.770) (-14.497,-0.815) (-14.362,-0.845) (-14.133,-0.949) (-13.994,-0.902) (-13.885,-0.888) (-13.641,-0.920) (-13.135,-0.477) (-13.117,-0.445) (-13.077,-0.233) (-13.001,-0.073) (-13.071,0.147) (-13.074,0.288).
+41. **ADD silhouette** "Relief step 4, 0.6 in from the lines (1)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (1.379,-15.465) (1.528,-15.461) (2.383,-15.260) (2.786,-15.240) (3.462,-15.093) (4.163,-14.882) (4.563,-14.679) (4.690,-14.644) (4.974,-14.616) (5.255,-14.448) (5.714,-14.270) (5.919,-14.235) (6.130,-14.132) (6.297,-14.095) (6.454,-14.100) (6.632,-14.139) (6.819,-14.012) (6.959,-13.958) (7.143,-13.926) (7.547,-13.688) (7.582,-13.418) (7.651,-13.268) (7.799,-13.074) (7.766,-13.059) (7.622,-13.152) (7.045,-13.401) (6.530,-13.702) (5.910,-13.884) (5.588,-13.922) (5.434,-14.076) (5.272,-14.166) (5.121,-14.205) (5.029,-14.211) (4.567,-14.201) (4.377,-14.345) (4.080,-14.494) (3.469,-14.609) (3.050,-14.811) (2.249,-14.930) (1.479,-15.186) (1.374,-15.281) (1.359,-15.441).
+42. **ADD silhouette** "Relief step 4, 0.6 in from the lines (2)": an outline with holes, extruded Z 5.19 to 5.3. 2 loop(s), 540 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+43. **ADD silhouette** "Relief step 4, 0.6 in from the lines (3)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (6.782,-11.562) (7.403,-11.286) (7.551,-11.242) (7.674,-11.101) (7.800,-11.004) (8.397,-10.748) (8.659,-10.497) (8.773,-10.428) (8.780,-10.402) (8.623,-10.341) (8.501,-10.261) (8.478,-10.261) (8.363,-10.341) (8.231,-10.518) (8.097,-10.653) (7.413,-11.164) (6.784,-11.512) (6.754,-11.539).
+44. **ADD silhouette** "Relief step 4, 0.6 in from the lines (4)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (5.089,-12.490) (5.205,-12.463) (5.574,-12.275) (5.700,-12.240) (5.874,-12.223) (6.024,-12.067) (6.156,-11.987) (6.374,-11.910) (6.452,-11.801) (6.451,-11.775) (6.425,-11.771) (6.306,-11.839) (5.564,-12.163) (5.074,-12.453) (5.065,-12.478).
+45. **ADD silhouette** "Relief step 4, 0.6 in from the lines (5)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (-12.624,1.552) (-12.565,1.789) (-12.554,2.147) (-12.487,2.386) (-12.484,2.906) (-12.469,3.038) (-12.308,3.455) (-12.171,3.635) (-12.160,4.086) (-12.118,4.297) (-11.940,4.649) (-11.903,4.863) (-11.861,4.974) (-11.688,5.309) (-11.620,5.412) (-11.586,5.588) (-11.506,5.824) (-11.446,5.951) (-11.235,6.213) (-11.072,6.553) (-10.665,7.206) (-10.226,7.758) (-10.030,8.098) (-9.381,8.756) (-9.381,8.785) (-9.451,8.853) (-9.692,8.678) (-9.955,8.418) (-10.437,7.707) (-10.778,7.409) (-10.933,7.214) (-11.129,6.809) (-11.344,6.552) (-11.577,6.140) (-11.670,6.013) (-12.148,5.512) (-12.288,5.425) (-12.431,5.378) (-12.588,5.366) (-12.607,5.347) (-12.522,5.126) (-12.508,4.843) (-12.562,4.645) (-12.759,4.322) (-12.791,4.228) (-12.830,3.901) (-13.099,3.210) (-13.139,2.744) (-13.213,2.564) (-13.269,2.469) (-13.202,2.278) (-13.185,2.123) (-13.208,1.882) (-13.100,1.858) (-12.923,1.783) (-12.751,1.647) (-12.660,1.543) (-12.647,1.535).
+46. **ADD silhouette** "Relief step 4, 0.6 in from the lines (6)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (-14.406,-0.609) (-14.296,-0.635) (-14.126,-0.709) (-13.881,-0.668) (-13.692,-0.682) (-13.322,-0.343) (-13.287,-0.167) (-13.242,-0.066) (-13.283,0.083) (-13.475,0.150) (-13.622,0.229) (-13.738,0.325) (-13.852,0.466) (-13.938,0.504) (-14.099,0.615) (-14.120,0.619) (-14.371,0.519) (-14.527,0.296) (-14.785,0.047) (-14.689,-0.092) (-14.629,-0.222) (-14.599,-0.333).
+47. **ADD silhouette** "Relief step 4, 0.6 in from the lines (7)": an outline with holes, extruded Z 5.19 to 5.3. 1 loop(s), 135 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+48. **ADD silhouette** "Relief step 4, 0.6 in from the lines (8)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (5.784,13.783) (5.975,13.795) (6.132,13.774) (6.292,13.709) (6.419,13.627) (6.435,13.653) (6.416,13.718) (6.408,13.879) (6.450,14.073) (6.320,14.142) (6.070,14.188) (5.601,14.344) (5.451,14.416) (5.275,14.527) (4.947,14.564) (4.459,14.766) (3.857,14.875) (3.531,14.999) (2.351,15.175) (1.853,15.301) (1.527,15.313) (1.286,15.379) (1.258,15.362) (1.348,15.145) (1.367,14.913) (1.577,14.904) (1.734,14.861) (1.962,14.913) (2.673,14.891) (2.858,14.826) (3.169,14.617) (3.583,14.605) (3.714,14.588) (4.158,14.481) (4.608,14.289) (5.253,14.167) (5.558,14.013) (5.662,13.927).
+49. **ADD silhouette** "Relief step 4, 0.6 in from the lines (9)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (0.637,14.270) (0.450,14.314) (0.180,14.455) (-0.077,14.507) (-0.400,14.420) (-0.534,14.307) (-0.682,13.959) (-0.550,13.551) (-0.435,13.527) (-0.217,13.440) (0.024,13.401) (0.123,13.440) (0.475,13.862) (0.679,14.013) (0.655,14.251).
+50. **ADD silhouette** "Relief step 4, 0.6 in from the lines (10)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (-5.772,14.292) (-5.482,14.360) (-4.980,14.569) (-4.622,14.613) (-4.015,14.758) (-3.154,14.824) (-3.000,14.799) (-2.601,14.637) (-2.489,14.717) (-2.241,14.844) (-2.056,14.881) (-1.912,14.875) (-1.829,14.913) (-1.638,15.064) (-1.518,15.286) (-1.538,15.305) (-1.908,15.302) (-2.194,15.229) (-3.219,15.142) (-4.662,14.781) (-5.142,14.577) (-5.559,14.475) (-5.786,14.329) (-5.795,14.305).
+51. **ADD silhouette** "Relief step 4, 0.6 in from the lines (11)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (-7.059,13.751) (-6.483,13.946) (-6.107,14.172) (-6.099,14.197) (-6.123,14.209) (-6.276,14.165) (-6.758,13.918) (-6.974,13.848) (-7.076,13.787) (-7.083,13.761).
+52. **ADD silhouette** "Relief step 4, 0.6 in from the lines (12)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (-13.964,7.104) (-14.282,6.481) (-14.337,6.285) (-14.528,5.967) (-14.642,5.521) (-14.817,5.228) (-14.864,5.003) (-15.112,4.313) (-15.148,3.931) (-15.349,3.300) (-15.384,2.992) (-15.432,2.842) (-15.452,2.415) (-15.584,1.886) (-15.586,1.529) (-15.567,1.509) (-15.205,1.920) (-15.061,2.017) (-14.924,2.079) (-14.811,2.591) (-14.785,3.023) (-14.663,3.367) (-14.625,3.900) (-14.493,4.253) (-14.375,4.817) (-14.193,5.185) (-14.160,5.398) (-14.089,5.574) (-14.042,5.657) (-13.939,5.777) (-13.795,5.878) (-13.616,5.939) (-13.457,5.950) (-13.388,5.938) (-13.364,5.955) (-13.464,6.127) (-13.509,6.279) (-13.514,6.388) (-13.621,6.451) (-13.746,6.558) (-13.850,6.707) (-13.908,6.878) (-13.926,7.097) (-13.934,7.112).
+53. **ADD silhouette** "Relief step 4, 0.6 in from the lines (13)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (8.255,-12.733) (8.676,-12.483) (8.982,-12.206) (9.153,-12.112) (9.218,-12.037) (9.329,-11.948) (9.508,-11.857) (9.628,-11.699) (9.706,-11.625) (10.125,-11.291) (10.306,-11.185) (10.452,-11.033) (10.945,-10.660) (11.065,-10.521) (11.052,-10.488) (10.943,-10.474) (10.788,-10.419) (10.640,-10.318) (10.524,-10.181) (10.450,-10.018) (10.399,-9.689) (10.410,-9.539) (10.454,-9.397) (10.610,-9.124) (10.603,-9.097) (10.576,-9.102) (10.498,-9.198) (10.060,-9.630) (9.917,-9.851) (9.820,-9.946) (9.396,-10.275) (9.251,-10.363) (9.266,-10.389) (9.437,-10.471) (9.551,-10.568) (9.646,-10.701) (9.705,-10.852) (9.747,-11.229) (9.717,-11.404) (9.640,-11.567) (9.524,-11.712) (9.418,-11.812) (9.031,-12.101) (8.839,-12.201) (8.662,-12.413) (8.511,-12.518) (8.329,-12.585) (8.230,-12.702) (8.229,-12.728).
+54. **ADD silhouette** "Relief step 4, 0.6 in from the lines (14)": an outline with holes, extruded Z 5.19 to 5.3. 1 loop(s), 118 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+55. **ADD silhouette** "Relief step 4, 0.6 in from the lines (15)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (12.427,-3.369) (12.527,-2.933) (12.649,-2.713) (12.655,-2.523) (12.695,-2.366) (12.772,-2.223) (12.900,-2.083) (12.889,-2.060) (12.780,-1.993) (12.614,-1.843) (12.593,-1.857) (12.483,-2.096) (12.476,-2.764) (12.466,-2.871) (12.398,-3.106) (12.387,-3.363) (12.405,-3.384).
+56. **ADD silhouette** "Relief step 4, 0.6 in from the lines (16)": an outline with holes, extruded Z 5.19 to 5.3. loop 1 (outside): (-0.684,-14.749) (-0.561,-14.682) (-0.434,-14.645) (-0.195,-14.624) (-0.000,-14.448) (0.453,-14.162) (0.546,-14.033) (0.661,-13.926) (0.724,-13.641) (0.554,-13.581) (-0.086,-13.267) (-0.236,-13.392) (-0.490,-13.521) (-0.636,-13.721) (-0.750,-13.802) (-0.805,-14.021) (-0.842,-14.086) (-0.753,-14.254) (-0.703,-14.395) (-0.687,-14.558) (-0.713,-14.726) (-0.711,-14.741).
+57. **CUT prism** "Bore keys": outline (x, y) (-1.200, -6.500) (1.200, -6.500) (1.200, 6.500) (-1.200, 6.500), extruded Z -0.1 to 5.4.
+58. **CUT revolve** "Hub face, 0.3 below the creature": turn the closed (r, z) profile (0, 5) (10.6, 5) (10.6, 5.4) (0, 5.4) a full 360 deg about Z (144 segments).
+59. **CUT revolve** "Line round the hub annulus": turn the closed (r, z) profile (7.15, 4.7) (7.35, 4.7) (7.35, 5.4) (7.15, 5.4) a full 360 deg about Z (144 segments).
+60. **CUT silhouette** "Hub window at 0": an outline with holes, extruded Z -0.1 to 5.4. 1 loop(s), 76 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+61. **CUT silhouette** "Hub window at 180": an outline with holes, extruded Z -0.1 to 5.4. 1 loop(s), 74 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+62. **CUT silhouette** "Inlay seat 1": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (-0.700,-12.899) (-0.857,-12.976) (-1.177,-13.373) (-1.307,-13.676) (-1.510,-13.844) (-1.565,-13.994) (-1.472,-14.337) (-0.930,-14.892) (-0.616,-15.043) (-0.394,-15.025) (-0.022,-14.902) (0.229,-14.964) (0.455,-14.946) (1.260,-14.309) (1.345,-14.156) (1.327,-14.004) (1.157,-13.848) (1.071,-13.692) (1.114,-13.457) (1.083,-13.287) (0.723,-12.918) (0.471,-12.809) (0.385,-12.823) (0.144,-13.015) (-0.145,-13.134) (-0.323,-13.082) (-0.546,-12.903).
+63. **CUT silhouette** "Inlay seat 2": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (-7.526,-11.123) (-7.615,-11.142) (-7.753,-11.441) (-7.909,-11.529) (-8.439,-11.391) (-8.496,-11.433) (-8.482,-11.514) (-8.221,-11.788) (-7.374,-12.388) (-6.446,-12.814) (-6.210,-13.004) (-5.672,-13.126) (-5.130,-13.387) (-5.050,-13.385) (-4.984,-13.293) (-5.031,-13.073) (-4.974,-12.920) (-4.535,-12.680) (-4.633,-12.527) (-4.812,-12.433) (-5.359,-12.406) (-5.825,-12.231) (-5.977,-12.141) (-6.284,-11.815) (-6.820,-11.628) (-6.895,-11.619) (-6.964,-11.671) (-7.078,-11.923) (-7.192,-11.970) (-7.303,-11.950) (-7.385,-11.888) (-7.432,-11.730) (-7.370,-11.594) (-7.213,-11.451) (-7.205,-11.372) (-7.341,-11.211).
+64. **CUT silhouette** "Inlay seat 3": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (4.793,-12.533) (4.750,-12.615) (4.855,-12.841) (4.855,-12.979) (4.591,-13.302) (4.643,-13.407) (4.723,-13.469) (4.869,-13.473) (5.185,-13.208) (5.800,-12.902) (6.280,-12.845) (6.504,-12.589) (6.844,-12.443) (7.046,-12.201) (7.827,-11.842) (8.143,-11.573) (8.779,-11.288) (9.064,-10.973) (10.388,-9.912) (10.783,-9.355) (10.930,-9.008) (11.409,-8.573) (11.610,-8.179) (11.951,-7.720) (12.059,-7.424) (12.054,-7.402) (11.996,-7.369) (11.854,-7.455) (11.659,-7.724) (11.043,-8.344) (10.573,-9.042) (9.327,-10.200) (9.060,-10.377) (8.890,-10.420) (8.748,-10.349) (8.660,-10.126) (8.590,-10.075) (8.520,-10.100) (8.292,-10.360) (7.802,-10.663) (7.774,-10.756) (7.989,-11.050) (7.903,-11.291) (7.737,-11.384) (7.525,-11.400) (7.139,-11.230) (7.057,-11.256) (6.994,-11.373) (7.113,-11.696) (6.972,-11.946) (6.673,-12.152) (6.346,-12.207) (6.049,-12.464) (5.741,-12.618) (5.187,-12.748) (5.030,-12.683) (4.889,-12.528).
+65. **CUT silhouette** "Inlay seat 4": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (-11.731,-7.939) (-11.844,-7.649) (-12.113,-7.340) (-12.240,-7.021) (-12.500,-6.720) (-12.595,-6.490) (-12.582,-6.334) (-12.453,-6.015) (-12.475,-5.781) (-12.571,-5.691) (-12.803,-5.696) (-13.420,-6.163) (-13.415,-6.338) (-12.682,-6.867) (-12.019,-7.902) (-11.861,-8.037) (-11.782,-8.028).
+66. **CUT silhouette** "Inlay seat 5": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (12.870,-5.878) (12.789,-6.019) (12.624,-6.111) (12.466,-6.125) (12.176,-6.034) (12.096,-6.081) (12.093,-6.189) (12.487,-6.727) (12.630,-6.730) (12.928,-6.622) (13.105,-6.698) (13.328,-6.879) (13.491,-6.878) (13.595,-6.780) (13.612,-6.646) (13.513,-6.490) (13.106,-6.455) (13.012,-6.397) (12.956,-6.269) (13.026,-6.060) (13.423,-5.769) (13.425,-5.551) (13.343,-5.323) (13.243,-5.258) (12.844,-5.382) (12.706,-5.321) (12.564,-5.163) (12.461,-5.166) (12.392,-5.248) (12.401,-5.327) (12.783,-5.596) (12.875,-5.781).
+67. **CUT silhouette** "Inlay seat 6": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (-14.052,1.345) (-14.187,1.193) (-14.343,1.106) (-14.666,1.123) (-15.205,0.570) (-15.199,0.488) (-15.032,0.333) (-14.954,0.131) (-15.030,-0.053) (-15.213,-0.285) (-15.211,-0.590) (-14.883,-1.082) (-14.658,-1.225) (-14.111,-1.429) (-13.817,-1.335) (-13.487,-1.350) (-12.709,-0.593) (-12.686,-0.433) (-12.784,-0.126) (-12.686,0.179) (-12.710,0.350) (-12.927,0.575) (-13.214,0.735) (-13.469,1.041) (-13.952,1.355).
+68. **CUT silhouette** "Inlay seat 7": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (14.179,1.363) (13.876,1.207) (13.637,1.289) (13.496,1.290) (13.236,1.119) (13.003,0.885) (12.547,0.040) (12.772,-0.594) (13.171,-1.226) (13.408,-1.379) (13.788,-1.399) (14.021,-1.330) (14.420,-1.296) (15.148,-0.589) (15.358,-0.209) (15.363,0.030) (15.198,0.506) (14.841,0.807) (14.606,1.117) (14.343,1.360).
+69. **CUT silhouette** "Inlay seat 8": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (-12.612,6.085) (-12.645,6.184) (-12.797,6.329) (-13.175,6.474) (-13.270,6.460) (-13.313,6.379) (-13.170,6.090) (-13.150,5.918) (-13.441,5.389) (-13.350,5.149) (-13.251,5.095) (-13.156,5.145) (-13.023,5.334) (-12.785,5.529).
+70. **CUT silhouette** "Inlay seat 9": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (11.807,7.850) (11.842,7.707) (12.167,7.354) (12.257,7.151) (12.166,6.927) (11.807,6.773) (11.857,6.600) (11.944,6.527) (12.255,6.477) (12.441,6.323) (12.448,6.149) (12.271,5.759) (12.331,5.684) (12.562,5.662) (12.802,5.521) (12.899,5.309) (13.004,4.534) (13.169,4.349) (13.264,4.322) (13.341,4.383) (13.347,4.527) (13.155,5.081) (13.182,5.386) (13.007,5.712) (13.114,6.158) (13.108,6.301) (13.015,6.375) (12.789,6.412) (12.667,6.532) (12.646,6.637) (12.796,7.004) (12.786,7.092) (12.392,7.318) (12.042,7.787) (11.870,7.902) (11.845,7.900).
+71. **CUT silhouette** "Inlay seat 10": an outline with holes, extruded Z 4.9 to 5.4. loop 1 (outside): (0.968,14.451) (0.771,14.786) (0.531,15.015) (0.295,15.098) (-0.146,14.905) (-0.550,15.079) (-0.702,15.012) (-1.051,14.679) (-1.335,14.149) (-1.355,13.901) (-1.255,13.590) (-0.931,13.171) (-0.541,12.879) (0.081,12.664) (0.579,12.980) (0.923,13.368) (1.193,13.598) (1.416,13.981) (1.347,14.142).
 
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 18.20     2.00: 18.20     4.00: 18.20     6.00: 18.20     8.00: 18.20    10.00: 18.20
-     12.00: 18.20    14.00: 18.20    16.00: 18.20    18.00: 18.20    20.00: 18.20    22.00: 18.20
-     24.00: 18.20    26.00: 18.20    28.00: 18.20    30.00: 18.20    32.00: 18.20    34.00: 18.20
-     36.00: 18.20    38.00: 18.20    40.00: 18.20    42.00: 18.20    44.00: 18.20    46.00: 18.20
-     48.00: 18.20    50.00: 18.20    52.00: 18.20    54.00: 18.20    56.00: 18.20    58.00: 18.20
-     60.00: 18.20
-   ```
-3. **CUT revolve** "Underside recess": turn the closed (r, z) profile (11.4, 1.5) (14.6, 1.5) (15.2, 3) (11.4, 3) a full 360 deg about Z (144 segments).
-4. **CUT revolve** "Bolt-head recess": turn the closed (r, z) profile (0, 4.4) (7.2, 4.4) (7.2, 5.4) (0, 5.4) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Window at 0": from -22.5 to 22.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.4.
-6. **CUT polar sweep** "Window at 90": from 67.5 to 112.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.4.
-7. **CUT polar sweep** "Window at 180": from 157.5 to 202.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.4.
-8. **CUT polar sweep** "Window at 270": from 247.5 to 292.5 deg (one column every 1 deg, 2 across the radius); r_in = 11.6; r_out = 14.2; z_bottom = -0.1; z_top = 5.4.
-9. **ADD prism** "Star at 45": outline (x, y) (13.014, 11.314) (11.738, 11.738) (11.314, 13.014) (10.889, 11.738) (9.614, 11.314) (10.889, 10.889) (11.314, 9.614) (11.738, 10.889), extruded Z 5 to 5.8.
-10. **ADD prism** "Star at 135": outline (x, y) (-9.614, 11.314) (-10.889, 11.738) (-11.314, 13.014) (-11.738, 11.738) (-13.014, 11.314) (-11.738, 10.889) (-11.314, 9.614) (-10.889, 10.889), extruded Z 5 to 5.8.
-11. **ADD prism** "Star at 225": outline (x, y) (-9.614, -11.314) (-10.889, -10.889) (-11.314, -9.614) (-11.738, -10.889) (-13.014, -11.314) (-11.738, -11.738) (-11.314, -13.014) (-10.889, -11.738), extruded Z 5 to 5.8.
-12. **ADD prism** "Star at 315": outline (x, y) (13.014, -11.314) (11.738, -10.889) (11.314, -9.614) (10.889, -10.889) (9.614, -11.314) (10.889, -11.738) (11.314, -13.014) (11.738, -11.738), extruded Z 5 to 5.8.
-13. **CUT revolve** "Fine groove": turn the closed (r, z) profile (17, 4.9) (17.4, 4.9) (17.4, 5.4) (17, 5.4) a full 360 deg about Z (144 segments).
+#### Nova inlay
+
+Object name **`Inlay`** · material **Polycarbonate, translucent amber gold** · bevel 0.05 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 12 mm³, mass 0.01 g, Z 4.9 to 5.3, largest radius 15.36 mm.
+
+1. **ADD silhouette** "Inlay 1": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (-0.700,-12.899) (-0.857,-12.976) (-1.177,-13.373) (-1.307,-13.676) (-1.510,-13.844) (-1.565,-13.994) (-1.472,-14.337) (-0.930,-14.892) (-0.616,-15.043) (-0.394,-15.025) (-0.022,-14.902) (0.229,-14.964) (0.455,-14.946) (1.260,-14.309) (1.345,-14.156) (1.327,-14.004) (1.157,-13.848) (1.071,-13.692) (1.114,-13.457) (1.083,-13.287) (0.723,-12.918) (0.471,-12.809) (0.385,-12.823) (0.144,-13.015) (-0.145,-13.134) (-0.323,-13.082) (-0.546,-12.903).
+2. **ADD silhouette** "Inlay 2": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (-7.526,-11.123) (-7.615,-11.142) (-7.753,-11.441) (-7.909,-11.529) (-8.439,-11.391) (-8.496,-11.433) (-8.482,-11.514) (-8.221,-11.788) (-7.374,-12.388) (-6.446,-12.814) (-6.210,-13.004) (-5.672,-13.126) (-5.130,-13.387) (-5.050,-13.385) (-4.984,-13.293) (-5.031,-13.073) (-4.974,-12.920) (-4.535,-12.680) (-4.633,-12.527) (-4.812,-12.433) (-5.359,-12.406) (-5.825,-12.231) (-5.977,-12.141) (-6.284,-11.815) (-6.820,-11.628) (-6.895,-11.619) (-6.964,-11.671) (-7.078,-11.923) (-7.192,-11.970) (-7.303,-11.950) (-7.385,-11.888) (-7.432,-11.730) (-7.370,-11.594) (-7.213,-11.451) (-7.205,-11.372) (-7.341,-11.211).
+3. **ADD silhouette** "Inlay 3": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (4.793,-12.533) (4.750,-12.615) (4.855,-12.841) (4.855,-12.979) (4.591,-13.302) (4.643,-13.407) (4.723,-13.469) (4.869,-13.473) (5.185,-13.208) (5.800,-12.902) (6.280,-12.845) (6.504,-12.589) (6.844,-12.443) (7.046,-12.201) (7.827,-11.842) (8.143,-11.573) (8.779,-11.288) (9.064,-10.973) (10.388,-9.912) (10.783,-9.355) (10.930,-9.008) (11.409,-8.573) (11.610,-8.179) (11.951,-7.720) (12.059,-7.424) (12.054,-7.402) (11.996,-7.369) (11.854,-7.455) (11.659,-7.724) (11.043,-8.344) (10.573,-9.042) (9.327,-10.200) (9.060,-10.377) (8.890,-10.420) (8.748,-10.349) (8.660,-10.126) (8.590,-10.075) (8.520,-10.100) (8.292,-10.360) (7.802,-10.663) (7.774,-10.756) (7.989,-11.050) (7.903,-11.291) (7.737,-11.384) (7.525,-11.400) (7.139,-11.230) (7.057,-11.256) (6.994,-11.373) (7.113,-11.696) (6.972,-11.946) (6.673,-12.152) (6.346,-12.207) (6.049,-12.464) (5.741,-12.618) (5.187,-12.748) (5.030,-12.683) (4.889,-12.528).
+4. **ADD silhouette** "Inlay 4": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (-11.731,-7.939) (-11.844,-7.649) (-12.113,-7.340) (-12.240,-7.021) (-12.500,-6.720) (-12.595,-6.490) (-12.582,-6.334) (-12.453,-6.015) (-12.475,-5.781) (-12.571,-5.691) (-12.803,-5.696) (-13.420,-6.163) (-13.415,-6.338) (-12.682,-6.867) (-12.019,-7.902) (-11.861,-8.037) (-11.782,-8.028).
+5. **ADD silhouette** "Inlay 5": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (12.870,-5.878) (12.789,-6.019) (12.624,-6.111) (12.466,-6.125) (12.176,-6.034) (12.096,-6.081) (12.093,-6.189) (12.487,-6.727) (12.630,-6.730) (12.928,-6.622) (13.105,-6.698) (13.328,-6.879) (13.491,-6.878) (13.595,-6.780) (13.612,-6.646) (13.513,-6.490) (13.106,-6.455) (13.012,-6.397) (12.956,-6.269) (13.026,-6.060) (13.423,-5.769) (13.425,-5.551) (13.343,-5.323) (13.243,-5.258) (12.844,-5.382) (12.706,-5.321) (12.564,-5.163) (12.461,-5.166) (12.392,-5.248) (12.401,-5.327) (12.783,-5.596) (12.875,-5.781).
+6. **ADD silhouette** "Inlay 6": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (-14.052,1.345) (-14.187,1.193) (-14.343,1.106) (-14.666,1.123) (-15.205,0.570) (-15.199,0.488) (-15.032,0.333) (-14.954,0.131) (-15.030,-0.053) (-15.213,-0.285) (-15.211,-0.590) (-14.883,-1.082) (-14.658,-1.225) (-14.111,-1.429) (-13.817,-1.335) (-13.487,-1.350) (-12.709,-0.593) (-12.686,-0.433) (-12.784,-0.126) (-12.686,0.179) (-12.710,0.350) (-12.927,0.575) (-13.214,0.735) (-13.469,1.041) (-13.952,1.355).
+7. **ADD silhouette** "Inlay 7": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (14.179,1.363) (13.876,1.207) (13.637,1.289) (13.496,1.290) (13.236,1.119) (13.003,0.885) (12.547,0.040) (12.772,-0.594) (13.171,-1.226) (13.408,-1.379) (13.788,-1.399) (14.021,-1.330) (14.420,-1.296) (15.148,-0.589) (15.358,-0.209) (15.363,0.030) (15.198,0.506) (14.841,0.807) (14.606,1.117) (14.343,1.360).
+8. **ADD silhouette** "Inlay 8": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (-12.612,6.085) (-12.645,6.184) (-12.797,6.329) (-13.175,6.474) (-13.270,6.460) (-13.313,6.379) (-13.170,6.090) (-13.150,5.918) (-13.441,5.389) (-13.350,5.149) (-13.251,5.095) (-13.156,5.145) (-13.023,5.334) (-12.785,5.529).
+9. **ADD silhouette** "Inlay 9": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (11.807,7.850) (11.842,7.707) (12.167,7.354) (12.257,7.151) (12.166,6.927) (11.807,6.773) (11.857,6.600) (11.944,6.527) (12.255,6.477) (12.441,6.323) (12.448,6.149) (12.271,5.759) (12.331,5.684) (12.562,5.662) (12.802,5.521) (12.899,5.309) (13.004,4.534) (13.169,4.349) (13.264,4.322) (13.341,4.383) (13.347,4.527) (13.155,5.081) (13.182,5.386) (13.007,5.712) (13.114,6.158) (13.108,6.301) (13.015,6.375) (12.789,6.412) (12.667,6.532) (12.646,6.637) (12.796,7.004) (12.786,7.092) (12.392,7.318) (12.042,7.787) (11.870,7.902) (11.845,7.900).
+10. **ADD silhouette** "Inlay 10": an outline with holes, extruded Z 4.9 to 5.3. loop 1 (outside): (0.968,14.451) (0.771,14.786) (0.531,15.015) (0.295,15.098) (-0.146,14.905) (-0.550,15.079) (-0.702,15.012) (-1.051,14.679) (-1.335,14.149) (-1.355,13.901) (-1.255,13.590) (-0.931,13.171) (-0.541,12.879) (0.081,12.664) (0.579,12.980) (0.923,13.368) (1.193,13.598) (1.416,13.981) (1.347,14.142).
+11. **CUT silhouette** "Line drawn over the inlay 1": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (1.229,-14.036) (1.111,-13.940) (1.089,-13.938) (0.970,-14.003) (0.558,-14.618) (0.323,-14.826) (0.323,-14.855) (0.425,-14.849) (0.704,-14.659) (1.229,-14.196).
+12. **CUT silhouette** "Line drawn over the inlay 2": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (-0.625,-14.657) (-0.823,-14.389) (-1.167,-14.193) (-1.265,-14.080) (-1.286,-13.818) (-1.313,-13.818) (-1.456,-13.945) (-1.395,-14.273) (-0.905,-14.779) (-0.617,-14.939) (-0.308,-14.879) (-0.308,-14.853) (-0.394,-14.751).
+13. **CUT silhouette** "Line drawn over the inlay 3": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (-0.870,-13.112) (-1.089,-13.420) (-1.146,-13.579) (-1.132,-13.605) (-0.930,-13.472) (-0.589,-13.005) (-0.632,-12.989).
+14. **CUT silhouette** "Line drawn over the inlay 4": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (0.997,-13.336) (0.741,-13.066) (0.513,-12.921) (0.393,-12.954) (0.542,-13.183) (0.968,-13.533) (0.987,-13.515).
+15. **CUT silhouette** "Line drawn over the inlay 5": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (-14.411,-1.170) (-14.521,-1.060) (-14.738,-0.708) (-15.097,-0.412) (-15.125,-0.415) (-15.117,-0.552) (-14.762,-1.059) (-14.433,-1.203) (-14.408,-1.196).
+16. **CUT silhouette** "Line drawn over the inlay 6": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (-12.785,-0.493) (-12.796,-0.411) (-12.826,-0.396) (-13.288,-0.663) (-13.418,-0.857) (-13.772,-1.199) (-13.773,-1.227) (-13.466,-1.228) (-12.838,-0.603).
+17. **CUT silhouette** "Line drawn over the inlay 7": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (12.827,-0.039) (12.850,0.200) (13.021,0.454) (13.255,0.624) (13.580,1.149) (13.573,1.177) (13.378,1.123) (13.098,0.845) (12.647,-0.033) (12.932,-0.690) (13.115,-0.911) (13.256,-1.170) (13.446,-1.286) (13.778,-1.299) (13.858,-1.273) (13.868,-1.244) (13.781,-1.222) (13.524,-0.976) (13.405,-0.785) (12.924,-0.287).
+18. **CUT silhouette** "Line drawn over the inlay 8": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (15.149,0.034) (15.033,-0.236) (14.379,-0.897) (14.258,-1.087) (14.096,-1.190) (14.092,-1.220) (14.318,-1.222) (14.430,-1.167) (15.072,-0.525) (15.277,-0.105) (15.104,0.466) (14.773,0.734) (14.529,1.052) (14.270,1.270) (14.192,1.245) (14.183,1.218) (14.238,1.113) (14.645,0.688) (14.768,0.494) (15.108,0.223).
+19. **CUT silhouette** "Line drawn over the inlay 9": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (-13.531,0.962) (-13.976,1.252) (-14.022,1.233) (-14.013,1.209) (-13.803,1.078) (-13.569,0.786) (-12.846,0.250) (-12.816,0.257) (-12.872,0.391) (-13.278,0.657).
+20. **CUT silhouette** "Line drawn over the inlay 10": an outline with holes, extruded Z 5.05 to 5.4. loop 1 (outside): (0.100,12.976) (-0.072,12.954) (-0.466,13.171) (-1.027,13.823) (-1.038,14.126) (-0.897,14.370) (-0.513,14.681) (-0.389,14.881) (-0.394,14.908) (-0.509,14.978) (-0.654,14.923) (-0.975,14.615) (-1.243,14.111) (-1.257,13.925) (-1.166,13.637) (-0.871,13.252) (-0.494,12.967) (0.007,12.761) (0.471,13.016) (1.117,13.662) (1.313,13.975) (1.313,13.997) (1.244,14.104) (0.890,14.387) (0.704,14.708) (0.552,14.875) (0.358,14.988) (0.214,14.953) (0.187,14.933) (0.182,14.907) (0.276,14.761) (0.646,14.531) (0.867,14.305) (0.952,14.127) (0.962,13.907) (0.804,13.600) (0.457,13.381).
 
 <a id="rampart"></a>
 ### Rampart
@@ -4735,50 +5678,201 @@ Expected when done: volume 6248 mm³, mass 41.24 g, Z 0 to 13, largest radius 24
 <a id="orbit"></a>
 ### Orbit
 
-Stamina, Mk II: a thin flywheel with its weight at the rim, four low Thermal-style fins (1.0 mm, one sheer face each) and a catch lip. Light: 36 g, easy to push.
+Stamina, symmetric: four rounded orbit rails stand apart from the cup, parted by two slits and joined at two moons, with four lens windows behind them. Weight at the rim; the ring sits deep in the cup.
 
-Computed mass 36.95 g.
+Computed mass 38.53 g.
 
-> Before: a plain round rim. Now four low fins give an attacker something to catch, without costing it much stamina.
+> Open rim in the style of the owner's reference: rails parted by slits, big windows behind them, symmetric front to back, so it meets other tops the same in either spin.
+> The two moons stand 0.6 mm proud of the rails: the only catch points, small on purpose.
 
 #### Orbit fusion wheel
 
 Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 5598 mm³, mass 36.95 g, Z 0 to 12.2, largest radius 25.86 mm.
+Expected when done: volume 5838 mm³, mass 38.53 g, Z 0 to 7.8, largest radius 26.20 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.1) (13, 10.6) (11, 10.6) a full 360 deg about Z (144 segments).
-2. **ADD revolve** "Inner web": turn the closed (r, z) profile (11.2, 3) (21.2, 3) (21.2, 6.8) (11.2, 6.8) a full 360 deg about Z (144 segments).
-3. **ADD polar sweep** "Rim wall with the catch heads": from 0 to 360 deg (one column every 0.4 deg, 15 across the radius); r_in = 20.6; r_out = outline - 0.5 (the wall stands back from the catch lip); z_bottom = 1.35; z_top = 10 rising to 11.2 on the heads (k = how far a head stands out), outer edge rounded.
+1. **ADD revolve** "Orbit hub and deck plate (the ring rests on it, Z 2.6)": turn the closed (r, z) profile (11, 0.5) (11.5, 0) (18.4, 0) (19, 0.6) (19, 2.6) (11.5, 2.6) (11, 2.1) a full 360 deg about Z (144 segments).
+2. **CUT revolve** "Orbit engraved hub line (r 13.4..13.8, 0.3 deep)": turn the closed (r, z) profile (13.4, 2.3) (13.8, 2.3) (13.8, 2.7) (13.4, 2.7) a full 360 deg about Z (144 segments).
+3. **CUT polar sweep** "Orbit deck window at 30": from 14 to 46 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 24.33     2.00: 24.33     4.00: 24.33     6.00: 24.33     8.00: 24.33    10.00: 24.33
-     12.00: 24.33    14.00: 24.33    16.00: 24.33    18.00: 24.33    20.00: 24.33    22.00: 24.33
-     24.00: 24.33    26.00: 24.33    28.00: 24.33    30.00: 24.33    32.00: 24.33    34.00: 24.33
-     36.00: 24.33    38.00: 24.33    40.00: 24.33    42.00: 24.33    44.00: 24.33    46.00: 24.33
-     48.00: 24.33    50.00: 24.33    52.00: 24.33    54.00: 24.33    56.00: 24.33    58.00: 24.33
-     60.00: 24.35
+     14.00: 15.94    15.00: 16.92    16.00: 17.28    17.00: 17.52    18.00: 17.69    19.00: 17.80
+     20.00: 17.87    21.00: 17.90    22.00: 17.90    23.00: 17.90    24.00: 17.90    25.00: 17.90
+     26.00: 17.90    27.00: 17.90    28.00: 17.90    29.00: 17.90    30.00: 17.90    31.00: 17.90
+     32.00: 17.90    33.00: 17.90    34.00: 17.90    35.00: 17.90    36.00: 17.90    37.00: 17.90
+     38.00: 17.90    39.00: 17.90    40.00: 17.87    41.00: 17.80    42.00: 17.69    43.00: 17.52
+     44.00: 17.28    45.00: 16.92    46.00: 15.94
    ```
-4. **ADD polar sweep** "Catch lip: the lowest 1.4 mm, 0.5 mm proud of the wall, square underside": from 0 to 360 deg (one column every 0.4 deg, 2 across the radius); r_in = 20.6; r_out = 25.8621 * (0.96 + 0.04*smoothstep(58, 80, d)*(1 - smoothstep(82, 84, d)), d = 90u: a flywheel rim with four Thermal-style fins), u = frac(a/90)  (4 repeats); z_bottom = 0; z_top = 1.4.
+4. **CUT polar sweep** "Orbit deck window at 90": from 74 to 106 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 24.83     2.00: 24.83     4.00: 24.83     6.00: 24.83     8.00: 24.83    10.00: 24.83
-     12.00: 24.83    14.00: 24.83    16.00: 24.83    18.00: 24.83    20.00: 24.83    22.00: 24.83
-     24.00: 24.83    26.00: 24.83    28.00: 24.83    30.00: 24.83    32.00: 24.83    34.00: 24.83
-     36.00: 24.83    38.00: 24.83    40.00: 24.83    42.00: 24.83    44.00: 24.83    46.00: 24.83
-     48.00: 24.83    50.00: 24.83    52.00: 24.83    54.00: 24.83    56.00: 24.83    58.00: 24.83
-     60.00: 24.85
+     74.00: 15.94    75.00: 16.92    76.00: 17.28    77.00: 17.52    78.00: 17.69    79.00: 17.80
+     80.00: 17.87    81.00: 17.90    82.00: 17.90    83.00: 17.90    84.00: 17.90    85.00: 17.90
+     86.00: 17.90    87.00: 17.90    88.00: 17.90    89.00: 17.90    90.00: 17.90    91.00: 17.90
+     92.00: 17.90    93.00: 17.90    94.00: 17.90    95.00: 17.90    96.00: 17.90    97.00: 17.90
+     98.00: 17.90    99.00: 17.90   100.00: 17.87   101.00: 17.80   102.00: 17.69   103.00: 17.52
+    104.00: 17.28   105.00: 16.92   106.00: 15.94
    ```
-5. **CUT revolve** "Underside channel inside the rim": turn the closed (r, z) profile (21.2, -0.1) (24.4, -0.1) (24.4, 8) (21.2, 8) a full 360 deg about Z (144 segments).
-6. **CUT polar sweep** "Web window at 45": from 20 to 70 deg (one column every 1 deg, 2 across the radius); r_in = 13.6; r_out = 19.8; z_bottom = -0.1; z_top = 6.9.
-7. **CUT polar sweep** "Web window at 135": from 110 to 160 deg (one column every 1 deg, 2 across the radius); r_in = 13.6; r_out = 19.8; z_bottom = -0.1; z_top = 6.9.
-8. **CUT polar sweep** "Web window at 225": from 200 to 250 deg (one column every 1 deg, 2 across the radius); r_in = 13.6; r_out = 19.8; z_bottom = -0.1; z_top = 6.9.
-9. **CUT polar sweep** "Web window at 315": from 290 to 340 deg (one column every 1 deg, 2 across the radius); r_in = 13.6; r_out = 19.8; z_bottom = -0.1; z_top = 6.9.
-10. **ADD prism** "Fin rib on fin 70": outline (x, y) (6.186, 19.032) (7.206, 23.317) (6.245, 23.593) (4.840, 19.418), extruded Z 10.6 to 12.2.
-11. **ADD prism** "Fin rib on fin 160": outline (x, y) (-19.032, 6.186) (-23.317, 7.206) (-23.593, 6.245) (-19.418, 4.840), extruded Z 10.6 to 12.2.
-12. **ADD prism** "Fin rib on fin 250": outline (x, y) (-6.186, -19.032) (-7.206, -23.317) (-6.245, -23.593) (-4.840, -19.418), extruded Z 10.6 to 12.2.
-13. **ADD prism** "Fin rib on fin 340": outline (x, y) (19.032, -6.186) (23.317, -7.206) (23.593, -6.245) (19.418, -4.840), extruded Z 10.6 to 12.2.
+5. **CUT polar sweep** "Orbit deck window at 150": from 134 to 166 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    134.00: 15.94   135.00: 16.92   136.00: 17.28   137.00: 17.52   138.00: 17.69   139.00: 17.80
+    140.00: 17.87   141.00: 17.90   142.00: 17.90   143.00: 17.90   144.00: 17.90   145.00: 17.90
+    146.00: 17.90   147.00: 17.90   148.00: 17.90   149.00: 17.90   150.00: 17.90   151.00: 17.90
+    152.00: 17.90   153.00: 17.90   154.00: 17.90   155.00: 17.90   156.00: 17.90   157.00: 17.90
+    158.00: 17.90   159.00: 17.90   160.00: 17.87   161.00: 17.80   162.00: 17.69   163.00: 17.52
+    164.00: 17.28   165.00: 16.92   166.00: 15.94
+   ```
+6. **CUT polar sweep** "Orbit deck window at 210": from 194 to 226 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    194.00: 15.94   195.00: 16.92   196.00: 17.28   197.00: 17.52   198.00: 17.69   199.00: 17.80
+    200.00: 17.87   201.00: 17.90   202.00: 17.90   203.00: 17.90   204.00: 17.90   205.00: 17.90
+    206.00: 17.90   207.00: 17.90   208.00: 17.90   209.00: 17.90   210.00: 17.90   211.00: 17.90
+    212.00: 17.90   213.00: 17.90   214.00: 17.90   215.00: 17.90   216.00: 17.90   217.00: 17.90
+    218.00: 17.90   219.00: 17.90   220.00: 17.87   221.00: 17.80   222.00: 17.69   223.00: 17.52
+    224.00: 17.28   225.00: 16.92   226.00: 15.94
+   ```
+7. **CUT polar sweep** "Orbit deck window at 270": from 254 to 286 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    254.00: 15.94   255.00: 16.92   256.00: 17.28   257.00: 17.52   258.00: 17.69   259.00: 17.80
+    260.00: 17.87   261.00: 17.90   262.00: 17.90   263.00: 17.90   264.00: 17.90   265.00: 17.90
+    266.00: 17.90   267.00: 17.90   268.00: 17.90   269.00: 17.90   270.00: 17.90   271.00: 17.90
+    272.00: 17.90   273.00: 17.90   274.00: 17.90   275.00: 17.90   276.00: 17.90   277.00: 17.90
+    278.00: 17.90   279.00: 17.90   280.00: 17.87   281.00: 17.80   282.00: 17.69   283.00: 17.52
+    284.00: 17.28   285.00: 16.92   286.00: 15.94
+   ```
+8. **CUT polar sweep** "Orbit deck window at 330": from 314 to 346 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    314.00: 15.94   315.00: 16.92   316.00: 17.28   317.00: 17.52   318.00: 17.69   319.00: 17.80
+    320.00: 17.87   321.00: 17.90   322.00: 17.90   323.00: 17.90   324.00: 17.90   325.00: 17.90
+    326.00: 17.90   327.00: 17.90   328.00: 17.90   329.00: 17.90   330.00: 17.90   331.00: 17.90
+    332.00: 17.90   333.00: 17.90   334.00: 17.90   335.00: 17.90   336.00: 17.90   337.00: 17.90
+    338.00: 17.90   339.00: 17.90   340.00: 17.87   341.00: 17.80   342.00: 17.69   343.00: 17.52
+    344.00: 17.28   345.00: 16.92   346.00: 15.94
+   ```
+9. **ADD revolve** "Cup wall the ring sinks into": turn the closed (r, z) profile (18.7, 0) (19.9, 0) (19.9, 7.2) (19.3, 7.8) (19.2, 7.8) (18.7, 7.3) a full 360 deg about Z (144 segments).
+10. **CUT revolve** "Cup wall the ring sinks into: engraved line round its top": turn the closed (r, z) profile (19.22, 7.5) (19.58, 7.5) (19.58, 7.9) (19.22, 7.9) a full 360 deg about Z (144 segments).
+11. **ADD revolve** "Web from the wall to the rails (Z 0..2.8)": turn the closed (r, z) profile (19.7, 0.4) (20.1, 0) (22.8, 0) (22.8, 2.8) (19.7, 2.8) a full 360 deg about Z (144 segments).
+12. **ADD polar sweep** "Four orbit rails round the rim, rounded on top": from 0 to 360 deg (one column every 0.5 deg, 17 across the radius); r_in = 22.4; r_out = 25.6; z_bottom = chamfered under both edges; z_top = 5.9 + 1.3*sin(2*(a mod 90))^0.6 - 2.0*((r - 24)/1.6)^2, outer half bevelled: each rail swells mid-way and tapers to its ends.
+13. **CUT prism** "Slanted slit parting the rails at 90 (30 deg off the radius)": outline (x, y) (1.400, 22.200) (-0.600, 26.200) (-1.500, 26.200) (0.500, 22.200), extruded Z -0.1 to 8.
+14. **CUT prism** "Slanted slit parting the rails at 270 (30 deg off the radius)": outline (x, y) (-1.400, -22.200) (0.600, -26.200) (1.500, -26.200) (-0.500, -22.200), extruded Z -0.1 to 8.
+15. **ADD polar sweep** "Moon at 0 (joins the rails, 0.6 proud)": from -5.502 to 5.502 deg (one column every 0.25 deg, 15 across the radius); r_in = circle (23.9 mm out at 0 deg, radius 2.3): near side; r_out = circle: far side; z_bottom = 0; z_top = 7.6 - 1.6*(d/2.3)^2.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     -5.50: 23.99    -4.50: 25.16    -3.50: 25.63    -2.50: 25.93    -1.50: 26.10    -0.50: 26.19
+      0.50: 26.19     1.50: 26.11     2.50: 25.93     3.50: 25.63     4.50: 25.16     5.50: 24.01
+   ```
+16. **CUT silhouette** "Moon ring at 0": an outline with holes, extruded Z 7 to 7.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+17. **ADD polar sweep** "Moon at 180 (joins the rails, 0.6 proud)": from 174.498 to 185.502 deg (one column every 0.25 deg, 15 across the radius); r_in = circle (23.9 mm out at 180 deg, radius 2.3): near side; r_out = circle: far side; z_bottom = 0; z_top = 7.6 - 1.6*(d/2.3)^2.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    174.50: 23.99   175.50: 25.16   176.50: 25.63   177.50: 25.93   178.50: 26.10   179.50: 26.19
+    180.50: 26.19   181.50: 26.11   182.50: 25.93   183.50: 25.63   184.50: 25.16   185.50: 24.01
+   ```
+18. **CUT silhouette** "Moon ring at 180": an outline with holes, extruded Z 7 to 7.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+19. **CUT polar sweep** "Lens window at 45": from 11 to 79 deg (one column every 0.4 deg, 2 across the radius); r_in = 21.2 - 1.0*sin(pi*t); r_out = 21.2 + 1.1*sin(pi*t); z_bottom = -0.1; z_top = 3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     11.00: 21.15    13.00: 21.36    15.00: 21.49    17.00: 21.59    19.00: 21.69    21.00: 21.77
+     23.00: 21.85    25.00: 21.92    27.00: 21.98    29.00: 22.04    31.00: 22.09    33.00: 22.13
+     35.00: 22.17    37.00: 22.20    39.00: 22.22    41.00: 22.24    43.00: 22.25    45.00: 22.25
+     47.00: 22.25    49.00: 22.24    51.00: 22.22    53.00: 22.20    55.00: 22.17    57.00: 22.13
+     59.00: 22.09    61.00: 22.04    63.00: 21.98    65.00: 21.92    67.00: 21.85    69.00: 21.77
+     71.00: 21.69    73.00: 21.59    75.00: 21.49    77.00: 21.36    79.00: 21.15
+   ```
+20. **CUT polar sweep** "Lens window at 135": from 101 to 169 deg (one column every 0.4 deg, 2 across the radius); r_in = 21.2 - 1.0*sin(pi*t); r_out = 21.2 + 1.1*sin(pi*t); z_bottom = -0.1; z_top = 3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    101.00: 21.15   103.00: 21.36   105.00: 21.49   107.00: 21.59   109.00: 21.69   111.00: 21.77
+    113.00: 21.85   115.00: 21.92   117.00: 21.98   119.00: 22.04   121.00: 22.09   123.00: 22.13
+    125.00: 22.17   127.00: 22.20   129.00: 22.22   131.00: 22.24   133.00: 22.25   135.00: 22.25
+    137.00: 22.25   139.00: 22.24   141.00: 22.22   143.00: 22.20   145.00: 22.17   147.00: 22.13
+    149.00: 22.09   151.00: 22.04   153.00: 21.98   155.00: 21.92   157.00: 21.85   159.00: 21.77
+    161.00: 21.69   163.00: 21.59   165.00: 21.49   167.00: 21.36   169.00: 21.15
+   ```
+21. **CUT polar sweep** "Lens window at 225": from 191 to 259 deg (one column every 0.4 deg, 2 across the radius); r_in = 21.2 - 1.0*sin(pi*t); r_out = 21.2 + 1.1*sin(pi*t); z_bottom = -0.1; z_top = 3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    191.00: 21.15   193.00: 21.36   195.00: 21.49   197.00: 21.59   199.00: 21.69   201.00: 21.77
+    203.00: 21.85   205.00: 21.92   207.00: 21.98   209.00: 22.04   211.00: 22.09   213.00: 22.13
+    215.00: 22.17   217.00: 22.20   219.00: 22.22   221.00: 22.24   223.00: 22.25   225.00: 22.25
+    227.00: 22.25   229.00: 22.24   231.00: 22.22   233.00: 22.20   235.00: 22.17   237.00: 22.13
+    239.00: 22.09   241.00: 22.04   243.00: 21.98   245.00: 21.92   247.00: 21.85   249.00: 21.77
+    251.00: 21.69   253.00: 21.59   255.00: 21.49   257.00: 21.36   259.00: 21.15
+   ```
+22. **CUT polar sweep** "Lens window at 315": from 281 to 349 deg (one column every 0.4 deg, 2 across the radius); r_in = 21.2 - 1.0*sin(pi*t); r_out = 21.2 + 1.1*sin(pi*t); z_bottom = -0.1; z_top = 3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    281.00: 21.15   283.00: 21.36   285.00: 21.49   287.00: 21.59   289.00: 21.69   291.00: 21.77
+    293.00: 21.85   295.00: 21.92   297.00: 21.98   299.00: 22.04   301.00: 22.09   303.00: 22.13
+    305.00: 22.17   307.00: 22.20   309.00: 22.22   311.00: 22.24   313.00: 22.25   315.00: 22.25
+    317.00: 22.25   319.00: 22.24   321.00: 22.22   323.00: 22.20   325.00: 22.17   327.00: 22.13
+    329.00: 22.09   331.00: 22.04   333.00: 21.98   335.00: 21.92   337.00: 21.85   339.00: 21.77
+    341.00: 21.69   343.00: 21.59   345.00: 21.49   347.00: 21.36   349.00: 21.15
+   ```
+23. **CUT polar sweep** "Orbit line along rail 7": from 7 to 83 deg (one column every 0.25 deg, 3 across the radius); r_in = 23.6 + 0.5*sin(2*(a mod 90)): bowing out mid-rail; r_out = line + 0.4; z_bottom = top - 0.3; z_top = top + 0.2.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      7.00: 24.12     9.00: 24.15    11.00: 24.19    13.00: 24.22    15.00: 24.25    17.00: 24.28
+     19.00: 24.31    21.00: 24.33    23.00: 24.36    25.00: 24.38    27.00: 24.40    29.00: 24.42
+     31.00: 24.44    33.00: 24.46    35.00: 24.47    37.00: 24.48    39.00: 24.49    41.00: 24.50
+     43.00: 24.50    45.00: 24.50    47.00: 24.50    49.00: 24.50    51.00: 24.49    53.00: 24.48
+     55.00: 24.47    57.00: 24.46    59.00: 24.44    61.00: 24.42    63.00: 24.40    65.00: 24.38
+     67.00: 24.36    69.00: 24.33    71.00: 24.31    73.00: 24.28    75.00: 24.25    77.00: 24.22
+     79.00: 24.19    81.00: 24.15    83.00: 24.12
+   ```
+24. **CUT polar sweep** "Orbit line along rail 97": from 97 to 173 deg (one column every 0.25 deg, 3 across the radius); r_in = 23.6 + 0.5*sin(2*(a mod 90)): bowing out mid-rail; r_out = line + 0.4; z_bottom = top - 0.3; z_top = top + 0.2.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     97.00: 24.12    99.00: 24.15   101.00: 24.19   103.00: 24.22   105.00: 24.25   107.00: 24.28
+    109.00: 24.31   111.00: 24.33   113.00: 24.36   115.00: 24.38   117.00: 24.40   119.00: 24.42
+    121.00: 24.44   123.00: 24.46   125.00: 24.47   127.00: 24.48   129.00: 24.49   131.00: 24.50
+    133.00: 24.50   135.00: 24.50   137.00: 24.50   139.00: 24.50   141.00: 24.49   143.00: 24.48
+    145.00: 24.47   147.00: 24.46   149.00: 24.44   151.00: 24.42   153.00: 24.40   155.00: 24.38
+    157.00: 24.36   159.00: 24.33   161.00: 24.31   163.00: 24.28   165.00: 24.25   167.00: 24.22
+    169.00: 24.19   171.00: 24.15   173.00: 24.12
+   ```
+25. **CUT polar sweep** "Orbit line along rail 187": from 187 to 263 deg (one column every 0.25 deg, 3 across the radius); r_in = 23.6 + 0.5*sin(2*(a mod 90)): bowing out mid-rail; r_out = line + 0.4; z_bottom = top - 0.3; z_top = top + 0.2.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    187.00: 24.12   189.00: 24.15   191.00: 24.19   193.00: 24.22   195.00: 24.25   197.00: 24.28
+    199.00: 24.31   201.00: 24.33   203.00: 24.36   205.00: 24.38   207.00: 24.40   209.00: 24.42
+    211.00: 24.44   213.00: 24.46   215.00: 24.47   217.00: 24.48   219.00: 24.49   221.00: 24.50
+    223.00: 24.50   225.00: 24.50   227.00: 24.50   229.00: 24.50   231.00: 24.49   233.00: 24.48
+    235.00: 24.47   237.00: 24.46   239.00: 24.44   241.00: 24.42   243.00: 24.40   245.00: 24.38
+    247.00: 24.36   249.00: 24.33   251.00: 24.31   253.00: 24.28   255.00: 24.25   257.00: 24.22
+    259.00: 24.19   261.00: 24.15   263.00: 24.12
+   ```
+26. **CUT polar sweep** "Orbit line along rail 277": from 277 to 353 deg (one column every 0.25 deg, 3 across the radius); r_in = 23.6 + 0.5*sin(2*(a mod 90)): bowing out mid-rail; r_out = line + 0.4; z_bottom = top - 0.3; z_top = top + 0.2.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    277.00: 24.12   279.00: 24.15   281.00: 24.19   283.00: 24.22   285.00: 24.25   287.00: 24.28
+    289.00: 24.31   291.00: 24.33   293.00: 24.36   295.00: 24.38   297.00: 24.40   299.00: 24.42
+    301.00: 24.44   303.00: 24.46   305.00: 24.47   307.00: 24.48   309.00: 24.49   311.00: 24.50
+    313.00: 24.50   315.00: 24.50   317.00: 24.50   319.00: 24.50   321.00: 24.49   323.00: 24.48
+    325.00: 24.47   327.00: 24.46   329.00: 24.44   331.00: 24.42   333.00: 24.40   335.00: 24.38
+    337.00: 24.36   339.00: 24.33   341.00: 24.31   343.00: 24.28   345.00: 24.25   347.00: 24.22
+    349.00: 24.19   351.00: 24.15   353.00: 24.12
+   ```
+27. **CUT revolve** "The cup: clear above the deck, inside r 18.7": turn the closed (r, z) profile (10.8, 2.6) (18.7, 2.6) (18.7, 8.8) (10.8, 8.8) a full 360 deg about Z (144 segments).
 
 <a id="bastion"></a>
 ### Bastion
@@ -5424,157 +6518,255 @@ Expected when done: volume 832 mm³, mass 1.13 g, Z 5.988 to 10.2, largest radiu
 <a id="kindle"></a>
 ### Kindle
 
-Stamina: three wide flame lobes that rise and fall the same both ways round, tapering to thin edges top and bottom. Smooth to the air and to blows whichever way it spins.
+Stamina: three flame blocks on a low saddle, each with three faceted tongues of flame, the middle one tallest, mirror-symmetric so it meets the air and other tops the same in either spin.
 
-Computed mass 53.27 g.
+Computed mass 39.18 g.
 
-> Symmetric: each lobe's outline and thickness mirror about its centre, so it meets the air and other tops the same in either spin.
-> The lens underneath thins every edge to 2.0 mm where the lobes taper away: little to drag, and nothing sheer for an attacker to catch.
+> Built like a real fusion wheel: a 3.2 deck, a cup wall the energy ring nests in, and blocks with flat faceted tops (proportions from a measured wheel, 0.17 of its diameter tall).
+> Each tongue is a straight-sided triangle in elevation and every block edge is chamfered: the outline still rises and falls the same both ways round, so a blow slides along it.
 
 #### Kindle fusion wheel
 
 Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 8071 mm³, mass 53.27 g, Z 0 to 12.294, largest radius 25.00 mm.
+Expected when done: volume 5936 mm³, mass 39.18 g, Z 0 to 9.2, largest radius 25.00 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.5) (13, 11) (11, 11) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Body with three symmetric flame lobes, tapered both ways": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 11.2; r_out = 25.0 * kindle(frac(a/120)); kindle(u) = 0.9 + 0.1*sin(pi*clamp((u - 0.08)/0.84))^2.2: three flame lobes, symmetric; z_bottom = (0.45 + 0.35*(1 - k))*(r - 19.5): the lens underneath; z_top = 6.0 + 5.4*k^1.5*smoothstep(15, 21, r) - 1.6*edge^2.
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 22.50     2.00: 22.50     4.00: 22.50     6.00: 22.50     8.00: 22.50    10.00: 22.50
-     12.00: 22.51    14.00: 22.53    16.00: 22.57    18.00: 22.63    20.00: 22.70    22.00: 22.79
-     24.00: 22.90    26.00: 23.02    28.00: 23.15    30.00: 23.29    32.00: 23.45    34.00: 23.60
-     36.00: 23.76    38.00: 23.92    40.00: 24.08    42.00: 24.23    44.00: 24.38    46.00: 24.51
-     48.00: 24.64    50.00: 24.74    52.00: 24.83    54.00: 24.91    56.00: 24.96    58.00: 24.99
-     60.00: 25.00    62.00: 24.99    64.00: 24.96    66.00: 24.91    68.00: 24.83    70.00: 24.74
-     72.00: 24.64    74.00: 24.51    76.00: 24.38    78.00: 24.23    80.00: 24.08    82.00: 23.92
-     84.00: 23.76    86.00: 23.60    88.00: 23.45    90.00: 23.29    92.00: 23.15    94.00: 23.02
-     96.00: 22.90    98.00: 22.79   100.00: 22.70   102.00: 22.63   104.00: 22.57   106.00: 22.53
-    108.00: 22.51   110.00: 22.50   112.00: 22.50   114.00: 22.50   116.00: 22.50   118.00: 22.50
-    120.00: 22.50
-   ```
-3. **CUT revolve** "Underside recess: under the body": turn the closed (r, z) profile (13.8, -0.1) (18.6, -0.1) (18.6, 3.4) (13.8, 3.4) a full 360 deg about Z (144 segments).
-4. **ADD polar sweep** "Flame crest on lobe 60": from 16 to 104 deg (one column every 1 deg, 15 across the radius); r_in = 19.4 - 1.1*w; r_out = 19.4 + 1.1*w; z_bottom = 6; z_top = lobe top + 1.0*w (pointed both ends).
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Kindle deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Kindle cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 0: a lens, pointed both ways": from -22 to 22 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-     16.00: 19.40    18.00: 19.48    20.00: 19.56    22.00: 19.63    24.00: 19.71    26.00: 19.78
-     28.00: 19.86    30.00: 19.93    32.00: 19.99    34.00: 20.06    36.00: 20.12    38.00: 20.18
-     40.00: 20.23    42.00: 20.28    44.00: 20.33    46.00: 20.37    48.00: 20.40    50.00: 20.43
-     52.00: 20.46    54.00: 20.47    56.00: 20.49    58.00: 20.50    60.00: 20.50    62.00: 20.50
-     64.00: 20.49    66.00: 20.47    68.00: 20.46    70.00: 20.43    72.00: 20.40    74.00: 20.37
-     76.00: 20.33    78.00: 20.28    80.00: 20.23    82.00: 20.18    84.00: 20.12    86.00: 20.06
-     88.00: 19.99    90.00: 19.93    92.00: 19.86    94.00: 19.78    96.00: 19.71    98.00: 19.63
-    100.00: 19.56   102.00: 19.48   104.00: 19.40
+    -22.00: 16.10   -20.00: 16.37   -18.00: 16.64   -16.00: 16.89   -14.00: 17.13   -12.00: 17.34
+    -10.00: 17.54    -8.00: 17.70    -6.00: 17.83    -4.00: 17.92    -2.00: 17.98     0.00: 18.00
+      2.00: 17.98     4.00: 17.92     6.00: 17.83     8.00: 17.70    10.00: 17.54    12.00: 17.34
+     14.00: 17.13    16.00: 16.89    18.00: 16.64    20.00: 16.37    22.00: 16.10
    ```
-5. **CUT polar sweep** "Window between lobes at 0": from -12 to 12 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 18; z_bottom = -0.1; z_top = 12.4.
-6. **ADD polar sweep** "Flame crest on lobe 180": from 136 to 224 deg (one column every 1 deg, 15 across the radius); r_in = 19.4 - 1.1*w; r_out = 19.4 + 1.1*w; z_bottom = 6; z_top = lobe top + 1.0*w (pointed both ends).
+5. **CUT polar sweep** "Deck window at 120: a lens, pointed both ways": from 98 to 142 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    136.00: 19.40   138.00: 19.48   140.00: 19.56   142.00: 19.63   144.00: 19.71   146.00: 19.78
-    148.00: 19.86   150.00: 19.93   152.00: 19.99   154.00: 20.06   156.00: 20.12   158.00: 20.18
-    160.00: 20.23   162.00: 20.28   164.00: 20.33   166.00: 20.37   168.00: 20.40   170.00: 20.43
-    172.00: 20.46   174.00: 20.47   176.00: 20.49   178.00: 20.50   180.00: 20.50   182.00: 20.50
-    184.00: 20.49   186.00: 20.47   188.00: 20.46   190.00: 20.43   192.00: 20.40   194.00: 20.37
-    196.00: 20.33   198.00: 20.28   200.00: 20.23   202.00: 20.18   204.00: 20.12   206.00: 20.06
-    208.00: 19.99   210.00: 19.93   212.00: 19.86   214.00: 19.78   216.00: 19.71   218.00: 19.63
-    220.00: 19.56   222.00: 19.48   224.00: 19.40
+     98.00: 16.10   100.00: 16.37   102.00: 16.64   104.00: 16.89   106.00: 17.13   108.00: 17.34
+    110.00: 17.54   112.00: 17.70   114.00: 17.83   116.00: 17.92   118.00: 17.98   120.00: 18.00
+    122.00: 17.98   124.00: 17.92   126.00: 17.83   128.00: 17.70   130.00: 17.54   132.00: 17.34
+    134.00: 17.13   136.00: 16.89   138.00: 16.64   140.00: 16.37   142.00: 16.10
    ```
-7. **CUT polar sweep** "Window between lobes at 120": from 108 to 132 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 18; z_bottom = -0.1; z_top = 12.4.
-8. **ADD polar sweep** "Flame crest on lobe 300": from 256 to 344 deg (one column every 1 deg, 15 across the radius); r_in = 19.4 - 1.1*w; r_out = 19.4 + 1.1*w; z_bottom = 6; z_top = lobe top + 1.0*w (pointed both ends).
+6. **CUT polar sweep** "Deck window at 240: a lens, pointed both ways": from 218 to 262 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    256.00: 19.40   258.00: 19.48   260.00: 19.56   262.00: 19.63   264.00: 19.71   266.00: 19.78
-    268.00: 19.86   270.00: 19.93   272.00: 19.99   274.00: 20.06   276.00: 20.12   278.00: 20.18
-    280.00: 20.23   282.00: 20.28   284.00: 20.33   286.00: 20.37   288.00: 20.40   290.00: 20.43
-    292.00: 20.46   294.00: 20.47   296.00: 20.49   298.00: 20.50   300.00: 20.50   302.00: 20.50
-    304.00: 20.49   306.00: 20.47   308.00: 20.46   310.00: 20.43   312.00: 20.40   314.00: 20.37
-    316.00: 20.33   318.00: 20.28   320.00: 20.23   322.00: 20.18   324.00: 20.12   326.00: 20.06
-    328.00: 19.99   330.00: 19.93   332.00: 19.86   334.00: 19.78   336.00: 19.71   338.00: 19.63
-    340.00: 19.56   342.00: 19.48   344.00: 19.40
+    218.00: 16.10   220.00: 16.37   222.00: 16.64   224.00: 16.89   226.00: 17.13   228.00: 17.34
+    230.00: 17.54   232.00: 17.70   234.00: 17.83   236.00: 17.92   238.00: 17.98   240.00: 18.00
+    242.00: 17.98   244.00: 17.92   246.00: 17.83   248.00: 17.70   250.00: 17.54   252.00: 17.34
+    254.00: 17.13   256.00: 16.89   258.00: 16.64   260.00: 16.37   262.00: 16.10
    ```
-9. **CUT polar sweep** "Window between lobes at 240": from 228 to 252 deg (one column every 1 deg, 2 across the radius); r_in = 14; r_out = 18; z_bottom = -0.1; z_top = 12.4.
+7. **ADD polar sweep** "Saddle round the cup: 22.4, chamfered over and under": from 0 to 360 deg (one column every 1 deg, 15 across the radius); r_in = 19.9; r_out = 22.4; z_bottom = 0.7*lin(21.4, 22.4, r); z_top = 4.2 - 0.9*lin(21.2, 22.4, r).
+8. **ADD polar sweep** "Flame block at 60: three tongues, the middle tallest, notched between, symmetric": from 10 to 110 deg (one column every 0.5 deg, 15 across the radius); r_in = 20.0; r_out = 25.0 * kindle(frac(a/120)); kindle(u) = (22.4 + 2.6*sin(pi*t)^0.55)/25, t = clamp((u - 0.5)/0.42 + 0.5): three flame blocks on a 22.4 saddle; z_bottom = 0.9*lin(out - 1.2, out, r): chamfer under the edge; z_top = zb(a) - 1.3*|r - mid|/halfwidth (roof) - 1.6*outer chamfer - 0.9*inner chamfer.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     10.00: 22.40    12.00: 22.40    14.00: 22.40    16.00: 22.40    18.00: 22.40    20.00: 22.40
+     22.00: 22.40    24.00: 22.40    26.00: 22.40    28.00: 22.40    30.00: 22.40    32.00: 22.40
+     34.00: 22.40    36.00: 23.02    38.00: 23.47    40.00: 23.79    42.00: 24.04    44.00: 24.26
+     46.00: 24.44    48.00: 24.59    50.00: 24.72    52.00: 24.82    54.00: 24.90    56.00: 24.96
+     58.00: 24.99    60.00: 25.00    62.00: 24.99    64.00: 24.96    66.00: 24.90    68.00: 24.82
+     70.00: 24.72    72.00: 24.59    74.00: 24.44    76.00: 24.26    78.00: 24.04    80.00: 23.79
+     82.00: 23.47    84.00: 23.02    86.00: 22.40    88.00: 22.40    90.00: 22.40    92.00: 22.40
+     94.00: 22.40    96.00: 22.40    98.00: 22.40   100.00: 22.40   102.00: 22.40   104.00: 22.40
+    106.00: 22.40   108.00: 22.40   110.00: 22.40
+   ```
+9. **CUT prism** "Oval window through the saddle at 120 (0.85 wall outside it)": 26-point outline centred near (-10.47, 18.14), extruded Z -0.1 to 9.2. Points (x, y):
+
+   ```
+   (-12.853,17.463) (-12.978,17.367) (-13.073,17.243) (-13.133,17.099) (-13.153,16.943) (-13.133,16.788)
+   (-13.073,16.643) (-12.978,16.519) (-12.853,16.424) (-12.709,16.364) (-12.553,16.343) (-12.398,16.364)
+   (-12.253,16.424) (-8.097,18.824) (-7.972,18.919) (-7.877,19.043) (-7.817,19.188) (-7.797,19.343)
+   (-7.817,19.499) (-7.877,19.643) (-7.972,19.767) (-8.097,19.863) (-8.241,19.923) (-8.397,19.943)
+   (-8.552,19.923) (-8.697,19.863)
+   ```
+10. **ADD polar sweep** "Flame block at 180: three tongues, the middle tallest, notched between, symmetric": from 130 to 230 deg (one column every 0.5 deg, 15 across the radius); r_in = 20.0; r_out = 25.0 * kindle(frac(a/120)); kindle(u) = (22.4 + 2.6*sin(pi*t)^0.55)/25, t = clamp((u - 0.5)/0.42 + 0.5): three flame blocks on a 22.4 saddle; z_bottom = 0.9*lin(out - 1.2, out, r): chamfer under the edge; z_top = zb(a) - 1.3*|r - mid|/halfwidth (roof) - 1.6*outer chamfer - 0.9*inner chamfer.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    130.00: 22.40   132.00: 22.40   134.00: 22.40   136.00: 22.40   138.00: 22.40   140.00: 22.40
+    142.00: 22.40   144.00: 22.40   146.00: 22.40   148.00: 22.40   150.00: 22.40   152.00: 22.40
+    154.00: 22.40   156.00: 23.02   158.00: 23.47   160.00: 23.79   162.00: 24.04   164.00: 24.26
+    166.00: 24.44   168.00: 24.59   170.00: 24.72   172.00: 24.82   174.00: 24.90   176.00: 24.96
+    178.00: 24.99   180.00: 25.00   182.00: 24.99   184.00: 24.96   186.00: 24.90   188.00: 24.82
+    190.00: 24.72   192.00: 24.59   194.00: 24.44   196.00: 24.26   198.00: 24.04   200.00: 23.79
+    202.00: 23.47   204.00: 23.02   206.00: 22.40   208.00: 22.40   210.00: 22.40   212.00: 22.40
+    214.00: 22.40   216.00: 22.40   218.00: 22.40   220.00: 22.40   222.00: 22.40   224.00: 22.40
+    226.00: 22.40   228.00: 22.40   230.00: 22.40
+   ```
+11. **CUT prism** "Oval window through the saddle at 240 (0.85 wall outside it)": 26-point outline centred near (-10.48, -18.14), extruded Z -0.1 to 9.2. Points (x, y):
+
+   ```
+   (-8.697,-19.863) (-8.552,-19.923) (-8.397,-19.943) (-8.241,-19.923) (-8.097,-19.863) (-7.972,-19.767)
+   (-7.877,-19.643) (-7.817,-19.499) (-7.797,-19.343) (-7.817,-19.188) (-7.877,-19.043) (-7.972,-18.919)
+   (-8.097,-18.824) (-12.253,-16.424) (-12.398,-16.364) (-12.553,-16.343) (-12.709,-16.364) (-12.853,-16.424)
+   (-12.978,-16.519) (-13.073,-16.643) (-13.133,-16.788) (-13.153,-16.943) (-13.133,-17.099) (-13.073,-17.243)
+   (-12.978,-17.367) (-12.853,-17.463)
+   ```
+12. **ADD polar sweep** "Flame block at 300: three tongues, the middle tallest, notched between, symmetric": from 250 to 350 deg (one column every 0.5 deg, 15 across the radius); r_in = 20.0; r_out = 25.0 * kindle(frac(a/120)); kindle(u) = (22.4 + 2.6*sin(pi*t)^0.55)/25, t = clamp((u - 0.5)/0.42 + 0.5): three flame blocks on a 22.4 saddle; z_bottom = 0.9*lin(out - 1.2, out, r): chamfer under the edge; z_top = zb(a) - 1.3*|r - mid|/halfwidth (roof) - 1.6*outer chamfer - 0.9*inner chamfer.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    250.00: 22.40   252.00: 22.40   254.00: 22.40   256.00: 22.40   258.00: 22.40   260.00: 22.40
+    262.00: 22.40   264.00: 22.40   266.00: 22.40   268.00: 22.40   270.00: 22.40   272.00: 22.40
+    274.00: 22.40   276.00: 23.02   278.00: 23.47   280.00: 23.79   282.00: 24.04   284.00: 24.26
+    286.00: 24.44   288.00: 24.59   290.00: 24.72   292.00: 24.82   294.00: 24.90   296.00: 24.96
+    298.00: 24.99   300.00: 25.00   302.00: 24.99   304.00: 24.96   306.00: 24.90   308.00: 24.82
+    310.00: 24.72   312.00: 24.59   314.00: 24.44   316.00: 24.26   318.00: 24.04   320.00: 23.79
+    322.00: 23.47   324.00: 23.02   326.00: 22.40   328.00: 22.40   330.00: 22.40   332.00: 22.40
+    334.00: 22.40   336.00: 22.40   338.00: 22.40   340.00: 22.40   342.00: 22.40   344.00: 22.40
+    346.00: 22.40   348.00: 22.40   350.00: 22.40
+   ```
+13. **CUT prism** "Oval window through the saddle at 360 (0.85 wall outside it)": 26-point outline centred near (20.95, -0.00), extruded Z -0.1 to 9.2. Points (x, y):
+
+   ```
+   (21.550,2.400) (21.530,2.555) (21.470,2.700) (21.374,2.824) (21.250,2.920) (21.105,2.980)
+   (20.950,3.000) (20.795,2.980) (20.650,2.920) (20.526,2.824) (20.430,2.700) (20.370,2.555)
+   (20.350,2.400) (20.350,-2.400) (20.370,-2.555) (20.430,-2.700) (20.526,-2.824) (20.650,-2.920)
+   (20.795,-2.980) (20.950,-3.000) (21.105,-2.980) (21.250,-2.920) (21.374,-2.824) (21.470,-2.700)
+   (21.530,-2.555) (21.550,-2.400)
+   ```
 
 <a id="isotherm"></a>
 ### Isotherm
 
-Stamina: two long wings, each tapering to a thin point at both ends, with a keel down its middle. Symmetric, so it is just as smooth spinning either way.
+Stamina: two long crescents, each pointed at both ends: its head out at the rim, its tail running on inside the next one's head. Roofed and chamfered, with fin grooves behind each head and four slanted windows inside.
 
-Computed mass 51.94 g.
+Computed mass 44.40 g.
 
-> Two wings put its weight out at the rim along one line; the keel and the wings' tapered ends keep the air flowing over it.
-> Its wings stand only 3.0 mm proud of the base circle, rising and falling over 165 deg: blows slide along them.
+> Built like a real fusion wheel: a 3.2 deck, a cup wall the energy ring nests in, and two crescents with flat faceted tops (0.18 of the diameter tall).
+> Where a tail runs inside the next head the outline never drops under 22.4: no gap for a blow to catch, and both ends of each crescent taper in plan and in height, so it meets the air the same either way.
 
 #### Isotherm fusion wheel
 
 Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 7869 mm³, mass 51.94 g, Z 0 to 12.4, largest radius 25.00 mm.
+Expected when done: volume 6727 mm³, mass 44.40 g, Z 0 to 9, largest radius 25.00 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.1) (13, 10.6) (11, 10.6) a full 360 deg about Z (144 segments).
-2. **ADD polar sweep** "Body with two long wings, tapered at both ends": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 11.2; r_out = 25.0 * isotherm(frac(a/180)); isotherm(u) = 0.88 + 0.12*sin(pi*clamp((u - 0.04)/0.92))^1.8: two long wings, symmetric; z_bottom = (0.4 + 0.4*(1 - k))*(r - 19.0): the lens underneath; z_top = 5.8 + 5.0*k^1.4*smoothstep(15, 21, r) - 1.5*edge^2.
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 22.00     2.00: 22.00     4.00: 22.00     6.00: 22.00     8.00: 22.00    10.00: 22.02
-     12.00: 22.04    14.00: 22.07    16.00: 22.12    18.00: 22.17    20.00: 22.23    22.00: 22.30
-     24.00: 22.37    26.00: 22.45    28.00: 22.54    30.00: 22.63    32.00: 22.72    34.00: 22.82
-     36.00: 22.92    38.00: 23.03    40.00: 23.14    42.00: 23.24    44.00: 23.35    46.00: 23.46
-     48.00: 23.57    50.00: 23.68    52.00: 23.79    54.00: 23.90    56.00: 24.00    58.00: 24.10
-     60.00: 24.20    62.00: 24.30    64.00: 24.39    66.00: 24.47    68.00: 24.55    70.00: 24.63
-     72.00: 24.70    74.00: 24.76    76.00: 24.81    78.00: 24.86    80.00: 24.90    82.00: 24.94
-     84.00: 24.97    86.00: 24.98    88.00: 25.00    90.00: 25.00    92.00: 25.00    94.00: 24.98
-     96.00: 24.97    98.00: 24.94   100.00: 24.90   102.00: 24.86   104.00: 24.81   106.00: 24.76
-    108.00: 24.70   110.00: 24.63   112.00: 24.55   114.00: 24.47   116.00: 24.39   118.00: 24.30
-    120.00: 24.20   122.00: 24.10   124.00: 24.00   126.00: 23.90   128.00: 23.79   130.00: 23.68
-    132.00: 23.57   134.00: 23.46   136.00: 23.35   138.00: 23.24   140.00: 23.14   142.00: 23.03
-    144.00: 22.92   146.00: 22.82   148.00: 22.72   150.00: 22.63   152.00: 22.54   154.00: 22.45
-    156.00: 22.37   158.00: 22.30   160.00: 22.23   162.00: 22.17   164.00: 22.12   166.00: 22.07
-    168.00: 22.04   170.00: 22.02   172.00: 22.00   174.00: 22.00   176.00: 22.00   178.00: 22.00
-    180.00: 22.00
-   ```
-3. **CUT revolve** "Underside recess: under the body": turn the closed (r, z) profile (13.6, -0.1) (18.2, -0.1) (18.2, 3.2) (13.6, 3.2) a full 360 deg about Z (144 segments).
-4. **ADD prism** "Keel on wing 90": outline (x, y) (0.000, 15.000) (0.900, 18.500) (0.000, 22.600) (-0.900, 18.500), extruded Z 9.6 to 12.4.
-5. **CUT prism** "Vent at 56": 26-point outline centred near (9.62, 14.26), extruded Z -0.1 to 12.5. Points (x, y):
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Isotherm deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Isotherm cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT prism** "Slanted window at 45: a lens, pointed both ends": 40-point outline centred near (11.14, 11.43), extruded Z -0.1 to 3.3. Points (x, y):
 
    ```
-   (11.205,15.360) (11.287,15.524) (11.323,15.703) (11.312,15.885) (11.254,16.059) (11.153,16.211)
-   (11.016,16.332) (10.853,16.414) (10.673,16.450) (10.491,16.439) (10.318,16.381) (10.165,16.280)
-   (10.044,16.143) (8.031,13.159) (7.950,12.995) (7.913,12.816) (7.924,12.634) (7.982,12.460)
-   (8.083,12.308) (8.220,12.187) (8.384,12.105) (8.563,12.069) (8.745,12.080) (8.918,12.138)
-   (9.071,12.239) (9.192,12.376)
+   (12.450,6.620) (12.951,7.121) (13.288,7.650) (13.552,8.202) (13.751,8.773) (13.887,9.358)
+   (13.959,9.951) (13.966,10.546) (13.908,11.139) (13.785,11.724) (13.597,12.294) (13.345,12.846)
+   (13.031,13.374) (12.659,13.873) (12.232,14.339) (11.752,14.769) (11.224,15.159) (10.650,15.505)
+   (10.034,15.803) (9.368,16.041) (8.591,16.158) (8.557,15.386) (8.598,14.720) (8.649,14.100)
+   (8.706,13.515) (8.770,12.964) (8.844,12.443) (8.932,11.950) (9.037,11.483) (9.164,11.039)
+   (9.314,10.616) (9.489,10.209) (9.692,9.814) (9.923,9.429) (10.183,9.047) (10.470,8.665)
+   (10.785,8.280) (11.127,7.886) (11.499,7.480) (11.910,7.059)
    ```
-6. **CUT prism** "Vent at 124": 26-point outline centred near (-9.62, 14.26), extruded Z -0.1 to 12.5. Points (x, y):
+5. **CUT prism** "Slanted window at 135: a lens, pointed both ends": 40-point outline centred near (-11.43, 11.14), extruded Z -0.1 to 3.3. Points (x, y):
 
    ```
-   (-10.044,16.143) (-10.165,16.280) (-10.318,16.381) (-10.491,16.439) (-10.673,16.450) (-10.853,16.414)
-   (-11.016,16.332) (-11.153,16.211) (-11.254,16.059) (-11.312,15.885) (-11.323,15.703) (-11.287,15.524)
-   (-11.205,15.360) (-9.192,12.376) (-9.071,12.239) (-8.918,12.138) (-8.745,12.080) (-8.563,12.069)
-   (-8.384,12.105) (-8.220,12.187) (-8.083,12.308) (-7.982,12.460) (-7.924,12.634) (-7.913,12.816)
-   (-7.950,12.995) (-8.031,13.159)
+   (-6.620,12.450) (-7.121,12.951) (-7.650,13.288) (-8.202,13.552) (-8.773,13.751) (-9.358,13.887)
+   (-9.951,13.959) (-10.546,13.966) (-11.139,13.908) (-11.724,13.785) (-12.294,13.597) (-12.846,13.345)
+   (-13.374,13.031) (-13.873,12.659) (-14.339,12.232) (-14.769,11.752) (-15.159,11.224) (-15.505,10.650)
+   (-15.803,10.034) (-16.041,9.368) (-16.158,8.591) (-15.386,8.557) (-14.720,8.598) (-14.100,8.649)
+   (-13.515,8.706) (-12.964,8.770) (-12.443,8.844) (-11.950,8.932) (-11.483,9.037) (-11.039,9.164)
+   (-10.616,9.314) (-10.209,9.489) (-9.814,9.692) (-9.429,9.923) (-9.047,10.183) (-8.665,10.470)
+   (-8.280,10.785) (-7.886,11.127) (-7.480,11.499) (-7.059,11.910)
    ```
-7. **CUT polar sweep** "Window between wings at 0": from -16 to 16 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 17.6; z_bottom = -0.1; z_top = 12.5.
-8. **ADD prism** "Keel on wing 270": outline (x, y) (-0.000, -15.000) (-0.900, -18.500) (-0.000, -22.600) (0.900, -18.500), extruded Z 9.6 to 12.4.
-9. **CUT prism** "Vent at 236": 26-point outline centred near (-9.62, -14.26), extruded Z -0.1 to 12.5. Points (x, y):
+6. **CUT prism** "Slanted window at 225: a lens, pointed both ends": 40-point outline centred near (-11.14, -11.43), extruded Z -0.1 to 3.3. Points (x, y):
 
    ```
-   (-11.205,-15.360) (-11.287,-15.524) (-11.323,-15.703) (-11.312,-15.885) (-11.254,-16.059) (-11.153,-16.211)
-   (-11.016,-16.332) (-10.853,-16.414) (-10.673,-16.450) (-10.491,-16.439) (-10.318,-16.381) (-10.165,-16.280)
-   (-10.044,-16.143) (-8.031,-13.159) (-7.950,-12.995) (-7.913,-12.816) (-7.924,-12.634) (-7.982,-12.460)
-   (-8.083,-12.308) (-8.220,-12.187) (-8.384,-12.105) (-8.563,-12.069) (-8.745,-12.080) (-8.918,-12.138)
-   (-9.071,-12.239) (-9.192,-12.376)
+   (-12.450,-6.620) (-12.951,-7.121) (-13.288,-7.650) (-13.552,-8.202) (-13.751,-8.773) (-13.887,-9.358)
+   (-13.959,-9.951) (-13.966,-10.546) (-13.908,-11.139) (-13.785,-11.724) (-13.597,-12.294) (-13.345,-12.846)
+   (-13.031,-13.374) (-12.659,-13.873) (-12.232,-14.339) (-11.752,-14.769) (-11.224,-15.159) (-10.650,-15.505)
+   (-10.034,-15.803) (-9.368,-16.041) (-8.591,-16.158) (-8.557,-15.386) (-8.598,-14.720) (-8.649,-14.100)
+   (-8.706,-13.515) (-8.770,-12.964) (-8.844,-12.443) (-8.932,-11.950) (-9.037,-11.483) (-9.164,-11.039)
+   (-9.314,-10.616) (-9.489,-10.209) (-9.692,-9.814) (-9.923,-9.429) (-10.183,-9.047) (-10.470,-8.665)
+   (-10.785,-8.280) (-11.127,-7.886) (-11.499,-7.480) (-11.910,-7.059)
    ```
-10. **CUT prism** "Vent at 304": 26-point outline centred near (9.62, -14.26), extruded Z -0.1 to 12.5. Points (x, y):
+7. **CUT prism** "Slanted window at 315: a lens, pointed both ends": 40-point outline centred near (11.43, -11.14), extruded Z -0.1 to 3.3. Points (x, y):
 
    ```
-   (10.044,-16.143) (10.165,-16.280) (10.318,-16.381) (10.491,-16.439) (10.673,-16.450) (10.853,-16.414)
-   (11.016,-16.332) (11.153,-16.211) (11.254,-16.059) (11.312,-15.885) (11.323,-15.703) (11.287,-15.524)
-   (11.205,-15.360) (9.192,-12.376) (9.071,-12.239) (8.918,-12.138) (8.745,-12.080) (8.563,-12.069)
-   (8.384,-12.105) (8.220,-12.187) (8.083,-12.308) (7.982,-12.460) (7.924,-12.634) (7.913,-12.816)
-   (7.950,-12.995) (8.031,-13.159)
+   (6.620,-12.450) (7.121,-12.951) (7.650,-13.288) (8.202,-13.552) (8.773,-13.751) (9.358,-13.887)
+   (9.951,-13.959) (10.546,-13.966) (11.139,-13.908) (11.724,-13.785) (12.294,-13.597) (12.846,-13.345)
+   (13.374,-13.031) (13.873,-12.659) (14.339,-12.232) (14.769,-11.752) (15.159,-11.224) (15.505,-10.650)
+   (15.803,-10.034) (16.041,-9.368) (16.158,-8.591) (15.386,-8.557) (14.720,-8.598) (14.100,-8.649)
+   (13.515,-8.706) (12.964,-8.770) (12.443,-8.844) (11.950,-8.932) (11.483,-9.037) (11.039,-9.164)
+   (10.616,-9.314) (10.209,-9.489) (9.814,-9.692) (9.429,-9.923) (9.047,-10.183) (8.665,-10.470)
+   (8.280,-10.785) (7.886,-11.127) (7.480,-11.499) (7.059,-11.910)
    ```
-11. **CUT polar sweep** "Window between wings at 180": from 164 to 196 deg (one column every 1 deg, 2 across the radius); r_in = 13.8; r_out = 17.6; z_bottom = -0.1; z_top = 12.5.
+8. **ADD polar sweep** "Crescent 1 from 0 deg: head out at the rim, tail in, pointed both ends": from 0.5 to 199.5 deg (one column every 0.5 deg, 15 across the radius); r_in = inner edge: 24.4 - 3.6t - 2.5*sin(pi t)^0.7 (not under 19.9); r_out = outer edge: 24.4 - 3.6t + 2.5*sin(pi t)^0.7 (not over 25.0); z_bottom = 0.9*lin(out - 1.2, out, r): chamfer under the edge; z_top = zb(a) - 1.3*|r - mid|/halfwidth (roof) - 1.6*outer chamfer - 0.9*inner chamfer.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.50: 24.48     2.50: 24.61     4.50: 24.71     6.50: 24.79     8.50: 24.86    10.50: 24.92
+     12.50: 24.97    14.50: 25.00    16.50: 25.00    18.50: 25.00    20.50: 25.00    22.50: 25.00
+     24.50: 25.00    26.50: 25.00    28.50: 25.00    30.50: 25.00    32.50: 25.00    34.50: 25.00
+     36.50: 25.00    38.50: 25.00    40.50: 25.00    42.50: 25.00    44.50: 25.00    46.50: 25.00
+     48.50: 25.00    50.50: 25.00    52.50: 25.00    54.50: 25.00    56.50: 25.00    58.50: 25.00
+     60.50: 25.00    62.50: 25.00    64.50: 25.00    66.50: 25.00    68.50: 25.00    70.50: 25.00
+     72.50: 25.00    74.50: 25.00    76.50: 25.00    78.50: 25.00    80.50: 25.00    82.50: 25.00
+     84.50: 25.00    86.50: 25.00    88.50: 25.00    90.50: 25.00    92.50: 25.00    94.50: 25.00
+     96.50: 25.00    98.50: 25.00   100.50: 25.00   102.50: 25.00   104.50: 25.00   106.50: 24.97
+    108.50: 24.93   110.50: 24.89   112.50: 24.84   114.50: 24.79   116.50: 24.74   118.50: 24.69
+    120.50: 24.64   122.50: 24.59   124.50: 24.53   126.50: 24.47   128.50: 24.41   130.50: 24.35
+    132.50: 24.29   134.50: 24.22   136.50: 24.16   138.50: 24.09   140.50: 24.02   142.50: 23.95
+    144.50: 23.87   146.50: 23.80   148.50: 23.72   150.50: 23.64   152.50: 23.56   154.50: 23.48
+    156.50: 23.39   158.50: 23.31   160.50: 23.22   162.50: 23.13   164.50: 23.04   166.50: 22.95
+    168.50: 22.85   170.50: 22.75   172.50: 22.65   174.50: 22.55   176.50: 22.45   178.50: 22.34
+    180.50: 22.23   182.50: 22.12   184.50: 22.00   186.50: 21.88   188.50: 21.76   190.50: 21.63
+    192.50: 21.49   194.50: 21.35   196.50: 21.19   198.50: 21.01   200.50: 20.80
+   ```
+9. **CUT polar sweep** "Pocket under crescent 1": from 60 to 140 deg (one column every 0.5 deg, 2 across the radius); r_in = inner + 0.9; r_out = outer - 1.5; z_bottom = -0.1; z_top = 2.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     60.00: 23.50    62.00: 23.50    64.00: 23.50    66.00: 23.50    68.00: 23.50    70.00: 23.50
+     72.00: 23.50    74.00: 23.50    76.00: 23.50    78.00: 23.50    80.00: 23.50    82.00: 23.50
+     84.00: 23.50    86.00: 23.50    88.00: 23.50    90.00: 23.50    92.00: 23.50    94.00: 23.50
+     96.00: 23.50    98.00: 23.50   100.00: 23.50   102.00: 23.50   104.00: 23.50   106.00: 23.48
+    108.00: 23.44   110.00: 23.40   112.00: 23.35   114.00: 23.31   116.00: 23.26   118.00: 23.21
+    120.00: 23.15   122.00: 23.10   124.00: 23.04   126.00: 22.99   128.00: 22.93   130.00: 22.87
+    132.00: 22.80   134.00: 22.74   136.00: 22.67   138.00: 22.60   140.00: 22.54
+   ```
+10. **CUT polar sweep** "Fin groove 1 at 32": from 31 to 33 deg (one column every 0.5 deg, 15 across the radius); r_in = 21; r_out = 25.2; z_bottom = zb - 2.0 (0.7 under the roof at the edges); z_top = 9.1.
+11. **CUT polar sweep** "Fin groove 2 at 40": from 39 to 41 deg (one column every 0.5 deg, 15 across the radius); r_in = 21; r_out = 25.2; z_bottom = zb - 2.0 (0.7 under the roof at the edges); z_top = 9.1.
+12. **CUT polar sweep** "Fin groove 3 at 48": from 47 to 49 deg (one column every 0.5 deg, 15 across the radius); r_in = 21; r_out = 25.2; z_bottom = zb - 2.0 (0.7 under the roof at the edges); z_top = 9.1.
+13. **ADD polar sweep** "Crescent 2 from 180 deg: head out at the rim, tail in, pointed both ends": from 180.5 to 379.5 deg (one column every 0.5 deg, 15 across the radius); r_in = inner edge: 24.4 - 3.6t - 2.5*sin(pi t)^0.7 (not under 19.9); r_out = outer edge: 24.4 - 3.6t + 2.5*sin(pi t)^0.7 (not over 25.0); z_bottom = 0.9*lin(out - 1.2, out, r): chamfer under the edge; z_top = zb(a) - 1.3*|r - mid|/halfwidth (roof) - 1.6*outer chamfer - 0.9*inner chamfer.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    180.50: 24.48   182.50: 24.61   184.50: 24.71   186.50: 24.79   188.50: 24.86   190.50: 24.92
+    192.50: 24.97   194.50: 25.00   196.50: 25.00   198.50: 25.00   200.50: 25.00   202.50: 25.00
+    204.50: 25.00   206.50: 25.00   208.50: 25.00   210.50: 25.00   212.50: 25.00   214.50: 25.00
+    216.50: 25.00   218.50: 25.00   220.50: 25.00   222.50: 25.00   224.50: 25.00   226.50: 25.00
+    228.50: 25.00   230.50: 25.00   232.50: 25.00   234.50: 25.00   236.50: 25.00   238.50: 25.00
+    240.50: 25.00   242.50: 25.00   244.50: 25.00   246.50: 25.00   248.50: 25.00   250.50: 25.00
+    252.50: 25.00   254.50: 25.00   256.50: 25.00   258.50: 25.00   260.50: 25.00   262.50: 25.00
+    264.50: 25.00   266.50: 25.00   268.50: 25.00   270.50: 25.00   272.50: 25.00   274.50: 25.00
+    276.50: 25.00   278.50: 25.00   280.50: 25.00   282.50: 25.00   284.50: 25.00   286.50: 24.97
+    288.50: 24.93   290.50: 24.89   292.50: 24.84   294.50: 24.79   296.50: 24.74   298.50: 24.69
+    300.50: 24.64   302.50: 24.59   304.50: 24.53   306.50: 24.47   308.50: 24.41   310.50: 24.35
+    312.50: 24.29   314.50: 24.22   316.50: 24.16   318.50: 24.09   320.50: 24.02   322.50: 23.95
+    324.50: 23.87   326.50: 23.80   328.50: 23.72   330.50: 23.64   332.50: 23.56   334.50: 23.48
+    336.50: 23.39   338.50: 23.31   340.50: 23.22   342.50: 23.13   344.50: 23.04   346.50: 22.95
+    348.50: 22.85   350.50: 22.75   352.50: 22.65   354.50: 22.55   356.50: 22.45   358.50: 22.34
+    360.50: 22.23   362.50: 22.12   364.50: 22.00   366.50: 21.88   368.50: 21.76   370.50: 21.63
+    372.50: 21.49   374.50: 21.35   376.50: 21.19   378.50: 21.01   380.50: 20.80
+   ```
+14. **CUT polar sweep** "Pocket under crescent 2": from 240 to 320 deg (one column every 0.5 deg, 2 across the radius); r_in = inner + 0.9; r_out = outer - 1.5; z_bottom = -0.1; z_top = 2.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.00: 23.50   242.00: 23.50   244.00: 23.50   246.00: 23.50   248.00: 23.50   250.00: 23.50
+    252.00: 23.50   254.00: 23.50   256.00: 23.50   258.00: 23.50   260.00: 23.50   262.00: 23.50
+    264.00: 23.50   266.00: 23.50   268.00: 23.50   270.00: 23.50   272.00: 23.50   274.00: 23.50
+    276.00: 23.50   278.00: 23.50   280.00: 23.50   282.00: 23.50   284.00: 23.50   286.00: 23.48
+    288.00: 23.44   290.00: 23.40   292.00: 23.35   294.00: 23.31   296.00: 23.26   298.00: 23.21
+    300.00: 23.15   302.00: 23.10   304.00: 23.04   306.00: 22.99   308.00: 22.93   310.00: 22.87
+    312.00: 22.80   314.00: 22.74   316.00: 22.67   318.00: 22.60   320.00: 22.54
+   ```
+15. **CUT polar sweep** "Fin groove 1 at 212": from 211 to 213 deg (one column every 0.5 deg, 15 across the radius); r_in = 21; r_out = 25.2; z_bottom = zb - 2.0 (0.7 under the roof at the edges); z_top = 9.1.
+16. **CUT polar sweep** "Fin groove 2 at 220": from 219 to 221 deg (one column every 0.5 deg, 15 across the radius); r_in = 21; r_out = 25.2; z_bottom = zb - 2.0 (0.7 under the roof at the edges); z_top = 9.1.
+17. **CUT polar sweep** "Fin groove 3 at 228": from 227 to 229 deg (one column every 0.5 deg, 15 across the radius); r_in = 21; r_out = 25.2; z_bottom = zb - 2.0 (0.7 under the roof at the edges); z_top = 9.1.
 
 <a id="er_corona"></a>
 ### Corona
@@ -5918,6 +7110,965 @@ Expected when done: volume 2915 mm³, mass 3.50 g, Z 0 to 6.2, largest radius 17
    (15.787,-6.346) (16.016,-6.300) (16.211,-6.170) (16.341,-5.976)
    ```
 35. **CUT revolve** "Outer trace": turn the closed (r, z) profile (17, 5) (17.4, 5) (17.4, 5.6) (17, 5.6) a full 360 deg about Z (144 segments).
+
+<a id="talon"></a>
+### Talon
+
+Attack: three hooked claws, each a long back sweeping out and up into a claw whose top curls forward over a sheer face, its underside scooped upward. Open gaps in front of the claws.
+
+Computed mass 40.19 g.
+
+> Each face drops 4.8 mm in 3.5 deg (about 76 deg to the rim): the other rim meets a head, not a slope.
+> The underside rises 2.6 mm over the last 20 deg before each face: the faces sweep slightly up (upper 0.4).
+
+#### Talon fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 6089 mm³, mass 40.19 g, Z 0 to 10.2, largest radius 25.00 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Talon deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Talon cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 106: a lens, pointed both ways": from 93 to 119 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     93.00: 16.10    94.00: 16.33    95.00: 16.55    96.00: 16.77    97.00: 16.98    98.00: 17.18
+     99.00: 17.36   100.00: 17.52   101.00: 17.66   102.00: 17.78   103.00: 17.88   104.00: 17.94
+    105.00: 17.99   106.00: 18.00   107.00: 17.99   108.00: 17.94   109.00: 17.88   110.00: 17.78
+    111.00: 17.66   112.00: 17.52   113.00: 17.36   114.00: 17.18   115.00: 16.98   116.00: 16.77
+    117.00: 16.55   118.00: 16.33   119.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 226: a lens, pointed both ways": from 213 to 239 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    213.00: 16.10   214.00: 16.33   215.00: 16.55   216.00: 16.77   217.00: 16.98   218.00: 17.18
+    219.00: 17.36   220.00: 17.52   221.00: 17.66   222.00: 17.78   223.00: 17.88   224.00: 17.94
+    225.00: 17.99   226.00: 18.00   227.00: 17.99   228.00: 17.94   229.00: 17.88   230.00: 17.78
+    231.00: 17.66   232.00: 17.52   233.00: 17.36   234.00: 17.18   235.00: 16.98   236.00: 16.77
+    237.00: 16.55   238.00: 16.33   239.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 346: a lens, pointed both ways": from 333 to 359 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    333.00: 16.10   334.00: 16.33   335.00: 16.55   336.00: 16.77   337.00: 16.98   338.00: 17.18
+    339.00: 17.36   340.00: 17.52   341.00: 17.66   342.00: 17.78   343.00: 17.88   344.00: 17.94
+    345.00: 17.99   346.00: 18.00   347.00: 17.99   348.00: 17.94   349.00: 17.88   350.00: 17.78
+    351.00: 17.66   352.00: 17.52   353.00: 17.36   354.00: 17.18   355.00: 16.98   356.00: 16.77
+    357.00: 16.55   358.00: 16.33   359.00: 16.10
+   ```
+7. **ADD polar sweep** "Claw from 0: a long back sweeping out and up into a hooked claw, sheer face at 88..91.5": from 0 to 91.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 2.6 over d 72..91.5 (upward scoop); z_top = zb(d) roofed (1.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.00: 21.40     2.00: 21.43     4.00: 21.47     6.00: 21.52     8.00: 21.57    10.00: 21.63
+     12.00: 21.69    14.00: 21.75    16.00: 21.82    18.00: 21.89    20.00: 21.96    22.00: 22.03
+     24.00: 22.11    26.00: 22.18    28.00: 22.26    30.00: 22.34    32.00: 22.43    34.00: 22.51
+     36.00: 22.60    38.00: 22.68    40.00: 22.77    42.00: 22.86    44.00: 22.95    46.00: 23.05
+     48.00: 23.14    50.00: 23.23    52.00: 23.33    54.00: 23.43    56.00: 23.53    58.00: 23.62
+     60.00: 23.72    62.00: 23.83    64.00: 23.93    66.00: 24.03    68.00: 24.14    70.00: 24.24
+     72.00: 24.35    74.00: 24.45    76.00: 24.56    78.00: 24.67    80.00: 24.78    82.00: 24.89
+     84.00: 25.00    86.00: 25.00    88.00: 25.00    90.00: 22.14    92.00: 20.00
+   ```
+8. **ADD prism** "Hook curling over the face at 88": outline (x, y) (1.452, 22.571) (1.508, 24.871) (0.158, 24.904) (-0.573, 23.621) (-0.048, 22.608), extruded Z 8.2 to 10.2.
+9. **CUT polar sweep** "Knuckle groove 1 at 58": from 57.6 to 58.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+10. **CUT polar sweep** "Knuckle groove 2 at 66": from 65.6 to 66.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+11. **CUT polar sweep** "Knuckle groove 3 at 74": from 73.6 to 74.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+12. **ADD polar sweep** "Claw from 120: a long back sweeping out and up into a hooked claw, sheer face at 208..211.5": from 120 to 211.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 2.6 over d 72..91.5 (upward scoop); z_top = zb(d) roofed (1.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.00: 21.40   122.00: 21.43   124.00: 21.47   126.00: 21.52   128.00: 21.57   130.00: 21.63
+    132.00: 21.69   134.00: 21.75   136.00: 21.82   138.00: 21.89   140.00: 21.96   142.00: 22.03
+    144.00: 22.11   146.00: 22.18   148.00: 22.26   150.00: 22.34   152.00: 22.43   154.00: 22.51
+    156.00: 22.60   158.00: 22.68   160.00: 22.77   162.00: 22.86   164.00: 22.95   166.00: 23.05
+    168.00: 23.14   170.00: 23.23   172.00: 23.33   174.00: 23.43   176.00: 23.53   178.00: 23.62
+    180.00: 23.72   182.00: 23.83   184.00: 23.93   186.00: 24.03   188.00: 24.14   190.00: 24.24
+    192.00: 24.35   194.00: 24.45   196.00: 24.56   198.00: 24.67   200.00: 24.78   202.00: 24.89
+    204.00: 25.00   206.00: 25.00   208.00: 25.00   210.00: 22.14   212.00: 20.00
+   ```
+13. **ADD prism** "Hook curling over the face at 208": outline (x, y) (-20.273, -10.028) (-22.293, -11.129) (-21.646, -12.315) (-20.170, -12.307) (-19.555, -11.345), extruded Z 8.2 to 10.2.
+14. **CUT polar sweep** "Knuckle groove 1 at 178": from 177.6 to 178.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+15. **CUT polar sweep** "Knuckle groove 2 at 186": from 185.6 to 186.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+16. **CUT polar sweep** "Knuckle groove 3 at 194": from 193.6 to 194.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+17. **ADD polar sweep** "Claw from 240: a long back sweeping out and up into a hooked claw, sheer face at 328..331.5": from 240 to 331.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 2.6 over d 72..91.5 (upward scoop); z_top = zb(d) roofed (1.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.00: 21.40   242.00: 21.43   244.00: 21.47   246.00: 21.52   248.00: 21.57   250.00: 21.63
+    252.00: 21.69   254.00: 21.75   256.00: 21.82   258.00: 21.89   260.00: 21.96   262.00: 22.03
+    264.00: 22.11   266.00: 22.18   268.00: 22.26   270.00: 22.34   272.00: 22.43   274.00: 22.51
+    276.00: 22.60   278.00: 22.68   280.00: 22.77   282.00: 22.86   284.00: 22.95   286.00: 23.05
+    288.00: 23.14   290.00: 23.23   292.00: 23.33   294.00: 23.43   296.00: 23.53   298.00: 23.62
+    300.00: 23.72   302.00: 23.83   304.00: 23.93   306.00: 24.03   308.00: 24.14   310.00: 24.24
+    312.00: 24.35   314.00: 24.45   316.00: 24.56   318.00: 24.67   320.00: 24.78   322.00: 24.89
+    324.00: 25.00   326.00: 25.00   328.00: 25.00   330.00: 22.14   332.00: 20.00
+   ```
+18. **ADD prism** "Hook curling over the face at 328": outline (x, y) (18.821, -12.543) (20.785, -13.741) (21.488, -12.589) (20.743, -11.314) (19.603, -11.263), extruded Z 8.2 to 10.2.
+19. **CUT polar sweep** "Knuckle groove 1 at 298": from 297.6 to 298.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+20. **CUT polar sweep** "Knuckle groove 2 at 306": from 305.6 to 306.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+21. **CUT polar sweep** "Knuckle groove 3 at 314": from 313.6 to 314.4 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.7; z_top = 40.
+
+<a id="strix"></a>
+### Strix
+
+Attack: three owl heads at the front of long curved backs, open gaps before them. Each head has two ear tufts, two eyes and a beak on top; its face is sheer and its underside scoops upward.
+
+Computed mass 39.15 g.
+
+> The backs stay low (4.4 to 6.2) and slotted; the heads stand 10.4, so the weight that hits sits in the heads.
+> Underside rising 3.4 mm into each face (upper 0.5): from a low track it gets under the other top.
+
+#### Strix fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 5932 mm³, mass 39.15 g, Z 0 to 11.6, largest radius 25.00 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Strix deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Strix cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 110: a lens, pointed both ways": from 101 to 119 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    101.00: 16.10   102.00: 16.43   103.00: 16.75   104.00: 17.05   105.00: 17.32   106.00: 17.56
+    107.00: 17.75   108.00: 17.89   109.00: 17.97   110.00: 18.00   111.00: 17.97   112.00: 17.89
+    113.00: 17.75   114.00: 17.56   115.00: 17.32   116.00: 17.05   117.00: 16.75   118.00: 16.43
+    119.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 230: a lens, pointed both ways": from 221 to 239 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    221.00: 16.10   222.00: 16.43   223.00: 16.75   224.00: 17.05   225.00: 17.32   226.00: 17.56
+    227.00: 17.75   228.00: 17.89   229.00: 17.97   230.00: 18.00   231.00: 17.97   232.00: 17.89
+    233.00: 17.75   234.00: 17.56   235.00: 17.32   236.00: 17.05   237.00: 16.75   238.00: 16.43
+    239.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 350: a lens, pointed both ways": from 341 to 359 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    341.00: 16.10   342.00: 16.43   343.00: 16.75   344.00: 17.05   345.00: 17.32   346.00: 17.56
+    347.00: 17.75   348.00: 17.89   349.00: 17.97   350.00: 18.00   351.00: 17.97   352.00: 17.89
+    353.00: 17.75   354.00: 17.56   355.00: 17.32   356.00: 17.05   357.00: 16.75   358.00: 16.43
+    359.00: 16.10
+   ```
+7. **ADD polar sweep** "Owl head and back from 0: the back curves out over 76 deg, the head bulges to the rim, sheer face at 95": from 0 to 98.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 3.4 over d 80..98.5 (upward scoop); z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.00: 21.40     2.00: 21.43     4.00: 21.46     6.00: 21.50     8.00: 21.55    10.00: 21.59
+     12.00: 21.64    14.00: 21.69    16.00: 21.74    18.00: 21.79    20.00: 21.84    22.00: 21.90
+     24.00: 21.95    26.00: 22.01    28.00: 22.06    30.00: 22.12    32.00: 22.18    34.00: 22.24
+     36.00: 22.30    38.00: 22.36    40.00: 22.42    42.00: 22.48    44.00: 22.54    46.00: 22.60
+     48.00: 22.67    50.00: 22.73    52.00: 22.80    54.00: 22.86    56.00: 22.93    58.00: 22.99
+     60.00: 23.06    62.00: 23.12    64.00: 23.19    66.00: 23.26    68.00: 23.33    70.00: 23.39
+     72.00: 23.46    74.00: 23.53    76.00: 23.60    78.00: 24.03    80.00: 24.42    82.00: 24.73
+     84.00: 24.93    86.00: 25.00    88.00: 25.00    90.00: 25.00    92.00: 25.00    94.00: 25.00
+     96.00: 23.63    98.00: 20.89
+   ```
+8. **CUT prism** "Slot along the back at 40": 26-point outline centred near (16.55, 13.88), extruded Z -0.1 to 12. Points (x, y):
+
+   ```
+   (15.001,16.504) (14.905,16.592) (14.789,16.652) (14.662,16.680) (14.531,16.675) (14.407,16.635)
+   (14.297,16.565) (14.209,16.469) (14.148,16.353) (14.120,16.226) (14.126,16.096) (14.165,15.971)
+   (14.235,15.861) (18.092,11.265) (18.188,11.177) (18.304,11.116) (18.431,11.088) (18.562,11.094)
+   (18.686,11.133) (18.796,11.203) (18.884,11.299) (18.945,11.415) (18.973,11.543) (18.967,11.673)
+   (18.928,11.797) (18.858,11.907)
+   ```
+9. **ADD prism** "Ear tuft (outer) at 92": outline (x, y) (0.197, 23.021) (-0.659, 24.592) (-1.837, 23.950), extruded Z 9.6 to 11.6.
+10. **ADD prism** "Ear tuft (inner) at 92": outline (x, y) (0.280, 20.622) (-0.575, 22.193) (-1.753, 21.552), extruded Z 9.6 to 11.6.
+11. **CUT prism** "Eye at r 21.6, 88": 32-point outline centred near (0.75, 21.59), extruded Z 9.9 to 11. Points (x, y):
+
+   ```
+   (1.654,21.587) (1.637,21.762) (1.585,21.931) (1.502,22.087) (1.390,22.223) (1.254,22.335)
+   (1.098,22.418) (0.929,22.470) (0.754,22.487) (0.578,22.470) (0.409,22.418) (0.254,22.335)
+   (0.117,22.223) (0.006,22.087) (-0.078,21.931) (-0.129,21.762) (-0.146,21.587) (-0.129,21.411)
+   (-0.078,21.242) (0.006,21.087) (0.117,20.950) (0.254,20.839) (0.409,20.755) (0.578,20.704)
+   (0.754,20.687) (0.929,20.704) (1.098,20.755) (1.254,20.839) (1.390,20.950) (1.502,21.087)
+   (1.585,21.242) (1.637,21.411)
+   ```
+12. **ADD sphere** "Pupil at r 21.6": radius 0.55, centre (0.754, 21.587, 9.6) (24 segments).
+13. **CUT prism** "Eye at r 23.6, 88": 32-point outline centred near (0.82, 23.59), extruded Z 9.9 to 11. Points (x, y):
+
+   ```
+   (1.724,23.586) (1.706,23.761) (1.655,23.930) (1.572,24.086) (1.460,24.222) (1.324,24.334)
+   (1.168,24.417) (0.999,24.468) (0.824,24.486) (0.648,24.468) (0.479,24.417) (0.324,24.334)
+   (0.187,24.222) (0.075,24.086) (-0.008,23.930) (-0.059,23.761) (-0.076,23.586) (-0.059,23.410)
+   (-0.008,23.241) (0.075,23.086) (0.187,22.949) (0.324,22.837) (0.479,22.754) (0.648,22.703)
+   (0.824,22.686) (0.999,22.703) (1.168,22.754) (1.324,22.837) (1.460,22.949) (1.572,23.086)
+   (1.655,23.241) (1.706,23.410)
+   ```
+14. **ADD sphere** "Pupil at r 23.6": radius 0.55, centre (0.824, 23.586, 9.6) (24 segments).
+15. **ADD prism** "Beak at 93": outline (x, y) (-0.729, 21.994) (-0.807, 23.391) (-2.166, 22.614), extruded Z 9.4 to 10.9.
+16. **ADD polar sweep** "Owl head and back from 120: the back curves out over 76 deg, the head bulges to the rim, sheer face at 215": from 120 to 218.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 3.4 over d 80..98.5 (upward scoop); z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.00: 21.40   122.00: 21.43   124.00: 21.46   126.00: 21.50   128.00: 21.55   130.00: 21.59
+    132.00: 21.64   134.00: 21.69   136.00: 21.74   138.00: 21.79   140.00: 21.84   142.00: 21.90
+    144.00: 21.95   146.00: 22.01   148.00: 22.06   150.00: 22.12   152.00: 22.18   154.00: 22.24
+    156.00: 22.30   158.00: 22.36   160.00: 22.42   162.00: 22.48   164.00: 22.54   166.00: 22.60
+    168.00: 22.67   170.00: 22.73   172.00: 22.80   174.00: 22.86   176.00: 22.93   178.00: 22.99
+    180.00: 23.06   182.00: 23.12   184.00: 23.19   186.00: 23.26   188.00: 23.33   190.00: 23.39
+    192.00: 23.46   194.00: 23.53   196.00: 23.60   198.00: 24.03   200.00: 24.42   202.00: 24.73
+    204.00: 24.93   206.00: 25.00   208.00: 25.00   210.00: 25.00   212.00: 25.00   214.00: 25.00
+    216.00: 23.63   218.00: 20.89
+   ```
+17. **CUT prism** "Slot along the back at 160": 26-point outline centred near (-20.30, 7.39), extruded Z -0.1 to 12. Points (x, y):
+
+   ```
+   (-21.793,4.740) (-21.822,4.612) (-21.816,4.482) (-21.777,4.357) (-21.706,4.247) (-21.610,4.159)
+   (-21.494,4.099) (-21.367,4.070) (-21.237,4.076) (-21.112,4.115) (-21.002,4.186) (-20.914,4.282)
+   (-20.854,4.398) (-18.801,10.036) (-18.773,10.163) (-18.779,10.294) (-18.818,10.418) (-18.888,10.528)
+   (-18.985,10.616) (-19.100,10.677) (-19.228,10.705) (-19.358,10.699) (-19.483,10.660) (-19.593,10.590)
+   (-19.681,10.494) (-19.741,10.378)
+   ```
+18. **ADD prism** "Ear tuft (outer) at 212": outline (x, y) (-20.035, -11.340) (-20.968, -12.866) (-19.823, -13.566), extruded Z 9.6 to 11.6.
+19. **ADD prism** "Ear tuft (inner) at 212": outline (x, y) (-18.000, -10.068) (-18.933, -11.595) (-17.788, -12.294), extruded Z 9.6 to 11.6.
+20. **CUT prism** "Eye at r 21.6, 208": 32-point outline centred near (-19.07, -10.14), extruded Z 9.9 to 11. Points (x, y):
+
+   ```
+   (-18.172,-10.141) (-18.189,-9.965) (-18.240,-9.796) (-18.323,-9.641) (-18.435,-9.504) (-18.572,-9.392)
+   (-18.727,-9.309) (-18.896,-9.258) (-19.072,-9.241) (-19.247,-9.258) (-19.416,-9.309) (-19.572,-9.392)
+   (-19.708,-9.504) (-19.820,-9.641) (-19.903,-9.796) (-19.954,-9.965) (-19.972,-10.141) (-19.954,-10.316)
+   (-19.903,-10.485) (-19.820,-10.641) (-19.708,-10.777) (-19.572,-10.889) (-19.416,-10.972) (-19.247,-11.023)
+   (-19.072,-11.041) (-18.896,-11.023) (-18.727,-10.972) (-18.572,-10.889) (-18.435,-10.777) (-18.323,-10.641)
+   (-18.240,-10.485) (-18.189,-10.316)
+   ```
+21. **ADD sphere** "Pupil at r 21.6": radius 0.55, centre (-19.072, -10.141, 9.6) (24 segments).
+22. **CUT prism** "Eye at r 23.6, 208": 32-point outline centred near (-20.84, -11.08), extruded Z 9.9 to 11. Points (x, y):
+
+   ```
+   (-19.938,-11.080) (-19.955,-10.904) (-20.006,-10.735) (-20.089,-10.580) (-20.201,-10.443) (-20.338,-10.331)
+   (-20.493,-10.248) (-20.662,-10.197) (-20.838,-10.180) (-21.013,-10.197) (-21.182,-10.248) (-21.338,-10.331)
+   (-21.474,-10.443) (-21.586,-10.580) (-21.669,-10.735) (-21.720,-10.904) (-21.738,-11.080) (-21.720,-11.255)
+   (-21.669,-11.424) (-21.586,-11.580) (-21.474,-11.716) (-21.338,-11.828) (-21.182,-11.911) (-21.013,-11.962)
+   (-20.838,-11.980) (-20.662,-11.962) (-20.493,-11.911) (-20.338,-11.828) (-20.201,-11.716) (-20.089,-11.580)
+   (-20.006,-11.424) (-19.955,-11.255)
+   ```
+23. **ADD sphere** "Pupil at r 23.6": radius 0.55, centre (-20.838, -11.08, 9.6) (24 segments).
+24. **ADD prism** "Beak at 213": outline (x, y) (-18.683, -11.628) (-19.854, -12.395) (-18.502, -13.183), extruded Z 9.4 to 10.9.
+25. **ADD polar sweep** "Owl head and back from 240: the back curves out over 76 deg, the head bulges to the rim, sheer face at 335": from 240 to 338.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 3.4 over d 80..98.5 (upward scoop); z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.00: 21.40   242.00: 21.43   244.00: 21.46   246.00: 21.50   248.00: 21.55   250.00: 21.59
+    252.00: 21.64   254.00: 21.69   256.00: 21.74   258.00: 21.79   260.00: 21.84   262.00: 21.90
+    264.00: 21.95   266.00: 22.01   268.00: 22.06   270.00: 22.12   272.00: 22.18   274.00: 22.24
+    276.00: 22.30   278.00: 22.36   280.00: 22.42   282.00: 22.48   284.00: 22.54   286.00: 22.60
+    288.00: 22.67   290.00: 22.73   292.00: 22.80   294.00: 22.86   296.00: 22.93   298.00: 22.99
+    300.00: 23.06   302.00: 23.12   304.00: 23.19   306.00: 23.26   308.00: 23.33   310.00: 23.39
+    312.00: 23.46   314.00: 23.53   316.00: 23.60   318.00: 24.03   320.00: 24.42   322.00: 24.73
+    324.00: 24.93   326.00: 25.00   328.00: 25.00   330.00: 25.00   332.00: 25.00   334.00: 25.00
+    336.00: 23.63   338.00: 20.89
+   ```
+26. **CUT prism** "Slot along the back at 280": 26-point outline centred near (3.75, -21.27), extruded Z -0.1 to 12. Points (x, y):
+
+   ```
+   (6.792,-21.243) (6.917,-21.204) (7.027,-21.134) (7.115,-21.038) (7.175,-20.922) (7.203,-20.794)
+   (7.198,-20.664) (7.158,-20.540) (7.088,-20.430) (6.992,-20.341) (6.876,-20.281) (6.749,-20.253)
+   (6.618,-20.258) (0.710,-21.300) (0.585,-21.340) (0.475,-21.410) (0.387,-21.506) (0.327,-21.622)
+   (0.298,-21.749) (0.304,-21.880) (0.343,-22.004) (0.413,-22.114) (0.510,-22.202) (0.625,-22.263)
+   (0.753,-22.291) (0.883,-22.285)
+   ```
+27. **ADD prism** "Ear tuft (outer) at 332": outline (x, y) (19.838, -11.681) (21.627, -11.726) (21.660, -10.384), extruded Z 9.6 to 11.6.
+28. **ADD prism** "Ear tuft (inner) at 332": outline (x, y) (17.719, -10.554) (19.508, -10.599) (19.541, -9.258), extruded Z 9.6 to 11.6.
+29. **CUT prism** "Eye at r 21.6, 328": 32-point outline centred near (18.32, -11.45), extruded Z 9.9 to 11. Points (x, y):
+
+   ```
+   (19.218,-11.446) (19.201,-11.271) (19.149,-11.102) (19.066,-10.946) (18.954,-10.810) (18.818,-10.698)
+   (18.662,-10.615) (18.493,-10.564) (18.318,-10.546) (18.142,-10.564) (17.973,-10.615) (17.818,-10.698)
+   (17.681,-10.810) (17.570,-10.946) (17.486,-11.102) (17.435,-11.271) (17.418,-11.446) (17.435,-11.622)
+   (17.486,-11.791) (17.570,-11.946) (17.681,-12.083) (17.818,-12.195) (17.973,-12.278) (18.142,-12.329)
+   (18.318,-12.346) (18.493,-12.329) (18.662,-12.278) (18.818,-12.195) (18.954,-12.083) (19.066,-11.946)
+   (19.149,-11.791) (19.201,-11.622)
+   ```
+30. **ADD sphere** "Pupil at r 21.6": radius 0.55, centre (18.318, -11.446, 9.6) (24 segments).
+31. **CUT prism** "Eye at r 23.6, 328": 32-point outline centred near (20.01, -12.51), extruded Z 9.9 to 11. Points (x, y):
+
+   ```
+   (20.914,-12.506) (20.897,-12.331) (20.845,-12.162) (20.762,-12.006) (20.650,-11.870) (20.514,-11.758)
+   (20.358,-11.675) (20.190,-11.623) (20.014,-11.606) (19.838,-11.623) (19.670,-11.675) (19.514,-11.758)
+   (19.378,-11.870) (19.266,-12.006) (19.182,-12.162) (19.131,-12.331) (19.114,-12.506) (19.131,-12.682)
+   (19.182,-12.851) (19.266,-13.006) (19.378,-13.142) (19.514,-13.254) (19.670,-13.338) (19.838,-13.389)
+   (20.014,-13.406) (20.190,-13.389) (20.358,-13.338) (20.514,-13.254) (20.650,-13.142) (20.762,-13.006)
+   (20.845,-12.851) (20.897,-12.682)
+   ```
+32. **ADD sphere** "Pupil at r 23.6": radius 0.55, centre (20.014, -12.506, 9.6) (24 segments).
+33. **ADD prism** "Beak at 333": outline (x, y) (19.411, -10.366) (20.661, -10.997) (20.667, -9.432), extruded Z 9.4 to 10.9.
+
+<a id="hornet"></a>
+### Hornet
+
+Barrage attack: twelve short stingers on a striped band, each rising to a point with a sheer face and an underside that slopes up: rapid small hits that grind spin away.
+
+Computed mass 41.35 g.
+
+> Twelve faces 2.7 mm deep: many small touches (barrage), none deep enough to recoil hard.
+
+#### Hornet fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 6266 mm³, mass 41.35 g, Z 0 to 9.396, largest radius 25.00 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Hornet deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Hornet cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 30: a lens, pointed both ways": from 14 to 46 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     14.00: 16.10    15.00: 16.29    16.00: 16.47    17.00: 16.65    18.00: 16.83    19.00: 17.00
+     20.00: 17.16    21.00: 17.31    22.00: 17.44    23.00: 17.57    24.00: 17.68    25.00: 17.78
+     26.00: 17.86    27.00: 17.92    28.00: 17.96    29.00: 17.99    30.00: 18.00    31.00: 17.99
+     32.00: 17.96    33.00: 17.92    34.00: 17.86    35.00: 17.78    36.00: 17.68    37.00: 17.57
+     38.00: 17.44    39.00: 17.31    40.00: 17.16    41.00: 17.00    42.00: 16.83    43.00: 16.65
+     44.00: 16.47    45.00: 16.29    46.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 90: a lens, pointed both ways": from 74 to 106 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     74.00: 16.10    75.00: 16.29    76.00: 16.47    77.00: 16.65    78.00: 16.83    79.00: 17.00
+     80.00: 17.16    81.00: 17.31    82.00: 17.44    83.00: 17.57    84.00: 17.68    85.00: 17.78
+     86.00: 17.86    87.00: 17.92    88.00: 17.96    89.00: 17.99    90.00: 18.00    91.00: 17.99
+     92.00: 17.96    93.00: 17.92    94.00: 17.86    95.00: 17.78    96.00: 17.68    97.00: 17.57
+     98.00: 17.44    99.00: 17.31   100.00: 17.16   101.00: 17.00   102.00: 16.83   103.00: 16.65
+    104.00: 16.47   105.00: 16.29   106.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 150: a lens, pointed both ways": from 134 to 166 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    134.00: 16.10   135.00: 16.29   136.00: 16.47   137.00: 16.65   138.00: 16.83   139.00: 17.00
+    140.00: 17.16   141.00: 17.31   142.00: 17.44   143.00: 17.57   144.00: 17.68   145.00: 17.78
+    146.00: 17.86   147.00: 17.92   148.00: 17.96   149.00: 17.99   150.00: 18.00   151.00: 17.99
+    152.00: 17.96   153.00: 17.92   154.00: 17.86   155.00: 17.78   156.00: 17.68   157.00: 17.57
+    158.00: 17.44   159.00: 17.31   160.00: 17.16   161.00: 17.00   162.00: 16.83   163.00: 16.65
+    164.00: 16.47   165.00: 16.29   166.00: 16.10
+   ```
+7. **CUT polar sweep** "Deck window at 210: a lens, pointed both ways": from 194 to 226 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    194.00: 16.10   195.00: 16.29   196.00: 16.47   197.00: 16.65   198.00: 16.83   199.00: 17.00
+    200.00: 17.16   201.00: 17.31   202.00: 17.44   203.00: 17.57   204.00: 17.68   205.00: 17.78
+    206.00: 17.86   207.00: 17.92   208.00: 17.96   209.00: 17.99   210.00: 18.00   211.00: 17.99
+    212.00: 17.96   213.00: 17.92   214.00: 17.86   215.00: 17.78   216.00: 17.68   217.00: 17.57
+    218.00: 17.44   219.00: 17.31   220.00: 17.16   221.00: 17.00   222.00: 16.83   223.00: 16.65
+    224.00: 16.47   225.00: 16.29   226.00: 16.10
+   ```
+8. **CUT polar sweep** "Deck window at 270: a lens, pointed both ways": from 254 to 286 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    254.00: 16.10   255.00: 16.29   256.00: 16.47   257.00: 16.65   258.00: 16.83   259.00: 17.00
+    260.00: 17.16   261.00: 17.31   262.00: 17.44   263.00: 17.57   264.00: 17.68   265.00: 17.78
+    266.00: 17.86   267.00: 17.92   268.00: 17.96   269.00: 17.99   270.00: 18.00   271.00: 17.99
+    272.00: 17.96   273.00: 17.92   274.00: 17.86   275.00: 17.78   276.00: 17.68   277.00: 17.57
+    278.00: 17.44   279.00: 17.31   280.00: 17.16   281.00: 17.00   282.00: 16.83   283.00: 16.65
+    284.00: 16.47   285.00: 16.29   286.00: 16.10
+   ```
+9. **CUT polar sweep** "Deck window at 330: a lens, pointed both ways": from 314 to 346 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    314.00: 16.10   315.00: 16.29   316.00: 16.47   317.00: 16.65   318.00: 16.83   319.00: 17.00
+    320.00: 17.16   321.00: 17.31   322.00: 17.44   323.00: 17.57   324.00: 17.68   325.00: 17.78
+    326.00: 17.86   327.00: 17.92   328.00: 17.96   329.00: 17.99   330.00: 18.00   331.00: 17.99
+    332.00: 17.96   333.00: 17.92   334.00: 17.86   335.00: 17.78   336.00: 17.68   337.00: 17.57
+    338.00: 17.44   339.00: 17.31   340.00: 17.16   341.00: 17.00   342.00: 16.83   343.00: 16.65
+    344.00: 16.47   345.00: 16.29   346.00: 16.10
+   ```
+10. **ADD polar sweep** "Striped band round the cup": from 0 to 360 deg (one column every 1 deg, 15 across the radius); r_in = 19.9; r_out = 22.6; z_bottom = 0.7*lin(21.6, 22.6, r); z_top = 6.0 - 0.9*lin(21.6, 22.6, r).
+11. **CUT revolve** "Stripe 1": turn the closed (r, z) profile (20.5, 5.5) (20.85, 5.5) (20.85, 6.2) (20.5, 6.2) a full 360 deg about Z (144 segments).
+12. **CUT revolve** "Stripe 2": turn the closed (r, z) profile (21.2, 5.5) (21.55, 5.5) (21.55, 6.2) (21.2, 6.2) a full 360 deg about Z (144 segments).
+13. **ADD polar sweep** "Stinger at 19: rises over 18 deg to a point, sheer 2 deg face": from 0 to 21 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.00: 22.30     1.00: 22.36     2.00: 22.46     3.00: 22.56     4.00: 22.68     5.00: 22.81
+      6.00: 22.95     7.00: 23.09     8.00: 23.24     9.00: 23.40    10.00: 23.56    11.00: 23.72
+     12.00: 23.89    13.00: 24.07    14.00: 24.25    15.00: 24.43    16.00: 24.62    17.00: 24.81
+     18.00: 25.00    19.00: 25.00    20.00: 23.65    21.00: 22.30
+   ```
+14. **ADD polar sweep** "Stinger at 49: rises over 18 deg to a point, sheer 2 deg face": from 30 to 51 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     30.00: 22.30    31.00: 22.36    32.00: 22.46    33.00: 22.56    34.00: 22.68    35.00: 22.81
+     36.00: 22.95    37.00: 23.09    38.00: 23.24    39.00: 23.40    40.00: 23.56    41.00: 23.72
+     42.00: 23.89    43.00: 24.07    44.00: 24.25    45.00: 24.43    46.00: 24.62    47.00: 24.81
+     48.00: 25.00    49.00: 25.00    50.00: 23.65    51.00: 22.30
+   ```
+15. **ADD polar sweep** "Stinger at 79: rises over 18 deg to a point, sheer 2 deg face": from 60 to 81 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     60.00: 22.30    61.00: 22.36    62.00: 22.46    63.00: 22.56    64.00: 22.68    65.00: 22.81
+     66.00: 22.95    67.00: 23.09    68.00: 23.24    69.00: 23.40    70.00: 23.56    71.00: 23.72
+     72.00: 23.89    73.00: 24.07    74.00: 24.25    75.00: 24.43    76.00: 24.62    77.00: 24.81
+     78.00: 25.00    79.00: 25.00    80.00: 23.65    81.00: 22.30
+   ```
+16. **ADD polar sweep** "Stinger at 109: rises over 18 deg to a point, sheer 2 deg face": from 90 to 111 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     90.00: 22.30    91.00: 22.36    92.00: 22.46    93.00: 22.56    94.00: 22.68    95.00: 22.81
+     96.00: 22.95    97.00: 23.09    98.00: 23.24    99.00: 23.40   100.00: 23.56   101.00: 23.72
+    102.00: 23.89   103.00: 24.07   104.00: 24.25   105.00: 24.43   106.00: 24.62   107.00: 24.81
+    108.00: 25.00   109.00: 25.00   110.00: 23.65   111.00: 22.30
+   ```
+17. **ADD polar sweep** "Stinger at 139: rises over 18 deg to a point, sheer 2 deg face": from 120 to 141 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.00: 22.30   121.00: 22.36   122.00: 22.46   123.00: 22.56   124.00: 22.68   125.00: 22.81
+    126.00: 22.95   127.00: 23.09   128.00: 23.24   129.00: 23.40   130.00: 23.56   131.00: 23.72
+    132.00: 23.89   133.00: 24.07   134.00: 24.25   135.00: 24.43   136.00: 24.62   137.00: 24.81
+    138.00: 25.00   139.00: 25.00   140.00: 23.65   141.00: 22.30
+   ```
+18. **ADD polar sweep** "Stinger at 169: rises over 18 deg to a point, sheer 2 deg face": from 150 to 171 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    150.00: 22.30   151.00: 22.36   152.00: 22.46   153.00: 22.56   154.00: 22.68   155.00: 22.81
+    156.00: 22.95   157.00: 23.09   158.00: 23.24   159.00: 23.40   160.00: 23.56   161.00: 23.72
+    162.00: 23.89   163.00: 24.07   164.00: 24.25   165.00: 24.43   166.00: 24.62   167.00: 24.81
+    168.00: 25.00   169.00: 25.00   170.00: 23.65   171.00: 22.30
+   ```
+19. **ADD polar sweep** "Stinger at 199: rises over 18 deg to a point, sheer 2 deg face": from 180 to 201 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    180.00: 22.30   181.00: 22.36   182.00: 22.46   183.00: 22.56   184.00: 22.68   185.00: 22.81
+    186.00: 22.95   187.00: 23.09   188.00: 23.24   189.00: 23.40   190.00: 23.56   191.00: 23.72
+    192.00: 23.89   193.00: 24.07   194.00: 24.25   195.00: 24.43   196.00: 24.62   197.00: 24.81
+    198.00: 25.00   199.00: 25.00   200.00: 23.65   201.00: 22.30
+   ```
+20. **ADD polar sweep** "Stinger at 229: rises over 18 deg to a point, sheer 2 deg face": from 210 to 231 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    210.00: 22.30   211.00: 22.36   212.00: 22.46   213.00: 22.56   214.00: 22.68   215.00: 22.81
+    216.00: 22.95   217.00: 23.09   218.00: 23.24   219.00: 23.40   220.00: 23.56   221.00: 23.72
+    222.00: 23.89   223.00: 24.07   224.00: 24.25   225.00: 24.43   226.00: 24.62   227.00: 24.81
+    228.00: 25.00   229.00: 25.00   230.00: 23.65   231.00: 22.30
+   ```
+21. **ADD polar sweep** "Stinger at 259: rises over 18 deg to a point, sheer 2 deg face": from 240 to 261 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.00: 22.30   241.00: 22.36   242.00: 22.46   243.00: 22.56   244.00: 22.68   245.00: 22.81
+    246.00: 22.95   247.00: 23.09   248.00: 23.24   249.00: 23.40   250.00: 23.56   251.00: 23.72
+    252.00: 23.89   253.00: 24.07   254.00: 24.25   255.00: 24.43   256.00: 24.62   257.00: 24.81
+    258.00: 25.00   259.00: 25.00   260.00: 23.65   261.00: 22.30
+   ```
+22. **ADD polar sweep** "Stinger at 289: rises over 18 deg to a point, sheer 2 deg face": from 270 to 291 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    270.00: 22.30   271.00: 22.36   272.00: 22.46   273.00: 22.56   274.00: 22.68   275.00: 22.81
+    276.00: 22.95   277.00: 23.09   278.00: 23.24   279.00: 23.40   280.00: 23.56   281.00: 23.72
+    282.00: 23.89   283.00: 24.07   284.00: 24.25   285.00: 24.43   286.00: 24.62   287.00: 24.81
+    288.00: 25.00   289.00: 25.00   290.00: 23.65   291.00: 22.30
+   ```
+23. **ADD polar sweep** "Stinger at 319: rises over 18 deg to a point, sheer 2 deg face": from 300 to 321 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    300.00: 22.30   301.00: 22.36   302.00: 22.46   303.00: 22.56   304.00: 22.68   305.00: 22.81
+    306.00: 22.95   307.00: 23.09   308.00: 23.24   309.00: 23.40   310.00: 23.56   311.00: 23.72
+    312.00: 23.89   313.00: 24.07   314.00: 24.25   315.00: 24.43   316.00: 24.62   317.00: 24.81
+    318.00: 25.00   319.00: 25.00   320.00: 23.65   321.00: 22.30
+   ```
+24. **ADD polar sweep** "Stinger at 349: rises over 18 deg to a point, sheer 2 deg face": from 330 to 351 deg (one column every 0.4 deg, 15 across the radius); r_in = 22; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 10..21 (upward scoop); z_top = zb(d) roofed (0.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    330.00: 22.30   331.00: 22.36   332.00: 22.46   333.00: 22.56   334.00: 22.68   335.00: 22.81
+    336.00: 22.95   337.00: 23.09   338.00: 23.24   339.00: 23.40   340.00: 23.56   341.00: 23.72
+    342.00: 23.89   343.00: 24.07   344.00: 24.25   345.00: 24.43   346.00: 24.62   347.00: 24.81
+    348.00: 25.00   349.00: 25.00   350.00: 23.65   351.00: 22.30
+   ```
+
+<a id="arbalest"></a>
+### Arbalest
+
+Recoil smash attack: four heavy arrowheads, each a broad flat rim ending in a flat, square, sheer face with nothing to slide on. Every hit lands square: it throws the other top hard and is thrown hard itself.
+
+Computed mass 48.68 g.
+
+> Flat sheer faces 4.8 mm deep and 8 mm tall, square to the rim: no ramp (upper 0), so all of a hit goes sideways.
+> Heavy (48 g), so it survives its own recoil more often than a light wheel would; still the easiest attacker to knock out with a well-placed defender.
+
+#### Arbalest fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 7376 mm³, mass 48.68 g, Z 0 to 10.4, largest radius 25.00 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Arbalest deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Arbalest cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 82: a lens, pointed both ways": from 73 to 91 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     73.00: 16.10    74.00: 16.43    75.00: 16.75    76.00: 17.05    77.00: 17.32    78.00: 17.56
+     79.00: 17.75    80.00: 17.89    81.00: 17.97    82.00: 18.00    83.00: 17.97    84.00: 17.89
+     85.00: 17.75    86.00: 17.56    87.00: 17.32    88.00: 17.05    89.00: 16.75    90.00: 16.43
+     91.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 172: a lens, pointed both ways": from 163 to 181 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    163.00: 16.10   164.00: 16.43   165.00: 16.75   166.00: 17.05   167.00: 17.32   168.00: 17.56
+    169.00: 17.75   170.00: 17.89   171.00: 17.97   172.00: 18.00   173.00: 17.97   174.00: 17.89
+    175.00: 17.75   176.00: 17.56   177.00: 17.32   178.00: 17.05   179.00: 16.75   180.00: 16.43
+    181.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 262: a lens, pointed both ways": from 253 to 271 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    253.00: 16.10   254.00: 16.43   255.00: 16.75   256.00: 17.05   257.00: 17.32   258.00: 17.56
+    259.00: 17.75   260.00: 17.89   261.00: 17.97   262.00: 18.00   263.00: 17.97   264.00: 17.89
+    265.00: 17.75   266.00: 17.56   267.00: 17.32   268.00: 17.05   269.00: 16.75   270.00: 16.43
+    271.00: 16.10
+   ```
+7. **CUT polar sweep** "Deck window at 352: a lens, pointed both ways": from 343 to 361 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    343.00: 16.10   344.00: 16.43   345.00: 16.75   346.00: 17.05   347.00: 17.32   348.00: 17.56
+    349.00: 17.75   350.00: 17.89   351.00: 17.97   352.00: 18.00   353.00: 17.97   354.00: 17.89
+    355.00: 17.75   356.00: 17.56   357.00: 17.32   358.00: 17.05   359.00: 16.75   360.00: 16.43
+    361.00: 16.10
+   ```
+8. **ADD polar sweep** "Arrowhead at 0: shoulders 8..30 deg, broad flat rim 30..70, flat sheer face 70..72.5": from 8 to 72.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      8.00: 21.60    10.00: 22.08    12.00: 22.56    14.00: 23.01    16.00: 23.44    18.00: 23.83
+     20.00: 24.17    22.00: 24.46    24.00: 24.69    26.00: 24.86    28.00: 24.97    30.00: 25.00
+     32.00: 25.00    34.00: 25.00    36.00: 25.00    38.00: 25.00    40.00: 25.00    42.00: 25.00
+     44.00: 25.00    46.00: 25.00    48.00: 25.00    50.00: 25.00    52.00: 25.00    54.00: 25.00
+     56.00: 25.00    58.00: 25.00    60.00: 25.00    62.00: 25.00    64.00: 25.00    66.00: 25.00
+     68.00: 25.00    70.00: 25.00    72.00: 21.16
+   ```
+9. **ADD prism** "Arrow chevron at 60": outline (x, y) (14.784, 16.406) (10.288, 20.619) (16.134, 18.744) (15.734, 18.052) (12.886, 19.119) (15.184, 17.099), extruded Z 8.4 to 10.4.
+10. **CUT prism** "Fletching groove 1 at 22": 26-point outline centred near (21.51, 8.69), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (22.260,10.025) (22.274,10.102) (22.268,10.180) (22.241,10.254) (22.197,10.318) (22.138,10.369)
+   (22.067,10.403) (21.990,10.417) (21.912,10.411) (21.838,10.385) (21.773,10.340) (21.723,10.281)
+   (21.689,10.210) (20.762,7.357) (20.748,7.280) (20.754,7.202) (20.780,7.128) (20.824,7.064)
+   (20.884,7.013) (20.954,6.979) (21.031,6.965) (21.110,6.971) (21.183,6.997) (21.248,7.041)
+   (21.299,7.101) (21.332,7.172)
+   ```
+11. **CUT prism** "Fletching groove 2 at 28": 26-point outline centred near (20.48, 10.89), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (21.090,12.297) (21.096,12.375) (21.082,12.452) (21.048,12.522) (20.997,12.582) (20.932,12.626)
+   (20.859,12.652) (20.781,12.659) (20.704,12.644) (20.633,12.611) (20.573,12.560) (20.529,12.495)
+   (20.503,12.421) (19.879,9.487) (19.873,9.409) (19.887,9.332) (19.921,9.261) (19.972,9.202)
+   (20.036,9.157) (20.110,9.131) (20.188,9.125) (20.265,9.139) (20.336,9.173) (20.395,9.224)
+   (20.440,9.288) (20.466,9.362)
+   ```
+12. **CUT prism** "Fletching groove 3 at 34": 26-point outline centred near (19.23, 12.97), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (19.689,14.434) (19.687,14.512) (19.665,14.587) (19.624,14.654) (19.567,14.708) (19.498,14.745)
+   (19.422,14.763) (19.344,14.761) (19.268,14.739) (19.202,14.698) (19.148,14.641) (19.110,14.573)
+   (19.092,14.496) (18.779,11.513) (18.781,11.435) (18.803,11.359) (18.844,11.293) (18.901,11.239)
+   (18.969,11.201) (19.046,11.183) (19.124,11.185) (19.199,11.207) (19.266,11.248) (19.320,11.305)
+   (19.357,11.374) (19.375,11.450)
+   ```
+13. **ADD polar sweep** "Arrowhead at 90: shoulders 8..30 deg, broad flat rim 30..70, flat sheer face 160..162.5": from 98 to 162.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     98.00: 21.60   100.00: 22.08   102.00: 22.56   104.00: 23.01   106.00: 23.44   108.00: 23.83
+    110.00: 24.17   112.00: 24.46   114.00: 24.69   116.00: 24.86   118.00: 24.97   120.00: 25.00
+    122.00: 25.00   124.00: 25.00   126.00: 25.00   128.00: 25.00   130.00: 25.00   132.00: 25.00
+    134.00: 25.00   136.00: 25.00   138.00: 25.00   140.00: 25.00   142.00: 25.00   144.00: 25.00
+    146.00: 25.00   148.00: 25.00   150.00: 25.00   152.00: 25.00   154.00: 25.00   156.00: 25.00
+    158.00: 25.00   160.00: 25.00   162.00: 21.16
+   ```
+14. **ADD prism** "Arrow chevron at 150": outline (x, y) (-16.406, 14.784) (-20.619, 10.288) (-18.744, 16.134) (-18.052, 15.734) (-19.119, 12.886) (-17.099, 15.184), extruded Z 8.4 to 10.4.
+15. **CUT prism** "Fletching groove 1 at 112": 26-point outline centred near (-8.69, 21.51), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (-10.025,22.260) (-10.102,22.274) (-10.180,22.268) (-10.254,22.241) (-10.318,22.197) (-10.369,22.138)
+   (-10.403,22.067) (-10.417,21.990) (-10.411,21.912) (-10.385,21.838) (-10.340,21.773) (-10.281,21.723)
+   (-10.210,21.689) (-7.357,20.762) (-7.280,20.748) (-7.202,20.754) (-7.128,20.780) (-7.064,20.824)
+   (-7.013,20.884) (-6.979,20.954) (-6.965,21.031) (-6.971,21.110) (-6.997,21.183) (-7.041,21.248)
+   (-7.101,21.299) (-7.172,21.332)
+   ```
+16. **CUT prism** "Fletching groove 2 at 118": 26-point outline centred near (-10.89, 20.48), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (-12.297,21.090) (-12.375,21.096) (-12.452,21.082) (-12.522,21.048) (-12.582,20.997) (-12.626,20.932)
+   (-12.652,20.859) (-12.659,20.781) (-12.644,20.704) (-12.611,20.633) (-12.560,20.573) (-12.495,20.529)
+   (-12.421,20.503) (-9.487,19.879) (-9.409,19.873) (-9.332,19.887) (-9.261,19.921) (-9.202,19.972)
+   (-9.157,20.036) (-9.131,20.110) (-9.125,20.188) (-9.139,20.265) (-9.173,20.336) (-9.224,20.395)
+   (-9.288,20.440) (-9.362,20.466)
+   ```
+17. **CUT prism** "Fletching groove 3 at 124": 26-point outline centred near (-12.97, 19.23), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (-14.434,19.689) (-14.512,19.687) (-14.587,19.665) (-14.654,19.624) (-14.708,19.567) (-14.745,19.498)
+   (-14.763,19.422) (-14.761,19.344) (-14.739,19.268) (-14.698,19.202) (-14.641,19.148) (-14.573,19.110)
+   (-14.496,19.092) (-11.513,18.779) (-11.435,18.781) (-11.359,18.803) (-11.293,18.844) (-11.239,18.901)
+   (-11.201,18.969) (-11.183,19.046) (-11.185,19.124) (-11.207,19.199) (-11.248,19.266) (-11.305,19.320)
+   (-11.374,19.357) (-11.450,19.375)
+   ```
+18. **ADD polar sweep** "Arrowhead at 180: shoulders 8..30 deg, broad flat rim 30..70, flat sheer face 250..252.5": from 188 to 252.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    188.00: 21.60   190.00: 22.08   192.00: 22.56   194.00: 23.01   196.00: 23.44   198.00: 23.83
+    200.00: 24.17   202.00: 24.46   204.00: 24.69   206.00: 24.86   208.00: 24.97   210.00: 25.00
+    212.00: 25.00   214.00: 25.00   216.00: 25.00   218.00: 25.00   220.00: 25.00   222.00: 25.00
+    224.00: 25.00   226.00: 25.00   228.00: 25.00   230.00: 25.00   232.00: 25.00   234.00: 25.00
+    236.00: 25.00   238.00: 25.00   240.00: 25.00   242.00: 25.00   244.00: 25.00   246.00: 25.00
+    248.00: 25.00   250.00: 25.00   252.00: 21.16
+   ```
+19. **ADD prism** "Arrow chevron at 240": outline (x, y) (-14.784, -16.406) (-10.288, -20.619) (-16.134, -18.744) (-15.734, -18.052) (-12.886, -19.119) (-15.184, -17.099), extruded Z 8.4 to 10.4.
+20. **CUT prism** "Fletching groove 1 at 202": 26-point outline centred near (-21.51, -8.69), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (-22.260,-10.025) (-22.274,-10.102) (-22.268,-10.180) (-22.241,-10.254) (-22.197,-10.318) (-22.138,-10.369)
+   (-22.067,-10.403) (-21.990,-10.417) (-21.912,-10.411) (-21.838,-10.385) (-21.773,-10.340) (-21.723,-10.281)
+   (-21.689,-10.210) (-20.762,-7.357) (-20.748,-7.280) (-20.754,-7.202) (-20.780,-7.128) (-20.824,-7.064)
+   (-20.884,-7.013) (-20.954,-6.979) (-21.031,-6.965) (-21.110,-6.971) (-21.183,-6.997) (-21.248,-7.041)
+   (-21.299,-7.101) (-21.332,-7.172)
+   ```
+21. **CUT prism** "Fletching groove 2 at 208": 26-point outline centred near (-20.48, -10.89), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (-21.090,-12.297) (-21.096,-12.375) (-21.082,-12.452) (-21.048,-12.522) (-20.997,-12.582) (-20.932,-12.626)
+   (-20.859,-12.652) (-20.781,-12.659) (-20.704,-12.644) (-20.633,-12.611) (-20.573,-12.560) (-20.529,-12.495)
+   (-20.503,-12.421) (-19.879,-9.487) (-19.873,-9.409) (-19.887,-9.332) (-19.921,-9.261) (-19.972,-9.202)
+   (-20.036,-9.157) (-20.110,-9.131) (-20.188,-9.125) (-20.265,-9.139) (-20.336,-9.173) (-20.395,-9.224)
+   (-20.440,-9.288) (-20.466,-9.362)
+   ```
+22. **CUT prism** "Fletching groove 3 at 214": 26-point outline centred near (-19.23, -12.97), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (-19.689,-14.434) (-19.687,-14.512) (-19.665,-14.587) (-19.624,-14.654) (-19.567,-14.708) (-19.498,-14.745)
+   (-19.422,-14.763) (-19.344,-14.761) (-19.268,-14.739) (-19.202,-14.698) (-19.148,-14.641) (-19.110,-14.573)
+   (-19.092,-14.496) (-18.779,-11.513) (-18.781,-11.435) (-18.803,-11.359) (-18.844,-11.293) (-18.901,-11.239)
+   (-18.969,-11.201) (-19.046,-11.183) (-19.124,-11.185) (-19.199,-11.207) (-19.266,-11.248) (-19.320,-11.305)
+   (-19.357,-11.374) (-19.375,-11.450)
+   ```
+23. **ADD polar sweep** "Arrowhead at 270: shoulders 8..30 deg, broad flat rim 30..70, flat sheer face 340..342.5": from 278 to 342.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1.8) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    278.00: 21.60   280.00: 22.08   282.00: 22.56   284.00: 23.01   286.00: 23.44   288.00: 23.83
+    290.00: 24.17   292.00: 24.46   294.00: 24.69   296.00: 24.86   298.00: 24.97   300.00: 25.00
+    302.00: 25.00   304.00: 25.00   306.00: 25.00   308.00: 25.00   310.00: 25.00   312.00: 25.00
+    314.00: 25.00   316.00: 25.00   318.00: 25.00   320.00: 25.00   322.00: 25.00   324.00: 25.00
+    326.00: 25.00   328.00: 25.00   330.00: 25.00   332.00: 25.00   334.00: 25.00   336.00: 25.00
+    338.00: 25.00   340.00: 25.00   342.00: 21.16
+   ```
+24. **ADD prism** "Arrow chevron at 330": outline (x, y) (16.406, -14.784) (20.619, -10.288) (18.744, -16.134) (18.052, -15.734) (19.119, -12.886) (17.099, -15.184), extruded Z 8.4 to 10.4.
+25. **CUT prism** "Fletching groove 1 at 292": 26-point outline centred near (8.69, -21.51), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (10.025,-22.260) (10.102,-22.274) (10.180,-22.268) (10.254,-22.241) (10.318,-22.197) (10.369,-22.138)
+   (10.403,-22.067) (10.417,-21.990) (10.411,-21.912) (10.385,-21.838) (10.340,-21.773) (10.281,-21.723)
+   (10.210,-21.689) (7.357,-20.762) (7.280,-20.748) (7.202,-20.754) (7.128,-20.780) (7.064,-20.824)
+   (7.013,-20.884) (6.979,-20.954) (6.965,-21.031) (6.971,-21.110) (6.997,-21.183) (7.041,-21.248)
+   (7.101,-21.299) (7.172,-21.332)
+   ```
+26. **CUT prism** "Fletching groove 2 at 298": 26-point outline centred near (10.89, -20.48), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (12.297,-21.090) (12.375,-21.096) (12.452,-21.082) (12.522,-21.048) (12.582,-20.997) (12.626,-20.932)
+   (12.652,-20.859) (12.659,-20.781) (12.644,-20.704) (12.611,-20.633) (12.560,-20.573) (12.495,-20.529)
+   (12.421,-20.503) (9.487,-19.879) (9.409,-19.873) (9.332,-19.887) (9.261,-19.921) (9.202,-19.972)
+   (9.157,-20.036) (9.131,-20.110) (9.125,-20.188) (9.139,-20.265) (9.173,-20.336) (9.224,-20.395)
+   (9.288,-20.440) (9.362,-20.466)
+   ```
+27. **CUT prism** "Fletching groove 3 at 304": 26-point outline centred near (12.97, -19.23), extruded Z 7.2 to 12. Points (x, y):
+
+   ```
+   (14.434,-19.689) (14.512,-19.687) (14.587,-19.665) (14.654,-19.624) (14.708,-19.567) (14.745,-19.498)
+   (14.763,-19.422) (14.761,-19.344) (14.739,-19.268) (14.698,-19.202) (14.641,-19.148) (14.573,-19.110)
+   (14.496,-19.092) (11.513,-18.779) (11.435,-18.781) (11.359,-18.803) (11.293,-18.844) (11.239,-18.901)
+   (11.201,-18.969) (11.183,-19.046) (11.185,-19.124) (11.207,-19.199) (11.248,-19.266) (11.305,-19.320)
+   (11.374,-19.357) (11.450,-19.375)
+   ```
+
+<a id="bulwark4d"></a>
+### Bulwark 4D
+
+Reversible 4D wheel (as in the game): a core of three square teeth and a frame of three fanged blocks, worn either way up on three pegs.
+
+In the game: id `bulwark4d`, radius `0.58`, core `teethCore`, frame `fangFrame`, turns `{'defense': '0.25, flipped', 'counter': '0.25'}`.
+
+Computed mass 63.84 g.
+
+> The holes at 0, 120 and 240 deg map onto themselves when the frame is turned over, so turned 30 deg either way up they drop over the same three pegs, and it sits at the same height.
+> Outlines are the game's own (src/shapes.js teethCore and fangFrame), so the model fights the way it looks.
+
+Index angles (deg, as assembled): Core teeth: 60, 180, 300; Core pegs: 30, 150, 270; Frame peg holes (frame 0 deg): 0, 120, 240.
+
+#### Bulwark 4D core: deck with three square teeth and three pegs
+
+Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 5199 mm³, mass 34.31 g, Z 0 to 9, largest radius 23.75 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 8.5) (13, 9) (11, 9) a full 360 deg about Z (144 segments).
+2. **ADD polar sweep** "Core: deck and three square teeth (full height)": from 0 to 360 deg (one column every 0.25 deg, 2 across the radius); r_in = 11.2; r_out = 25.0 * teethCore(frac(a/120)); teethCore(u) = 0.72 + 0.23*smoothstep(0.25, 0.3, u)*(1 - smoothstep(0.7, 0.75, u))  [shapes.js]; z_bottom = 0; z_top = 6.4.
+
+   r_out sampled (angle deg : radius mm) over one repeat:
+   ```
+      0.00: 18.00     2.00: 18.00     4.00: 18.00     6.00: 18.00     8.00: 18.00    10.00: 18.00
+     12.00: 18.00    14.00: 18.00    16.00: 18.00    18.00: 18.00    20.00: 18.00    22.00: 18.00
+     24.00: 18.00    26.00: 18.00    28.00: 18.00    30.00: 18.00    32.00: 19.49    34.00: 22.26
+     36.00: 23.75    38.00: 23.75    40.00: 23.75    42.00: 23.75    44.00: 23.75    46.00: 23.75
+     48.00: 23.75    50.00: 23.75    52.00: 23.75    54.00: 23.75    56.00: 23.75    58.00: 23.75
+     60.00: 23.75    62.00: 23.75    64.00: 23.75    66.00: 23.75    68.00: 23.75    70.00: 23.75
+     72.00: 23.75    74.00: 23.75    76.00: 23.75    78.00: 23.75    80.00: 23.75    82.00: 23.75
+     84.00: 23.75    86.00: 22.26    88.00: 19.49    90.00: 18.00    92.00: 18.00    94.00: 18.00
+     96.00: 18.00    98.00: 18.00   100.00: 18.00   102.00: 18.00   104.00: 18.00   106.00: 18.00
+    108.00: 18.00   110.00: 18.00   112.00: 18.00   114.00: 18.00   116.00: 18.00   118.00: 18.00
+    120.00: 18.00
+   ```
+3. **CUT revolve** "Underside recess: under the deck": turn the closed (r, z) profile (14.2, -0.1) (17.4, -0.1) (17.4, 2.6) (14.2, 2.6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Tooth underside hollow at 60": from 36 to 84 deg (one column every 1 deg, 2 across the radius); r_in = 19.4; r_out = tooth outline - 1.8; z_bottom = -0.1; z_top = 3.4.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     36.00: 21.95    38.00: 21.95    40.00: 21.95    42.00: 21.95    44.00: 21.95    46.00: 21.95
+     48.00: 21.95    50.00: 21.95    52.00: 21.95    54.00: 21.95    56.00: 21.95    58.00: 21.95
+     60.00: 21.95    62.00: 21.95    64.00: 21.95    66.00: 21.95    68.00: 21.95    70.00: 21.95
+     72.00: 21.95    74.00: 21.95    76.00: 21.95    78.00: 21.95    80.00: 21.95    82.00: 21.95
+     84.00: 21.95
+   ```
+5. **CUT polar sweep** "Valley window at 0": from -22 to 22 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17; z_bottom = -0.1; z_top = 6.5.
+6. **CUT polar sweep** "Tooth underside hollow at 180": from 156 to 204 deg (one column every 1 deg, 2 across the radius); r_in = 19.4; r_out = tooth outline - 1.8; z_bottom = -0.1; z_top = 3.4.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    156.00: 21.95   158.00: 21.95   160.00: 21.95   162.00: 21.95   164.00: 21.95   166.00: 21.95
+    168.00: 21.95   170.00: 21.95   172.00: 21.95   174.00: 21.95   176.00: 21.95   178.00: 21.95
+    180.00: 21.95   182.00: 21.95   184.00: 21.95   186.00: 21.95   188.00: 21.95   190.00: 21.95
+    192.00: 21.95   194.00: 21.95   196.00: 21.95   198.00: 21.95   200.00: 21.95   202.00: 21.95
+    204.00: 21.95
+   ```
+7. **CUT polar sweep** "Valley window at 120": from 98 to 142 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17; z_bottom = -0.1; z_top = 6.5.
+8. **CUT polar sweep** "Tooth underside hollow at 300": from 276 to 324 deg (one column every 1 deg, 2 across the radius); r_in = 19.4; r_out = tooth outline - 1.8; z_bottom = -0.1; z_top = 3.4.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    276.00: 21.95   278.00: 21.95   280.00: 21.95   282.00: 21.95   284.00: 21.95   286.00: 21.95
+    288.00: 21.95   290.00: 21.95   292.00: 21.95   294.00: 21.95   296.00: 21.95   298.00: 21.95
+    300.00: 21.95   302.00: 21.95   304.00: 21.95   306.00: 21.95   308.00: 21.95   310.00: 21.95
+    312.00: 21.95   314.00: 21.95   316.00: 21.95   318.00: 21.95   320.00: 21.95   322.00: 21.95
+    324.00: 21.95
+   ```
+9. **CUT polar sweep** "Valley window at 240": from 218 to 262 deg (one column every 1 deg, 2 across the radius); r_in = 14.8; r_out = 17; z_bottom = -0.1; z_top = 6.5.
+10. **ADD prism** "Peg at 30 (dia 3.0, 2.2 tall)": 32-point outline centred near (14.20, 8.20), extruded Z 6.3 to 8.6. Points (x, y):
+
+   ```
+   (15.703,8.200) (15.674,8.493) (15.589,8.774) (15.450,9.033) (15.263,9.261) (15.036,9.447)
+   (14.777,9.586) (14.495,9.671) (14.203,9.700) (13.910,9.671) (13.629,9.586) (13.369,9.447)
+   (13.142,9.261) (12.956,9.033) (12.817,8.774) (12.732,8.493) (12.703,8.200) (12.732,7.907)
+   (12.817,7.626) (12.956,7.367) (13.142,7.139) (13.369,6.953) (13.629,6.814) (13.910,6.729)
+   (14.203,6.700) (14.495,6.729) (14.777,6.814) (15.036,6.953) (15.263,7.139) (15.450,7.367)
+   (15.589,7.626) (15.674,7.907)
+   ```
+11. **ADD prism** "Peg at 150 (dia 3.0, 2.2 tall)": 32-point outline centred near (-14.20, 8.20), extruded Z 6.3 to 8.6. Points (x, y):
+
+   ```
+   (-12.703,8.200) (-12.732,8.493) (-12.817,8.774) (-12.956,9.033) (-13.142,9.261) (-13.369,9.447)
+   (-13.629,9.586) (-13.910,9.671) (-14.203,9.700) (-14.495,9.671) (-14.777,9.586) (-15.036,9.447)
+   (-15.263,9.261) (-15.450,9.033) (-15.589,8.774) (-15.674,8.493) (-15.703,8.200) (-15.674,7.907)
+   (-15.589,7.626) (-15.450,7.367) (-15.263,7.139) (-15.036,6.953) (-14.777,6.814) (-14.495,6.729)
+   (-14.203,6.700) (-13.910,6.729) (-13.629,6.814) (-13.369,6.953) (-13.142,7.139) (-12.956,7.367)
+   (-12.817,7.626) (-12.732,7.907)
+   ```
+12. **ADD prism** "Peg at 270 (dia 3.0, 2.2 tall)": 32-point outline centred near (-0.00, -16.40), extruded Z 6.3 to 8.6. Points (x, y):
+
+   ```
+   (1.500,-16.400) (1.471,-16.107) (1.386,-15.826) (1.247,-15.567) (1.061,-15.339) (0.833,-15.153)
+   (0.574,-15.014) (0.293,-14.929) (-0.000,-14.900) (-0.293,-14.929) (-0.574,-15.014) (-0.833,-15.153)
+   (-1.061,-15.339) (-1.247,-15.567) (-1.386,-15.826) (-1.471,-16.107) (-1.500,-16.400) (-1.471,-16.693)
+   (-1.386,-16.974) (-1.247,-17.233) (-1.061,-17.461) (-0.833,-17.647) (-0.574,-17.786) (-0.293,-17.871)
+   (-0.000,-17.900) (0.293,-17.871) (0.574,-17.786) (0.833,-17.647) (1.061,-17.461) (1.247,-17.233)
+   (1.386,-16.974) (1.471,-16.693)
+   ```
+13. **CUT prism** "Index arrow (core 30 deg)": outline (x, y) (17.128, 8.734) (18.706, 10.800) (16.128, 10.466), extruded Z 6 to 6.5.
+
+#### Bulwark 4D frame: three fanged blocks on a ring, worn either way up
+
+Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 4474 mm³, mass 29.53 g, Z 0 to 6, largest radius 25.00 mm.
+
+1. **ADD revolve** "Frame ring": turn the closed (r, z) profile (13.7, 0) (19, 0) (19, 3.4) (13.7, 3.4) a full 360 deg about Z (144 segments).
+2. **ADD polar sweep** "Three fanged blocks (ramp, flat top, sheer fang)": from 0 to 360 deg (one column every 0.25 deg, 2 across the radius); r_in = 18.4; r_out = 25.0 * fangFrame(frac(a/120)); fangFrame(u): v = (u + 0.25) mod 1; 0.72 + 0.28*smoothstep(0.1, 0.3, v)*(1 - smoothstep(0.82, 0.86, v))  [shapes.js]: a ramp, a flat top, a sheer fang; z_bottom = 0; z_top = 6.
+
+   r_out sampled (angle deg : radius mm) over one repeat:
+   ```
+      0.00: 23.91     2.00: 24.48     4.00: 24.86     6.00: 25.00     8.00: 25.00    10.00: 25.00
+     12.00: 25.00    14.00: 25.00    16.00: 25.00    18.00: 25.00    20.00: 25.00    22.00: 25.00
+     24.00: 25.00    26.00: 25.00    28.00: 25.00    30.00: 25.00    32.00: 25.00    34.00: 25.00
+     36.00: 25.00    38.00: 25.00    40.00: 25.00    42.00: 25.00    44.00: 25.00    46.00: 25.00
+     48.00: 25.00    50.00: 25.00    52.00: 25.00    54.00: 25.00    56.00: 25.00    58.00: 25.00
+     60.00: 25.00    62.00: 25.00    64.00: 25.00    66.00: 25.00    68.00: 25.00    70.00: 23.19
+     72.00: 19.09    74.00: 18.00    76.00: 18.00    78.00: 18.00    80.00: 18.00    82.00: 18.00
+     84.00: 18.00    86.00: 18.00    88.00: 18.00    90.00: 18.00    92.00: 18.00    94.00: 18.00
+     96.00: 18.00    98.00: 18.00   100.00: 18.00   102.00: 18.00   104.00: 18.14   106.00: 18.52
+    108.00: 19.09   110.00: 19.81   112.00: 20.63   114.00: 21.50   116.00: 22.37   118.00: 23.19
+    120.00: 23.91
+   ```
+3. **ADD prism** "Socket boss at 0 (full height, so it seats either way up)": 32-point outline centred near (16.40, 0.00), extruded Z 0 to 6. Points (x, y):
+
+   ```
+   (19.200,0.000) (19.146,0.546) (18.987,1.072) (18.728,1.556) (18.380,1.980) (17.956,2.328)
+   (17.472,2.587) (16.946,2.746) (16.400,2.800) (15.854,2.746) (15.328,2.587) (14.844,2.328)
+   (14.420,1.980) (14.072,1.556) (13.813,1.072) (13.654,0.546) (13.600,0.000) (13.654,-0.546)
+   (13.813,-1.072) (14.072,-1.556) (14.420,-1.980) (14.844,-2.328) (15.328,-2.587) (15.854,-2.746)
+   (16.400,-2.800) (16.946,-2.746) (17.472,-2.587) (17.956,-2.328) (18.380,-1.980) (18.728,-1.556)
+   (18.987,-1.072) (19.146,-0.546)
+   ```
+4. **CUT prism** "Peg hole at 0 (through, dia 3.2)": 32-point outline centred near (16.40, -0.00), extruded Z -0.1 to 6.1. Points (x, y):
+
+   ```
+   (18.000,0.000) (17.969,0.312) (17.878,0.612) (17.730,0.889) (17.531,1.131) (17.289,1.330)
+   (17.012,1.478) (16.712,1.569) (16.400,1.600) (16.088,1.569) (15.788,1.478) (15.511,1.330)
+   (15.269,1.131) (15.070,0.889) (14.922,0.612) (14.831,0.312) (14.800,0.000) (14.831,-0.312)
+   (14.922,-0.612) (15.070,-0.889) (15.269,-1.131) (15.511,-1.330) (15.788,-1.478) (16.088,-1.569)
+   (16.400,-1.600) (16.712,-1.569) (17.012,-1.478) (17.289,-1.330) (17.531,-1.131) (17.730,-0.889)
+   (17.878,-0.612) (17.969,-0.312)
+   ```
+5. **CUT polar sweep** "Scoop: fang 70 (2.4 at rim, to face 71 deg)": from 38 to 72 deg (one column every 0.5 deg, 15 across the radius); r_in = 19.5; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.4*((r - 19.5)/(outline - 19.5))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     38.00: 25.60    39.00: 25.60    40.00: 25.60    41.00: 25.60    42.00: 25.60    43.00: 25.60
+     44.00: 25.60    45.00: 25.60    46.00: 25.60    47.00: 25.60    48.00: 25.60    49.00: 25.60
+     50.00: 25.60    51.00: 25.60    52.00: 25.60    53.00: 25.60    54.00: 25.60    55.00: 25.60
+     56.00: 25.60    57.00: 25.60    58.00: 25.60    59.00: 25.60    60.00: 25.60    61.00: 25.60
+     62.00: 25.60    63.00: 25.60    64.00: 25.60    65.00: 25.60    66.00: 25.60    67.00: 25.60
+     68.00: 25.60    69.00: 25.30    70.00: 23.79    71.00: 21.66    72.00: 19.69
+   ```
+6. **CUT polar sweep** "Block hollow at 25 (from the top)": from 2 to 52 deg (one column every 1 deg, 2 across the radius); r_in = 19.6; r_out = block outline - 1.8; z_bottom = 3.4; z_top = 6.1.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      2.00: 22.68     4.00: 23.06     6.00: 23.20     8.00: 23.20    10.00: 23.20    12.00: 23.20
+     14.00: 23.20    16.00: 23.20    18.00: 23.20    20.00: 23.20    22.00: 23.20    24.00: 23.20
+     26.00: 23.20    28.00: 23.20    30.00: 23.20    32.00: 23.20    34.00: 23.20    36.00: 23.20
+     38.00: 23.20    40.00: 23.20    42.00: 23.20    44.00: 23.20    46.00: 23.20    48.00: 23.20
+     50.00: 23.20    52.00: 23.20
+   ```
+7. **ADD prism** "Socket boss at 120 (full height, so it seats either way up)": 32-point outline centred near (-8.20, 14.20), extruded Z 0 to 6. Points (x, y):
+
+   ```
+   (-5.400,14.203) (-5.454,14.749) (-5.613,15.274) (-5.872,15.758) (-6.220,16.183) (-6.644,16.531)
+   (-7.128,16.790) (-7.654,16.949) (-8.200,17.003) (-8.746,16.949) (-9.272,16.790) (-9.756,16.531)
+   (-10.180,16.183) (-10.528,15.758) (-10.787,15.274) (-10.946,14.749) (-11.000,14.203) (-10.946,13.657)
+   (-10.787,13.131) (-10.528,12.647) (-10.180,12.223) (-9.756,11.875) (-9.272,11.616) (-8.746,11.457)
+   (-8.200,11.403) (-7.654,11.457) (-7.128,11.616) (-6.644,11.875) (-6.220,12.223) (-5.872,12.647)
+   (-5.613,13.131) (-5.454,13.657)
+   ```
+8. **CUT prism** "Peg hole at 120 (through, dia 3.2)": 32-point outline centred near (-8.20, 14.20), extruded Z -0.1 to 6.1. Points (x, y):
+
+   ```
+   (-6.600,14.203) (-6.631,14.515) (-6.722,14.815) (-6.870,15.092) (-7.069,15.334) (-7.311,15.533)
+   (-7.588,15.681) (-7.888,15.772) (-8.200,15.803) (-8.512,15.772) (-8.812,15.681) (-9.089,15.533)
+   (-9.331,15.334) (-9.530,15.092) (-9.678,14.815) (-9.769,14.515) (-9.800,14.203) (-9.769,13.891)
+   (-9.678,13.591) (-9.530,13.314) (-9.331,13.071) (-9.089,12.872) (-8.812,12.725) (-8.512,12.634)
+   (-8.200,12.603) (-7.888,12.634) (-7.588,12.725) (-7.311,12.872) (-7.069,13.071) (-6.870,13.314)
+   (-6.722,13.591) (-6.631,13.891)
+   ```
+9. **CUT polar sweep** "Scoop: fang 190 (2.4 at rim, to face 191 deg)": from 158 to 192 deg (one column every 0.5 deg, 15 across the radius); r_in = 19.5; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.4*((r - 19.5)/(outline - 19.5))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    158.00: 25.60   159.00: 25.60   160.00: 25.60   161.00: 25.60   162.00: 25.60   163.00: 25.60
+    164.00: 25.60   165.00: 25.60   166.00: 25.60   167.00: 25.60   168.00: 25.60   169.00: 25.60
+    170.00: 25.60   171.00: 25.60   172.00: 25.60   173.00: 25.60   174.00: 25.60   175.00: 25.60
+    176.00: 25.60   177.00: 25.60   178.00: 25.60   179.00: 25.60   180.00: 25.60   181.00: 25.60
+    182.00: 25.60   183.00: 25.60   184.00: 25.60   185.00: 25.60   186.00: 25.60   187.00: 25.60
+    188.00: 25.60   189.00: 25.30   190.00: 23.79   191.00: 21.66   192.00: 19.69
+   ```
+10. **CUT polar sweep** "Block hollow at 145 (from the top)": from 122 to 172 deg (one column every 1 deg, 2 across the radius); r_in = 19.6; r_out = block outline - 1.8; z_bottom = 3.4; z_top = 6.1.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    122.00: 22.68   124.00: 23.06   126.00: 23.20   128.00: 23.20   130.00: 23.20   132.00: 23.20
+    134.00: 23.20   136.00: 23.20   138.00: 23.20   140.00: 23.20   142.00: 23.20   144.00: 23.20
+    146.00: 23.20   148.00: 23.20   150.00: 23.20   152.00: 23.20   154.00: 23.20   156.00: 23.20
+    158.00: 23.20   160.00: 23.20   162.00: 23.20   164.00: 23.20   166.00: 23.20   168.00: 23.20
+    170.00: 23.20   172.00: 23.20
+   ```
+11. **ADD prism** "Socket boss at 240 (full height, so it seats either way up)": 32-point outline centred near (-8.20, -14.20), extruded Z 0 to 6. Points (x, y):
+
+   ```
+   (-5.400,-14.203) (-5.454,-13.657) (-5.613,-13.131) (-5.872,-12.647) (-6.220,-12.223) (-6.644,-11.875)
+   (-7.128,-11.616) (-7.654,-11.457) (-8.200,-11.403) (-8.746,-11.457) (-9.272,-11.616) (-9.756,-11.875)
+   (-10.180,-12.223) (-10.528,-12.647) (-10.787,-13.131) (-10.946,-13.657) (-11.000,-14.203) (-10.946,-14.749)
+   (-10.787,-15.274) (-10.528,-15.758) (-10.180,-16.183) (-9.756,-16.531) (-9.272,-16.790) (-8.746,-16.949)
+   (-8.200,-17.003) (-7.654,-16.949) (-7.128,-16.790) (-6.644,-16.531) (-6.220,-16.183) (-5.872,-15.758)
+   (-5.613,-15.274) (-5.454,-14.749)
+   ```
+12. **CUT prism** "Peg hole at 240 (through, dia 3.2)": 32-point outline centred near (-8.20, -14.20), extruded Z -0.1 to 6.1. Points (x, y):
+
+   ```
+   (-6.600,-14.203) (-6.631,-13.891) (-6.722,-13.591) (-6.870,-13.314) (-7.069,-13.071) (-7.311,-12.872)
+   (-7.588,-12.725) (-7.888,-12.634) (-8.200,-12.603) (-8.512,-12.634) (-8.812,-12.725) (-9.089,-12.872)
+   (-9.331,-13.071) (-9.530,-13.314) (-9.678,-13.591) (-9.769,-13.891) (-9.800,-14.203) (-9.769,-14.515)
+   (-9.678,-14.815) (-9.530,-15.092) (-9.331,-15.334) (-9.089,-15.533) (-8.812,-15.681) (-8.512,-15.772)
+   (-8.200,-15.803) (-7.888,-15.772) (-7.588,-15.681) (-7.311,-15.533) (-7.069,-15.334) (-6.870,-15.092)
+   (-6.722,-14.815) (-6.631,-14.515)
+   ```
+13. **CUT polar sweep** "Scoop: fang 310 (2.4 at rim, to face 311 deg)": from 278 to 312 deg (one column every 0.5 deg, 15 across the radius); r_in = 19.5; r_out = outline + 0.6; z_bottom = -0.1; z_top = 0 + 2.4*((r - 19.5)/(outline - 19.5))^1.3 x the rise toward the face.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    278.00: 25.60   279.00: 25.60   280.00: 25.60   281.00: 25.60   282.00: 25.60   283.00: 25.60
+    284.00: 25.60   285.00: 25.60   286.00: 25.60   287.00: 25.60   288.00: 25.60   289.00: 25.60
+    290.00: 25.60   291.00: 25.60   292.00: 25.60   293.00: 25.60   294.00: 25.60   295.00: 25.60
+    296.00: 25.60   297.00: 25.60   298.00: 25.60   299.00: 25.60   300.00: 25.60   301.00: 25.60
+    302.00: 25.60   303.00: 25.60   304.00: 25.60   305.00: 25.60   306.00: 25.60   307.00: 25.60
+    308.00: 25.60   309.00: 25.30   310.00: 23.79   311.00: 21.66   312.00: 19.69
+   ```
+14. **CUT polar sweep** "Block hollow at 265 (from the top)": from 242 to 292 deg (one column every 1 deg, 2 across the radius); r_in = 19.6; r_out = block outline - 1.8; z_bottom = 3.4; z_top = 6.1.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    242.00: 22.68   244.00: 23.06   246.00: 23.20   248.00: 23.20   250.00: 23.20   252.00: 23.20
+    254.00: 23.20   256.00: 23.20   258.00: 23.20   260.00: 23.20   262.00: 23.20   264.00: 23.20
+    266.00: 23.20   268.00: 23.20   270.00: 23.20   272.00: 23.20   274.00: 23.20   276.00: 23.20
+    278.00: 23.20   280.00: 23.20   282.00: 23.20   284.00: 23.20   286.00: 23.20   288.00: 23.20
+    290.00: 23.20   292.00: 23.20
+   ```
+15. **CUT prism** "Index arrow (frame 0 deg)": outline (x, y) (21.000, -1.000) (23.400, 0.000) (21.000, 1.000), extruded Z 5.5 to 6.1.
+
+#### Modes
+
+| Mode | Part | Rotate about Z | Turned over | Local Z0 placed at | Slide | Expected height | Checks |
+|---|---|---|---|---|---|---|---|
+| Defense (frame turned over, 30 deg) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 12.4 (spec 12.4) | passed |
+| Defense (frame turned over, 30 deg) | Frame | +30.00 deg | yes | 6.4 | +0 mm along 0 deg | 12.4 (spec 12.4) | passed |
+| Counter (frame as built, 30 deg) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 12.4 (spec 12.4) | passed |
+| Counter (frame as built, 30 deg) | Frame | +30.00 deg | no | 6.4 | +0 mm along 0 deg | 12.4 (spec 12.4) | passed |
+
+- **Defense (frame turned over, 30 deg)**: Turned over, the frame's blocks fill the gaps between the core's teeth, their ramps leading: a near-round wall that smash attacks slide off.
+  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 5.406; locked (frame turned +1.5 deg overlaps) = 5.774; locked (frame turned -1.5 deg overlaps) = 5.774
+- **Counter (frame as built, 30 deg)**: As built, the blocks sit over the teeth with their sheer fangs bared and scooped underneath: gaps to strike back from, and a ramp to lift a taller top.
+  Checks: clear core/frame = 0; rests (frame 0.05 lower overlaps) = 29.256; locked (frame turned +1.5 deg overlaps) = 5.774; locked (frame turned -1.5 deg overlaps) = 5.774
 
 <a id="g_talon"></a>
 ### Talon

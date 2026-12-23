@@ -899,6 +899,8 @@ export const TRACK_EXTRAS = {
 // Wheels and energy rings modelled in Blender (a part's `model` in content/): each loads once, at
 // startup. Until it has (or if it can't), the wheel is drawn from its outline as usual.
 const MODELS = new Map();
+// a modelled energy ring's boss (1.6 mm, the depth it drops into the wheel's bore) in world units
+const RING_BOSS = 1.6 * (0.58 / 25) * 0.4;
 export async function loadModels(wheels, onLoad) {
   if (!wheels.some((w) => w.model)) return;
   // the loader comes in its own file, after the game has started
@@ -985,8 +987,9 @@ export function buildTop(stats) {
     const frameColor = paint.frame ?? (parts.wheel.ringed ? '#dcd6ca' : '#e9dcc4');
     const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 1, roughness: 0.18 });
     if (model) {
-      // the Blender model's core, with the top's own metals
-      const core = modelPiece(model, w.model.core, { Metal: metal, Dark: darkMetal, Frame: frameMat, Rubber: rubberMat, Plastic: plasticMat });
+      // the Blender model's core, with the top's own metals (one object, or several: a base and its rubber)
+      const core = new THREE.Group();
+      for (const name of [].concat(w.model.core)) core.add(modelPiece(model, name, { Metal: metal, Dark: darkMetal, Frame: frameMat, Rubber: rubberMat, Plastic: plasticMat }));
       core.position.y = y0 + (w.model.y ?? 0);
       spinner.add(core);
     } else if (w.ringed) {
@@ -1107,13 +1110,24 @@ export function buildTop(stats) {
   // (a 4D wheel's frame on top of its core lifts the ring; one set in the core's plane doesn't)
   // (on a modelled wheel the energy ring sits down into its hub, a little below the top of the stack)
   const modelTop = model ? (parts.mode?.top ?? parts.wheel.model.top) : null;
-  const ringY = y0 + (modelTop != null ? modelTop * 0.7 : parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : parts.wheel.is4D ? 0.125 : (WHEEL_H + 0.012) * 0.42 - 0.006);
+  // a wheel drawn with its ring nested (a thin deck in a cup wall) says where the ring's body rests:
+  // its `seat` (per mode on a 4D wheel). A modelled ring's boss hangs RING_BOSS below its body, into the bore.
+  const seat = model ? (parts.mode?.seat ?? parts.wheel.model.seat) : null;
+  const ringSeated = seat != null && parts.ring.model && !parts.wheel.ringed;
+  const ringY = y0 + (seat != null ? (parts.wheel.is4D ? parts.wheel.model.y ?? 0 : 0) + seat - (ringSeated ? RING_BOSS : 0) : modelTop != null ? modelTop * 0.7 : parts.wheel.ringed ? 0.07 : parts.wheel.is4D && !parts.wheel.frame.inline ? 0.16 : parts.wheel.is4D ? 0.125 : (WHEEL_H + 0.012) * 0.42 - 0.006);
   // (a ringed wheel's energy ring sits inside its band, leaving the metal ring to show)
   // an energy ring modelled in Blender from its blueprint (its `model`), once loaded; else sculpted
   const ringModel = parts.ring.model && !parts.wheel.ringed ? MODELS.get(parts.ring.model.url) : null;
   const ring = ringModel
     ? modelPiece(ringModel, parts.ring.model.object ?? 'Ring', { Ring: toned(ringMat), Metal: toned(ringMat) })
     : new THREE.Mesh(sculptRing(parts.ring.lobes, parts.wheel.ringed ? parts.wheel.radius * 0.6 : 0.42, stats.spin), toned(ringMat));
+  // a ring's inlay: its second colour, set flush into its face (content/rings.js `inlay`)
+  const inlay = parts.ring.inlay && ringModel?.getObjectByName('Inlay');
+  if (inlay) {
+    const ic = new THREE.Color(parts.ring.inlay);
+    const inlayMat = new THREE.MeshPhysicalMaterial({ color: ic, roughness: 0.25, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08, emissive: ic, emissiveIntensity: 0.1 });
+    ring.add(modelPiece(ringModel, 'Inlay', { Inlay: toned(inlayMat) }));
+  }
   // (modelled for its own spin direction: mirrored onto a top that spins the other way)
   if (ringModel && (parts.ring.spin ?? 1) !== stats.spin) ring.scale.z = -1;
   ring.position.y = ringY;

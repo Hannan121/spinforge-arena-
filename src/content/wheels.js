@@ -55,6 +55,9 @@ function drawn(id, ...parts) {
 }
 const drawnMode = (id, m) => DRAWN[id].modes[m];
 const drawnTop = (id) => DRAWN[id].modes.as_built.top;
+// a drawn wheel's own weight (g) and how far out it carries it (rEff), measured from the blueprint
+const drawnWeight = (id) => Math.round(DRAWN[id].mass);
+const drawnREff = (id) => DRAWN[id].rEff;
 
 export const WHEELS = [
   { id: 'talon', name: 'Talon', type: 'Attack', spin: 1, weight: 44, radius: 0.56,
@@ -87,8 +90,8 @@ export const WHEELS = [
     desc: 'A smooth wall of metal with four low heads, each with a beak and a sheer face, and a catch lip under the rim: most blows slide off, but a hit on a head or under the lip bites.' },
   { id: 'orbit', name: 'Orbit', type: 'Stamina', spin: 1, weight: 36, radius: DRAWN.orbit.radius,
     atk: 0.2, def: 0.45, sta: 0.92, rEff: 1.18, air: 0.0022, contacts: 1, shape: drawn('orbit', 'wheel'), steal: 0, lip: 1.15,
-    model: { url: DRAWN.orbit.url, core: 'Wheel', top: drawnTop('orbit') },
-    desc: 'A thin flywheel with its weight at the rim and four low fins. Spins forever; light, so easy to push, and the fins give an attacker something to catch.' },
+    model: { url: DRAWN.orbit.url, core: 'Wheel', top: drawnTop('orbit'), seat: drawnMode('orbit', 'as_built').seat },
+    desc: 'Four rounded rails round the rim, parted by two slits and joined at two small moons, with four lens windows behind them: its weight at the rim and the ring sunk deep in its cup. Symmetric, so it spins on and on either way round; light, so a hard hit moves it, and the moons give an attacker something to catch.' },
   { id: 'equinox', name: 'Equinox', type: 'Balance', spin: 1, weight: 44, radius: 0.57,
     atk: 0.68, def: 0.62, sta: 0.6, rEff: 1.02, air: 0.0031, contacts: 2, shape: 'crossBalance', steal: 0, upper: 0.2,
     desc: 'Two smash wings and two broad rounded arcs, in a cross. The wings strike, the arcs turn blows aside, and its weight sits out toward the rim: it attacks well and holds up well.' },
@@ -107,36 +110,37 @@ export const WHEELS = [
   // A 4D wheel: core and frame are each a ring of protrusions (shapes.js). A mode turns the
   // frame on the core by `turn` (fractions of one of its segments) and may turn it over
   // (`flip`). The rim, and so how it hits, is wherever either piece reaches further out.
-  { id: 'tempest4d', name: 'Tempest 4D', type: '4D', spin: 1, weight: 44, radius: 0.58, is4D: true, rEff: 1.05,
-    // an open ring core with three pairs of fins; the frame is a ring that nests in the core's
-    // band, its three fins always dropping into gaps, so the two stay in one plane
-    core: { shape: 'pairCore', n: 3 }, frame: { shape: 'ringFrame', n: 3, inline: true }, ringed: true, hub: '#1f6fe0',
-    // modelled from its blueprint (art/blueprints, sheets 10-11)
+  { id: 'tempest4d', name: 'Tempest 4D', type: '4D', spin: 1, weight: drawnWeight('tempest4d'), radius: DRAWN.tempest4d.radius, is4D: true, rEff: drawnREff('tempest4d'),
+    // modelled from its blueprint (art/blueprints/series4.py, sheets 10-11): the frame is the cup
+    // wall the ring sinks into, turned in the core's plane
+    core: { shape: drawn('tempest4d', 'core'), n: 1 }, frame: { shape: drawn('tempest4d', 'frame'), n: 1 }, hub: '#1f6fe0',
     model: { url: DRAWN.tempest4d.url, core: 'Core', frame: ['Frame'] },
-    desc: 'An open ring core with three pairs of fins, and a ring frame with three more. Set the frame\'s fins between each pair for three long unbroken wings, or move them beside the pairs for six wings, long and short.',
+    desc: 'Three pairs of zigzag lightning bolts on the core and three more on a frame that is the cup wall the ring sinks into. Set the frame\'s bolts inside each pair for three long wings of three bolts, or beside the pairs for six wings, long and short.',
     modes: [
-      { id: 'assault', name: 'Assault Mode', blurb: 'each frame fin fills the gap in a pair: three long unbroken wings of three fins each, with wide gaps between, for big smash hits', turn: 25 / 120, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0, upper: 0.4, frameY: drawnMode('tempest4d', 'assault').frameY, top: drawnMode('tempest4d', 'assault').top },
-      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame fins moved into the wide gaps, beside one fin of each pair: six wings, long and short in turn, land more, smaller hits', turn: 75 / 120, flip: false, atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0, upper: 0.3, frameY: drawnMode('tempest4d', 'barrage').frameY, top: drawnMode('tempest4d', 'barrage').top },
+      { id: 'assault', name: 'Assault Mode', blurb: 'each frame bolt fills the gap in a pair: three long wings of three zigzag bolts, wide gaps between, scooped underneath, for big hits that lift', ...drawnMode('tempest4d', 'assault'), atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0, upper: 0.5 },
+      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame bolts moved beside one bolt of each pair: six wings, long and short in turn, land more, smaller hits', ...drawnMode('tempest4d', 'barrage'), atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0, upper: 0.4 },
     ] },
-  { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: 43, radius: 0.58, is4D: true, rEff: 1.02,
-    core: { shape: 'hookCore', n: 3 }, frame: { shape: 'padFrame', n: 3, rubber: true }, hub: '#6b2bd9',
-    // modelled from its blueprint (art/blueprints, sheets 12-13): its rubber pads are their own piece
-    model: { url: DRAWN.eclipse4d.url, core: 'Core', frame: ['Frame', 'FramePads'] },
-    desc: 'LEFT SPIN. Three hooks on the core, three rubber pads on the frame. Pads tucked in behind the hooks, so the metal hits first, to smash; turn the frame a third and the rubber pads meet the other top first, gripping its spin away.',
+  { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: drawnWeight('eclipse4d'), radius: DRAWN.eclipse4d.radius, is4D: true, rEff: drawnREff('eclipse4d'),
+    // two layers (art/blueprints/series4.py, sheets 12-13): a base carrying three rubber wedges
+    // (the core, with its rubber) and a metal upper with three sloped claws (the frame)
+    core: { shape: drawn('eclipse4d', 'core', 'pads'), n: 1 }, frame: { shape: drawn('eclipse4d', 'frame'), n: 1 }, hub: '#6b2bd9',
+    model: { url: DRAWN.eclipse4d.url, core: ['Core', 'CorePads'], frame: ['Frame'] },
+    desc: 'LEFT SPIN. Three sloped metal claws over three rubber wedges. In Smash the metal lies along the rubber like a mask and runs past it to a low tip, so the metal leads; turn the upper 60 degrees and it drops 1.4 mm, the claws standing beside the bare rubber wedges.',
     modes: [
-      { id: 'smash', name: 'Smash Mode', blurb: 'rubber pads tucked in behind the hooks, so the metal hooks meet the other top first and smash', turn: 0.33, flip: false, atk: 0.84, def: 0.44, sta: 0.45, air: 0.0037, steal: 0.3, frameY: drawnMode('eclipse4d', 'smash').frameY, top: drawnMode('eclipse4d', 'smash').top },
-      { id: 'absorb', name: 'Absorb Mode', blurb: 'frame turned a third, so the rubber pads sit out in front of the hooks and meet the other top first: they damp hits, grip an opposite spinner\'s rim to even out spin, and the rubber helps it last', turn: -0.05, flip: false, atk: 0.48, def: 0.54, sta: 0.68, air: 0.0029, steal: 0.5, frameY: drawnMode('eclipse4d', 'absorb').frameY, top: drawnMode('eclipse4d', 'absorb').top },
+      { id: 'smash', name: 'Smash Mode', blurb: 'metal claws laid over the rubber wedges: a low metal tip leads, its top rising behind it, for heavy side smash and upper attack', ...drawnMode('eclipse4d', 'smash'), atk: 0.86, def: 0.42, sta: 0.44, air: 0.0037, steal: 0.15, upper: 0.55 },
+      { id: 'barrage', name: 'Barrage Mode', blurb: 'upper turned 60 degrees and dropped: the rubber wedges stand bare between the metal claws and grip an opposite spinner\'s rim, the metal strikes between them: six hits a turn', ...drawnMode('eclipse4d', 'barrage'), atk: 0.66, def: 0.5, sta: 0.6, air: 0.0032, steal: 0.5, upper: 0.3 },
     ] },
-  { id: 'bulwark4d', name: 'Bulwark 4D', type: '4D', spin: 1, weight: 46, radius: 0.58, is4D: true, rEff: 1.04,
-    core: { shape: 'teethCore', n: 3 }, frame: { shape: 'fangFrame', n: 3 }, hub: '#d98a1f',
-    desc: 'Three square teeth on the core, three fanged blocks on the frame. One way up the blocks fill the gaps for a near-round wall; turn the frame over and they sit on the teeth with their sheer fangs bared.',
+  { id: 'bulwark4d', name: 'Bulwark 4D', type: '4D', spin: 1, weight: drawnWeight('bulwark4d'), radius: DRAWN.bulwark4d.radius, is4D: true, rEff: drawnREff('bulwark4d'),
+    core: { shape: drawn('bulwark4d', 'core'), n: 1 }, frame: { shape: drawn('bulwark4d', 'frame'), n: 1 }, hub: '#d98a1f',
+    model: { url: DRAWN.bulwark4d.url, core: 'Core', frame: ['Frame'] },
+    desc: 'Three square teeth on the core, three fanged blocks on the frame, worn either way up on three pegs. One way up the blocks fill the gaps for a near-round wall; turn the frame over and they sit on the teeth with their sheer fangs bared, scooped underneath.',
     modes: [
-      { id: 'defense', name: 'Defense Mode', blurb: 'fanged blocks fill the gaps between the core\'s teeth, ramps forward, making a near-round wall that smash attacks slide off', turn: 0.25, flip: true, atk: 0.34, def: 0.9, sta: 0.53, air: 0.003, steal: 0 },
-      { id: 'counter', name: 'Counter Mode', blurb: 'frame turned over, so its blocks sit on the teeth with sheer fangs bared and gaps to strike back from', turn: 0.25, flip: false, atk: 0.62, def: 0.7, sta: 0.46, air: 0.0034, steal: 0 },
+      { id: 'defense', name: 'Defense Mode', blurb: 'fanged blocks fill the gaps between the core\'s teeth, ramps forward, making a near-round wall that smash attacks slide off', ...drawnMode('bulwark4d', 'defense'), atk: 0.34, def: 0.9, sta: 0.53, air: 0.003, steal: 0 },
+      { id: 'counter', name: 'Counter Mode', blurb: 'frame turned over, so its blocks sit on the teeth with sheer fangs bared and gaps to strike back from, the fangs scooped to lift', ...drawnMode('bulwark4d', 'counter'), atk: 0.62, def: 0.7, sta: 0.46, air: 0.0034, steal: 0, upper: 0.4 },
     ] },
   // Three heavy heads and symmetric wings on the core; three curved blades that slide out of
   // slots between the heads. Symmetric all round, so it fights the same in either spin.
-  { id: 'phalanx4d', name: 'Phalanx 4D', type: '4D', spin: 1, weight: 45, radius: 0.64, is4D: true, rEff: 1.03,
+  { id: 'phalanx4d', name: 'Phalanx 4D', type: '4D', spin: 1, weight: drawnWeight('phalanx4d'), radius: DRAWN.phalanx4d.radius, is4D: true, rEff: drawnREff('phalanx4d'),
     // a thick metal core of three wings, and a plastic frame of three pieces that sit in the
     // gaps between them on springs: pulled in while it spins fast, out as it slows
     core: { shape: 'triWingCore', n: 3, h: 0.085, windows: true }, frame: { shape: 'triPlastic', n: 3, slide: true, plastic: true, color: '#f0b429' }, hub: '#c8322b',
@@ -146,8 +150,8 @@ export const WHEELS = [
     desc: 'Three thick wings, each tapering to a sharp point with serrated flanks, that smash in either spin, and a plastic frame in the gaps between them. Spinning fast, the plastic pieces are pulled in and the bare metal smashes; as its spin drops to 40% they spring out into smooth, rounded bumpers that fill the gaps nearly as far out as the wings, so blows glide off plastic and its recoil falls away.',
     pop: { at: 0.4, tucked: 0.845, stats: { atk: 0.6, def: 0.62, sta: 0.64, air: 0.0032 } },
     modes: [
-      { id: 'right', name: 'Right Spin', blurb: 'spins right (clockwise), the usual way: it trades blows with other right-spinners', spin: 1, turn: 0, flip: false, atk: 0.84, def: 0.4, sta: 0.42, air: 0.0036, steal: 0 },
-      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners the rims mesh and share spin, and it hits the way they spin', spin: -1, turn: 0, flip: false, atk: 0.8, def: 0.4, sta: 0.44, air: 0.0036, steal: 0 },
+      { id: 'right', name: 'Right Spin', blurb: 'spins right (clockwise), the usual way: it trades blows with other right-spinners', spin: 1, turn: 0, flip: false, atk: 0.84, def: 0.4, sta: 0.42, air: 0.0036, steal: 0, upper: 0.45 },
+      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners the rims mesh and share spin, and it hits the way they spin', spin: -1, turn: 0, flip: false, atk: 0.8, def: 0.4, sta: 0.44, air: 0.0036, steal: 0, upper: 0.45 },
     ] },
   // ---- wheels from the technical drawings (art/blueprints), modelled from them ----
   { id: 'aerostrike', name: 'Aerostrike', type: 'Attack', spin: 1, weight: 44, radius: DRAWN.aerostrike.radius,
@@ -181,52 +185,52 @@ export const WHEELS = [
   { id: 'kindle', name: 'Kindle', type: 'Stamina', spin: 1, weight: 42, radius: DRAWN.kindle.radius,
     atk: 0.16, def: 0.5, sta: 0.93, rEff: 1.14, air: 0.0019, contacts: 1, shape: drawn('kindle', 'wheel'), steal: 0,
     model: { url: DRAWN.kindle.url, core: 'Wheel', top: drawnTop('kindle') },
-    desc: 'Three wide flame lobes, each rising and falling the same both ways round, with a crest pointed at both ends and edges that taper thin top and bottom. Nothing sheer to catch and little to drag: it spins on and on, and blows slide off it.' },
+    desc: 'Three flame blocks on a low saddle round the cup its ring nests in, each with three faceted tongues of flame, the middle one tallest. Mirror-symmetric, so nothing sheer catches either way round and little drags: it spins on and on, and blows slide off it.' },
   { id: 'isotherm', name: 'Isotherm', type: 'Stamina', spin: 1, weight: 40, radius: DRAWN.isotherm.radius,
     atk: 0.18, def: 0.42, sta: 0.94, rEff: 1.15, air: 0.002, contacts: 1, shape: drawn('isotherm', 'wheel'), steal: 0,
     model: { url: DRAWN.isotherm.url, core: 'Wheel', top: drawnTop('isotherm') },
-    desc: 'Two long wings, each tapering to a thin point at both ends, with a keel down its middle. Its weight sits out at the rim along one line, and it is as smooth spinning either way. Light, so a hard hit moves it.' },
-  { id: 'kraken4d', name: 'Kraken 4D', type: '4D', spin: 1, weight: 46, radius: DRAWN.kraken4d.radius, is4D: true, rEff: 1.02,
+    desc: 'Two long crescents, each pointed at both ends: its head out at the rim, its tail running on inside the next one\'s head. Its weight sits out at the rim and the outline never dips into a gap, so it spins smoothly either way. Light, so a hard hit moves it.' },
+  { id: 'kraken4d', name: 'Kraken 4D', type: '4D', spin: 1, weight: drawnWeight('kraken4d'), radius: DRAWN.kraken4d.radius, is4D: true, rEff: drawnREff('kraken4d'),
     core: { shape: drawn('kraken4d', 'core'), n: 1 }, frame: { shape: drawn('kraken4d', 'blade0', 'blade1', 'blade2'), n: 1, slide: true }, hub: '#1f6f8b',
     model: { url: DRAWN.kraken4d.url, core: 'Core', blades: ['Claw0', 'Claw1', 'Claw2'], dirs: [0, 120, 240], slide: DRAWN.kraken4d.slide, top: drawnMode('kraken4d', 'out').top },
     desc: 'A round core with three hooked metal claws in slots through its middle. Spinning fast, the pull of the spin flings the claws out past the rim to smash; as its spin drops to 35%, springs draw them back in flush with the rim and it finishes as a compact, nearly round wheel that keeps spinning.',
     pop: { at: 0.35, reverse: true, tucked: 1 - 3.4 / 27.68, stats: { atk: 0.4, def: 0.58, sta: 0.78, air: 0.0026 } },
     modes: [
-      { id: 'claws', name: 'Claw Mode', blurb: 'claws flung out by the spin: three hooked claws smash; below 35% spin they draw in for a round, lasting finish', turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.44, air: 0.0037, steal: 0 },
+      { id: 'claws', name: 'Claw Mode', blurb: 'claws flung out by the spin: three hooked claws smash; below 35% spin they draw in for a round, lasting finish', turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.44, air: 0.0037, steal: 0, upper: 0.45 },
     ] },
-  { id: 'solaris4d', name: 'Solaris 4D', type: '4D', spin: 1, weight: 47, radius: DRAWN.solaris4d.radius, is4D: true, rEff: 1.04,
+  { id: 'solaris4d', name: 'Solaris 4D', type: '4D', spin: 1, weight: drawnWeight('solaris4d'), radius: DRAWN.solaris4d.radius, is4D: true, rEff: drawnREff('solaris4d'),
     core: { shape: drawn('solaris4d', 'core'), n: 1 }, frame: { shape: drawn('solaris4d', 'frame'), n: 1 }, hub: '#e0a32b',
     model: { url: DRAWN.solaris4d.url, core: 'Core', frame: ['Frame'] },
     desc: 'Four anvils and four pegs on the core, and a frame of four wings worn either way up. Side A up, it rides on the peg tops: the wings stand high, sheer faces first. Turned over, it drops right over the pegs, 2.4 mm lower and mirrored, so the long sloped backs lead.',
     modes: [
-      { id: 'high', name: 'High Smash', blurb: 'frame on the peg tops: four wings stand high over the anvils, sheer faces leading, for big hits from above', ...drawnMode('solaris4d', 'high'), atk: 0.86, def: 0.42, sta: 0.4, air: 0.0037, steal: 0, upper: 0.2 },
+      { id: 'high', name: 'High Smash', blurb: 'frame on the peg tops: four wings stand high over the anvils, sheer faces leading, for big hits from above', ...drawnMode('solaris4d', 'high'), atk: 0.86, def: 0.42, sta: 0.4, air: 0.0037, steal: 0, upper: 0.4 },
       { id: 'low', name: 'Low Discus', blurb: 'frame turned over and dropped onto the deck, 2.4 mm lower: the sloped backs lead, a low, round discus that turns blows aside and lasts', ...drawnMode('solaris4d', 'low'), atk: 0.5, def: 0.7, sta: 0.7, air: 0.0028, steal: 0 },
     ] },
-  { id: 'quetzal4d', name: 'Quetzal 4D', type: '4D', spin: 1, weight: 45, radius: DRAWN.quetzal4d.radius, is4D: true, rEff: 1.03,
+  { id: 'quetzal4d', name: 'Quetzal 4D', type: '4D', spin: 1, weight: drawnWeight('quetzal4d'), radius: DRAWN.quetzal4d.radius, is4D: true, rEff: drawnREff('quetzal4d'),
     core: { shape: drawn('quetzal4d', 'core'), n: 1 }, frame: { shape: drawn('quetzal4d', 'frame'), n: 1 }, hub: '#22a37a',
     model: { url: DRAWN.quetzal4d.url, core: 'Core', frame: ['Frame'] },
     desc: 'Four smash blocks on the core and an open frame with four sloped wings, seated by tabs in stepped pockets. Stacked, the wings stand on the blocks as four tall walls; turned 45 degrees the tabs drop into deeper pockets and the wings fill the valleys for an unbroken rim.',
     modes: [
-      { id: 'attack', name: 'Attack Mode', blurb: 'wings stacked on the blocks: four tall smash walls with open valleys in front of them, the wings sloping up', ...drawnMode('quetzal4d', 'attack'), atk: 0.84, def: 0.42, sta: 0.42, air: 0.0036, steal: 0, upper: 0.3 },
+      { id: 'attack', name: 'Attack Mode', blurb: 'wings stacked on the blocks: four tall smash walls with open valleys in front of them, the wings sloping up', ...drawnMode('quetzal4d', 'attack'), atk: 0.84, def: 0.42, sta: 0.42, air: 0.0036, steal: 0, upper: 0.45 },
       { id: 'defense', name: 'Defense Mode', blurb: 'frame turned 45 degrees and dropped 0.8 mm: the wings fill the valleys, eight segments in an unbroken rim that blows glance off', ...drawnMode('quetzal4d', 'defense'), atk: 0.42, def: 0.84, sta: 0.52, air: 0.003, steal: 0 },
     ] },
-  { id: 'vortex4d', name: 'Vortex 4D', type: '4D', spin: 1, weight: 44, radius: DRAWN.vortex4d.radius, is4D: true, rEff: 1.0,
+  { id: 'vortex4d', name: 'Vortex 4D', type: '4D', spin: 1, weight: drawnWeight('vortex4d'), radius: DRAWN.vortex4d.radius, is4D: true, rEff: drawnREff('vortex4d'),
     core: { shape: drawn('vortex4d', 'core'), n: 1 }, frame: { shape: drawn('vortex4d', 'frame'), n: 1 }, hub: '#3b5bdb',
     model: { url: DRAWN.vortex4d.url, core: 'Core', frame: ['Frame'] },
-    desc: 'Four swept blades on the core and four more on the frame, the same shape. Stacked, they make four double-height blades; turned 45 degrees the frame drops between them for eight.',
+    desc: 'Four hooked talons on the core and four more on a frame that is the cup wall the ring sinks into, turned in the core\'s plane. Closed up behind the core\'s talons they make four long double talons; turned 45 degrees they sit between them, eight even talons.',
     modes: [
-      { id: 'smash', name: 'Smash Mode', blurb: 'frame blades stacked on the core blades: four double-height swept blades with deep gaps for big hits', ...drawnMode('vortex4d', 'smash'), atk: 0.88, def: 0.38, sta: 0.4, air: 0.0037, steal: 0, upper: 0.2 },
-      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame turned 45 degrees and dropped between the core blades: eight blades, high and low in turn, land quick hits', ...drawnMode('vortex4d', 'barrage'), atk: 0.76, def: 0.44, sta: 0.44, air: 0.0039, steal: 0 },
+      { id: 'smash', name: 'Smash Mode', blurb: 'each frame talon closes up behind a core talon: four long double talons, scooped underneath, with wide gaps before them for big hits that lift', ...drawnMode('vortex4d', 'smash'), atk: 0.88, def: 0.38, sta: 0.4, air: 0.0037, steal: 0, upper: 0.5 },
+      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame turned 45 degrees: eight even hooked talons land many quick hits', ...drawnMode('vortex4d', 'barrage'), atk: 0.76, def: 0.44, sta: 0.44, air: 0.0039, steal: 0, upper: 0.35 },
     ] },
-  { id: 'aegis4d', name: 'Aegis 4D', type: '4D', spin: 1, weight: 47, radius: DRAWN.aegis4d.radius, is4D: true, rEff: 1.05,
+  { id: 'aegis4d', name: 'Aegis 4D', type: '4D', spin: 1, weight: drawnWeight('aegis4d'), radius: DRAWN.aegis4d.radius, is4D: true, rEff: drawnREff('aegis4d'),
     core: { shape: drawn('aegis4d', 'core'), n: 1 }, frame: { shape: drawn('aegis4d', 'frame'), n: 1 }, hub: '#8a8f98',
     model: { url: DRAWN.aegis4d.url, core: 'Core', frame: ['Frame'] },
     desc: 'Six pegs on the core and a frame of six armour blocks, each a long ramp at one end and serrated fangs at the other. One way up the ramps lead and blows slide off; turn the frame over and the fangs lead, set a little higher on the peg tops.',
     modes: [
       { id: 'defense', name: 'Defense Mode', blurb: 'side A up, sitting flat on the deck: each block meets the other top with its long ramp, a near-closed wall', ...drawnMode('aegis4d', 'defense'), atk: 0.36, def: 0.9, sta: 0.54, air: 0.003, steal: 0 },
-      { id: 'counter', name: 'Counter Mode', blurb: 'frame turned over onto the peg tops: mirrored, so the serrated fangs lead and bite back', ...drawnMode('aegis4d', 'counter'), atk: 0.64, def: 0.7, sta: 0.46, air: 0.0034, steal: 0 },
+      { id: 'counter', name: 'Counter Mode', blurb: 'frame turned over onto the peg tops: mirrored, so the serrated fangs lead and bite back', ...drawnMode('aegis4d', 'counter'), atk: 0.64, def: 0.7, sta: 0.46, air: 0.0034, steal: 0, upper: 0.4 },
     ] },
-  { id: 'cyclone4d', name: 'Cyclone 4D', type: '4D', spin: 1, weight: 42, radius: DRAWN.cyclone4d.radius, is4D: true, rEff: 1.16,
+  { id: 'cyclone4d', name: 'Cyclone 4D', type: '4D', spin: 1, weight: drawnWeight('cyclone4d'), radius: DRAWN.cyclone4d.radius, is4D: true, rEff: drawnREff('cyclone4d'),
     core: { shape: drawn('cyclone4d', 'core'), n: 1 }, frame: { shape: drawn('cyclone4d', 'frame'), n: 1 }, hub: '#14b8a6',
     model: { url: DRAWN.cyclone4d.url, core: 'Core', frame: ['Frame'] },
     desc: 'A vented discus with a flywheel rim and three fins, and a three-shutter frame. Shutters closed, the fins fill the frame flush: a smooth disc for stamina. Turned 60 degrees the shutters ride on the fins and open the vents.',
@@ -234,14 +238,14 @@ export const WHEELS = [
       { id: 'stamina', name: 'Stamina Mode', blurb: 'shutters over the vents, fins flush in the frame: one smooth, closed discus', ...drawnMode('cyclone4d', 'stamina'), atk: 0.22, def: 0.48, sta: 0.9, air: 0.0022, steal: 0 },
       { id: 'balance', name: 'Balance Mode', blurb: 'frame turned 60 degrees and raised onto the fins: vents open, heavier up top, it holds its ground better', ...drawnMode('cyclone4d', 'balance'), atk: 0.46, def: 0.6, sta: 0.66, air: 0.0032, steal: 0 },
     ] },
-  { id: 'variares4d', name: 'Vari-Ares 4D', type: '4D', spin: 1, weight: 46, radius: DRAWN.variares4d.radius, is4D: true, rEff: 1.03,
+  { id: 'variares4d', name: 'Vari-Ares 4D', type: '4D', spin: 1, weight: drawnWeight('variares4d'), radius: DRAWN.variares4d.radius, is4D: true, rEff: drawnREff('variares4d'),
     core: { shape: drawn('variares4d', 'core'), n: 1 }, frame: { shape: drawn('variares4d', 'blade0', 'blade1', 'blade2'), n: 1, slide: true }, hub: '#b03030',
     model: { url: DRAWN.variares4d.url, core: 'Core', blades: ['Blade0', 'Blade1', 'Blade2'], dirs: [60, 180, 300], slide: DRAWN.variares4d.slide, top: drawnMode('variares4d', 'out').top },
     desc: 'Three trapezoid smash points, the same both ways round, and three chevron blades in channels between them. Spinning fast the blades sit back behind the points; as its spin drops to 40% they slide out and widen its reach.',
     pop: { at: 0.4, tucked: 1 - 6.0 / 28.25, stats: { atk: 0.58, def: 0.64, sta: 0.62, air: 0.0032 } },
     modes: [
-      { id: 'right', name: 'Right Spin', blurb: 'spins right, the usual way', spin: 1, turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0036, steal: 0 },
-      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners the rims mesh and share spin', spin: -1, turn: 0, flip: false, atk: 0.82, def: 0.4, sta: 0.44, air: 0.0036, steal: 0 },
+      { id: 'right', name: 'Right Spin', blurb: 'spins right, the usual way', spin: 1, turn: 0, flip: false, atk: 0.86, def: 0.4, sta: 0.42, air: 0.0036, steal: 0, upper: 0.45 },
+      { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners the rims mesh and share spin', spin: -1, turn: 0, flip: false, atk: 0.82, def: 0.4, sta: 0.44, air: 0.0036, steal: 0, upper: 0.45 },
     ] },
 
 ];

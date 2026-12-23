@@ -294,7 +294,7 @@ def analyse(asm):
             continue
         if pid.startswith('blade') and pid != 'blade0':
             continue
-        groups[pid] = [built[pid]] + ([built['pads']] if pid == 'frame' and 'pads' in built else [])
+        groups[pid] = [built[pid]] + ([built['pads']] if 'pads' in built and pid == spec.pads_owner(asm) else [])
     # render with the sharp meshes for the line views
     def use_sharp(objs, on):
         for o in objs:

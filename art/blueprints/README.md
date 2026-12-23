@@ -15,6 +15,26 @@ Isotherm and four rings are in `series3.py`, which it includes).
 | `tools/sheets.py` | Lays the renders out as drawing sheets with dimensions, sections and index angles |
 | `tools/guide.py` | Writes `BUILD_GUIDE.md` from `spec.py` and the measured results |
 
+## How a fusion wheel is built
+
+Measured from a real wheel (40.0 across, 6.9 tall) and photos: a flat deck plate round the hub, a raised
+cup wall that the energy ring nests in, and rim blocks that stand on the deck with flat, chamfered facets
+and through-windows. A wheel stands about 0.17 of its diameter tall, 8.6 to 9.2 at our 50.0. Kindle and
+Isotherm are built that way from two helpers in `series3.py`: `fw_base` (collar, deck and its windows,
+cup wall) and `fw_block` (a rim block with a roofed top and chamfers, every face linear across the radius).
+
+## How the energy rings are drawn
+
+The ten energy rings are traced from the owner's design sheet, `reference/rings/er_master_10.webp`.
+`tools/trace_rings.py` (run with Blender's Python) finds each ring's outline, the lines drawn on it and
+its second-colour inlays, scales them to the diameter the sheet gives, and writes
+`reference/rings/trace_<id>.json` with an overlay PNG to check the trace by eye. `ring_traced` in
+`series4.py` builds each one on the hub the sheet draws (a bore with two keys, a hub annulus, two
+windows left and right) over our boss into the wheel's bore. The creature is the ring: its outline is
+the traced one, each region between the drawn lines is domed down to the lines (`RELIEF`), and an inlay
+is a second part in its own colour, set flush. Nothing stands proud of the ring. To change a ring, change
+the sheet and trace it again.
+
 ## Why the modes are right now
 
 A 4D wheel is two rigid parts. The source sheets drew each mode as if the parts had changed shape;

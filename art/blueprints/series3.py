@@ -91,7 +91,7 @@ def kraken():
         core_ops.append(cut(Polar(f'Pocket over slot {c}', c - 16, c + 16, 14.0, 22.4, Z1 + 0.8, TOP + 0.1)))
         core_ops.append(cut(Polar(f'Pocket under slot {c}', c - 16, c + 16, 14.0, 22.8, -0.1, Z0 - 1.0)))
     for k, c in enumerate((60, 180, 300)):
-        core_ops.append(cut(Polar(f'Underside pocket at {c}', c - 38, c + 38, 14.0, 22.8, -0.1, 7.6)))
+        core_ops.append(cut(Polar(f'Underside pocket at {c}', c - 38, c + 38, 14.0, 22.8, -0.1, 5.0)))
         core_ops.append(cut(Polar(f'Top pocket at {c}', c - 38, c + 38, 14.0, 22.4, 8.8, TOP + 0.1)))
     for c in (60, 180, 300):
         def sp(a, c=c, off=0.0):
@@ -105,7 +105,8 @@ def kraken():
     for k, c in enumerate((0, 120, 240)):
         ops = [add(local_poly('Hooked claw head', c, head, Z0 + 0.2, Z1 - 0.2)),
                add(local_poly('Stem', c, stem, Z0 + 0.5, Z1 - 0.5)),
-               add(local_poly('T-stop (holds it in the core)', c, tstop, Z0 + 0.5, Z1 - 0.5))]
+               add(local_poly('T-stop (holds it in the core)', c, tstop, Z0 + 0.5, Z1 - 0.5)),
+               scoop(f'claw {c}', c - 14, c + 16, 23.0, Fn('claw tip', lambda a: 28.0), 2.6, z0=Z0 + 0.2, lead=c + 12)]
         parts[f'blade{k}'] = Part(f'blade{k}', f'Kraken 4D claw {k} (along {c} deg)', 'zamak_frame', ops, bevel=0.25, obj=f'Claw{k}')
     out = {'core': Place(), **{f'blade{k}': Place(slide=0.0, slide_dir=c) for k, c in enumerate((0, 120, 240))}}
     tin = {'core': Place(), **{f'blade{k}': Place(slide=-S, slide_dir=c) for k, c in enumerate((0, 120, 240))}}
@@ -134,10 +135,10 @@ def solaris():
         return Fn(f'24.0 - 1.0*((a - {c})/13)^2 (a rounded anvil face)', lambda a: 24.0 - 1.0 * ((a - c) / 13.0) ** 2)
     core_ops = [add(hub_collar(11.0)),
                 add(Revolve('Base disc (deck Z 6.0)', [(11.2, 0), (21.2, 0), (22.0, 0.8), (22.0, DECK), (11.2, DECK)])),
-                underside('under the deck', 14.0, 20.8, 4.4)]
+                underside('under the deck', 14.0, 20.8, 2.6)]
     for c in (45, 135, 225, 315):
         core_ops.append(add(Polar(f'Anvil at {c}', c - 13, c + 13, 18.6, anvil_out(c), 0.0, Fn('10.4 - 0.9*((r - 22.4)/1.6)^2 outside r=22.4', lambda a, r: 10.4 - 0.9 * max(0.0, (r - 22.4) / 1.6) ** 2, 'ar'), step=0.5)))
-        core_ops.append(cut(Polar(f'Anvil hollow at {c}', c - 10, c + 10, 19.2, 22.8, -0.1, 8.8)))
+        core_ops.append(cut(Polar(f'Anvil hollow at {c}', c - 10, c + 10, 19.2, 22.8, -0.1, 5.0)))
     core_ops += [add(cyl(f'Peg at {a} (dia 3.0, 3.2 tall)', PEG_R, a, 1.5, DECK - 0.1, DECK + PEG_H)) for a in PEGS]
     core = Part('core', 'Solaris 4D core: four anvils, four pegs', 'zamak', core_ops, obj='Core')
 
@@ -155,7 +156,7 @@ def solaris():
         frame_ops.append(add(cyl(f'Socket boss at {c}', PEG_R, c, 3.0, 0.0, T)))
         frame_ops.append(cut(cyl(f'Deep socket at {c} (side A, 3.3 deep)', PEG_R, c, 1.6, T - 3.3, T + 0.1)))
         frame_ops.append(cut(cyl(f'Dimple at {c} (side B, 0.8 deep)', PEG_R, c, 1.6, -0.1, 0.8)))
-        frame_ops.append(cut(Polar(f'Wing underside hollow at {c}', c - 18, c + 8, 20.2, Fn('outline - 1.6', lambda a, c=c: wing_out(c)(a) - 1.6), -0.1, 1.2)))
+        frame_ops.append(scoop(f'wing {c}, side B', c - 6, c + 15, 20.0, wing_out(c), 1.6, lead=c + 14))
     frame_ops += [cut(Polar(f'Ring window at {a}', a - 16, a + 16, 14.4, 17.6, -0.1, 2.5)) for a in (45, 135, 225, 315)]
     frame_ops.append(cut(tri_mark('Index arrow, side A', 0, 21.0, 23.4, 1.0, T - 0.5, T + 0.1)))
     frame_ops.append(cut(tri_mark('Index arrow, side B', 0, 21.0, 23.4, 1.0, -0.1, 0.4)))
@@ -682,62 +683,126 @@ def ar145():
                     notes=['Each plate hangs 0.05 clear of the carrier\'s rim and is screwed to it from below (two M1.4 at 40% and 60% of its arc, not modelled).',
                            'The plates\' outer edge, 7.4 mm up, is 6 mm under a wheel\'s rim on this track: a ramp reaching under the rim lands on them.'])
 
+# --- Fusion-wheel construction, from real wheels (a measured STL, 40.0 dia x 6.9, and photos):
+# a flat deck plate round the hub, a raised cup wall the energy ring nests in, and the rim's
+# blocks standing on the deck, their tops cut in flat facets with crisp chamfers, not smoothed.
+# Real wheels stand about 0.17 of their diameter tall; at our 50.0 that is 8.6 to 9.2.
+FW_DECK = 3.2           # deck plate thickness
+FW_CUP = (18.7, 20.1)   # cup wall: inside 18.7 (rings reach 18.5), outside 20.1
+FW_CUP_H = 6.6          # cup wall top
+FW_COLLAR = 6.4         # hub collar top
+
+def fw_base(label, windows):
+    """Hub collar, deck plate and cup wall, with the deck's windows (centre angle, half-angle)."""
+    r0, r1 = FW_CUP
+    ops = [add(hub_collar(FW_COLLAR, 0.6)),
+           add(Revolve(f'{label} deck plate, its outer underside chamfered', [(11.2, 0.0), (r0 + 0.2, 0.0), (r0 + 0.2, FW_DECK), (11.2, FW_DECK)])),
+           add(Revolve(f'{label} cup wall the ring nests in, chamfered both top edges', [(r0, 0.0), (r1, 0.0), (r1, FW_CUP_H - 0.5), (r1 - 0.5, FW_CUP_H), (r0 + 0.6, FW_CUP_H), (r0, FW_CUP_H - 0.6)]))]
+    for c, h in windows:
+        w = lambda a, c=c, h=h: sin(pi * min(1.0, max(0.0, (a - c + h) / (2 * h))))
+        ops.append(cut(Polar(f'Deck window at {c:g}: a lens, pointed both ways', c - h, c + h, Fn('16.1 - 1.9*sin(pi*t)', lambda a, w=w: 16.1 - 1.9 * w(a)),
+                             Fn('16.1 + 1.9*sin(pi*t)', lambda a, w=w: 16.1 + 1.9 * w(a)), -0.1, FW_DECK + 0.1, step=0.5)))
+    return ops
+
+def fw_block(label, c, half, out, rin, zb, ridge=1.2, ch_out=1.6, ch_in=0.9, ch_dn=0.9):
+    """A rim block centred at c, +-half deg: from rin(a) out to out(a). Its top zb(a) is cut into
+    a roof (ridge along the middle, falling `ridge` to each side) and flat chamfers at both
+    edges; a chamfer under the outer edge too. Every term is linear in r: flat facets."""
+    def z1(a, r):
+        ri, ro = rin(a), out(a)
+        mid, hw = (ri + ro) / 2, max(0.2, (ro - ri) / 2)
+        roof = ridge * min(1.0, abs(r - mid) / hw)
+        return max(FW_DECK - 0.4, zb(a) - roof - ch_out * lin(ro - 1.4, ro, r) - ch_in * (1 - lin(ri, ri + 0.9, r)))
+    def z0(a, r):
+        ro = out(a)
+        return min(FW_DECK - 0.6, ch_dn * lin(ro - 1.2, ro, r))
+    return add(Polar(label, c - half, c + half, rin, out, Fn(f'{ch_dn:g}*lin(out - 1.2, out, r): chamfer under the edge', z0, 'ar'),
+                     Fn(f'zb(a) - {ridge:g}*|r - mid|/halfwidth (roof) - {ch_out:g}*outer chamfer - {ch_in:g}*inner chamfer', z1, 'ar'), step=0.5))
+
+def tri(x):
+    return max(0.0, 1.0 - abs(x))
+
 def P_kindle(u):
-    # one flame lobe: rises from the base circle and falls back exactly as it rose (symmetric)
-    return 0.9 + 0.1 * sin(pi * min(1.0, max(0.0, (u - 0.08) / 0.84))) ** 2.2
+    # one flame block's outline (u = 0..1 over 120 deg): out to 25.0 at its middle, back to the
+    # 22.4 saddle at both ends: symmetric
+    t = min(1.0, max(0.0, (u - 0.5) / 0.42 + 0.5))
+    return (22.4 + 2.6 * sin(pi * t) ** 0.55) / 25.0
 
 def kindle():
-    R, H = 25.0, 12.3
-    out = Fn('25.0 * kindle(frac(a/120)); kindle(u) = 0.9 + 0.1*sin(pi*clamp((u - 0.08)/0.84))^2.2: three flame lobes, symmetric',
+    R, H = 25.0, 9.2
+    out = Fn('25.0 * kindle(frac(a/120)); kindle(u) = (22.4 + 2.6*sin(pi*t)^0.55)/25, t = clamp((u - 0.5)/0.42 + 0.5): three flame blocks on a 22.4 saddle',
              lambda a: R * P_kindle(frac(a / 120)))
-    k = lambda a: (out(a) / R - 0.9) / 0.1
-    def top(a, r):
-        return 6.0 + 5.4 * k(a) ** 1.5 * ss(15.0, 21.0, r) - 1.6 * lin(out(a) - 1.6, out(a), r) ** 2
-    def bot(a, r):  # a lens underneath: thinnest where the lobes taper away, both ways round
-        return (0.45 + 0.35 * (1 - k(a))) * max(0.0, r - 19.5)
-    ops = [add(hub_collar(11.0)),
-           add(Polar('Body with three symmetric flame lobes, tapered both ways', 0, 360, 11.2, out, Fn('(0.45 + 0.35*(1 - k))*(r - 19.5): the lens underneath', bot, 'ar'),
-                     Fn('6.0 + 5.4*k^1.5*smoothstep(15, 21, r) - 1.6*edge^2', top, 'ar'), step=0.5)),
-           underside('under the body', 13.8, 18.6, 3.4)]
-    for s in (0, 120, 240):
-        c = s + 60
-        # a crest along each lobe, swelling in the middle and pointed at both ends (w = sin(pi t))
-        w = lambda a, c=c: sin(pi * min(1.0, max(0.0, (a - c + 44) / 88)))
-        ops.append(add(Polar(f'Flame crest on lobe {c:g}', c - 44, c + 44, Fn('19.4 - 1.1*w', lambda a, w=w: 19.4 - 1.1 * w(a)), Fn('19.4 + 1.1*w', lambda a, w=w: 19.4 + 1.1 * w(a)),
-                             6.0, Fn('lobe top + 1.0*w (pointed both ends)', lambda a, r, w=w: top(a, r) + 1.0 * w(a), 'ar'), step=1.0)))
-        ops.append(cut(Polar(f'Window between lobes at {s:g}', s - 12, s + 12, 14.0, 18.0, -0.1, H + 0.1)))
-    return single('kindle', 'Kindle', R, ops, H, 'Stamina: three wide flame lobes that rise and fall the same both ways round, tapering to thin edges top and bottom. Smooth to the air and to blows whichever way it spins.',
+    ops = fw_base('Kindle', [(s, 22) for s in (0, 120, 240)])
+    ops.append(add(Polar('Saddle round the cup: 22.4, chamfered over and under', 0, 360, FW_CUP[1] - 0.2, 22.4, Fn('0.7*lin(21.4, 22.4, r)', lambda a, r: 0.7 * lin(21.4, 22.4, r), 'ar'),
+                         Fn('4.2 - 0.9*lin(21.2, 22.4, r)', lambda a, r: 4.2 - 0.9 * lin(21.2, 22.4, r), 'ar'), step=1.0)))
+    for c in (60, 180, 300):
+        w = lambda a, c=c: sin(pi * min(1.0, max(0.0, (a - c + 50.4) / 100.8)))
+        # three tongues of flame, the middle one tallest: the top is the highest of three
+        # triangles, so V notches part them; mirror-symmetric about c
+        g = lambda a, c=c: max(tri((a - c) / 19), 0.74 * tri((a - c - 26) / 15), 0.74 * tri((a - c + 26) / 15))
+        zb = lambda a, w=w, g=g: 3.6 + 5.6 * w(a) ** 0.5 * (0.35 + 0.65 * g(a))
+        rin = Fn('20.0', lambda a: 20.0)
+        ops.append(fw_block(f'Flame block at {c}: three tongues, the middle tallest, notched between, symmetric', c, 50, out, rin, zb, ridge=1.3))
+        ops.append(cut(stadium(f'Oval window through the saddle at {c + 60:g} (0.85 wall outside it)', 20.95, c + 60, 6.0, 1.2, 90, -0.1, H)))
+    return single('kindle', 'Kindle', R, ops, H, 'Stamina: three flame blocks on a low saddle, each with three faceted tongues of flame, the middle one tallest, mirror-symmetric so it meets the air and other tops the same in either spin.',
                   {'diameter': 50.0, 'height': H, 'game_weight': 42},
-                  ['Symmetric: each lobe\'s outline and thickness mirror about its centre, so it meets the air and other tops the same in either spin.',
-                   'The lens underneath thins every edge to 2.0 mm where the lobes taper away: little to drag, and nothing sheer for an attacker to catch.'])
+                  ['Built like a real fusion wheel: a 3.2 deck, a cup wall the energy ring nests in, and blocks with flat faceted tops (proportions from a measured wheel, 0.17 of its diameter tall).',
+                   'Each tongue is a straight-sided triangle in elevation and every block edge is chamfered: the outline still rises and falls the same both ways round, so a blow slides along it.'])
 
-def P_isotherm(u):
-    return 0.88 + 0.12 * sin(pi * min(1.0, max(0.0, (u - 0.04) / 0.92))) ** 1.8
+ISO_SPAN = 200.0   # each crescent runs 200 deg: its last 20 deg overlap the next one's head
+
+def iso_band(t):
+    """Crescent at t = 0 (head) .. 1 (tail): (inner, outer) radius. Its centre line drifts in from
+    24.4 to 20.8, its half-width is 2.5*sin(pi t)^0.7: a point at both ends."""
+    if t < 0.0 or t > 1.0:
+        return None
+    rc = 24.4 - 3.6 * t
+    hw = 2.5 * sin(pi * t) ** 0.7
+    return max(19.9, rc - hw), min(25.0, rc + hw)
+
+def iso_outer(u):
+    """Outline at u = (a - head)/200 for the crescent whose head is at u = 0 (u in 0..0.9)."""
+    b = iso_band(u)
+    tail = iso_band(u + 0.9)   # the crescent before: 180 deg back is 0.9 of its span
+    return max(b[1] if b else 0.0, tail[1] if tail else 0.0)
+
+def slant_window(label, s, r0=14.1, r1=18.3, da=34.0, wmax=2.3, n=20):
+    """A slanted lens through the deck: its centre line runs from (r0, s - da/2) to (r1, s + da/2),
+    pointed at both ends. Four of them make the inside a pinwheel."""
+    pts_l, pts_r = [], []
+    for i in range(n + 1):
+        t = i / n
+        r = r0 + (r1 - r0) * t; a = radians(s - da / 2 + da * t)
+        x, y = r * cos(a), r * sin(a)
+        # the centre line's direction, then its normal
+        r2 = r0 + (r1 - r0) * min(1, t + 0.01); a2 = radians(s - da / 2 + da * min(1, t + 0.01))
+        r1_ = r0 + (r1 - r0) * max(0, t - 0.01); a1 = radians(s - da / 2 + da * max(0, t - 0.01))
+        dx, dy = r2 * cos(a2) - r1_ * cos(a1), r2 * sin(a2) - r1_ * sin(a1)
+        L = sqrt(dx * dx + dy * dy); nx, ny = -dy / L, dx / L
+        w = wmax * sin(pi * t) ** 0.8
+        pts_l.append((x + nx * w, y + ny * w)); pts_r.append((x - nx * w, y - ny * w))
+    return Prism(label, pts_r + pts_l[::-1][1:-1], -0.1, FW_DECK + 0.1)
 
 def isotherm():
-    R, H = 25.0, 12.4
-    out = Fn('25.0 * isotherm(frac(a/180)); isotherm(u) = 0.88 + 0.12*sin(pi*clamp((u - 0.04)/0.92))^1.8: two long wings, symmetric',
-             lambda a: R * P_isotherm(frac(a / 180)))
-    k = lambda a: (out(a) / R - 0.88) / 0.12
-    def top(a, r):
-        return 5.8 + 5.0 * k(a) ** 1.4 * ss(15.0, 21.0, r) - 1.5 * lin(out(a) - 1.5, out(a), r) ** 2
-    def bot(a, r):
-        return (0.4 + 0.4 * (1 - k(a))) * max(0.0, r - 19.0)
-    ops = [add(hub_collar(10.6)),
-           add(Polar('Body with two long wings, tapered at both ends', 0, 360, 11.2, out, Fn('(0.4 + 0.4*(1 - k))*(r - 19.0): the lens underneath', bot, 'ar'),
-                     Fn('5.8 + 5.0*k^1.4*smoothstep(15, 21, r) - 1.5*edge^2', top, 'ar'), step=0.5)),
-           underside('under the body', 13.6, 18.2, 3.2)]
-    for s in (0, 180):
-        c = s + 90
-        # a keel along each wing: a thin ridge, pointed at both ends
-        ops.append(add(local_poly(f'Keel on wing {c:g}', c, [(15.0, 0.0), (18.5, -0.9), (22.6, 0.0), (18.5, 0.9)], 9.6, H)))
-        for sgn in (-1, 1):
-            ops.append(cut(stadium(f'Vent at {c + sgn * 34:g}', 17.2, c + sgn * 34, 5.0, 1.4, 0, -0.1, H + 0.1)))
-        ops.append(cut(Polar(f'Window between wings at {s:g}', s - 16, s + 16, 13.8, 17.6, -0.1, H + 0.1)))
-    return single('isotherm', 'Isotherm', R, ops, H, 'Stamina: two long wings, each tapering to a thin point at both ends, with a keel down its middle. Symmetric, so it is just as smooth spinning either way.',
+    R, H = 25.0, 9.0
+    ops = fw_base('Isotherm', [])
+    ops += [cut(slant_window(f'Slanted window at {s}: a lens, pointed both ends', s)) for s in (45, 135, 225, 315)]
+    for k, head in enumerate((0.0, 180.0)):
+        T = lambda a, head=head: (a - head) / ISO_SPAN
+        w = lambda a, T=T: sin(pi * min(1.0, max(0.0, T(a))))
+        rin = Fn('inner edge: 24.4 - 3.6t - 2.5*sin(pi t)^0.7 (not under 19.9)', lambda a, T=T: iso_band(min(1.0, max(0.0, T(a))))[0])
+        rout = Fn('outer edge: 24.4 - 3.6t + 2.5*sin(pi t)^0.7 (not over 25.0)', lambda a, T=T: iso_band(min(1.0, max(0.0, T(a))))[1])
+        zb = lambda a, w=w: 3.6 + 5.4 * w(a) ** 0.6
+        ops.append(fw_block(f'Crescent {k + 1} from {head:g} deg: head out at the rim, tail in, pointed both ends', head + ISO_SPAN / 2, ISO_SPAN / 2 - 0.5, rout, rin, zb, ridge=1.3))
+        ops.append(cut(Polar(f'Pocket under crescent {k + 1}', head + 0.3 * ISO_SPAN, head + 0.7 * ISO_SPAN, Fn('inner + 0.9', lambda a, rin=rin: rin(a) + 0.9),
+                             Fn('outer - 1.5', lambda a, rout=rout: rout(a) - 1.5), -0.1, 2.6, step=0.5)))
+        for j, d in enumerate((0.16, 0.2, 0.24)):
+            a = head + d * ISO_SPAN
+            ops.append(cut(Polar(f'Fin groove {j + 1} at {a:g}', a - 1.0, a + 1.0, 21.0, 25.2, Fn('zb - 2.0 (0.7 under the roof at the edges)', lambda a_, r, zb=zb: zb(a_) - 2.0, 'ar'), H + 0.1, step=0.5)))
+    return single('isotherm', 'Isotherm', R, ops, H, 'Stamina: two long crescents, each pointed at both ends: its head out at the rim, its tail running on inside the next one\'s head. Roofed and chamfered, with fin grooves behind each head and four slanted windows inside.',
                   {'diameter': 50.0, 'height': H, 'game_weight': 40},
-                  ['Two wings put its weight out at the rim along one line; the keel and the wings\' tapered ends keep the air flowing over it.',
-                   'Its wings stand only 3.0 mm proud of the base circle, rising and falling over 165 deg: blows slide along them.'])
+                  ['Built like a real fusion wheel: a 3.2 deck, a cup wall the energy ring nests in, and two crescents with flat faceted tops (0.18 of the diameter tall).',
+                   'Where a tail runs inside the next head the outline never drops under 22.4: no gap for a blow to catch, and both ends of each crescent taper in plan and in height, so it meets the air the same either way.'])
 
 def rings_s33():
     L = []

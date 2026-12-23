@@ -25,7 +25,7 @@ BLUE = '#1d64c8'
 RED = '#c62828'
 GRID = '#dfe6ee'
 PAPER = '#fbfcfd'
-REV = 'Rev 2.3'
+REV = 'Rev 3.4'
 DATE = '2026-12-22'
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 7.5, 'axes.linewidth': 0.6})
 
@@ -260,7 +260,7 @@ def parts_sheet(asm, d, no, total):
         bg.text(x0 + 0.006, 0.895, label, fontsize=11, fontweight='bold', color=BLUE if pid != 'core' else INK, va='top')
         bg.text(x0 + 0.006, 0.874, f"{part.name}  ·  object '{part.obj}'  ·  {spec.MATERIALS[part.mat]['name']}  ·  {p['mass']:.2f} g  ·  Z {p['z'][0]:g} .. {p['z'][1]:g}",
                 fontsize=7.2, color='#36404d', va='top')
-        rmax = max(dd['rmax'] for k, dd in d['parts'].items() if k == pid or (pid == 'frame' and k == 'pads'))
+        rmax = max(dd['rmax'] for k, dd in d['parts'].items() if k == pid or (k == 'pads' and pid == spec.pads_owner(asm)))
         z0, z1 = v['z']
         idx = [(lab, angs, RED if 'rame' in lab or 'lade' in lab or 'ug' in lab else '#6b7785') for lab, angs in (asm.index or [])
                if ((pid == 'core') == ('ore' in lab or 'Head' in lab))]
@@ -340,7 +340,7 @@ def place_text(asm, mode):
             bits.append(f"{name}: rotate {p.rot:+.1f} deg about Z" + (', turned over (180 deg about X)' if p.flip else ', same face up') + f", local Z0 at {p.z:.2f}")
     if asm.kind == 'slide':
         return ' · '.join(bits[:1]) + ' (all three ' + ('bumpers' if 'Bumper' in bits[0] else 'claws' if 'Claw' in bits[0] else 'blades') + ' alike)'
-    return 'PLACEMENT  ' + ' · '.join(bits) + ('  · pads move with the frame' if 'pads' in mode.place else '')
+    return 'PLACEMENT  ' + ' · '.join(bits) + (f'  · rubber moves with the {spec.pads_owner(asm)}' if 'pads' in mode.place else '')
 
 def mark_frame_zero(ax, asm, mode, W):
     if asm.kind != '4d':
@@ -524,7 +524,7 @@ def cover_sheet(entries, no, total, data):
         bg.text(x + 0.4, yy, m, fontsize=7.0, va='top', color='#36404d', ha='left')
         yy -= 0.0285
     # a gallery strip of the 4D wheels
-    ids = [a for a in ['quetzal4d', 'vortex4d', 'aegis4d', 'cyclone4d', 'tempest4d', 'eclipse4d', 'phalanx4d', 'variares4d', 'kraken4d', 'solaris4d'] if a in data]
+    ids = [a for a in ['quetzal4d', 'vortex4d', 'aegis4d', 'cyclone4d', 'tempest4d', 'eclipse4d', 'phalanx4d', 'variares4d', 'kraken4d', 'solaris4d', 'bulwark4d'] if a in data]
     for i, aid in enumerate(ids):
         md = list(data[aid]['modes'].values())[0]
         iso_axes(fig, [0.012 + i * 0.049, 0.09, 0.048, 0.1], os.path.join(WORK, aid, md['iso']['png']))
@@ -598,7 +598,7 @@ def main():
         if os.path.exists(p):
             data[aid] = json.load(open(p))
     plan = []
-    for aid in ['quetzal4d', 'vortex4d', 'aegis4d', 'cyclone4d', 'tempest4d', 'eclipse4d', 'phalanx4d', 'variares4d', 'kraken4d', 'solaris4d']:
+    for aid in ['quetzal4d', 'vortex4d', 'aegis4d', 'cyclone4d', 'tempest4d', 'eclipse4d', 'phalanx4d', 'variares4d', 'kraken4d', 'solaris4d', 'bulwark4d']:
         if aid in data:
             plan.append((f'{asms[aid].name}: parts', lambda a=aid: parts_sheet(asms[a], data[a], *nos[a + 'p']), aid + 'p', mass_str(data[aid], asms[aid])))
             plan.append((f'{asms[aid].name}: modes', lambda a=aid: modes_sheet(asms[a], data[a], *nos[a + 'm']), aid + 'm', ''))
@@ -608,8 +608,8 @@ def main():
               ('Series 3 wheels: Paradox, Seraph', ['paradox', 'seraph'], 'wf3'),
               ('Series 3 spin tracks: R145, GB145, ED145', ['r145', 'gb145', 'ed145'], 'tr3'),
               ('Series 3 tips: Coat Sharp, Eternal Wide Defense', ['tip_cs', 'tip_ewd'], 'tp2'),
-              ('Energy rings I: Narwhal, Plume, Mane, Wyrmscale, Rampage', ['er_narwhal', 'er_plume', 'er_mane', 'er_wyrmscale', 'er_rampage'], 'er1'),
-              ('Energy rings II: Aquila, Warden, Tide, Swanwing, Nova', ['er_aquila', 'er_warden', 'er_tide', 'er_swanwing', 'er_nova'], 'er2'),
+              ('Energy rings I (traced from the owner\'s sheet): Narwhal, Plume, Mane, Wyrmscale, Rampage', ['er_narwhal', 'er_plume', 'er_mane', 'er_wyrmscale', 'er_rampage'], 'er1'),
+              ('Energy rings II (traced from the owner\'s sheet): Aquila, Warden, Tide, Swanwing, Nova', ['er_aquila', 'er_warden', 'er_tide', 'er_swanwing', 'er_nova'], 'er2'),
               ('Series 3.1 latch points I: Rampart, Bastion, Granite', ['rampart', 'bastion', 'granite'], 'lp1'),
               ('Series 3.1 latch points II: Pyre, Orbit', ['pyre', 'orbit'], 'lp2')]
     for t, ids, key in groups:
@@ -645,6 +645,11 @@ def main():
             plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
     if 'vh' in data:
         plan.append(('Series 3.3 spin track: VH, five heights', lambda: heights_sheet(asms['vh'], data['vh'], *nos['vh1']), 'vh1', ''))
+    # Series 4, the overhaul (batch 1, for approval)
+    for t, ids, key in [('Series 4 attack wheels I: Talon, Strix', ['talon', 'strix'], 's4a1'),
+                        ('Series 4 attack wheels II: Hornet, Arbalest', ['hornet', 'arbalest'], 's4a2')]:
+        if all(i in data for i in ids):
+            plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
     total = len(plan) + 1
     nos = {'cover': (1, total)}
     for i, (t, f, key, m) in enumerate(plan):
