@@ -201,7 +201,8 @@ group('Launcher memory (flat tips)');
 export const LAUNCH_MEMORY = tune('LAUNCH_MEMORY', 1, 'Launcher memory: strength (0 = pure physics)');
 export const MEMORY_TIME = tune('MEMORY_TIME', 15, 'Launcher memory: how long it lasts (s, fades)');
 export const FLOWER_STEER = tune('FLOWER_STEER', 0.5, 'Launcher memory: flower, keep running through the centre');
-export const FLOWER_DAMP = tune('FLOWER_DAMP', 2, 'Launcher memory: flower, how fast circling motion dies (per s)');
+export const FLOWER_DAMP = tune('FLOWER_DAMP', 5, 'Launcher memory: flower, how fast circling motion dies (per s)');
+export const FLOWER_TOP = tune('FLOWER_TOP', 1, 'Launcher memory: flower, top speed (share)');
 export const FLOWER_OUT = tune('FLOWER_OUT', 0, 'Launcher memory: flower, drive on the way out (share)');
 export const CIRCLE_STEER = tune('CIRCLE_STEER', 1, 'Launcher memory: circle, keep driving round the bowl');
 export const CIRCLE_MAX_R = tune('CIRCLE_MAX_R', 0.8, 'Launcher memory: circle, widest radius it holds (share of R)');
@@ -290,7 +291,7 @@ export const RIM_GRIP = tune('RIM_GRIP', 0.35, 'Hits: rubber tip grip absorbs th
 // (more for a tall one); only this share is felt (a real top's gyroscope is stiffer). At 1,
 // every plain hit tipped tops 13-18°. scripts/physics/recoil.mjs measures it
 export const FLOOR_LEVER = tune('FLOOR_LEVER', 0.15, 'Hits: tipping from the floor holding the tip');
-export const HIT_CAP = tune('HIT_CAP', 8.5, 'Hits: most speed one touch gives'); // most speed one touch can give a top
+export const HIT_CAP = tune('HIT_CAP', 12, 'Hits: most speed one touch gives'); // most speed one touch can give a top
 // the steepest a face can turn the contact (rad), and the span (rad) its slope is read over
 export const FACE_MAX = tune('FACE_MAX', 1.1, 'Hits: steepest blade face (radians)'), FACE_SPAN = tune('FACE_SPAN', 0.03, 'Hits: how blade slopes are read');
 // Track heights are tenths of a mm. Further apart than UNDER (a wheel's thickness, 9 mm) the

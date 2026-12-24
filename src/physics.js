@@ -524,7 +524,10 @@ function moveTop(world, t, dt) {
           if (Math.hypot(dx, dz) < 0.5) { /* no edge and no memory: nothing drives it */ } else {
           const vd = t.vx * dx + t.vz * dz;
           const top = P.FLAT_TOP * (g.driveTo ?? P.FLAT_DRIVE_TO) / P.FLAT_DRIVE_TO * Math.sqrt(g.r / P.FLAT_REF_R) * (P.FLAT_TOP_MU + P.FLAT_TOP_MU_K * t.mu) * (P.FLAT_TOP_S > 0 ? Math.min(1, t.s / P.FLAT_TOP_S) ** P.FLAT_TOP_POW : 1);
-          const vRoll = Math.min(top, Math.abs(spinRate(t)) * ol * P.TIP_SURF);
+          // (a rush runs a little slower than an all-out race round the wall, FLOWER_TOP: faster, it
+          // reaches the wall before the slope turns it back, and loops round the edge instead of
+          // running petals)
+          const vRoll = Math.min(top * (1 - memF * (1 - P.FLOWER_TOP)), Math.abs(spinRate(t)) * ol * P.TIP_SURF);
           const want = Math.max(-1, Math.min(1, (vRoll - vd) / P.FLAT_WANT_V));
           const traction = g.drive * P.FLAT_GRIP * t.muC * grip * (jTip / t.m) * onEdge;
           let dv = traction * want;
