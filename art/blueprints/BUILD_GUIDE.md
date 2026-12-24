@@ -153,6 +153,11 @@ Check every mode as the reference build did, with boolean INTERSECT on the unbev
 - [Free Ball (FB)](#tip_fb) (tip)
 - [Gear Flat (GF)](#tip_gf) (tip)
 - [Rubber Ball (RB)](#tip_rb) (tip)
+- [Crest](#crest) (single)
+- [Fulcrum](#fulcrum) (single)
+- [Wyrm](#wyrm) (single)
+- [Serpent](#serpent) (single)
+- [Nocturne](#nocturne) (single)
 - [Talon](#g_talon) (single)
 - [Strix](#g_strix) (single)
 - [Zephyr](#g_zephyr) (single)
@@ -2977,12 +2982,12 @@ Expected when done: volume 8249 mm³, mass 54.44 g, Z 0 to 14, largest radius 24
 
 Balance: two smash wings and two deflect arcs in cross symmetry.
 
-Computed mass 53.15 g.
+Computed mass 44.18 g.
 
 #### Equinox fusion wheel
 
 Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 8052 mm³, mass 53.15 g, Z 0 to 14.6, largest radius 24.90 mm.
+Expected when done: volume 6693 mm³, mass 44.18 g, Z 0 to 14.6, largest radius 24.90 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.5) (13, 11) (11, 11) a full 360 deg about Z (144 segments).
 2. **ADD polar sweep** "Body: 2 smash wings + 2 deflect arcs": from 0 to 360 deg (one column every 0.5 deg, 15 across the radius); r_in = 11.2; r_out = per 180 deg: 0..90 a smash wing (ramp to 24.9, sheer face at 72..77 deg); 90..180 a rounded deflect arc; z_bottom = 0; z_top = wings rise to 14.6, arcs to 12.0 with a rounded edge.
@@ -2996,7 +3001,7 @@ Expected when done: volume 8052 mm³, mass 53.15 g, Z 0 to 14.6, largest radius 
      48.00: 22.10    50.00: 22.31    52.00: 22.53    54.00: 22.75    56.00: 22.98    58.00: 23.21
      60.00: 23.44
    ```
-3. **CUT revolve** "Underside recess: under the body": turn the closed (r, z) profile (13.8, -0.1) (19.6, -0.1) (19.6, 5) (13.8, 5) a full 360 deg about Z (144 segments).
+3. **CUT revolve** "Underside recess: under the body, deep enough to bring it to the Pro range (44 g)": turn the closed (r, z) profile (13.8, -0.1) (20.65, -0.1) (20.65, 6.5) (13.8, 6.5) a full 360 deg about Z (144 segments).
 4. **CUT polar sweep** "Engraved groove 0 on arc 135": from 105 to 165 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 19.8; z_bottom = 11.2; z_top = 13.
 5. **CUT polar sweep** "Engraved groove 1 on arc 135": from 105 to 165 deg (one column every 1 deg, 2 across the radius); r_in = 21; r_out = 21.6; z_bottom = 11.2; z_top = 13.
 6. **CUT polar sweep** "Engraved groove 0 on arc 315": from 285 to 345 deg (one column every 1 deg, 2 across the radius); r_in = 19.2; r_out = 19.8; z_bottom = 11.2; z_top = 13.
@@ -3530,47 +3535,218 @@ Expected when done: volume 333 mm³, mass 0.47 g, Z 0 to 4.2, largest radius 6.3
 <a id="paradox"></a>
 ### Paradox
 
-Balance: a heavy rim of five rounded lobes, each ending in a short sheer step. Round enough to defend and last, with five steps to hit with.
+Pro balance: five rounded lobes on a heavy band, each with a keystone sunk in its crown and a claw line curling out to a hook. Round enough to defend and last; a hook deep enough that a good attacker can bite it.
 
-Computed mass 45.80 g.
+Computed mass 46.34 g.
 
-> From "Paradox" on sheet WF-02: its open four-lobe cross is in the game already (Equinox), so it is redrawn as five heavy lobes.
-> Five is odd: no two steps hit at once, and the rim is never more than 2.5 mm off round.
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Five is odd: no two hooks meet a blade at once. Hooks 2.3 mm: between Granite (1.8, rarely rung out) and Pyre (2.1, six of them).
 
 #### Paradox fusion wheel
 
-Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 6940 mm³, mass 45.80 g, Z 0 to 14.6, largest radius 24.90 mm.
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 7021 mm³, mass 46.34 g, Z 0 to 8.4, largest radius 24.90 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.5) (13, 11) (11, 11) a full 360 deg about Z (144 segments).
-2. **ADD revolve** "Inner web": turn the closed (r, z) profile (11.2, 4) (20, 4) (20, 7.2) (11.2, 7.2) a full 360 deg about Z (144 segments).
-3. **ADD polar sweep** "Heavy rim: five lobes, each ending in a sheer step": from 0 to 360 deg (one column every 0.4 deg, 15 across the radius); r_in = 19.4; r_out = 24.9 * paradox(frac(a/72)); paradox: d = 72u; 0.9 + 0.1*sin(min(1, d/44)*90deg)^0.7*(1 - smoothstep(57, 62, d)) for d <= 62, else 0.9; z_bottom = 0; z_top = 12.4 + 2.2*k*smoothstep(19.5, 22.5, r) - 1.2*edge^2, k = how far the lobe stands out (0..1).
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Paradox deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Paradox cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 68.5: a lens, pointed both ways": from 65.5 to 71.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 22.41     2.00: 22.80     4.00: 23.05     6.00: 23.25     8.00: 23.44    10.00: 23.60
-     12.00: 23.76    14.00: 23.90    16.00: 24.03    18.00: 24.15    20.00: 24.26    22.00: 24.36
-     24.00: 24.46    26.00: 24.54    28.00: 24.62    30.00: 24.68    32.00: 24.74    34.00: 24.79
-     36.00: 24.83    38.00: 24.86    40.00: 24.88    42.00: 24.90    44.00: 24.90    46.00: 24.90
-     48.00: 24.90    50.00: 24.90    52.00: 24.90    54.00: 24.90    56.00: 24.90    58.00: 24.64
-     60.00: 23.29
+     65.50: 16.10    66.50: 17.05    67.50: 17.75    68.50: 18.00    69.50: 17.75    70.50: 17.05
+     71.50: 16.10
    ```
-4. **CUT revolve** "Underside channel inside the rim": turn the closed (r, z) profile (19.9, -0.1) (23.3, -0.1) (23.3, 10.2) (21.6, 11.4) (19.9, 10.2) a full 360 deg about Z (144 segments).
-5. **CUT polar sweep** "Web window at 36": from 16 to 56 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19; z_bottom = -0.1; z_top = 8.
-6. **ADD prism** "Keystone on lobe 0": outline (x, y) (14.116, 13.844) (15.948, 17.489) (13.269, 19.582) (10.649, 16.553), extruded Z 12 to 14.
-7. **CUT polar sweep** "Step groove on lobe 0": from 30 to 50 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 21.2; z_bottom = 13; z_top = 15.
-8. **CUT polar sweep** "Web window at 108": from 88 to 128 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19; z_bottom = -0.1; z_top = 8.
-9. **ADD prism** "Keystone on lobe 72": outline (x, y) (-8.805, 17.703) (-11.705, 20.572) (-14.523, 18.671) (-12.452, 15.243), extruded Z 12 to 14.
-10. **CUT polar sweep** "Step groove on lobe 72": from 102 to 122 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 21.2; z_bottom = 13; z_top = 15.
-11. **CUT polar sweep** "Web window at 180": from 160 to 200 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19; z_bottom = -0.1; z_top = 8.
-12. **ADD prism** "Keystone on lobe 144": outline (x, y) (-19.557, -2.903) (-23.182, -4.775) (-22.245, -8.043) (-18.345, -7.133), extruded Z 12 to 14.
-13. **CUT polar sweep** "Step groove on lobe 144": from 174 to 194 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 21.2; z_bottom = 13; z_top = 15.
-14. **CUT polar sweep** "Web window at 252": from 232 to 272 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19; z_bottom = -0.1; z_top = 8.
-15. **ADD prism** "Keystone on lobe 216": outline (x, y) (-3.282, -19.497) (-2.623, -23.523) (0.775, -23.641) (1.115, -19.651), extruded Z 12 to 14.
-16. **CUT polar sweep** "Step groove on lobe 216": from 246 to 266 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 21.2; z_bottom = 13; z_top = 15.
-17. **CUT polar sweep** "Web window at 324": from 304 to 344 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19; z_bottom = -0.1; z_top = 8.
-18. **ADD prism** "Keystone on lobe 288": outline (x, y) (17.529, -9.147) (21.561, -9.763) (22.724, -6.568) (19.034, -5.012), extruded Z 12 to 14.
-19. **CUT polar sweep** "Step groove on lobe 288": from 318 to 338 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 21.2; z_bottom = 13; z_top = 15.
+5. **CUT polar sweep** "Deck window at 140.5: a lens, pointed both ways": from 137.5 to 143.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    137.50: 16.10   138.50: 17.05   139.50: 17.75   140.50: 18.00   141.50: 17.75   142.50: 17.05
+    143.50: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 212.5: a lens, pointed both ways": from 209.5 to 215.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    209.50: 16.10   210.50: 17.05   211.50: 17.75   212.50: 18.00   213.50: 17.75   214.50: 17.05
+    215.50: 16.10
+   ```
+7. **CUT polar sweep** "Deck window at 284.5: a lens, pointed both ways": from 281.5 to 287.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    281.50: 16.10   282.50: 17.05   283.50: 17.75   284.50: 18.00   285.50: 17.75   286.50: 17.05
+    287.50: 16.10
+   ```
+8. **CUT polar sweep** "Deck window at 356.5: a lens, pointed both ways": from 353.5 to 359.5 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    353.50: 16.10   354.50: 17.05   355.50: 17.75   356.50: 18.00   357.50: 17.75   358.50: 17.05
+    359.50: 16.10
+   ```
+9. **CUT polar sweep** "Deck window at 30: a lens, pointed both ways": from 14 to 46 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     14.00: 16.10    15.00: 16.29    16.00: 16.47    17.00: 16.65    18.00: 16.83    19.00: 17.00
+     20.00: 17.16    21.00: 17.31    22.00: 17.44    23.00: 17.57    24.00: 17.68    25.00: 17.78
+     26.00: 17.86    27.00: 17.92    28.00: 17.96    29.00: 17.99    30.00: 18.00    31.00: 17.99
+     32.00: 17.96    33.00: 17.92    34.00: 17.86    35.00: 17.78    36.00: 17.68    37.00: 17.57
+     38.00: 17.44    39.00: 17.31    40.00: 17.16    41.00: 17.00    42.00: 16.83    43.00: 16.65
+     44.00: 16.47    45.00: 16.29    46.00: 16.10
+   ```
+10. **CUT polar sweep** "Deck window at 102: a lens, pointed both ways": from 86 to 118 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     86.00: 16.10    87.00: 16.29    88.00: 16.47    89.00: 16.65    90.00: 16.83    91.00: 17.00
+     92.00: 17.16    93.00: 17.31    94.00: 17.44    95.00: 17.57    96.00: 17.68    97.00: 17.78
+     98.00: 17.86    99.00: 17.92   100.00: 17.96   101.00: 17.99   102.00: 18.00   103.00: 17.99
+    104.00: 17.96   105.00: 17.92   106.00: 17.86   107.00: 17.78   108.00: 17.68   109.00: 17.57
+    110.00: 17.44   111.00: 17.31   112.00: 17.16   113.00: 17.00   114.00: 16.83   115.00: 16.65
+    116.00: 16.47   117.00: 16.29   118.00: 16.10
+   ```
+11. **CUT polar sweep** "Deck window at 174: a lens, pointed both ways": from 158 to 190 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    158.00: 16.10   159.00: 16.29   160.00: 16.47   161.00: 16.65   162.00: 16.83   163.00: 17.00
+    164.00: 17.16   165.00: 17.31   166.00: 17.44   167.00: 17.57   168.00: 17.68   169.00: 17.78
+    170.00: 17.86   171.00: 17.92   172.00: 17.96   173.00: 17.99   174.00: 18.00   175.00: 17.99
+    176.00: 17.96   177.00: 17.92   178.00: 17.86   179.00: 17.78   180.00: 17.68   181.00: 17.57
+    182.00: 17.44   183.00: 17.31   184.00: 17.16   185.00: 17.00   186.00: 16.83   187.00: 16.65
+    188.00: 16.47   189.00: 16.29   190.00: 16.10
+   ```
+12. **CUT polar sweep** "Deck window at 246: a lens, pointed both ways": from 230 to 262 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    230.00: 16.10   231.00: 16.29   232.00: 16.47   233.00: 16.65   234.00: 16.83   235.00: 17.00
+    236.00: 17.16   237.00: 17.31   238.00: 17.44   239.00: 17.57   240.00: 17.68   241.00: 17.78
+    242.00: 17.86   243.00: 17.92   244.00: 17.96   245.00: 17.99   246.00: 18.00   247.00: 17.99
+    248.00: 17.96   249.00: 17.92   250.00: 17.86   251.00: 17.78   252.00: 17.68   253.00: 17.57
+    254.00: 17.44   255.00: 17.31   256.00: 17.16   257.00: 17.00   258.00: 16.83   259.00: 16.65
+    260.00: 16.47   261.00: 16.29   262.00: 16.10
+   ```
+13. **CUT polar sweep** "Deck window at 318: a lens, pointed both ways": from 302 to 334 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    302.00: 16.10   303.00: 16.29   304.00: 16.47   305.00: 16.65   306.00: 16.83   307.00: 17.00
+    308.00: 17.16   309.00: 17.31   310.00: 17.44   311.00: 17.57   312.00: 17.68   313.00: 17.78
+    314.00: 17.86   315.00: 17.92   316.00: 17.96   317.00: 17.99   318.00: 18.00   319.00: 17.99
+    320.00: 17.96   321.00: 17.92   322.00: 17.86   323.00: 17.78   324.00: 17.68   325.00: 17.57
+    326.00: 17.44   327.00: 17.31   328.00: 17.16   329.00: 17.00   330.00: 16.83   331.00: 16.65
+    332.00: 16.47   333.00: 16.29   334.00: 16.10
+   ```
+14. **ADD revolve** "Rim band (r 19.9..22.9, Z 0..4.6)": turn the closed (r, z) profile (19.9, 0) (22.3, 0) (22.9, 0.6) (22.9, 4) (22.3, 4.6) (19.9, 4.6) a full 360 deg about Z (144 segments).
+15. **ADD polar sweep** "Lobe from 0: a rounded lobe 2.0 mm proud, a 2.3 mm hook at 62..65": from 0 to 65 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.2 over d 48..65 (upward scoop); z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.00: 22.90     2.00: 23.24     4.00: 23.45     6.00: 23.62     8.00: 23.78    10.00: 23.92
+     12.00: 24.05    14.00: 24.17    16.00: 24.28    18.00: 24.38    20.00: 24.47    22.00: 24.55
+     24.00: 24.62    26.00: 24.69    28.00: 24.74    30.00: 24.79    32.00: 24.83    34.00: 24.86
+     36.00: 24.88    38.00: 24.90    40.00: 24.90    42.00: 24.90    44.00: 24.90    46.00: 24.90
+     48.00: 24.90    50.00: 24.90    52.00: 24.90    54.00: 24.90    56.00: 24.90    58.00: 24.90
+     60.00: 24.90    62.00: 24.90    64.00: 23.37
+   ```
+16. **CUT prism** "Keystone sunk 0.5 into lobe 0": outline (x, y) (18.860, 10.309) (20.570, 12.065) (18.892, 14.552) (16.623, 13.625), extruded Z 6.769 to 20.
+17. **CUT polar sweep** "Claw line curling out to the hook at 62": from 44 to 62.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     44.00: 23.67    45.00: 23.72    46.00: 23.77    47.00: 23.82    48.00: 23.87    49.00: 23.92
+     50.00: 23.97    51.00: 24.02    52.00: 24.06    53.00: 24.11    54.00: 24.16    55.00: 24.21
+     56.00: 24.26    57.00: 24.31    58.00: 24.36    59.00: 24.40    60.00: 24.45    61.00: 24.50
+     62.00: 24.55
+   ```
+18. **ADD polar sweep** "Lobe from 72: a rounded lobe 2.0 mm proud, a 2.3 mm hook at 134..137": from 72 to 137 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.2 over d 48..65 (upward scoop); z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     72.00: 22.90    74.00: 23.24    76.00: 23.45    78.00: 23.62    80.00: 23.78    82.00: 23.92
+     84.00: 24.05    86.00: 24.17    88.00: 24.28    90.00: 24.38    92.00: 24.47    94.00: 24.55
+     96.00: 24.62    98.00: 24.69   100.00: 24.74   102.00: 24.79   104.00: 24.83   106.00: 24.86
+    108.00: 24.88   110.00: 24.90   112.00: 24.90   114.00: 24.90   116.00: 24.90   118.00: 24.90
+    120.00: 24.90   122.00: 24.90   124.00: 24.90   126.00: 24.90   128.00: 24.90   130.00: 24.90
+    132.00: 24.90   134.00: 24.90   136.00: 23.37
+   ```
+19. **CUT prism** "Keystone sunk 0.5 into lobe 72": outline (x, y) (-3.976, 21.122) (-5.118, 23.291) (-8.002, 22.465) (-7.821, 20.020), extruded Z 6.769 to 20.
+20. **CUT polar sweep** "Claw line curling out to the hook at 134": from 116 to 134.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    116.00: 23.67   117.00: 23.72   118.00: 23.77   119.00: 23.82   120.00: 23.87   121.00: 23.92
+    122.00: 23.97   123.00: 24.02   124.00: 24.06   125.00: 24.11   126.00: 24.16   127.00: 24.21
+    128.00: 24.26   129.00: 24.31   130.00: 24.36   131.00: 24.40   132.00: 24.45   133.00: 24.50
+    134.00: 24.55
+   ```
+21. **ADD polar sweep** "Lobe from 144: a rounded lobe 2.0 mm proud, a 2.3 mm hook at 206..209": from 144 to 209 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.2 over d 48..65 (upward scoop); z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    144.00: 22.90   146.00: 23.24   148.00: 23.45   150.00: 23.62   152.00: 23.78   154.00: 23.92
+    156.00: 24.05   158.00: 24.17   160.00: 24.28   162.00: 24.38   164.00: 24.47   166.00: 24.55
+    168.00: 24.62   170.00: 24.69   172.00: 24.74   174.00: 24.79   176.00: 24.83   178.00: 24.86
+    180.00: 24.88   182.00: 24.90   184.00: 24.90   186.00: 24.90   188.00: 24.90   190.00: 24.90
+    192.00: 24.90   194.00: 24.90   196.00: 24.90   198.00: 24.90   200.00: 24.90   202.00: 24.90
+    204.00: 24.90   206.00: 24.90   208.00: 23.37
+   ```
+22. **CUT prism** "Keystone sunk 0.5 into lobe 144": outline (x, y) (-21.317, 2.746) (-23.733, 2.330) (-23.838, -0.668) (-21.457, -1.252), extruded Z 6.769 to 20.
+23. **CUT polar sweep** "Claw line curling out to the hook at 206": from 188 to 206.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    188.00: 23.67   189.00: 23.72   190.00: 23.77   191.00: 23.82   192.00: 23.87   193.00: 23.92
+    194.00: 23.97   195.00: 24.02   196.00: 24.06   197.00: 24.11   198.00: 24.16   199.00: 24.21
+    200.00: 24.26   201.00: 24.31   202.00: 24.36   203.00: 24.40   204.00: 24.45   205.00: 24.50
+    206.00: 24.55
+   ```
+24. **ADD polar sweep** "Lobe from 216: a rounded lobe 2.0 mm proud, a 2.3 mm hook at 278..281": from 216 to 281 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.2 over d 48..65 (upward scoop); z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    216.00: 22.90   218.00: 23.24   220.00: 23.45   222.00: 23.62   224.00: 23.78   226.00: 23.92
+    228.00: 24.05   230.00: 24.17   232.00: 24.28   234.00: 24.38   236.00: 24.47   238.00: 24.55
+    240.00: 24.62   242.00: 24.69   244.00: 24.74   246.00: 24.79   248.00: 24.83   250.00: 24.86
+    252.00: 24.88   254.00: 24.90   256.00: 24.90   258.00: 24.90   260.00: 24.90   262.00: 24.90
+    264.00: 24.90   266.00: 24.90   268.00: 24.90   270.00: 24.90   272.00: 24.90   274.00: 24.90
+    276.00: 24.90   278.00: 24.90   280.00: 23.37
+   ```
+25. **CUT prism** "Keystone sunk 0.5 into lobe 216": outline (x, y) (-9.199, -19.425) (-9.550, -21.852) (-6.731, -22.878) (-5.440, -20.793), extruded Z 6.769 to 20.
+26. **CUT polar sweep** "Claw line curling out to the hook at 278": from 260 to 278.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    260.00: 23.67   261.00: 23.72   262.00: 23.77   263.00: 23.82   264.00: 23.87   265.00: 23.92
+    266.00: 23.97   267.00: 24.02   268.00: 24.06   269.00: 24.11   270.00: 24.16   271.00: 24.21
+    272.00: 24.26   273.00: 24.31   274.00: 24.36   275.00: 24.40   276.00: 24.45   277.00: 24.50
+    278.00: 24.55
+   ```
+27. **ADD polar sweep** "Lobe from 288: a rounded lobe 2.0 mm proud, a 2.3 mm hook at 350..353": from 288 to 353 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.2 over d 48..65 (upward scoop); z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    288.00: 22.90   290.00: 23.24   292.00: 23.45   294.00: 23.62   296.00: 23.78   298.00: 23.92
+    300.00: 24.05   302.00: 24.17   304.00: 24.28   306.00: 24.38   308.00: 24.47   310.00: 24.55
+    312.00: 24.62   314.00: 24.69   316.00: 24.74   318.00: 24.79   320.00: 24.83   322.00: 24.86
+    324.00: 24.88   326.00: 24.90   328.00: 24.90   330.00: 24.90   332.00: 24.90   334.00: 24.90
+    336.00: 24.90   338.00: 24.90   340.00: 24.90   342.00: 24.90   344.00: 24.90   346.00: 24.90
+    348.00: 24.90   350.00: 24.90   352.00: 23.37
+   ```
+28. **CUT prism** "Keystone sunk 0.5 into lobe 288": outline (x, y) (15.632, -14.751) (17.831, -15.835) (19.678, -13.471) (18.095, -11.599), extruded Z 6.769 to 20.
+29. **CUT polar sweep** "Claw line curling out to the hook at 350": from 332 to 350.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    332.00: 23.67   333.00: 23.72   334.00: 23.77   335.00: 23.82   336.00: 23.87   337.00: 23.92
+    338.00: 23.97   339.00: 24.02   340.00: 24.06   341.00: 24.11   342.00: 24.16   343.00: 24.21
+    344.00: 24.26   345.00: 24.31   346.00: 24.36   347.00: 24.40   348.00: 24.45   349.00: 24.50
+    350.00: 24.55
+   ```
+30. **CUT revolve** "Underside channel (r 20.4..22.3, 3.4 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22.3, -0.1) (22.3, 3) (21.9, 3.4) (20.4, 3.4) a full 360 deg about Z (144 segments).
 
 <a id="seraph"></a>
 ### Seraph
@@ -5418,550 +5594,763 @@ Expected when done: volume 12 mm³, mass 0.01 g, Z 4.9 to 5.3, largest radius 15
 <a id="rampart"></a>
 ### Rampart
 
-Defense, Mk II: a heavy smooth wall with four low Earth-style heads (1.2 mm proud, one sheer face each, a beak on top) and a catch lip. Lighter: 44 g.
+Pro defense, symmetric: the wall. A heavy ring with four low battlements, crenellated on top, each standing on a step of only 0.9 mm at both ends. Almost round: blows slide off in either spin, and a blade bites a battlement only now and then.
 
-Computed mass 41.70 g.
+Computed mass 43.95 g.
 
-> Before: a plain ring, nothing to catch. Now four heads give a smash attack a sheer face to bite, and the catch lip gives an upper attack an edge to lift.
-> Lighter (47 to 44 g) and a lower defense rating, so a clean hit can ring it out.
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Steps 0.9 mm at both ends: the smallest hooks of all, so it is rung out rarely (HOOK_BITE); beaten mainly by stamina.
+> Catch lip 1.0 (was 1.4): nothing under the rim for an upper attack.
 
 #### Rampart fusion wheel
 
-Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 6318 mm³, mass 41.70 g, Z 0 to 14.6, largest radius 24.57 mm.
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6660 mm³, mass 43.95 g, Z 0 to 6.6, largest radius 24.90 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.9) (13, 11.4) (11, 11.4) a full 360 deg about Z (144 segments).
-2. **ADD revolve** "Inner web": turn the closed (r, z) profile (11.2, 4.2) (20.2, 4.2) (20.2, 7.6) (11.2, 7.6) a full 360 deg about Z (144 segments).
-3. **ADD polar sweep** "Rim wall with the catch heads": from 0 to 360 deg (one column every 0.4 deg, 15 across the radius); r_in = 19.6; r_out = outline - 0.5 (the wall stands back from the catch lip); z_bottom = 1.35; z_top = 12.4 rising to 13.6 on the heads (k = how far a head stands out), outer edge rounded.
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Rampart deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Rampart cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 0: a lens, pointed both ways": from -16 to 16 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 22.89     2.00: 22.89     4.00: 22.89     6.00: 22.89     8.00: 22.89    10.00: 22.89
-     12.00: 22.89    14.00: 22.89    16.00: 22.89    18.00: 22.89    20.00: 22.89    22.00: 22.89
-     24.00: 22.89    26.00: 22.89    28.00: 22.89    30.00: 22.89    32.00: 22.89    34.00: 22.89
-     36.00: 22.89    38.00: 22.89    40.00: 22.89    42.00: 22.89    44.00: 22.89    46.00: 22.89
-     48.00: 22.89    50.00: 22.89    52.00: 22.91    54.00: 22.95    56.00: 23.03    58.00: 23.12
-     60.00: 23.23
+    -16.00: 16.10   -15.00: 16.29   -14.00: 16.47   -13.00: 16.65   -12.00: 16.83   -11.00: 17.00
+    -10.00: 17.16    -9.00: 17.31    -8.00: 17.44    -7.00: 17.57    -6.00: 17.68    -5.00: 17.78
+     -4.00: 17.86    -3.00: 17.92    -2.00: 17.96    -1.00: 17.99     0.00: 18.00     1.00: 17.99
+      2.00: 17.96     3.00: 17.92     4.00: 17.86     5.00: 17.78     6.00: 17.68     7.00: 17.57
+      8.00: 17.44     9.00: 17.31    10.00: 17.16    11.00: 17.00    12.00: 16.83    13.00: 16.65
+     14.00: 16.47    15.00: 16.29    16.00: 16.10
    ```
-4. **ADD polar sweep** "Catch lip: the lowest 1.4 mm, 0.5 mm proud of the wall, square underside": from 0 to 360 deg (one column every 0.4 deg, 2 across the radius); r_in = 19.6; r_out = 24.569 * (0.952 + 0.048*smoothstep(50, 78, d)*(1 - smoothstep(80, 83, d)), d = 90u: a smooth wall, then a head climbing 1.2 mm to a sheer face), u = frac(a/90)  (4 repeats); z_bottom = 0; z_top = 1.4.
+5. **CUT polar sweep** "Deck window at 90: a lens, pointed both ways": from 74 to 106 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 23.39     2.00: 23.39     4.00: 23.39     6.00: 23.39     8.00: 23.39    10.00: 23.39
-     12.00: 23.39    14.00: 23.39    16.00: 23.39    18.00: 23.39    20.00: 23.39    22.00: 23.39
-     24.00: 23.39    26.00: 23.39    28.00: 23.39    30.00: 23.39    32.00: 23.39    34.00: 23.39
-     36.00: 23.39    38.00: 23.39    40.00: 23.39    42.00: 23.39    44.00: 23.39    46.00: 23.39
-     48.00: 23.39    50.00: 23.39    52.00: 23.41    54.00: 23.45    56.00: 23.53    58.00: 23.62
-     60.00: 23.73
+     74.00: 16.10    75.00: 16.29    76.00: 16.47    77.00: 16.65    78.00: 16.83    79.00: 17.00
+     80.00: 17.16    81.00: 17.31    82.00: 17.44    83.00: 17.57    84.00: 17.68    85.00: 17.78
+     86.00: 17.86    87.00: 17.92    88.00: 17.96    89.00: 17.99    90.00: 18.00    91.00: 17.99
+     92.00: 17.96    93.00: 17.92    94.00: 17.86    95.00: 17.78    96.00: 17.68    97.00: 17.57
+     98.00: 17.44    99.00: 17.31   100.00: 17.16   101.00: 17.00   102.00: 16.83   103.00: 16.65
+    104.00: 16.47   105.00: 16.29   106.00: 16.10
    ```
-5. **CUT revolve** "Underside channel inside the rim": turn the closed (r, z) profile (20.2, -0.1) (22.9, -0.1) (22.9, 10.6) (20.2, 10.6) a full 360 deg about Z (144 segments).
-6. **ADD prism** "Beak on head 70": outline (x, y) (7.517, 17.956) (7.963, 21.596) (7.293, 22.445) (6.251, 22.152) (4.473, 18.945), extruded Z 12.6 to 14.6.
-7. **CUT prism** "Oval pocket at 25": 26-point outline centred near (15.04, 7.02), extruded Z 3.6 to 8.1. Points (x, y):
+6. **CUT polar sweep** "Deck window at 180: a lens, pointed both ways": from 164 to 196 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (15.420,9.287) (15.238,9.573) (14.987,9.802) (14.686,9.959) (14.355,10.033) (14.016,10.018)
-   (13.692,9.916) (13.406,9.733) (13.177,9.483) (13.020,9.182) (12.947,8.851) (12.961,8.512)
-   (13.064,8.188) (14.669,4.744) (14.852,4.458) (15.102,4.229) (15.403,4.072) (15.734,3.998)
-   (16.073,4.013) (16.397,4.115) (16.683,4.298) (16.913,4.548) (17.069,4.849) (17.143,5.180)
-   (17.128,5.519) (17.026,5.843)
+    164.00: 16.10   165.00: 16.29   166.00: 16.47   167.00: 16.65   168.00: 16.83   169.00: 17.00
+    170.00: 17.16   171.00: 17.31   172.00: 17.44   173.00: 17.57   174.00: 17.68   175.00: 17.78
+    176.00: 17.86   177.00: 17.92   178.00: 17.96   179.00: 17.99   180.00: 18.00   181.00: 17.99
+    182.00: 17.96   183.00: 17.92   184.00: 17.86   185.00: 17.78   186.00: 17.68   187.00: 17.57
+    188.00: 17.44   189.00: 17.31   190.00: 17.16   191.00: 17.00   192.00: 16.83   193.00: 16.65
+    194.00: 16.47   195.00: 16.29   196.00: 16.10
    ```
-8. **ADD prism** "Beak on head 160": outline (x, y) (-17.956, 7.517) (-21.596, 7.963) (-22.445, 7.293) (-22.152, 6.251) (-18.945, 4.473), extruded Z 12.6 to 14.6.
-9. **CUT prism** "Oval pocket at 115": 26-point outline centred near (-7.02, 15.04), extruded Z 3.6 to 8.1. Points (x, y):
+7. **CUT polar sweep** "Deck window at 270: a lens, pointed both ways": from 254 to 286 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (-9.287,15.420) (-9.573,15.238) (-9.802,14.987) (-9.959,14.686) (-10.033,14.355) (-10.018,14.016)
-   (-9.916,13.692) (-9.733,13.406) (-9.483,13.177) (-9.182,13.020) (-8.851,12.947) (-8.512,12.961)
-   (-8.188,13.064) (-4.744,14.669) (-4.458,14.852) (-4.229,15.102) (-4.072,15.403) (-3.998,15.734)
-   (-4.013,16.073) (-4.115,16.397) (-4.298,16.683) (-4.548,16.913) (-4.849,17.069) (-5.180,17.143)
-   (-5.519,17.128) (-5.843,17.026)
+    254.00: 16.10   255.00: 16.29   256.00: 16.47   257.00: 16.65   258.00: 16.83   259.00: 17.00
+    260.00: 17.16   261.00: 17.31   262.00: 17.44   263.00: 17.57   264.00: 17.68   265.00: 17.78
+    266.00: 17.86   267.00: 17.92   268.00: 17.96   269.00: 17.99   270.00: 18.00   271.00: 17.99
+    272.00: 17.96   273.00: 17.92   274.00: 17.86   275.00: 17.78   276.00: 17.68   277.00: 17.57
+    278.00: 17.44   279.00: 17.31   280.00: 17.16   281.00: 17.00   282.00: 16.83   283.00: 16.65
+    284.00: 16.47   285.00: 16.29   286.00: 16.10
    ```
-10. **ADD prism** "Beak on head 250": outline (x, y) (-7.517, -17.956) (-7.963, -21.596) (-7.293, -22.445) (-6.251, -22.152) (-4.473, -18.945), extruded Z 12.6 to 14.6.
-11. **CUT prism** "Oval pocket at 205": 26-point outline centred near (-15.04, -7.02), extruded Z 3.6 to 8.1. Points (x, y):
+8. **ADD revolve** "Rim band (r 19.9..23.6, Z 0..5)": turn the closed (r, z) profile (19.9, 0) (23, 0) (23.6, 0.6) (23.6, 4.4) (23, 5) (19.9, 5) a full 360 deg about Z (144 segments).
+9. **ADD polar sweep** "Head 1 at 17..73: symmetric, a sheer step at both ends": from 17 to 73 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (-15.420,-9.287) (-15.238,-9.573) (-14.987,-9.802) (-14.686,-9.959) (-14.355,-10.033) (-14.016,-10.018)
-   (-13.692,-9.916) (-13.406,-9.733) (-13.177,-9.483) (-13.020,-9.182) (-12.947,-8.851) (-12.961,-8.512)
-   (-13.064,-8.188) (-14.669,-4.744) (-14.852,-4.458) (-15.102,-4.229) (-15.403,-4.072) (-15.734,-3.998)
-   (-16.073,-4.013) (-16.397,-4.115) (-16.683,-4.298) (-16.913,-4.548) (-17.069,-4.849) (-17.143,-5.180)
-   (-17.128,-5.519) (-17.026,-5.843)
+     17.00: 23.60    19.00: 24.45    21.00: 24.59    23.00: 24.63    25.00: 24.67    27.00: 24.71
+     29.00: 24.75    31.00: 24.78    33.00: 24.81    35.00: 24.84    37.00: 24.86    39.00: 24.88
+     41.00: 24.89    43.00: 24.90    45.00: 24.90    47.00: 24.90    49.00: 24.89    51.00: 24.88
+     53.00: 24.86    55.00: 24.84    57.00: 24.81    59.00: 24.78    61.00: 24.75    63.00: 24.71
+     65.00: 24.67    67.00: 24.63    69.00: 24.59    71.00: 24.45    73.00: 23.60
    ```
-12. **ADD prism** "Beak on head 340": outline (x, y) (17.956, -7.517) (21.596, -7.963) (22.445, -7.293) (22.152, -6.251) (18.945, -4.473), extruded Z 12.6 to 14.6.
-13. **CUT prism** "Oval pocket at 295": 26-point outline centred near (7.02, -15.04), extruded Z 3.6 to 8.1. Points (x, y):
+10. **CUT polar sweep** "Crenel at 31": from 29.9 to 32.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+11. **CUT polar sweep** "Crenel at 45": from 43.9 to 46.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+12. **CUT polar sweep** "Crenel at 59": from 57.9 to 60.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+13. **ADD polar sweep** "Head 2 at 107..163: symmetric, a sheer step at both ends": from 107 to 163 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (9.287,-15.420) (9.573,-15.238) (9.802,-14.987) (9.959,-14.686) (10.033,-14.355) (10.018,-14.016)
-   (9.916,-13.692) (9.733,-13.406) (9.483,-13.177) (9.182,-13.020) (8.851,-12.947) (8.512,-12.961)
-   (8.188,-13.064) (4.744,-14.669) (4.458,-14.852) (4.229,-15.102) (4.072,-15.403) (3.998,-15.734)
-   (4.013,-16.073) (4.115,-16.397) (4.298,-16.683) (4.548,-16.913) (4.849,-17.069) (5.180,-17.143)
-   (5.519,-17.128) (5.843,-17.026)
+    107.00: 23.60   109.00: 24.45   111.00: 24.59   113.00: 24.63   115.00: 24.67   117.00: 24.71
+    119.00: 24.75   121.00: 24.78   123.00: 24.81   125.00: 24.84   127.00: 24.86   129.00: 24.88
+    131.00: 24.89   133.00: 24.90   135.00: 24.90   137.00: 24.90   139.00: 24.89   141.00: 24.88
+    143.00: 24.86   145.00: 24.84   147.00: 24.81   149.00: 24.78   151.00: 24.75   153.00: 24.71
+    155.00: 24.67   157.00: 24.63   159.00: 24.59   161.00: 24.45   163.00: 23.60
    ```
+14. **CUT polar sweep** "Crenel at 121": from 119.9 to 122.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+15. **CUT polar sweep** "Crenel at 135": from 133.9 to 136.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+16. **CUT polar sweep** "Crenel at 149": from 147.9 to 150.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+17. **ADD polar sweep** "Head 3 at 197..253: symmetric, a sheer step at both ends": from 197 to 253 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    197.00: 23.60   199.00: 24.45   201.00: 24.59   203.00: 24.63   205.00: 24.67   207.00: 24.71
+    209.00: 24.75   211.00: 24.78   213.00: 24.81   215.00: 24.84   217.00: 24.86   219.00: 24.88
+    221.00: 24.89   223.00: 24.90   225.00: 24.90   227.00: 24.90   229.00: 24.89   231.00: 24.88
+    233.00: 24.86   235.00: 24.84   237.00: 24.81   239.00: 24.78   241.00: 24.75   243.00: 24.71
+    245.00: 24.67   247.00: 24.63   249.00: 24.59   251.00: 24.45   253.00: 23.60
+   ```
+18. **CUT polar sweep** "Crenel at 211": from 209.9 to 212.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+19. **CUT polar sweep** "Crenel at 225": from 223.9 to 226.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+20. **CUT polar sweep** "Crenel at 239": from 237.9 to 240.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+21. **ADD polar sweep** "Head 4 at 287..343: symmetric, a sheer step at both ends": from 287 to 343 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    287.00: 23.60   289.00: 24.45   291.00: 24.59   293.00: 24.63   295.00: 24.67   297.00: 24.71
+    299.00: 24.75   301.00: 24.78   303.00: 24.81   305.00: 24.84   307.00: 24.86   309.00: 24.88
+    311.00: 24.89   313.00: 24.90   315.00: 24.90   317.00: 24.90   319.00: 24.89   321.00: 24.88
+    323.00: 24.86   325.00: 24.84   327.00: 24.81   329.00: 24.78   331.00: 24.75   333.00: 24.71
+    335.00: 24.67   337.00: 24.63   339.00: 24.59   341.00: 24.45   343.00: 23.60
+   ```
+22. **CUT polar sweep** "Crenel at 301": from 299.9 to 302.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+23. **CUT polar sweep** "Crenel at 315": from 313.9 to 316.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+24. **CUT polar sweep** "Crenel at 329": from 327.9 to 330.1 deg (one column every 0.3 deg, 15 across the radius); r_in = 21.6; r_out = 26; z_bottom = top - 0.8; z_top = 40.
+25. **CUT revolve** "Underside channel (r 20.4..22.9, 0.6 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22.9, -0.1) (22.9, 0.2) (22.5, 0.6) (20.4, 0.6) a full 360 deg about Z (144 segments).
 
 <a id="granite"></a>
 ### Granite
 
-Defense, Mk II: four broad sloped wings, each ending in a Thermal-style knuckle and hook (a sheer face 2.8 mm deep), ribbed tops and a catch lip. Lighter: 44 g.
+Pro defense, symmetric: four stone crags on a heavy rim band. Each rises from both ends to a peak in the middle, with stratum cracks across it, and stands on a short hook at each end. Blows slide over the crags in either spin; only a blade meeting a hook square can bite, so it is rung out rarely.
 
-Computed mass 42.07 g.
+Computed mass 43.94 g.
 
-> Before: the wings sloped into tiny gaps and blows slid off. Now each crest ends in a knuckle with a sheer hook face for an attacker to catch.
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Symmetric (the owner: defense wheels symmetric): a 1.3 mm hook at both ends of every crag, so it bites, rarely, the same in either spin (HOOK_BITE). The band under the gaps keeps them shallow.
+> Catch lip 1.05 (was 1.3): no scooped underside, so an upper attack rarely lifts it (lesson 67: Updraft rang the old Granite out 9 times in 10).
 
 #### Granite fusion wheel
 
-Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 6375 mm³, mass 42.07 g, Z 0 to 14.4, largest radius 25.00 mm.
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6657 mm³, mass 43.94 g, Z 0 to 7.8, largest radius 24.90 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.7) (13, 11.2) (11, 11.2) a full 360 deg about Z (144 segments).
-2. **ADD revolve** "Inner web": turn the closed (r, z) profile (11.2, 4) (19.8, 4) (19.8, 7.6) (11.2, 7.6) a full 360 deg about Z (144 segments).
-3. **ADD polar sweep** "Rim wall with the catch heads": from 0 to 360 deg (one column every 0.4 deg, 15 across the radius); r_in = 19.2; r_out = outline - 0.5 (the wall stands back from the catch lip); z_bottom = 1.35; z_top = 11.8 rising to 14.4 on the heads (k = how far a head stands out), outer edge rounded.
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 21.00     2.00: 21.13     4.00: 21.23     6.00: 21.32     8.00: 21.40    10.00: 21.48
-     12.00: 21.56    14.00: 21.63    16.00: 21.70    18.00: 21.77    20.00: 21.84    22.00: 21.91
-     24.00: 21.97    26.00: 22.04    28.00: 22.10    30.00: 22.16    32.00: 22.23    34.00: 22.29
-     36.00: 22.35    38.00: 22.41    40.00: 22.47    42.00: 22.52    44.00: 22.58    46.00: 22.64
-     48.00: 22.70    50.00: 22.75    52.00: 22.81    54.00: 22.86    56.00: 22.92    58.00: 22.97
-     60.00: 23.03
-   ```
-4. **ADD polar sweep** "Catch lip: the lowest 1.4 mm, 0.5 mm proud of the wall, square underside": from 0 to 360 deg (one column every 0.4 deg, 2 across the radius); r_in = 19.2; r_out = 25 * (slopeQuad with a knuckle: (0.89 + 0.11*(d/84)^0.8 + 0.035*smoothstep(74, 81, d)) / 1.035, sheer at 84..87, d = 90u), u = frac(a/90)  (4 repeats); z_bottom = 0; z_top = 1.4.
-
-   r_out sampled (angle deg : radius mm) over one repeat:
-   ```
-      0.00: 21.50     2.00: 21.63     4.00: 21.73     6.00: 21.82     8.00: 21.90    10.00: 21.98
-     12.00: 22.06    14.00: 22.13    16.00: 22.20    18.00: 22.27    20.00: 22.34    22.00: 22.41
-     24.00: 22.47    26.00: 22.54    28.00: 22.60    30.00: 22.66    32.00: 22.73    34.00: 22.79
-     36.00: 22.85    38.00: 22.91    40.00: 22.97    42.00: 23.02    44.00: 23.08    46.00: 23.14
-     48.00: 23.20    50.00: 23.25    52.00: 23.31    54.00: 23.36    56.00: 23.42    58.00: 23.47
-     60.00: 23.53
-   ```
-5. **CUT revolve** "Underside channel inside the rim": turn the closed (r, z) profile (19.8, -0.1) (22.6, -0.1) (22.6, 9.4) (19.8, 9.4) a full 360 deg about Z (144 segments).
-6. **CUT polar sweep** "Web window at 45": from 34 to 56 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.7.
-7. **CUT polar sweep** "Web window at 135": from 124 to 146 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.7.
-8. **CUT polar sweep** "Web window at 225": from 214 to 236 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.7.
-9. **CUT polar sweep** "Web window at 315": from 304 to 326 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.7.
-10. **CUT polar sweep** "Wing rib groove 0 on wing 0": from 20 to 23 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Granite deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Granite cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 45: a lens, pointed both ways": from 27 to 63 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-     20.00: 20.94    21.00: 20.97    22.00: 21.01    23.00: 21.04
+     27.00: 16.10    28.00: 16.27    29.00: 16.43    30.00: 16.59    31.00: 16.75    32.00: 16.90
+     33.00: 17.05    34.00: 17.19    35.00: 17.32    36.00: 17.44    37.00: 17.56    38.00: 17.66
+     39.00: 17.75    40.00: 17.82    41.00: 17.89    42.00: 17.94    43.00: 17.97    44.00: 17.99
+     45.00: 18.00    46.00: 17.99    47.00: 17.97    48.00: 17.94    49.00: 17.89    50.00: 17.82
+     51.00: 17.75    52.00: 17.66    53.00: 17.56    54.00: 17.44    55.00: 17.32    56.00: 17.19
+     57.00: 17.05    58.00: 16.90    59.00: 16.75    60.00: 16.59    61.00: 16.43    62.00: 16.27
+     63.00: 16.10
    ```
-11. **CUT polar sweep** "Wing rib groove 1 on wing 0": from 38 to 41 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+5. **CUT polar sweep** "Deck window at 135: a lens, pointed both ways": from 117 to 153 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-     38.00: 21.51    39.00: 21.54    40.00: 21.57    41.00: 21.59
+    117.00: 16.10   118.00: 16.27   119.00: 16.43   120.00: 16.59   121.00: 16.75   122.00: 16.90
+    123.00: 17.05   124.00: 17.19   125.00: 17.32   126.00: 17.44   127.00: 17.56   128.00: 17.66
+    129.00: 17.75   130.00: 17.82   131.00: 17.89   132.00: 17.94   133.00: 17.97   134.00: 17.99
+    135.00: 18.00   136.00: 17.99   137.00: 17.97   138.00: 17.94   139.00: 17.89   140.00: 17.82
+    141.00: 17.75   142.00: 17.66   143.00: 17.56   144.00: 17.44   145.00: 17.32   146.00: 17.19
+    147.00: 17.05   148.00: 16.90   149.00: 16.75   150.00: 16.59   151.00: 16.43   152.00: 16.27
+    153.00: 16.10
    ```
-12. **CUT polar sweep** "Wing rib groove 2 on wing 0": from 56 to 59 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+6. **CUT polar sweep** "Deck window at 225: a lens, pointed both ways": from 207 to 243 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-     56.00: 22.02    57.00: 22.05    58.00: 22.07    59.00: 22.10
+    207.00: 16.10   208.00: 16.27   209.00: 16.43   210.00: 16.59   211.00: 16.75   212.00: 16.90
+    213.00: 17.05   214.00: 17.19   215.00: 17.32   216.00: 17.44   217.00: 17.56   218.00: 17.66
+    219.00: 17.75   220.00: 17.82   221.00: 17.89   222.00: 17.94   223.00: 17.97   224.00: 17.99
+    225.00: 18.00   226.00: 17.99   227.00: 17.97   228.00: 17.94   229.00: 17.89   230.00: 17.82
+    231.00: 17.75   232.00: 17.66   233.00: 17.56   234.00: 17.44   235.00: 17.32   236.00: 17.19
+    237.00: 17.05   238.00: 16.90   239.00: 16.75   240.00: 16.59   241.00: 16.43   242.00: 16.27
+    243.00: 16.10
    ```
-13. **CUT polar sweep** "Wing rib groove 0 on wing 90": from 110 to 113 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+7. **CUT polar sweep** "Deck window at 315: a lens, pointed both ways": from 297 to 333 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    110.00: 20.94   111.00: 20.97   112.00: 21.01   113.00: 21.04
+    297.00: 16.10   298.00: 16.27   299.00: 16.43   300.00: 16.59   301.00: 16.75   302.00: 16.90
+    303.00: 17.05   304.00: 17.19   305.00: 17.32   306.00: 17.44   307.00: 17.56   308.00: 17.66
+    309.00: 17.75   310.00: 17.82   311.00: 17.89   312.00: 17.94   313.00: 17.97   314.00: 17.99
+    315.00: 18.00   316.00: 17.99   317.00: 17.97   318.00: 17.94   319.00: 17.89   320.00: 17.82
+    321.00: 17.75   322.00: 17.66   323.00: 17.56   324.00: 17.44   325.00: 17.32   326.00: 17.19
+    327.00: 17.05   328.00: 16.90   329.00: 16.75   330.00: 16.59   331.00: 16.43   332.00: 16.27
+    333.00: 16.10
    ```
-14. **CUT polar sweep** "Wing rib groove 1 on wing 90": from 128 to 131 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+8. **ADD revolve** "Rim band (r 19.9..23, Z 0..4.6): the weight at the rim and the floor of the gaps": turn the closed (r, z) profile (19.9, 0) (22.4, 0) (23, 0.6) (23, 4) (22.4, 4.6) (19.9, 4.6) a full 360 deg about Z (144 segments).
+9. **ADD polar sweep** "Crag 5..85: symmetric, rising to a peak at 45, a 1.3 mm hook at each end": from 5 to 85 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1.1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-    128.00: 21.51   129.00: 21.54   130.00: 21.57   131.00: 21.59
+      5.00: 23.00     7.00: 24.21     9.00: 24.39    11.00: 24.44    13.00: 24.49    15.00: 24.53
+     17.00: 24.57    19.00: 24.61    21.00: 24.65    23.00: 24.69    25.00: 24.72    27.00: 24.76
+     29.00: 24.79    31.00: 24.81    33.00: 24.83    35.00: 24.85    37.00: 24.87    39.00: 24.88
+     41.00: 24.89    43.00: 24.90    45.00: 24.90    47.00: 24.90    49.00: 24.89    51.00: 24.88
+     53.00: 24.87    55.00: 24.85    57.00: 24.83    59.00: 24.81    61.00: 24.79    63.00: 24.76
+     65.00: 24.72    67.00: 24.69    69.00: 24.65    71.00: 24.61    73.00: 24.57    75.00: 24.53
+     77.00: 24.49    79.00: 24.44    81.00: 24.39    83.00: 24.21    85.00: 23.00
    ```
-15. **CUT polar sweep** "Wing rib groove 2 on wing 90": from 146 to 149 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+10. **CUT polar sweep** "Crag edge line, 9..81": from 9 to 81 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
 
    r_out sampled (angle deg : radius mm):
    ```
-    146.00: 22.02   147.00: 22.05   148.00: 22.07   149.00: 22.10
+      9.00: 23.17    11.00: 23.22    13.00: 23.26    15.00: 23.30    17.00: 23.35    19.00: 23.39
+     21.00: 23.43    23.00: 23.46    25.00: 23.50    27.00: 23.53    29.00: 23.56    31.00: 23.59
+     33.00: 23.61    35.00: 23.63    37.00: 23.65    39.00: 23.66    41.00: 23.67    43.00: 23.67
+     45.00: 23.67    47.00: 23.67    49.00: 23.67    51.00: 23.66    53.00: 23.65    55.00: 23.63
+     57.00: 23.61    59.00: 23.59    61.00: 23.56    63.00: 23.53    65.00: 23.50    67.00: 23.46
+     69.00: 23.43    71.00: 23.39    73.00: 23.35    75.00: 23.30    77.00: 23.26    79.00: 23.22
+     81.00: 23.17
    ```
-16. **CUT polar sweep** "Wing rib groove 0 on wing 180": from 200 to 203 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+11. **CUT polar sweep** "Stratum crack 1 at 27": from 26.65 to 27.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+12. **CUT polar sweep** "Stratum crack 2 at 45": from 44.65 to 45.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+13. **CUT polar sweep** "Stratum crack 3 at 63": from 62.65 to 63.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+14. **ADD polar sweep** "Crag 95..175: symmetric, rising to a peak at 135, a 1.3 mm hook at each end": from 95 to 175 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1.1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-    200.00: 20.94   201.00: 20.97   202.00: 21.01   203.00: 21.04
+     95.00: 23.00    97.00: 24.21    99.00: 24.39   101.00: 24.44   103.00: 24.49   105.00: 24.53
+    107.00: 24.57   109.00: 24.61   111.00: 24.65   113.00: 24.69   115.00: 24.72   117.00: 24.76
+    119.00: 24.79   121.00: 24.81   123.00: 24.83   125.00: 24.85   127.00: 24.87   129.00: 24.88
+    131.00: 24.89   133.00: 24.90   135.00: 24.90   137.00: 24.90   139.00: 24.89   141.00: 24.88
+    143.00: 24.87   145.00: 24.85   147.00: 24.83   149.00: 24.81   151.00: 24.79   153.00: 24.76
+    155.00: 24.72   157.00: 24.69   159.00: 24.65   161.00: 24.61   163.00: 24.57   165.00: 24.53
+    167.00: 24.49   169.00: 24.44   171.00: 24.39   173.00: 24.21   175.00: 23.00
    ```
-17. **CUT polar sweep** "Wing rib groove 1 on wing 180": from 218 to 221 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+15. **CUT polar sweep** "Crag edge line, 99..171": from 99 to 171 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
 
    r_out sampled (angle deg : radius mm):
    ```
-    218.00: 21.51   219.00: 21.54   220.00: 21.57   221.00: 21.59
+     99.00: 23.17   101.00: 23.22   103.00: 23.26   105.00: 23.30   107.00: 23.35   109.00: 23.39
+    111.00: 23.43   113.00: 23.46   115.00: 23.50   117.00: 23.53   119.00: 23.56   121.00: 23.59
+    123.00: 23.61   125.00: 23.63   127.00: 23.65   129.00: 23.66   131.00: 23.67   133.00: 23.67
+    135.00: 23.67   137.00: 23.67   139.00: 23.67   141.00: 23.66   143.00: 23.65   145.00: 23.63
+    147.00: 23.61   149.00: 23.59   151.00: 23.56   153.00: 23.53   155.00: 23.50   157.00: 23.46
+    159.00: 23.43   161.00: 23.39   163.00: 23.35   165.00: 23.30   167.00: 23.26   169.00: 23.22
+    171.00: 23.17
    ```
-18. **CUT polar sweep** "Wing rib groove 2 on wing 180": from 236 to 239 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+16. **CUT polar sweep** "Stratum crack 1 at 117": from 116.65 to 117.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+17. **CUT polar sweep** "Stratum crack 2 at 135": from 134.65 to 135.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+18. **CUT polar sweep** "Stratum crack 3 at 153": from 152.65 to 153.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+19. **ADD polar sweep** "Crag 185..265: symmetric, rising to a peak at 225, a 1.3 mm hook at each end": from 185 to 265 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1.1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-    236.00: 22.02   237.00: 22.05   238.00: 22.07   239.00: 22.10
+    185.00: 23.00   187.00: 24.21   189.00: 24.39   191.00: 24.44   193.00: 24.49   195.00: 24.53
+    197.00: 24.57   199.00: 24.61   201.00: 24.65   203.00: 24.69   205.00: 24.72   207.00: 24.76
+    209.00: 24.79   211.00: 24.81   213.00: 24.83   215.00: 24.85   217.00: 24.87   219.00: 24.88
+    221.00: 24.89   223.00: 24.90   225.00: 24.90   227.00: 24.90   229.00: 24.89   231.00: 24.88
+    233.00: 24.87   235.00: 24.85   237.00: 24.83   239.00: 24.81   241.00: 24.79   243.00: 24.76
+    245.00: 24.72   247.00: 24.69   249.00: 24.65   251.00: 24.61   253.00: 24.57   255.00: 24.53
+    257.00: 24.49   259.00: 24.44   261.00: 24.39   263.00: 24.21   265.00: 23.00
    ```
-19. **CUT polar sweep** "Wing rib groove 0 on wing 270": from 290 to 293 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+20. **CUT polar sweep** "Crag edge line, 189..261": from 189 to 261 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
 
    r_out sampled (angle deg : radius mm):
    ```
-    290.00: 20.94   291.00: 20.97   292.00: 21.01   293.00: 21.04
+    189.00: 23.17   191.00: 23.22   193.00: 23.26   195.00: 23.30   197.00: 23.35   199.00: 23.39
+    201.00: 23.43   203.00: 23.46   205.00: 23.50   207.00: 23.53   209.00: 23.56   211.00: 23.59
+    213.00: 23.61   215.00: 23.63   217.00: 23.65   219.00: 23.66   221.00: 23.67   223.00: 23.67
+    225.00: 23.67   227.00: 23.67   229.00: 23.67   231.00: 23.66   233.00: 23.65   235.00: 23.63
+    237.00: 23.61   239.00: 23.59   241.00: 23.56   243.00: 23.53   245.00: 23.50   247.00: 23.46
+    249.00: 23.43   251.00: 23.39   253.00: 23.35   255.00: 23.30   257.00: 23.26   259.00: 23.22
+    261.00: 23.17
    ```
-20. **CUT polar sweep** "Wing rib groove 1 on wing 270": from 308 to 311 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+21. **CUT polar sweep** "Stratum crack 1 at 207": from 206.65 to 207.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+22. **CUT polar sweep** "Stratum crack 2 at 225": from 224.65 to 225.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+23. **CUT polar sweep** "Stratum crack 3 at 243": from 242.65 to 243.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+24. **ADD polar sweep** "Crag 275..355: symmetric, rising to a peak at 315, a 1.3 mm hook at each end": from 275 to 355 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1.1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-    308.00: 21.51   309.00: 21.54   310.00: 21.57   311.00: 21.59
+    275.00: 23.00   277.00: 24.21   279.00: 24.39   281.00: 24.44   283.00: 24.49   285.00: 24.53
+    287.00: 24.57   289.00: 24.61   291.00: 24.65   293.00: 24.69   295.00: 24.72   297.00: 24.76
+    299.00: 24.79   301.00: 24.81   303.00: 24.83   305.00: 24.85   307.00: 24.87   309.00: 24.88
+    311.00: 24.89   313.00: 24.90   315.00: 24.90   317.00: 24.90   319.00: 24.89   321.00: 24.88
+    323.00: 24.87   325.00: 24.85   327.00: 24.83   329.00: 24.81   331.00: 24.79   333.00: 24.76
+    335.00: 24.72   337.00: 24.69   339.00: 24.65   341.00: 24.61   343.00: 24.57   345.00: 24.53
+    347.00: 24.49   349.00: 24.44   351.00: 24.39   353.00: 24.21   355.00: 23.00
    ```
-21. **CUT polar sweep** "Wing rib groove 2 on wing 270": from 326 to 329 deg (one column every 1 deg, 2 across the radius); r_in = 20.4; r_out = outline - 1.4; z_bottom = 12; z_top = 15.
+25. **CUT polar sweep** "Crag edge line, 279..351": from 279 to 351 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
 
    r_out sampled (angle deg : radius mm):
    ```
-    326.00: 22.02   327.00: 22.05   328.00: 22.07   329.00: 22.10
+    279.00: 23.17   281.00: 23.22   283.00: 23.26   285.00: 23.30   287.00: 23.35   289.00: 23.39
+    291.00: 23.43   293.00: 23.46   295.00: 23.50   297.00: 23.53   299.00: 23.56   301.00: 23.59
+    303.00: 23.61   305.00: 23.63   307.00: 23.65   309.00: 23.66   311.00: 23.67   313.00: 23.67
+    315.00: 23.67   317.00: 23.67   319.00: 23.67   321.00: 23.66   323.00: 23.65   325.00: 23.63
+    327.00: 23.61   329.00: 23.59   331.00: 23.56   333.00: 23.53   335.00: 23.50   337.00: 23.46
+    339.00: 23.43   341.00: 23.39   343.00: 23.35   345.00: 23.30   347.00: 23.26   349.00: 23.22
+    351.00: 23.17
    ```
+26. **CUT polar sweep** "Stratum crack 1 at 297": from 296.65 to 297.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+27. **CUT polar sweep** "Stratum crack 2 at 315": from 314.65 to 315.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+28. **CUT polar sweep** "Stratum crack 3 at 333": from 332.65 to 333.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+29. **CUT revolve** "Underside channel (r 20.4..22.3, 3.3 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22.3, -0.1) (22.3, 2.9) (21.9, 3.3) (20.4, 3.3) a full 360 deg about Z (144 segments).
 
 <a id="pyre"></a>
 ### Pyre
 
-Stamina, Mk II: six Flame-style tips, each curling into a small hook with a sheer face (2.2 mm), flame slots on top, a catch lip. Weight still out at the rim.
+Pro stamina: six tongues of flame on a flywheel band. Each rises toward its tip and curls into a hook with a deeper bite lip under it. The weight stays out at the rim for spin; the six hooks give an attacker something to catch, so it can be rung out.
 
-Computed mass 41.24 g.
+Computed mass 41.60 g.
 
-> Before: soft flame tips that fell away smoothly. Now each ends in a sheer hook face, the way the real Flame wheel's points do.
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Six hooks, 2.1 mm, faces leading: a smash attacker bites one of them often (stamina is meant to be beaten by attack).
+> Bite lip: the underside rises 1.5 mm over the last 18 deg before each hook (catch lip 1.25, an upper attack lifts it).
 
 #### Pyre fusion wheel
 
-Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 6248 mm³, mass 41.24 g, Z 0 to 13, largest radius 24.57 mm.
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6302 mm³, mass 41.60 g, Z 0 to 8.8, largest radius 24.50 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 10.5) (13, 11) (11, 11) a full 360 deg about Z (144 segments).
-2. **ADD revolve** "Inner web": turn the closed (r, z) profile (11.2, 3.8) (20, 3.8) (20, 7.2) (11.2, 7.2) a full 360 deg about Z (144 segments).
-3. **ADD polar sweep** "Rim wall with the catch heads": from 0 to 360 deg (one column every 0.4 deg, 15 across the radius); r_in = 19.4; r_out = outline - 0.5 (the wall stands back from the catch lip); z_bottom = 1.35; z_top = 11.4 rising to 13 on the heads (k = how far a head stands out), outer edge rounded.
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Pyre deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Pyre cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 56: a lens, pointed both ways": from 52 to 60 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 21.86     2.00: 21.87     4.00: 21.90     6.00: 21.94     8.00: 22.01    10.00: 22.09
-     12.00: 22.18    14.00: 22.29    16.00: 22.41    18.00: 22.54    20.00: 22.68    22.00: 22.82
-     24.00: 22.96    26.00: 23.11    28.00: 23.25    30.00: 23.39    32.00: 23.52    34.00: 23.64
-     36.00: 23.75    38.00: 23.84    40.00: 23.92    42.00: 23.98    44.00: 24.03    46.00: 24.06
-     48.00: 24.07    50.00: 24.03    52.00: 21.90    54.00: 21.86    56.00: 21.86    58.00: 21.86
-     60.00: 21.86
+     52.00: 16.10    53.00: 16.83    54.00: 17.44    55.00: 17.86    56.00: 18.00    57.00: 17.86
+     58.00: 17.44    59.00: 16.83    60.00: 16.10
    ```
-4. **ADD polar sweep** "Catch lip: the lowest 1.4 mm, 0.5 mm proud of the wall, square underside": from 0 to 360 deg (one column every 0.4 deg, 2 across the radius); r_in = 19.4; r_out = 24.569 * (0.91 + 0.09*sin(min(1, u/0.8)*90deg)^2, then a sheer hook 0.83..0.87: six flame tips each curling into a small hook), u = frac(a/60)  (6 repeats); z_bottom = 0; z_top = 1.4.
+5. **CUT polar sweep** "Deck window at 116: a lens, pointed both ways": from 112 to 120 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 22.36     2.00: 22.37     4.00: 22.40     6.00: 22.44     8.00: 22.51    10.00: 22.59
-     12.00: 22.68    14.00: 22.79    16.00: 22.91    18.00: 23.04    20.00: 23.18    22.00: 23.32
-     24.00: 23.46    26.00: 23.61    28.00: 23.75    30.00: 23.89    32.00: 24.02    34.00: 24.14
-     36.00: 24.25    38.00: 24.34    40.00: 24.42    42.00: 24.48    44.00: 24.53    46.00: 24.56
-     48.00: 24.57    50.00: 24.53    52.00: 22.40    54.00: 22.36    56.00: 22.36    58.00: 22.36
-     60.00: 22.36
+    112.00: 16.10   113.00: 16.83   114.00: 17.44   115.00: 17.86   116.00: 18.00   117.00: 17.86
+    118.00: 17.44   119.00: 16.83   120.00: 16.10
    ```
-5. **CUT revolve** "Underside channel inside the rim": turn the closed (r, z) profile (20, -0.1) (22.6, -0.1) (22.6, 9.2) (20, 9.2) a full 360 deg about Z (144 segments).
-6. **CUT polar sweep** "Web window at 30": from 19 to 41 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.3.
-7. **CUT polar sweep** "Web window at 90": from 79 to 101 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.3.
-8. **CUT polar sweep** "Web window at 150": from 139 to 161 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.3.
-9. **CUT polar sweep** "Web window at 210": from 199 to 221 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.3.
-10. **CUT polar sweep** "Web window at 270": from 259 to 281 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.3.
-11. **CUT polar sweep** "Web window at 330": from 319 to 341 deg (one column every 1 deg, 2 across the radius); r_in = 14.4; r_out = 18.6; z_bottom = -0.1; z_top = 7.3.
-12. **CUT prism** "Flame slot on tip 0": 26-point outline centred near (17.47, 10.92), extruded Z 11 to 14. Points (x, y):
+6. **CUT polar sweep** "Deck window at 176: a lens, pointed both ways": from 172 to 180 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (17.861,13.199) (17.833,13.340) (17.769,13.468) (17.674,13.576) (17.554,13.655) (17.418,13.701)
-   (17.274,13.710) (17.134,13.681) (17.005,13.617) (16.898,13.522) (16.819,13.402) (16.773,13.266)
-   (16.764,13.122) (17.078,8.633) (17.107,8.493) (17.171,8.364) (17.266,8.257) (17.386,8.177)
-   (17.522,8.132) (17.665,8.123) (17.806,8.152) (17.934,8.216) (18.042,8.311) (18.121,8.431)
-   (18.167,8.567) (18.175,8.710)
+    172.00: 16.10   173.00: 16.83   174.00: 17.44   175.00: 17.86   176.00: 18.00   177.00: 17.86
+    178.00: 17.44   179.00: 16.83   180.00: 16.10
    ```
-13. **CUT prism** "Flame slot on tip 60": 26-point outline centred near (-0.72, 20.59), extruded Z 11 to 14. Points (x, y):
+7. **CUT polar sweep** "Deck window at 236: a lens, pointed both ways": from 232 to 240 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (-2.500,22.068) (-2.636,22.114) (-2.780,22.122) (-2.920,22.094) (-3.049,22.030) (-3.156,21.935)
-   (-3.236,21.815) (-3.281,21.679) (-3.290,21.535) (-3.261,21.395) (-3.197,21.266) (-3.102,21.159)
-   (-2.982,21.079) (1.062,19.107) (1.198,19.061) (1.342,19.052) (1.482,19.081) (1.611,19.145)
-   (1.718,19.240) (1.798,19.360) (1.843,19.496) (1.852,19.639) (1.823,19.780) (1.759,19.909)
-   (1.664,20.016) (1.544,20.095)
+    232.00: 16.10   233.00: 16.83   234.00: 17.44   235.00: 17.86   236.00: 18.00   237.00: 17.86
+    238.00: 17.44   239.00: 16.83   240.00: 16.10
    ```
-14. **CUT prism** "Flame slot on tip 120": 26-point outline centred near (-18.19, 9.67), extruded Z 11 to 14. Points (x, y):
+8. **CUT polar sweep** "Deck window at 296: a lens, pointed both ways": from 292 to 300 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (-20.362,8.869) (-20.469,8.774) (-20.548,8.654) (-20.594,8.518) (-20.603,8.375) (-20.574,8.234)
-   (-20.510,8.105) (-20.415,7.998) (-20.295,7.919) (-20.159,7.873) (-20.016,7.864) (-19.875,7.893)
-   (-19.746,7.957) (-16.016,10.473) (-15.908,10.568) (-15.829,10.688) (-15.783,10.824) (-15.775,10.968)
-   (-15.803,11.108) (-15.867,11.237) (-15.963,11.344) (-16.082,11.424) (-16.218,11.469) (-16.362,11.478)
-   (-16.502,11.449) (-16.631,11.385)
+    292.00: 16.10   293.00: 16.83   294.00: 17.44   295.00: 17.86   296.00: 18.00   297.00: 17.86
+    298.00: 17.44   299.00: 16.83   300.00: 16.10
    ```
-15. **CUT prism** "Flame slot on tip 180": 26-point outline centred near (-17.47, -10.92), extruded Z 11 to 14. Points (x, y):
+9. **CUT polar sweep** "Deck window at 356: a lens, pointed both ways": from 352 to 360 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (-17.861,-13.199) (-17.833,-13.340) (-17.769,-13.468) (-17.674,-13.576) (-17.554,-13.655) (-17.418,-13.701)
-   (-17.274,-13.710) (-17.134,-13.681) (-17.005,-13.617) (-16.898,-13.522) (-16.819,-13.402) (-16.773,-13.266)
-   (-16.764,-13.122) (-17.078,-8.633) (-17.107,-8.493) (-17.171,-8.364) (-17.266,-8.257) (-17.386,-8.177)
-   (-17.522,-8.132) (-17.665,-8.123) (-17.806,-8.152) (-17.934,-8.216) (-18.042,-8.311) (-18.121,-8.431)
-   (-18.167,-8.567) (-18.175,-8.710)
+    352.00: 16.10   353.00: 16.83   354.00: 17.44   355.00: 17.86   356.00: 18.00   357.00: 17.86
+    358.00: 17.44   359.00: 16.83   360.00: 16.10
    ```
-16. **CUT prism** "Flame slot on tip 240": 26-point outline centred near (0.72, -20.59), extruded Z 11 to 14. Points (x, y):
+10. **ADD revolve** "Rim band (r 19.9..22.4, Z 0..5.0): a flywheel ring, the weight out at the rim": turn the closed (r, z) profile (19.9, 0) (21.8, 0) (22.4, 0.6) (22.4, 4.4) (21.8, 5) (19.9, 5) a full 360 deg about Z (144 segments).
+11. **ADD polar sweep** "Flame tongue from 0: rising to its tip and curling into a 2.1 mm hook at 50..52.5": from 0 to 52.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.5 over d 34..52.5 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (2.500,-22.068) (2.636,-22.114) (2.780,-22.122) (2.920,-22.094) (3.049,-22.030) (3.156,-21.935)
-   (3.236,-21.815) (3.281,-21.679) (3.290,-21.535) (3.261,-21.395) (3.197,-21.266) (3.102,-21.159)
-   (2.982,-21.079) (-1.062,-19.107) (-1.198,-19.061) (-1.342,-19.052) (-1.482,-19.081) (-1.611,-19.145)
-   (-1.718,-19.240) (-1.798,-19.360) (-1.843,-19.496) (-1.852,-19.639) (-1.823,-19.780) (-1.759,-19.909)
-   (-1.664,-20.016) (-1.544,-20.095)
+      0.00: 22.40     2.00: 22.41     4.00: 22.44     6.00: 22.49     8.00: 22.55    10.00: 22.64
+     12.00: 22.73    14.00: 22.84    16.00: 22.97    18.00: 23.10    20.00: 23.24    22.00: 23.38
+     24.00: 23.52    26.00: 23.66    28.00: 23.80    30.00: 23.93    32.00: 24.06    34.00: 24.17
+     36.00: 24.26    38.00: 24.35    40.00: 24.41    42.00: 24.46    44.00: 24.49    46.00: 24.50
+     48.00: 24.50    50.00: 24.50    52.00: 22.82
    ```
-17. **CUT prism** "Flame slot on tip 300": 26-point outline centred near (18.19, -9.67), extruded Z 11 to 14. Points (x, y):
+12. **CUT polar sweep** "Flame lick on tongue 0": from 14 to 44 deg (one column every 0.4 deg, 3 across the radius); r_in = 21.2 + 2.0*t^1.4 (sweeping out); r_out = line + 0.6; z_bottom = top - 0.55; z_top = 40.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (20.362,-8.869) (20.469,-8.774) (20.548,-8.654) (20.594,-8.518) (20.603,-8.375) (20.574,-8.234)
-   (20.510,-8.105) (20.415,-7.998) (20.295,-7.919) (20.159,-7.873) (20.016,-7.864) (19.875,-7.893)
-   (19.746,-7.957) (16.016,-10.473) (15.908,-10.568) (15.829,-10.688) (15.783,-10.824) (15.775,-10.968)
-   (15.803,-11.108) (15.867,-11.237) (15.963,-11.344) (16.082,-11.424) (16.218,-11.469) (16.362,-11.478)
-   (16.502,-11.449) (16.631,-11.385)
+     14.00: 21.80    15.00: 21.82    16.00: 21.85    17.00: 21.88    18.00: 21.92    19.00: 21.96
+     20.00: 22.01    21.00: 22.06    22.00: 22.11    23.00: 22.17    24.00: 22.23    25.00: 22.29
+     26.00: 22.35    27.00: 22.42    28.00: 22.49    29.00: 22.56    30.00: 22.63    31.00: 22.70
+     32.00: 22.78    33.00: 22.86    34.00: 22.93    35.00: 23.01    36.00: 23.10    37.00: 23.18
+     38.00: 23.26    39.00: 23.35    40.00: 23.44    41.00: 23.53    42.00: 23.62    43.00: 23.71
+     44.00: 23.80
    ```
+13. **ADD polar sweep** "Flame tongue from 60: rising to its tip and curling into a 2.1 mm hook at 110..112.5": from 60 to 112.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.5 over d 34..52.5 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     60.00: 22.40    62.00: 22.41    64.00: 22.44    66.00: 22.49    68.00: 22.55    70.00: 22.64
+     72.00: 22.73    74.00: 22.84    76.00: 22.97    78.00: 23.10    80.00: 23.24    82.00: 23.38
+     84.00: 23.52    86.00: 23.66    88.00: 23.80    90.00: 23.93    92.00: 24.06    94.00: 24.17
+     96.00: 24.26    98.00: 24.35   100.00: 24.41   102.00: 24.46   104.00: 24.49   106.00: 24.50
+    108.00: 24.50   110.00: 24.50   112.00: 22.82
+   ```
+14. **CUT polar sweep** "Flame lick on tongue 60": from 74 to 104 deg (one column every 0.4 deg, 3 across the radius); r_in = 21.2 + 2.0*t^1.4 (sweeping out); r_out = line + 0.6; z_bottom = top - 0.55; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     74.00: 21.80    75.00: 21.82    76.00: 21.85    77.00: 21.88    78.00: 21.92    79.00: 21.96
+     80.00: 22.01    81.00: 22.06    82.00: 22.11    83.00: 22.17    84.00: 22.23    85.00: 22.29
+     86.00: 22.35    87.00: 22.42    88.00: 22.49    89.00: 22.56    90.00: 22.63    91.00: 22.70
+     92.00: 22.78    93.00: 22.86    94.00: 22.93    95.00: 23.01    96.00: 23.10    97.00: 23.18
+     98.00: 23.26    99.00: 23.35   100.00: 23.44   101.00: 23.53   102.00: 23.62   103.00: 23.71
+    104.00: 23.80
+   ```
+15. **ADD polar sweep** "Flame tongue from 120: rising to its tip and curling into a 2.1 mm hook at 170..172.5": from 120 to 172.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.5 over d 34..52.5 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.00: 22.40   122.00: 22.41   124.00: 22.44   126.00: 22.49   128.00: 22.55   130.00: 22.64
+    132.00: 22.73   134.00: 22.84   136.00: 22.97   138.00: 23.10   140.00: 23.24   142.00: 23.38
+    144.00: 23.52   146.00: 23.66   148.00: 23.80   150.00: 23.93   152.00: 24.06   154.00: 24.17
+    156.00: 24.26   158.00: 24.35   160.00: 24.41   162.00: 24.46   164.00: 24.49   166.00: 24.50
+    168.00: 24.50   170.00: 24.50   172.00: 22.82
+   ```
+16. **CUT polar sweep** "Flame lick on tongue 120": from 134 to 164 deg (one column every 0.4 deg, 3 across the radius); r_in = 21.2 + 2.0*t^1.4 (sweeping out); r_out = line + 0.6; z_bottom = top - 0.55; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    134.00: 21.80   135.00: 21.82   136.00: 21.85   137.00: 21.88   138.00: 21.92   139.00: 21.96
+    140.00: 22.01   141.00: 22.06   142.00: 22.11   143.00: 22.17   144.00: 22.23   145.00: 22.29
+    146.00: 22.35   147.00: 22.42   148.00: 22.49   149.00: 22.56   150.00: 22.63   151.00: 22.70
+    152.00: 22.78   153.00: 22.86   154.00: 22.93   155.00: 23.01   156.00: 23.10   157.00: 23.18
+    158.00: 23.26   159.00: 23.35   160.00: 23.44   161.00: 23.53   162.00: 23.62   163.00: 23.71
+    164.00: 23.80
+   ```
+17. **ADD polar sweep** "Flame tongue from 180: rising to its tip and curling into a 2.1 mm hook at 230..232.5": from 180 to 232.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.5 over d 34..52.5 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    180.00: 22.40   182.00: 22.41   184.00: 22.44   186.00: 22.49   188.00: 22.55   190.00: 22.64
+    192.00: 22.73   194.00: 22.84   196.00: 22.97   198.00: 23.10   200.00: 23.24   202.00: 23.38
+    204.00: 23.52   206.00: 23.66   208.00: 23.80   210.00: 23.93   212.00: 24.06   214.00: 24.17
+    216.00: 24.26   218.00: 24.35   220.00: 24.41   222.00: 24.46   224.00: 24.49   226.00: 24.50
+    228.00: 24.50   230.00: 24.50   232.00: 22.82
+   ```
+18. **CUT polar sweep** "Flame lick on tongue 180": from 194 to 224 deg (one column every 0.4 deg, 3 across the radius); r_in = 21.2 + 2.0*t^1.4 (sweeping out); r_out = line + 0.6; z_bottom = top - 0.55; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    194.00: 21.80   195.00: 21.82   196.00: 21.85   197.00: 21.88   198.00: 21.92   199.00: 21.96
+    200.00: 22.01   201.00: 22.06   202.00: 22.11   203.00: 22.17   204.00: 22.23   205.00: 22.29
+    206.00: 22.35   207.00: 22.42   208.00: 22.49   209.00: 22.56   210.00: 22.63   211.00: 22.70
+    212.00: 22.78   213.00: 22.86   214.00: 22.93   215.00: 23.01   216.00: 23.10   217.00: 23.18
+    218.00: 23.26   219.00: 23.35   220.00: 23.44   221.00: 23.53   222.00: 23.62   223.00: 23.71
+    224.00: 23.80
+   ```
+19. **ADD polar sweep** "Flame tongue from 240: rising to its tip and curling into a 2.1 mm hook at 290..292.5": from 240 to 292.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.5 over d 34..52.5 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.00: 22.40   242.00: 22.41   244.00: 22.44   246.00: 22.49   248.00: 22.55   250.00: 22.64
+    252.00: 22.73   254.00: 22.84   256.00: 22.97   258.00: 23.10   260.00: 23.24   262.00: 23.38
+    264.00: 23.52   266.00: 23.66   268.00: 23.80   270.00: 23.93   272.00: 24.06   274.00: 24.17
+    276.00: 24.26   278.00: 24.35   280.00: 24.41   282.00: 24.46   284.00: 24.49   286.00: 24.50
+    288.00: 24.50   290.00: 24.50   292.00: 22.82
+   ```
+20. **CUT polar sweep** "Flame lick on tongue 240": from 254 to 284 deg (one column every 0.4 deg, 3 across the radius); r_in = 21.2 + 2.0*t^1.4 (sweeping out); r_out = line + 0.6; z_bottom = top - 0.55; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    254.00: 21.80   255.00: 21.82   256.00: 21.85   257.00: 21.88   258.00: 21.92   259.00: 21.96
+    260.00: 22.01   261.00: 22.06   262.00: 22.11   263.00: 22.17   264.00: 22.23   265.00: 22.29
+    266.00: 22.35   267.00: 22.42   268.00: 22.49   269.00: 22.56   270.00: 22.63   271.00: 22.70
+    272.00: 22.78   273.00: 22.86   274.00: 22.93   275.00: 23.01   276.00: 23.10   277.00: 23.18
+    278.00: 23.26   279.00: 23.35   280.00: 23.44   281.00: 23.53   282.00: 23.62   283.00: 23.71
+    284.00: 23.80
+   ```
+21. **ADD polar sweep** "Flame tongue from 300: rising to its tip and curling into a 2.1 mm hook at 350..352.5": from 300 to 352.5 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.5 over d 34..52.5 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    300.00: 22.40   302.00: 22.41   304.00: 22.44   306.00: 22.49   308.00: 22.55   310.00: 22.64
+    312.00: 22.73   314.00: 22.84   316.00: 22.97   318.00: 23.10   320.00: 23.24   322.00: 23.38
+    324.00: 23.52   326.00: 23.66   328.00: 23.80   330.00: 23.93   332.00: 24.06   334.00: 24.17
+    336.00: 24.26   338.00: 24.35   340.00: 24.41   342.00: 24.46   344.00: 24.49   346.00: 24.50
+    348.00: 24.50   350.00: 24.50   352.00: 22.82
+   ```
+22. **CUT polar sweep** "Flame lick on tongue 300": from 314 to 344 deg (one column every 0.4 deg, 3 across the radius); r_in = 21.2 + 2.0*t^1.4 (sweeping out); r_out = line + 0.6; z_bottom = top - 0.55; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    314.00: 21.80   315.00: 21.82   316.00: 21.85   317.00: 21.88   318.00: 21.92   319.00: 21.96
+    320.00: 22.01   321.00: 22.06   322.00: 22.11   323.00: 22.17   324.00: 22.23   325.00: 22.29
+    326.00: 22.35   327.00: 22.42   328.00: 22.49   329.00: 22.56   330.00: 22.63   331.00: 22.70
+    332.00: 22.78   333.00: 22.86   334.00: 22.93   335.00: 23.01   336.00: 23.10   337.00: 23.18
+    338.00: 23.26   339.00: 23.35   340.00: 23.44   341.00: 23.53   342.00: 23.62   343.00: 23.71
+    344.00: 23.80
+   ```
+23. **CUT revolve** "Underside channel (r 20.4..21.6, 2.2 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (21.6, -0.1) (21.6, 1.8) (21.2, 2.2) (20.4, 2.2) a full 360 deg about Z (144 segments).
 
 <a id="orbit"></a>
 ### Orbit
 
-Stamina, symmetric: four rounded orbit rails stand apart from the cup, parted by two slits and joined at two moons, with four lens windows behind them. Weight at the rim; the ring sits deep in the cup.
+Rookie stamina, symmetric: a thin flywheel with four orbit rails, each with a moon set in it, standing on a 1.4 mm step at both ends. Light, its weight right out at the rim; four hooks either way, so a blade can bite it out.
 
-Computed mass 38.53 g.
+Computed mass 35.97 g.
 
-> Open rim in the style of the owner's reference: rails parted by slits, big windows behind them, symmetric front to back, so it meets other tops the same in either spin.
-> The two moons stand 0.6 mm proud of the rails: the only catch points, small on purpose.
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Rev 3.6: four 1.4 mm steps at the rails' ends replace the slits and fins.
 
 #### Orbit fusion wheel
 
-Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 5838 mm³, mass 38.53 g, Z 0 to 7.8, largest radius 26.20 mm.
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 5450 mm³, mass 35.97 g, Z 0 to 6.6, largest radius 25.80 mm.
 
-1. **ADD revolve** "Orbit hub and deck plate (the ring rests on it, Z 2.6)": turn the closed (r, z) profile (11, 0.5) (11.5, 0) (18.4, 0) (19, 0.6) (19, 2.6) (11.5, 2.6) (11, 2.1) a full 360 deg about Z (144 segments).
-2. **CUT revolve** "Orbit engraved hub line (r 13.4..13.8, 0.3 deep)": turn the closed (r, z) profile (13.4, 2.3) (13.8, 2.3) (13.8, 2.7) (13.4, 2.7) a full 360 deg about Z (144 segments).
-3. **CUT polar sweep** "Orbit deck window at 30": from 14 to 46 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-     14.00: 15.94    15.00: 16.92    16.00: 17.28    17.00: 17.52    18.00: 17.69    19.00: 17.80
-     20.00: 17.87    21.00: 17.90    22.00: 17.90    23.00: 17.90    24.00: 17.90    25.00: 17.90
-     26.00: 17.90    27.00: 17.90    28.00: 17.90    29.00: 17.90    30.00: 17.90    31.00: 17.90
-     32.00: 17.90    33.00: 17.90    34.00: 17.90    35.00: 17.90    36.00: 17.90    37.00: 17.90
-     38.00: 17.90    39.00: 17.90    40.00: 17.87    41.00: 17.80    42.00: 17.69    43.00: 17.52
-     44.00: 17.28    45.00: 16.92    46.00: 15.94
-   ```
-4. **CUT polar sweep** "Orbit deck window at 90": from 74 to 106 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Orbit deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Orbit cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 45: a lens, pointed both ways": from 23 to 67 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-     74.00: 15.94    75.00: 16.92    76.00: 17.28    77.00: 17.52    78.00: 17.69    79.00: 17.80
-     80.00: 17.87    81.00: 17.90    82.00: 17.90    83.00: 17.90    84.00: 17.90    85.00: 17.90
-     86.00: 17.90    87.00: 17.90    88.00: 17.90    89.00: 17.90    90.00: 17.90    91.00: 17.90
-     92.00: 17.90    93.00: 17.90    94.00: 17.90    95.00: 17.90    96.00: 17.90    97.00: 17.90
-     98.00: 17.90    99.00: 17.90   100.00: 17.87   101.00: 17.80   102.00: 17.69   103.00: 17.52
-    104.00: 17.28   105.00: 16.92   106.00: 15.94
+     23.00: 16.10    25.00: 16.37    27.00: 16.64    29.00: 16.89    31.00: 17.13    33.00: 17.34
+     35.00: 17.54    37.00: 17.70    39.00: 17.83    41.00: 17.92    43.00: 17.98    45.00: 18.00
+     47.00: 17.98    49.00: 17.92    51.00: 17.83    53.00: 17.70    55.00: 17.54    57.00: 17.34
+     59.00: 17.13    61.00: 16.89    63.00: 16.64    65.00: 16.37    67.00: 16.10
    ```
-5. **CUT polar sweep** "Orbit deck window at 150": from 134 to 166 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+5. **CUT polar sweep** "Deck window at 135: a lens, pointed both ways": from 113 to 157 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    134.00: 15.94   135.00: 16.92   136.00: 17.28   137.00: 17.52   138.00: 17.69   139.00: 17.80
-    140.00: 17.87   141.00: 17.90   142.00: 17.90   143.00: 17.90   144.00: 17.90   145.00: 17.90
-    146.00: 17.90   147.00: 17.90   148.00: 17.90   149.00: 17.90   150.00: 17.90   151.00: 17.90
-    152.00: 17.90   153.00: 17.90   154.00: 17.90   155.00: 17.90   156.00: 17.90   157.00: 17.90
-    158.00: 17.90   159.00: 17.90   160.00: 17.87   161.00: 17.80   162.00: 17.69   163.00: 17.52
-    164.00: 17.28   165.00: 16.92   166.00: 15.94
+    113.00: 16.10   115.00: 16.37   117.00: 16.64   119.00: 16.89   121.00: 17.13   123.00: 17.34
+    125.00: 17.54   127.00: 17.70   129.00: 17.83   131.00: 17.92   133.00: 17.98   135.00: 18.00
+    137.00: 17.98   139.00: 17.92   141.00: 17.83   143.00: 17.70   145.00: 17.54   147.00: 17.34
+    149.00: 17.13   151.00: 16.89   153.00: 16.64   155.00: 16.37   157.00: 16.10
    ```
-6. **CUT polar sweep** "Orbit deck window at 210": from 194 to 226 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+6. **CUT polar sweep** "Deck window at 225: a lens, pointed both ways": from 203 to 247 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    194.00: 15.94   195.00: 16.92   196.00: 17.28   197.00: 17.52   198.00: 17.69   199.00: 17.80
-    200.00: 17.87   201.00: 17.90   202.00: 17.90   203.00: 17.90   204.00: 17.90   205.00: 17.90
-    206.00: 17.90   207.00: 17.90   208.00: 17.90   209.00: 17.90   210.00: 17.90   211.00: 17.90
-    212.00: 17.90   213.00: 17.90   214.00: 17.90   215.00: 17.90   216.00: 17.90   217.00: 17.90
-    218.00: 17.90   219.00: 17.90   220.00: 17.87   221.00: 17.80   222.00: 17.69   223.00: 17.52
-    224.00: 17.28   225.00: 16.92   226.00: 15.94
+    203.00: 16.10   205.00: 16.37   207.00: 16.64   209.00: 16.89   211.00: 17.13   213.00: 17.34
+    215.00: 17.54   217.00: 17.70   219.00: 17.83   221.00: 17.92   223.00: 17.98   225.00: 18.00
+    227.00: 17.98   229.00: 17.92   231.00: 17.83   233.00: 17.70   235.00: 17.54   237.00: 17.34
+    239.00: 17.13   241.00: 16.89   243.00: 16.64   245.00: 16.37   247.00: 16.10
    ```
-7. **CUT polar sweep** "Orbit deck window at 270": from 254 to 286 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+7. **CUT polar sweep** "Deck window at 315: a lens, pointed both ways": from 293 to 337 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    254.00: 15.94   255.00: 16.92   256.00: 17.28   257.00: 17.52   258.00: 17.69   259.00: 17.80
-    260.00: 17.87   261.00: 17.90   262.00: 17.90   263.00: 17.90   264.00: 17.90   265.00: 17.90
-    266.00: 17.90   267.00: 17.90   268.00: 17.90   269.00: 17.90   270.00: 17.90   271.00: 17.90
-    272.00: 17.90   273.00: 17.90   274.00: 17.90   275.00: 17.90   276.00: 17.90   277.00: 17.90
-    278.00: 17.90   279.00: 17.90   280.00: 17.87   281.00: 17.80   282.00: 17.69   283.00: 17.52
-    284.00: 17.28   285.00: 16.92   286.00: 15.94
+    293.00: 16.10   295.00: 16.37   297.00: 16.64   299.00: 16.89   301.00: 17.13   303.00: 17.34
+    305.00: 17.54   307.00: 17.70   309.00: 17.83   311.00: 17.92   313.00: 17.98   315.00: 18.00
+    317.00: 17.98   319.00: 17.92   321.00: 17.83   323.00: 17.70   325.00: 17.54   327.00: 17.34
+    329.00: 17.13   331.00: 16.89   333.00: 16.64   335.00: 16.37   337.00: 16.10
    ```
-8. **CUT polar sweep** "Orbit deck window at 330": from 314 to 346 deg (one column every 0.4 deg, 2 across the radius); r_in = 15.9 - w(a): round-ended, 4 wide; r_out = 15.9 + w(a); z_bottom = -0.1; z_top = 2.7.
+8. **ADD revolve** "Rim band (r 19.9..24.2, Z 0..3.6)": turn the closed (r, z) profile (19.9, 0) (23.6, 0) (24.2, 0.6) (24.2, 3) (23.6, 3.6) (19.9, 3.6) a full 360 deg about Z (144 segments).
+9. **ADD polar sweep** "Head 1 at 5..85: symmetric, a sheer step at both ends": from 5 to 85 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-    314.00: 15.94   315.00: 16.92   316.00: 17.28   317.00: 17.52   318.00: 17.69   319.00: 17.80
-    320.00: 17.87   321.00: 17.90   322.00: 17.90   323.00: 17.90   324.00: 17.90   325.00: 17.90
-    326.00: 17.90   327.00: 17.90   328.00: 17.90   329.00: 17.90   330.00: 17.90   331.00: 17.90
-    332.00: 17.90   333.00: 17.90   334.00: 17.90   335.00: 17.90   336.00: 17.90   337.00: 17.90
-    338.00: 17.90   339.00: 17.90   340.00: 17.87   341.00: 17.80   342.00: 17.69   343.00: 17.52
-    344.00: 17.28   345.00: 16.92   346.00: 15.94
+      5.00: 24.20     7.00: 25.47     9.00: 25.63    11.00: 25.65    13.00: 25.66    15.00: 25.68
+     17.00: 25.69    19.00: 25.70    21.00: 25.72    23.00: 25.73    25.00: 25.74    27.00: 25.75
+     29.00: 25.76    31.00: 25.77    33.00: 25.78    35.00: 25.78    37.00: 25.79    39.00: 25.79
+     41.00: 25.80    43.00: 25.80    45.00: 25.80    47.00: 25.80    49.00: 25.80    51.00: 25.79
+     53.00: 25.79    55.00: 25.78    57.00: 25.78    59.00: 25.77    61.00: 25.76    63.00: 25.75
+     65.00: 25.74    67.00: 25.73    69.00: 25.72    71.00: 25.70    73.00: 25.69    75.00: 25.68
+     77.00: 25.66    79.00: 25.65    81.00: 25.63    83.00: 25.47    85.00: 24.20
    ```
-9. **ADD revolve** "Cup wall the ring sinks into": turn the closed (r, z) profile (18.7, 0) (19.9, 0) (19.9, 7.2) (19.3, 7.8) (19.2, 7.8) (18.7, 7.3) a full 360 deg about Z (144 segments).
-10. **CUT revolve** "Cup wall the ring sinks into: engraved line round its top": turn the closed (r, z) profile (19.22, 7.5) (19.58, 7.5) (19.58, 7.9) (19.22, 7.9) a full 360 deg about Z (144 segments).
-11. **ADD revolve** "Web from the wall to the rails (Z 0..2.8)": turn the closed (r, z) profile (19.7, 0.4) (20.1, 0) (22.8, 0) (22.8, 2.8) (19.7, 2.8) a full 360 deg about Z (144 segments).
-12. **ADD polar sweep** "Four orbit rails round the rim, rounded on top": from 0 to 360 deg (one column every 0.5 deg, 17 across the radius); r_in = 22.4; r_out = 25.6; z_bottom = chamfered under both edges; z_top = 5.9 + 1.3*sin(2*(a mod 90))^0.6 - 2.0*((r - 24)/1.6)^2, outer half bevelled: each rail swells mid-way and tapers to its ends.
-13. **CUT prism** "Slanted slit parting the rails at 90 (30 deg off the radius)": outline (x, y) (1.400, 22.200) (-0.600, 26.200) (-1.500, 26.200) (0.500, 22.200), extruded Z -0.1 to 8.
-14. **CUT prism** "Slanted slit parting the rails at 270 (30 deg off the radius)": outline (x, y) (-1.400, -22.200) (0.600, -26.200) (1.500, -26.200) (-0.500, -22.200), extruded Z -0.1 to 8.
-15. **ADD polar sweep** "Moon at 0 (joins the rails, 0.6 proud)": from -5.502 to 5.502 deg (one column every 0.25 deg, 15 across the radius); r_in = circle (23.9 mm out at 0 deg, radius 2.3): near side; r_out = circle: far side; z_bottom = 0; z_top = 7.6 - 1.6*(d/2.3)^2.
+10. **CUT silhouette** "Moon on rail 45": an outline with holes, extruded Z 3.6 to 6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+11. **ADD polar sweep** "Head 2 at 95..175: symmetric, a sheer step at both ends": from 95 to 175 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-     -5.50: 23.99    -4.50: 25.16    -3.50: 25.63    -2.50: 25.93    -1.50: 26.10    -0.50: 26.19
-      0.50: 26.19     1.50: 26.11     2.50: 25.93     3.50: 25.63     4.50: 25.16     5.50: 24.01
+     95.00: 24.20    97.00: 25.47    99.00: 25.63   101.00: 25.65   103.00: 25.66   105.00: 25.68
+    107.00: 25.69   109.00: 25.70   111.00: 25.72   113.00: 25.73   115.00: 25.74   117.00: 25.75
+    119.00: 25.76   121.00: 25.77   123.00: 25.78   125.00: 25.78   127.00: 25.79   129.00: 25.79
+    131.00: 25.80   133.00: 25.80   135.00: 25.80   137.00: 25.80   139.00: 25.80   141.00: 25.79
+    143.00: 25.79   145.00: 25.78   147.00: 25.78   149.00: 25.77   151.00: 25.76   153.00: 25.75
+    155.00: 25.74   157.00: 25.73   159.00: 25.72   161.00: 25.70   163.00: 25.69   165.00: 25.68
+    167.00: 25.66   169.00: 25.65   171.00: 25.63   173.00: 25.47   175.00: 24.20
    ```
-16. **CUT silhouette** "Moon ring at 0": an outline with holes, extruded Z 7 to 7.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-17. **ADD polar sweep** "Moon at 180 (joins the rails, 0.6 proud)": from 174.498 to 185.502 deg (one column every 0.25 deg, 15 across the radius); r_in = circle (23.9 mm out at 180 deg, radius 2.3): near side; r_out = circle: far side; z_bottom = 0; z_top = 7.6 - 1.6*(d/2.3)^2.
+12. **CUT silhouette** "Moon on rail 135": an outline with holes, extruded Z 3.6 to 6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+13. **ADD polar sweep** "Head 3 at 185..265: symmetric, a sheer step at both ends": from 185 to 265 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-    174.50: 23.99   175.50: 25.16   176.50: 25.63   177.50: 25.93   178.50: 26.10   179.50: 26.19
-    180.50: 26.19   181.50: 26.11   182.50: 25.93   183.50: 25.63   184.50: 25.16   185.50: 24.01
+    185.00: 24.20   187.00: 25.47   189.00: 25.63   191.00: 25.65   193.00: 25.66   195.00: 25.68
+    197.00: 25.69   199.00: 25.70   201.00: 25.72   203.00: 25.73   205.00: 25.74   207.00: 25.75
+    209.00: 25.76   211.00: 25.77   213.00: 25.78   215.00: 25.78   217.00: 25.79   219.00: 25.79
+    221.00: 25.80   223.00: 25.80   225.00: 25.80   227.00: 25.80   229.00: 25.80   231.00: 25.79
+    233.00: 25.79   235.00: 25.78   237.00: 25.78   239.00: 25.77   241.00: 25.76   243.00: 25.75
+    245.00: 25.74   247.00: 25.73   249.00: 25.72   251.00: 25.70   253.00: 25.69   255.00: 25.68
+    257.00: 25.66   259.00: 25.65   261.00: 25.63   263.00: 25.47   265.00: 24.20
    ```
-18. **CUT silhouette** "Moon ring at 180": an outline with holes, extruded Z 7 to 7.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-19. **CUT polar sweep** "Lens window at 45": from 11 to 79 deg (one column every 0.4 deg, 2 across the radius); r_in = 21.2 - 1.0*sin(pi*t); r_out = 21.2 + 1.1*sin(pi*t); z_bottom = -0.1; z_top = 3.
+14. **CUT silhouette** "Moon on rail 225": an outline with holes, extruded Z 3.6 to 6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+15. **ADD polar sweep** "Head 4 at 275..355: symmetric, a sheer step at both ends": from 275 to 355 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-     11.00: 21.15    13.00: 21.36    15.00: 21.49    17.00: 21.59    19.00: 21.69    21.00: 21.77
-     23.00: 21.85    25.00: 21.92    27.00: 21.98    29.00: 22.04    31.00: 22.09    33.00: 22.13
-     35.00: 22.17    37.00: 22.20    39.00: 22.22    41.00: 22.24    43.00: 22.25    45.00: 22.25
-     47.00: 22.25    49.00: 22.24    51.00: 22.22    53.00: 22.20    55.00: 22.17    57.00: 22.13
-     59.00: 22.09    61.00: 22.04    63.00: 21.98    65.00: 21.92    67.00: 21.85    69.00: 21.77
-     71.00: 21.69    73.00: 21.59    75.00: 21.49    77.00: 21.36    79.00: 21.15
+    275.00: 24.20   277.00: 25.47   279.00: 25.63   281.00: 25.65   283.00: 25.66   285.00: 25.68
+    287.00: 25.69   289.00: 25.70   291.00: 25.72   293.00: 25.73   295.00: 25.74   297.00: 25.75
+    299.00: 25.76   301.00: 25.77   303.00: 25.78   305.00: 25.78   307.00: 25.79   309.00: 25.79
+    311.00: 25.80   313.00: 25.80   315.00: 25.80   317.00: 25.80   319.00: 25.80   321.00: 25.79
+    323.00: 25.79   325.00: 25.78   327.00: 25.78   329.00: 25.77   331.00: 25.76   333.00: 25.75
+    335.00: 25.74   337.00: 25.73   339.00: 25.72   341.00: 25.70   343.00: 25.69   345.00: 25.68
+    347.00: 25.66   349.00: 25.65   351.00: 25.63   353.00: 25.47   355.00: 24.20
    ```
-20. **CUT polar sweep** "Lens window at 135": from 101 to 169 deg (one column every 0.4 deg, 2 across the radius); r_in = 21.2 - 1.0*sin(pi*t); r_out = 21.2 + 1.1*sin(pi*t); z_bottom = -0.1; z_top = 3.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    101.00: 21.15   103.00: 21.36   105.00: 21.49   107.00: 21.59   109.00: 21.69   111.00: 21.77
-    113.00: 21.85   115.00: 21.92   117.00: 21.98   119.00: 22.04   121.00: 22.09   123.00: 22.13
-    125.00: 22.17   127.00: 22.20   129.00: 22.22   131.00: 22.24   133.00: 22.25   135.00: 22.25
-    137.00: 22.25   139.00: 22.24   141.00: 22.22   143.00: 22.20   145.00: 22.17   147.00: 22.13
-    149.00: 22.09   151.00: 22.04   153.00: 21.98   155.00: 21.92   157.00: 21.85   159.00: 21.77
-    161.00: 21.69   163.00: 21.59   165.00: 21.49   167.00: 21.36   169.00: 21.15
-   ```
-21. **CUT polar sweep** "Lens window at 225": from 191 to 259 deg (one column every 0.4 deg, 2 across the radius); r_in = 21.2 - 1.0*sin(pi*t); r_out = 21.2 + 1.1*sin(pi*t); z_bottom = -0.1; z_top = 3.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    191.00: 21.15   193.00: 21.36   195.00: 21.49   197.00: 21.59   199.00: 21.69   201.00: 21.77
-    203.00: 21.85   205.00: 21.92   207.00: 21.98   209.00: 22.04   211.00: 22.09   213.00: 22.13
-    215.00: 22.17   217.00: 22.20   219.00: 22.22   221.00: 22.24   223.00: 22.25   225.00: 22.25
-    227.00: 22.25   229.00: 22.24   231.00: 22.22   233.00: 22.20   235.00: 22.17   237.00: 22.13
-    239.00: 22.09   241.00: 22.04   243.00: 21.98   245.00: 21.92   247.00: 21.85   249.00: 21.77
-    251.00: 21.69   253.00: 21.59   255.00: 21.49   257.00: 21.36   259.00: 21.15
-   ```
-22. **CUT polar sweep** "Lens window at 315": from 281 to 349 deg (one column every 0.4 deg, 2 across the radius); r_in = 21.2 - 1.0*sin(pi*t); r_out = 21.2 + 1.1*sin(pi*t); z_bottom = -0.1; z_top = 3.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    281.00: 21.15   283.00: 21.36   285.00: 21.49   287.00: 21.59   289.00: 21.69   291.00: 21.77
-    293.00: 21.85   295.00: 21.92   297.00: 21.98   299.00: 22.04   301.00: 22.09   303.00: 22.13
-    305.00: 22.17   307.00: 22.20   309.00: 22.22   311.00: 22.24   313.00: 22.25   315.00: 22.25
-    317.00: 22.25   319.00: 22.24   321.00: 22.22   323.00: 22.20   325.00: 22.17   327.00: 22.13
-    329.00: 22.09   331.00: 22.04   333.00: 21.98   335.00: 21.92   337.00: 21.85   339.00: 21.77
-    341.00: 21.69   343.00: 21.59   345.00: 21.49   347.00: 21.36   349.00: 21.15
-   ```
-23. **CUT polar sweep** "Orbit line along rail 7": from 7 to 83 deg (one column every 0.25 deg, 3 across the radius); r_in = 23.6 + 0.5*sin(2*(a mod 90)): bowing out mid-rail; r_out = line + 0.4; z_bottom = top - 0.3; z_top = top + 0.2.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-      7.00: 24.12     9.00: 24.15    11.00: 24.19    13.00: 24.22    15.00: 24.25    17.00: 24.28
-     19.00: 24.31    21.00: 24.33    23.00: 24.36    25.00: 24.38    27.00: 24.40    29.00: 24.42
-     31.00: 24.44    33.00: 24.46    35.00: 24.47    37.00: 24.48    39.00: 24.49    41.00: 24.50
-     43.00: 24.50    45.00: 24.50    47.00: 24.50    49.00: 24.50    51.00: 24.49    53.00: 24.48
-     55.00: 24.47    57.00: 24.46    59.00: 24.44    61.00: 24.42    63.00: 24.40    65.00: 24.38
-     67.00: 24.36    69.00: 24.33    71.00: 24.31    73.00: 24.28    75.00: 24.25    77.00: 24.22
-     79.00: 24.19    81.00: 24.15    83.00: 24.12
-   ```
-24. **CUT polar sweep** "Orbit line along rail 97": from 97 to 173 deg (one column every 0.25 deg, 3 across the radius); r_in = 23.6 + 0.5*sin(2*(a mod 90)): bowing out mid-rail; r_out = line + 0.4; z_bottom = top - 0.3; z_top = top + 0.2.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-     97.00: 24.12    99.00: 24.15   101.00: 24.19   103.00: 24.22   105.00: 24.25   107.00: 24.28
-    109.00: 24.31   111.00: 24.33   113.00: 24.36   115.00: 24.38   117.00: 24.40   119.00: 24.42
-    121.00: 24.44   123.00: 24.46   125.00: 24.47   127.00: 24.48   129.00: 24.49   131.00: 24.50
-    133.00: 24.50   135.00: 24.50   137.00: 24.50   139.00: 24.50   141.00: 24.49   143.00: 24.48
-    145.00: 24.47   147.00: 24.46   149.00: 24.44   151.00: 24.42   153.00: 24.40   155.00: 24.38
-    157.00: 24.36   159.00: 24.33   161.00: 24.31   163.00: 24.28   165.00: 24.25   167.00: 24.22
-    169.00: 24.19   171.00: 24.15   173.00: 24.12
-   ```
-25. **CUT polar sweep** "Orbit line along rail 187": from 187 to 263 deg (one column every 0.25 deg, 3 across the radius); r_in = 23.6 + 0.5*sin(2*(a mod 90)): bowing out mid-rail; r_out = line + 0.4; z_bottom = top - 0.3; z_top = top + 0.2.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    187.00: 24.12   189.00: 24.15   191.00: 24.19   193.00: 24.22   195.00: 24.25   197.00: 24.28
-    199.00: 24.31   201.00: 24.33   203.00: 24.36   205.00: 24.38   207.00: 24.40   209.00: 24.42
-    211.00: 24.44   213.00: 24.46   215.00: 24.47   217.00: 24.48   219.00: 24.49   221.00: 24.50
-    223.00: 24.50   225.00: 24.50   227.00: 24.50   229.00: 24.50   231.00: 24.49   233.00: 24.48
-    235.00: 24.47   237.00: 24.46   239.00: 24.44   241.00: 24.42   243.00: 24.40   245.00: 24.38
-    247.00: 24.36   249.00: 24.33   251.00: 24.31   253.00: 24.28   255.00: 24.25   257.00: 24.22
-    259.00: 24.19   261.00: 24.15   263.00: 24.12
-   ```
-26. **CUT polar sweep** "Orbit line along rail 277": from 277 to 353 deg (one column every 0.25 deg, 3 across the radius); r_in = 23.6 + 0.5*sin(2*(a mod 90)): bowing out mid-rail; r_out = line + 0.4; z_bottom = top - 0.3; z_top = top + 0.2.
-
-   r_out sampled (angle deg : radius mm):
-   ```
-    277.00: 24.12   279.00: 24.15   281.00: 24.19   283.00: 24.22   285.00: 24.25   287.00: 24.28
-    289.00: 24.31   291.00: 24.33   293.00: 24.36   295.00: 24.38   297.00: 24.40   299.00: 24.42
-    301.00: 24.44   303.00: 24.46   305.00: 24.47   307.00: 24.48   309.00: 24.49   311.00: 24.50
-    313.00: 24.50   315.00: 24.50   317.00: 24.50   319.00: 24.50   321.00: 24.49   323.00: 24.48
-    325.00: 24.47   327.00: 24.46   329.00: 24.44   331.00: 24.42   333.00: 24.40   335.00: 24.38
-    337.00: 24.36   339.00: 24.33   341.00: 24.31   343.00: 24.28   345.00: 24.25   347.00: 24.22
-    349.00: 24.19   351.00: 24.15   353.00: 24.12
-   ```
-27. **CUT revolve** "The cup: clear above the deck, inside r 18.7": turn the closed (r, z) profile (10.8, 2.6) (18.7, 2.6) (18.7, 8.8) (10.8, 8.8) a full 360 deg about Z (144 segments).
+16. **CUT silhouette** "Moon on rail 315": an outline with holes, extruded Z 3.6 to 6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+17. **CUT revolve** "Underside channel (r 20.4..23.4, 2.9 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (23.4, -0.1) (23.4, 2.5) (23, 2.9) (20.4, 2.9) a full 360 deg about Z (144 segments).
 
 <a id="bastion"></a>
 ### Bastion
 
-Defense, Mk II: a heavy armour rim with six ribbed bulges, each now ending in a 1.2 mm sheer step (Earth-style heads), and a catch lip. Lighter: 45 g.
+Pro defense, symmetric: a heavy armour rim with six bulges ribbed like a tyre, each standing on a 1.1 mm step at both ends. Blows glance off the bulges in either spin; a blade square on a step bites, so it can be rung out, but rarely.
 
-Computed mass 41.56 g.
+Computed mass 44.98 g.
 
-> Before: rounded bulges with nothing to catch. Each now ends in a small sheer step for a smash attack, and the catch lip gives an upper attack an edge to lift.
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Six steps of 1.1 mm at both ends: more to bite than Rampart, less than Granite's crags.
+> Catch lip 1.1 (was 1.4: Aerostrike rang the old Bastion out 6 times in 10).
 
 #### Bastion fusion wheel
 
-Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 6297 mm³, mass 41.56 g, Z 0 to 15.2, largest radius 25.02 mm.
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6816 mm³, mass 44.98 g, Z 0 to 7.2, largest radius 24.90 mm.
 
-1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 11.5) (13, 12) (11, 12) a full 360 deg about Z (144 segments).
-2. **ADD revolve** "Inner web": turn the closed (r, z) profile (11.2, 4.2) (20.5, 4.2) (20.5, 7.4) (11.2, 7.4) a full 360 deg about Z (144 segments).
-3. **ADD polar sweep** "Armour rim with 6 stepped bulges and ribs": from 0 to 360 deg (one column every 0.25 deg, 15 across the radius); r_in = 20; r_out = outline - 0.5; z_bottom = 1.35; z_top = 15.2 - 1.4*((r-22.5)/2)^2 outside r=22.5 (rounded crown).
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Bastion deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Bastion cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 0: a lens, pointed both ways": from -12 to 12 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 23.35     2.00: 23.66     4.00: 23.43     6.00: 23.38     8.00: 23.50    10.00: 23.10
-     12.00: 23.31    14.00: 23.08    16.00: 23.04    18.00: 22.95    20.00: 22.80    22.00: 22.64
-     24.00: 22.49    26.00: 22.34    28.00: 22.21    30.00: 22.10    32.00: 22.21    34.00: 22.34
-     36.00: 22.49    38.00: 22.66    40.00: 23.00    42.00: 23.45    44.00: 23.87    46.00: 24.17
-     48.00: 24.51    50.00: 23.80    52.00: 23.50    54.00: 23.38    56.00: 23.43    58.00: 23.66
-     60.00: 23.35
+    -12.00: 16.10   -11.00: 16.35   -10.00: 16.59    -9.00: 16.83    -8.00: 17.05    -7.00: 17.26
+     -6.00: 17.44    -5.00: 17.61    -4.00: 17.75    -3.00: 17.86    -2.00: 17.94    -1.00: 17.98
+      0.00: 18.00     1.00: 17.98     2.00: 17.94     3.00: 17.86     4.00: 17.75     5.00: 17.61
+      6.00: 17.44     7.00: 17.26     8.00: 17.05     9.00: 16.83    10.00: 16.59    11.00: 16.35
+     12.00: 16.10
    ```
-4. **ADD polar sweep** "Catch lip: the lowest 1.4 mm, 0.5 mm proud of the wall": from 0 to 360 deg (one column every 0.25 deg, 2 across the radius); r_in = 20; r_out = 22.6 + 1.6*bulge^0.6 - 0.35*rib + 1.2*smoothstep(0.62, 0.8, u)*(1 - smoothstep(0.82, 0.85, u)), bulge = 0.5 + 0.5*cos(6a), u = frac(a/60): ribbed bulges, each ending in a 1.2 mm sheer step; z_bottom = 0; z_top = 1.4.
+5. **CUT polar sweep** "Deck window at 60: a lens, pointed both ways": from 48 to 72 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 23.85     2.00: 24.16     4.00: 23.93     6.00: 23.88     8.00: 24.00    10.00: 23.60
-     12.00: 23.81    14.00: 23.58    16.00: 23.54    18.00: 23.45    20.00: 23.30    22.00: 23.14
-     24.00: 22.99    26.00: 22.84    28.00: 22.71    30.00: 22.60    32.00: 22.71    34.00: 22.84
-     36.00: 22.99    38.00: 23.16    40.00: 23.50    42.00: 23.95    44.00: 24.37    46.00: 24.67
-     48.00: 25.01    50.00: 24.30    52.00: 24.00    54.00: 23.88    56.00: 23.93    58.00: 24.16
-     60.00: 23.85
+     48.00: 16.10    49.00: 16.35    50.00: 16.59    51.00: 16.83    52.00: 17.05    53.00: 17.26
+     54.00: 17.44    55.00: 17.61    56.00: 17.75    57.00: 17.86    58.00: 17.94    59.00: 17.98
+     60.00: 18.00    61.00: 17.98    62.00: 17.94    63.00: 17.86    64.00: 17.75    65.00: 17.61
+     66.00: 17.44    67.00: 17.26    68.00: 17.05    69.00: 16.83    70.00: 16.59    71.00: 16.35
+     72.00: 16.10
    ```
-5. **CUT revolve** "Underside recess: inside the armour rim": turn the closed (r, z) profile (20.8, -0.1) (23, -0.1) (23, 12.6) (20.8, 12.6) a full 360 deg about Z (144 segments).
-6. **CUT polar sweep** "Web window at 30": from 14 to 46 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19.4; z_bottom = -0.1; z_top = 7.5.
-7. **CUT polar sweep** "Rim relief at 0": from -11 to 11 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 22.4; z_bottom = 5.6; z_top = 15.3.
-8. **CUT polar sweep** "Web window at 90": from 74 to 106 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19.4; z_bottom = -0.1; z_top = 7.5.
-9. **CUT polar sweep** "Rim relief at 60": from 49 to 71 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 22.4; z_bottom = 5.6; z_top = 15.3.
-10. **CUT polar sweep** "Web window at 150": from 134 to 166 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19.4; z_bottom = -0.1; z_top = 7.5.
-11. **CUT polar sweep** "Rim relief at 120": from 109 to 131 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 22.4; z_bottom = 5.6; z_top = 15.3.
-12. **CUT polar sweep** "Web window at 210": from 194 to 226 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19.4; z_bottom = -0.1; z_top = 7.5.
-13. **CUT polar sweep** "Rim relief at 180": from 169 to 191 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 22.4; z_bottom = 5.6; z_top = 15.3.
-14. **CUT polar sweep** "Web window at 270": from 254 to 286 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19.4; z_bottom = -0.1; z_top = 7.5.
-15. **CUT polar sweep** "Rim relief at 240": from 229 to 251 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 22.4; z_bottom = 5.6; z_top = 15.3.
-16. **CUT polar sweep** "Web window at 330": from 314 to 346 deg (one column every 1 deg, 2 across the radius); r_in = 14.2; r_out = 19.4; z_bottom = -0.1; z_top = 7.5.
-17. **CUT polar sweep** "Rim relief at 300": from 289 to 311 deg (one column every 1 deg, 2 across the radius); r_in = 20.6; r_out = 22.4; z_bottom = 5.6; z_top = 15.3.
+6. **CUT polar sweep** "Deck window at 120: a lens, pointed both ways": from 108 to 132 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    108.00: 16.10   109.00: 16.35   110.00: 16.59   111.00: 16.83   112.00: 17.05   113.00: 17.26
+    114.00: 17.44   115.00: 17.61   116.00: 17.75   117.00: 17.86   118.00: 17.94   119.00: 17.98
+    120.00: 18.00   121.00: 17.98   122.00: 17.94   123.00: 17.86   124.00: 17.75   125.00: 17.61
+    126.00: 17.44   127.00: 17.26   128.00: 17.05   129.00: 16.83   130.00: 16.59   131.00: 16.35
+    132.00: 16.10
+   ```
+7. **CUT polar sweep** "Deck window at 180: a lens, pointed both ways": from 168 to 192 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    168.00: 16.10   169.00: 16.35   170.00: 16.59   171.00: 16.83   172.00: 17.05   173.00: 17.26
+    174.00: 17.44   175.00: 17.61   176.00: 17.75   177.00: 17.86   178.00: 17.94   179.00: 17.98
+    180.00: 18.00   181.00: 17.98   182.00: 17.94   183.00: 17.86   184.00: 17.75   185.00: 17.61
+    186.00: 17.44   187.00: 17.26   188.00: 17.05   189.00: 16.83   190.00: 16.59   191.00: 16.35
+    192.00: 16.10
+   ```
+8. **CUT polar sweep** "Deck window at 240: a lens, pointed both ways": from 228 to 252 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    228.00: 16.10   229.00: 16.35   230.00: 16.59   231.00: 16.83   232.00: 17.05   233.00: 17.26
+    234.00: 17.44   235.00: 17.61   236.00: 17.75   237.00: 17.86   238.00: 17.94   239.00: 17.98
+    240.00: 18.00   241.00: 17.98   242.00: 17.94   243.00: 17.86   244.00: 17.75   245.00: 17.61
+    246.00: 17.44   247.00: 17.26   248.00: 17.05   249.00: 16.83   250.00: 16.59   251.00: 16.35
+    252.00: 16.10
+   ```
+9. **CUT polar sweep** "Deck window at 300: a lens, pointed both ways": from 288 to 312 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    288.00: 16.10   289.00: 16.35   290.00: 16.59   291.00: 16.83   292.00: 17.05   293.00: 17.26
+    294.00: 17.44   295.00: 17.61   296.00: 17.75   297.00: 17.86   298.00: 17.94   299.00: 17.98
+    300.00: 18.00   301.00: 17.98   302.00: 17.94   303.00: 17.86   304.00: 17.75   305.00: 17.61
+    306.00: 17.44   307.00: 17.26   308.00: 17.05   309.00: 16.83   310.00: 16.59   311.00: 16.35
+    312.00: 16.10
+   ```
+10. **ADD revolve** "Rim band (r 19.9..23.2, Z 0..5)": turn the closed (r, z) profile (19.9, 0) (22.6, 0) (23.2, 0.6) (23.2, 4.4) (22.6, 5) (19.9, 5) a full 360 deg about Z (144 segments).
+11. **ADD polar sweep** "Head 1 at 5..55: symmetric, a sheer step at both ends": from 5 to 55 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      5.00: 23.20     7.00: 24.25     9.00: 24.45    11.00: 24.52    13.00: 24.59    15.00: 24.65
+     17.00: 24.71    19.00: 24.76    21.00: 24.81    23.00: 24.84    25.00: 24.87    27.00: 24.89
+     29.00: 24.90    31.00: 24.90    33.00: 24.89    35.00: 24.87    37.00: 24.84    39.00: 24.81
+     41.00: 24.76    43.00: 24.71    45.00: 24.65    47.00: 24.59    49.00: 24.52    51.00: 24.45
+     53.00: 24.25    55.00: 23.20
+   ```
+12. **CUT polar sweep** "Tyre rib 1 at 18": from 17.65 to 18.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+13. **CUT polar sweep** "Tyre rib 2 at 26": from 25.65 to 26.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+14. **CUT polar sweep** "Tyre rib 3 at 34": from 33.65 to 34.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+15. **CUT polar sweep** "Tyre rib 4 at 42": from 41.65 to 42.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+16. **ADD polar sweep** "Head 2 at 65..115: symmetric, a sheer step at both ends": from 65 to 115 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     65.00: 23.20    67.00: 24.25    69.00: 24.45    71.00: 24.52    73.00: 24.59    75.00: 24.65
+     77.00: 24.71    79.00: 24.76    81.00: 24.81    83.00: 24.84    85.00: 24.87    87.00: 24.89
+     89.00: 24.90    91.00: 24.90    93.00: 24.89    95.00: 24.87    97.00: 24.84    99.00: 24.81
+    101.00: 24.76   103.00: 24.71   105.00: 24.65   107.00: 24.59   109.00: 24.52   111.00: 24.45
+    113.00: 24.25   115.00: 23.20
+   ```
+17. **CUT polar sweep** "Tyre rib 1 at 78": from 77.65 to 78.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+18. **CUT polar sweep** "Tyre rib 2 at 86": from 85.65 to 86.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+19. **CUT polar sweep** "Tyre rib 3 at 94": from 93.65 to 94.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+20. **CUT polar sweep** "Tyre rib 4 at 102": from 101.65 to 102.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+21. **ADD polar sweep** "Head 3 at 125..175: symmetric, a sheer step at both ends": from 125 to 175 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    125.00: 23.20   127.00: 24.25   129.00: 24.45   131.00: 24.52   133.00: 24.59   135.00: 24.65
+    137.00: 24.71   139.00: 24.76   141.00: 24.81   143.00: 24.84   145.00: 24.87   147.00: 24.89
+    149.00: 24.90   151.00: 24.90   153.00: 24.89   155.00: 24.87   157.00: 24.84   159.00: 24.81
+    161.00: 24.76   163.00: 24.71   165.00: 24.65   167.00: 24.59   169.00: 24.52   171.00: 24.45
+    173.00: 24.25   175.00: 23.20
+   ```
+22. **CUT polar sweep** "Tyre rib 1 at 138": from 137.65 to 138.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+23. **CUT polar sweep** "Tyre rib 2 at 146": from 145.65 to 146.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+24. **CUT polar sweep** "Tyre rib 3 at 154": from 153.65 to 154.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+25. **CUT polar sweep** "Tyre rib 4 at 162": from 161.65 to 162.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+26. **ADD polar sweep** "Head 4 at 185..235: symmetric, a sheer step at both ends": from 185 to 235 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    185.00: 23.20   187.00: 24.25   189.00: 24.45   191.00: 24.52   193.00: 24.59   195.00: 24.65
+    197.00: 24.71   199.00: 24.76   201.00: 24.81   203.00: 24.84   205.00: 24.87   207.00: 24.89
+    209.00: 24.90   211.00: 24.90   213.00: 24.89   215.00: 24.87   217.00: 24.84   219.00: 24.81
+    221.00: 24.76   223.00: 24.71   225.00: 24.65   227.00: 24.59   229.00: 24.52   231.00: 24.45
+    233.00: 24.25   235.00: 23.20
+   ```
+27. **CUT polar sweep** "Tyre rib 1 at 198": from 197.65 to 198.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+28. **CUT polar sweep** "Tyre rib 2 at 206": from 205.65 to 206.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+29. **CUT polar sweep** "Tyre rib 3 at 214": from 213.65 to 214.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+30. **CUT polar sweep** "Tyre rib 4 at 222": from 221.65 to 222.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+31. **ADD polar sweep** "Head 5 at 245..295: symmetric, a sheer step at both ends": from 245 to 295 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    245.00: 23.20   247.00: 24.25   249.00: 24.45   251.00: 24.52   253.00: 24.59   255.00: 24.65
+    257.00: 24.71   259.00: 24.76   261.00: 24.81   263.00: 24.84   265.00: 24.87   267.00: 24.89
+    269.00: 24.90   271.00: 24.90   273.00: 24.89   275.00: 24.87   277.00: 24.84   279.00: 24.81
+    281.00: 24.76   283.00: 24.71   285.00: 24.65   287.00: 24.59   289.00: 24.52   291.00: 24.45
+    293.00: 24.25   295.00: 23.20
+   ```
+32. **CUT polar sweep** "Tyre rib 1 at 258": from 257.65 to 258.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+33. **CUT polar sweep** "Tyre rib 2 at 266": from 265.65 to 266.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+34. **CUT polar sweep** "Tyre rib 3 at 274": from 273.65 to 274.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+35. **CUT polar sweep** "Tyre rib 4 at 282": from 281.65 to 282.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+36. **ADD polar sweep** "Head 6 at 305..355: symmetric, a sheer step at both ends": from 305 to 355 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    305.00: 23.20   307.00: 24.25   309.00: 24.45   311.00: 24.52   313.00: 24.59   315.00: 24.65
+    317.00: 24.71   319.00: 24.76   321.00: 24.81   323.00: 24.84   325.00: 24.87   327.00: 24.89
+    329.00: 24.90   331.00: 24.90   333.00: 24.89   335.00: 24.87   337.00: 24.84   339.00: 24.81
+    341.00: 24.76   343.00: 24.71   345.00: 24.65   347.00: 24.59   349.00: 24.52   351.00: 24.45
+    353.00: 24.25   355.00: 23.20
+   ```
+37. **CUT polar sweep** "Tyre rib 1 at 318": from 317.65 to 318.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+38. **CUT polar sweep** "Tyre rib 2 at 326": from 325.65 to 326.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+39. **CUT polar sweep** "Tyre rib 3 at 334": from 333.65 to 334.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+40. **CUT polar sweep** "Tyre rib 4 at 342": from 341.65 to 342.35 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.55; z_top = 40.
+41. **CUT revolve** "Underside channel (r 20.4..22.6, 1.5 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22.6, -0.1) (22.6, 1.1) (22.2, 1.5) (20.4, 1.5) a full 360 deg about Z (144 segments).
 
 <a id="t70"></a>
 ### T70
@@ -6555,125 +6944,108 @@ Expected when done: volume 832 mm³, mass 1.13 g, Z 5.988 to 10.2, largest radiu
 <a id="kindle"></a>
 ### Kindle
 
-Stamina: three flame blocks on a low saddle, each with three faceted tongues of flame, the middle one tallest, mirror-symmetric so it meets the air and other tops the same in either spin.
+Pro stamina, symmetric: three flame blocks on a flywheel band, each with three tongues of flame (the middle one tallest) and a 1.6 mm step at both ends. The weight stays at the rim; three hooks either way give an attacker something to bite, so it can be rung out.
 
-Computed mass 39.18 g.
+Computed mass 42.02 g.
 
-> Built like a real fusion wheel: a 3.2 deck, a cup wall the energy ring nests in, and blocks with flat faceted tops (proportions from a measured wheel, 0.17 of its diameter tall).
-> Each tongue is a straight-sided triangle in elevation and every block edge is chamfered: the outline still rises and falls the same both ways round, so a blow slides along it.
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Steps 1.6 mm at both ends of each block: stamina is meant to be beaten by attack (HOOK_BITE), the same in either spin.
 
 #### Kindle fusion wheel
 
-Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 5936 mm³, mass 39.18 g, Z 0 to 9.2, largest radius 25.00 mm.
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6367 mm³, mass 42.02 g, Z 0 to 8.742, largest radius 24.90 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Kindle deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
 3. **ADD revolve** "Kindle cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
-4. **CUT polar sweep** "Deck window at 0: a lens, pointed both ways": from -22 to 22 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+4. **CUT polar sweep** "Deck window at 0: a lens, pointed both ways": from -14 to 14 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    -22.00: 16.10   -20.00: 16.37   -18.00: 16.64   -16.00: 16.89   -14.00: 17.13   -12.00: 17.34
-    -10.00: 17.54    -8.00: 17.70    -6.00: 17.83    -4.00: 17.92    -2.00: 17.98     0.00: 18.00
-      2.00: 17.98     4.00: 17.92     6.00: 17.83     8.00: 17.70    10.00: 17.54    12.00: 17.34
-     14.00: 17.13    16.00: 16.89    18.00: 16.64    20.00: 16.37    22.00: 16.10
+    -14.00: 16.10   -13.00: 16.31   -12.00: 16.52   -11.00: 16.73   -10.00: 16.92    -9.00: 17.11
+     -8.00: 17.28    -7.00: 17.44    -6.00: 17.59    -5.00: 17.71    -4.00: 17.81    -3.00: 17.89
+     -2.00: 17.95    -1.00: 17.99     0.00: 18.00     1.00: 17.99     2.00: 17.95     3.00: 17.89
+      4.00: 17.81     5.00: 17.71     6.00: 17.59     7.00: 17.44     8.00: 17.28     9.00: 17.11
+     10.00: 16.92    11.00: 16.73    12.00: 16.52    13.00: 16.31    14.00: 16.10
    ```
-5. **CUT polar sweep** "Deck window at 120: a lens, pointed both ways": from 98 to 142 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+5. **CUT polar sweep** "Deck window at 120: a lens, pointed both ways": from 106 to 134 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-     98.00: 16.10   100.00: 16.37   102.00: 16.64   104.00: 16.89   106.00: 17.13   108.00: 17.34
-    110.00: 17.54   112.00: 17.70   114.00: 17.83   116.00: 17.92   118.00: 17.98   120.00: 18.00
-    122.00: 17.98   124.00: 17.92   126.00: 17.83   128.00: 17.70   130.00: 17.54   132.00: 17.34
-    134.00: 17.13   136.00: 16.89   138.00: 16.64   140.00: 16.37   142.00: 16.10
+    106.00: 16.10   107.00: 16.31   108.00: 16.52   109.00: 16.73   110.00: 16.92   111.00: 17.11
+    112.00: 17.28   113.00: 17.44   114.00: 17.59   115.00: 17.71   116.00: 17.81   117.00: 17.89
+    118.00: 17.95   119.00: 17.99   120.00: 18.00   121.00: 17.99   122.00: 17.95   123.00: 17.89
+    124.00: 17.81   125.00: 17.71   126.00: 17.59   127.00: 17.44   128.00: 17.28   129.00: 17.11
+    130.00: 16.92   131.00: 16.73   132.00: 16.52   133.00: 16.31   134.00: 16.10
    ```
-6. **CUT polar sweep** "Deck window at 240: a lens, pointed both ways": from 218 to 262 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+6. **CUT polar sweep** "Deck window at 240: a lens, pointed both ways": from 226 to 254 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    218.00: 16.10   220.00: 16.37   222.00: 16.64   224.00: 16.89   226.00: 17.13   228.00: 17.34
-    230.00: 17.54   232.00: 17.70   234.00: 17.83   236.00: 17.92   238.00: 17.98   240.00: 18.00
-    242.00: 17.98   244.00: 17.92   246.00: 17.83   248.00: 17.70   250.00: 17.54   252.00: 17.34
-    254.00: 17.13   256.00: 16.89   258.00: 16.64   260.00: 16.37   262.00: 16.10
+    226.00: 16.10   227.00: 16.31   228.00: 16.52   229.00: 16.73   230.00: 16.92   231.00: 17.11
+    232.00: 17.28   233.00: 17.44   234.00: 17.59   235.00: 17.71   236.00: 17.81   237.00: 17.89
+    238.00: 17.95   239.00: 17.99   240.00: 18.00   241.00: 17.99   242.00: 17.95   243.00: 17.89
+    244.00: 17.81   245.00: 17.71   246.00: 17.59   247.00: 17.44   248.00: 17.28   249.00: 17.11
+    250.00: 16.92   251.00: 16.73   252.00: 16.52   253.00: 16.31   254.00: 16.10
    ```
-7. **ADD polar sweep** "Saddle round the cup: 22.4, chamfered over and under": from 0 to 360 deg (one column every 1 deg, 15 across the radius); r_in = 19.9; r_out = 22.4; z_bottom = 0.7*lin(21.4, 22.4, r); z_top = 4.2 - 0.9*lin(21.2, 22.4, r).
-8. **ADD polar sweep** "Flame block at 60: three tongues, the middle tallest, notched between, symmetric": from 10 to 110 deg (one column every 0.5 deg, 15 across the radius); r_in = 20.0; r_out = 25.0 * kindle(frac(a/120)); kindle(u) = (22.4 + 2.6*sin(pi*t)^0.55)/25, t = clamp((u - 0.5)/0.42 + 0.5): three flame blocks on a 22.4 saddle; z_bottom = 0.9*lin(out - 1.2, out, r): chamfer under the edge; z_top = zb(a) - 1.3*|r - mid|/halfwidth (roof) - 1.6*outer chamfer - 0.9*inner chamfer.
+7. **ADD revolve** "Rim band (r 19.9..22.8, Z 0..4.6)": turn the closed (r, z) profile (19.9, 0) (22.2, 0) (22.8, 0.6) (22.8, 4) (22.2, 4.6) (19.9, 4.6) a full 360 deg about Z (144 segments).
+8. **ADD polar sweep** "Head 1 at 7..113: symmetric, a sheer step at both ends": from 7 to 113 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-     10.00: 22.40    12.00: 22.40    14.00: 22.40    16.00: 22.40    18.00: 22.40    20.00: 22.40
-     22.00: 22.40    24.00: 22.40    26.00: 22.40    28.00: 22.40    30.00: 22.40    32.00: 22.40
-     34.00: 22.40    36.00: 23.02    38.00: 23.47    40.00: 23.79    42.00: 24.04    44.00: 24.26
-     46.00: 24.44    48.00: 24.59    50.00: 24.72    52.00: 24.82    54.00: 24.90    56.00: 24.96
-     58.00: 24.99    60.00: 25.00    62.00: 24.99    64.00: 24.96    66.00: 24.90    68.00: 24.82
-     70.00: 24.72    72.00: 24.59    74.00: 24.44    76.00: 24.26    78.00: 24.04    80.00: 23.79
-     82.00: 23.47    84.00: 23.02    86.00: 22.40    88.00: 22.40    90.00: 22.40    92.00: 22.40
-     94.00: 22.40    96.00: 22.40    98.00: 22.40   100.00: 22.40   102.00: 22.40   104.00: 22.40
-    106.00: 22.40   108.00: 22.40   110.00: 22.40
+      7.00: 22.80     9.00: 24.26    11.00: 24.46    13.00: 24.49    15.00: 24.52    17.00: 24.55
+     19.00: 24.57    21.00: 24.60    23.00: 24.63    25.00: 24.65    27.00: 24.68    29.00: 24.70
+     31.00: 24.73    33.00: 24.75    35.00: 24.77    37.00: 24.79    39.00: 24.81    41.00: 24.82
+     43.00: 24.84    45.00: 24.85    47.00: 24.86    49.00: 24.87    51.00: 24.88    53.00: 24.89
+     55.00: 24.89    57.00: 24.90    59.00: 24.90    61.00: 24.90    63.00: 24.90    65.00: 24.89
+     67.00: 24.89    69.00: 24.88    71.00: 24.87    73.00: 24.86    75.00: 24.85    77.00: 24.84
+     79.00: 24.82    81.00: 24.81    83.00: 24.79    85.00: 24.77    87.00: 24.75    89.00: 24.73
+     91.00: 24.70    93.00: 24.68    95.00: 24.65    97.00: 24.63    99.00: 24.60   101.00: 24.57
+    103.00: 24.55   105.00: 24.52   107.00: 24.49   109.00: 24.46   111.00: 24.26   113.00: 22.80
    ```
-9. **CUT prism** "Oval window through the saddle at 120 (0.85 wall outside it)": 26-point outline centred near (-10.47, 18.14), extruded Z -0.1 to 9.2. Points (x, y):
-
-   ```
-   (-12.853,17.463) (-12.978,17.367) (-13.073,17.243) (-13.133,17.099) (-13.153,16.943) (-13.133,16.788)
-   (-13.073,16.643) (-12.978,16.519) (-12.853,16.424) (-12.709,16.364) (-12.553,16.343) (-12.398,16.364)
-   (-12.253,16.424) (-8.097,18.824) (-7.972,18.919) (-7.877,19.043) (-7.817,19.188) (-7.797,19.343)
-   (-7.817,19.499) (-7.877,19.643) (-7.972,19.767) (-8.097,19.863) (-8.241,19.923) (-8.397,19.943)
-   (-8.552,19.923) (-8.697,19.863)
-   ```
-10. **ADD polar sweep** "Flame block at 180: three tongues, the middle tallest, notched between, symmetric": from 130 to 230 deg (one column every 0.5 deg, 15 across the radius); r_in = 20.0; r_out = 25.0 * kindle(frac(a/120)); kindle(u) = (22.4 + 2.6*sin(pi*t)^0.55)/25, t = clamp((u - 0.5)/0.42 + 0.5): three flame blocks on a 22.4 saddle; z_bottom = 0.9*lin(out - 1.2, out, r): chamfer under the edge; z_top = zb(a) - 1.3*|r - mid|/halfwidth (roof) - 1.6*outer chamfer - 0.9*inner chamfer.
+9. **CUT polar sweep** "Flame facet 1 at 48": from 47.7 to 48.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+10. **CUT polar sweep** "Flame facet 2 at 72": from 71.7 to 72.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+11. **ADD polar sweep** "Head 2 at 127..233: symmetric, a sheer step at both ends": from 127 to 233 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-    130.00: 22.40   132.00: 22.40   134.00: 22.40   136.00: 22.40   138.00: 22.40   140.00: 22.40
-    142.00: 22.40   144.00: 22.40   146.00: 22.40   148.00: 22.40   150.00: 22.40   152.00: 22.40
-    154.00: 22.40   156.00: 23.02   158.00: 23.47   160.00: 23.79   162.00: 24.04   164.00: 24.26
-    166.00: 24.44   168.00: 24.59   170.00: 24.72   172.00: 24.82   174.00: 24.90   176.00: 24.96
-    178.00: 24.99   180.00: 25.00   182.00: 24.99   184.00: 24.96   186.00: 24.90   188.00: 24.82
-    190.00: 24.72   192.00: 24.59   194.00: 24.44   196.00: 24.26   198.00: 24.04   200.00: 23.79
-    202.00: 23.47   204.00: 23.02   206.00: 22.40   208.00: 22.40   210.00: 22.40   212.00: 22.40
-    214.00: 22.40   216.00: 22.40   218.00: 22.40   220.00: 22.40   222.00: 22.40   224.00: 22.40
-    226.00: 22.40   228.00: 22.40   230.00: 22.40
+    127.00: 22.80   129.00: 24.26   131.00: 24.46   133.00: 24.49   135.00: 24.52   137.00: 24.55
+    139.00: 24.57   141.00: 24.60   143.00: 24.63   145.00: 24.65   147.00: 24.68   149.00: 24.70
+    151.00: 24.73   153.00: 24.75   155.00: 24.77   157.00: 24.79   159.00: 24.81   161.00: 24.82
+    163.00: 24.84   165.00: 24.85   167.00: 24.86   169.00: 24.87   171.00: 24.88   173.00: 24.89
+    175.00: 24.89   177.00: 24.90   179.00: 24.90   181.00: 24.90   183.00: 24.90   185.00: 24.89
+    187.00: 24.89   189.00: 24.88   191.00: 24.87   193.00: 24.86   195.00: 24.85   197.00: 24.84
+    199.00: 24.82   201.00: 24.81   203.00: 24.79   205.00: 24.77   207.00: 24.75   209.00: 24.73
+    211.00: 24.70   213.00: 24.68   215.00: 24.65   217.00: 24.63   219.00: 24.60   221.00: 24.57
+    223.00: 24.55   225.00: 24.52   227.00: 24.49   229.00: 24.46   231.00: 24.26   233.00: 22.80
    ```
-11. **CUT prism** "Oval window through the saddle at 240 (0.85 wall outside it)": 26-point outline centred near (-10.48, -18.14), extruded Z -0.1 to 9.2. Points (x, y):
-
-   ```
-   (-8.697,-19.863) (-8.552,-19.923) (-8.397,-19.943) (-8.241,-19.923) (-8.097,-19.863) (-7.972,-19.767)
-   (-7.877,-19.643) (-7.817,-19.499) (-7.797,-19.343) (-7.817,-19.188) (-7.877,-19.043) (-7.972,-18.919)
-   (-8.097,-18.824) (-12.253,-16.424) (-12.398,-16.364) (-12.553,-16.343) (-12.709,-16.364) (-12.853,-16.424)
-   (-12.978,-16.519) (-13.073,-16.643) (-13.133,-16.788) (-13.153,-16.943) (-13.133,-17.099) (-13.073,-17.243)
-   (-12.978,-17.367) (-12.853,-17.463)
-   ```
-12. **ADD polar sweep** "Flame block at 300: three tongues, the middle tallest, notched between, symmetric": from 250 to 350 deg (one column every 0.5 deg, 15 across the radius); r_in = 20.0; r_out = 25.0 * kindle(frac(a/120)); kindle(u) = (22.4 + 2.6*sin(pi*t)^0.55)/25, t = clamp((u - 0.5)/0.42 + 0.5): three flame blocks on a 22.4 saddle; z_bottom = 0.9*lin(out - 1.2, out, r): chamfer under the edge; z_top = zb(a) - 1.3*|r - mid|/halfwidth (roof) - 1.6*outer chamfer - 0.9*inner chamfer.
+12. **CUT polar sweep** "Flame facet 1 at 168": from 167.7 to 168.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+13. **CUT polar sweep** "Flame facet 2 at 192": from 191.7 to 192.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+14. **ADD polar sweep** "Head 3 at 247..353: symmetric, a sheer step at both ends": from 247 to 353 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
    r_out sampled (angle deg : radius mm):
    ```
-    250.00: 22.40   252.00: 22.40   254.00: 22.40   256.00: 22.40   258.00: 22.40   260.00: 22.40
-    262.00: 22.40   264.00: 22.40   266.00: 22.40   268.00: 22.40   270.00: 22.40   272.00: 22.40
-    274.00: 22.40   276.00: 23.02   278.00: 23.47   280.00: 23.79   282.00: 24.04   284.00: 24.26
-    286.00: 24.44   288.00: 24.59   290.00: 24.72   292.00: 24.82   294.00: 24.90   296.00: 24.96
-    298.00: 24.99   300.00: 25.00   302.00: 24.99   304.00: 24.96   306.00: 24.90   308.00: 24.82
-    310.00: 24.72   312.00: 24.59   314.00: 24.44   316.00: 24.26   318.00: 24.04   320.00: 23.79
-    322.00: 23.47   324.00: 23.02   326.00: 22.40   328.00: 22.40   330.00: 22.40   332.00: 22.40
-    334.00: 22.40   336.00: 22.40   338.00: 22.40   340.00: 22.40   342.00: 22.40   344.00: 22.40
-    346.00: 22.40   348.00: 22.40   350.00: 22.40
+    247.00: 22.80   249.00: 24.26   251.00: 24.46   253.00: 24.49   255.00: 24.52   257.00: 24.55
+    259.00: 24.57   261.00: 24.60   263.00: 24.63   265.00: 24.65   267.00: 24.68   269.00: 24.70
+    271.00: 24.73   273.00: 24.75   275.00: 24.77   277.00: 24.79   279.00: 24.81   281.00: 24.82
+    283.00: 24.84   285.00: 24.85   287.00: 24.86   289.00: 24.87   291.00: 24.88   293.00: 24.89
+    295.00: 24.89   297.00: 24.90   299.00: 24.90   301.00: 24.90   303.00: 24.90   305.00: 24.89
+    307.00: 24.89   309.00: 24.88   311.00: 24.87   313.00: 24.86   315.00: 24.85   317.00: 24.84
+    319.00: 24.82   321.00: 24.81   323.00: 24.79   325.00: 24.77   327.00: 24.75   329.00: 24.73
+    331.00: 24.70   333.00: 24.68   335.00: 24.65   337.00: 24.63   339.00: 24.60   341.00: 24.57
+    343.00: 24.55   345.00: 24.52   347.00: 24.49   349.00: 24.46   351.00: 24.26   353.00: 22.80
    ```
-13. **CUT prism** "Oval window through the saddle at 360 (0.85 wall outside it)": 26-point outline centred near (20.95, -0.00), extruded Z -0.1 to 9.2. Points (x, y):
-
-   ```
-   (21.550,2.400) (21.530,2.555) (21.470,2.700) (21.374,2.824) (21.250,2.920) (21.105,2.980)
-   (20.950,3.000) (20.795,2.980) (20.650,2.920) (20.526,2.824) (20.430,2.700) (20.370,2.555)
-   (20.350,2.400) (20.350,-2.400) (20.370,-2.555) (20.430,-2.700) (20.526,-2.824) (20.650,-2.920)
-   (20.795,-2.980) (20.950,-3.000) (21.105,-2.980) (21.250,-2.920) (21.374,-2.824) (21.470,-2.700)
-   (21.530,-2.555) (21.550,-2.400)
-   ```
+15. **CUT polar sweep** "Flame facet 1 at 288": from 287.7 to 288.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+16. **CUT polar sweep** "Flame facet 2 at 312": from 311.7 to 312.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.4; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+17. **CUT revolve** "Underside channel (r 20.4..22.2, 3.7 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22.2, -0.1) (22.2, 3.3) (21.8, 3.7) (20.4, 3.7) a full 360 deg about Z (144 segments).
 
 <a id="isotherm"></a>
 ### Isotherm
 
 Stamina: two long crescents, each pointed at both ends: its head out at the rim, its tail running on inside the next one's head. Roofed and chamfered, with fin grooves behind each head and four slanted windows inside.
 
-Computed mass 44.40 g.
+Computed mass 39.78 g.
 
 > Built like a real fusion wheel: a 3.2 deck, a cup wall the energy ring nests in, and two crescents with flat faceted tops (0.18 of the diameter tall).
 > Where a tail runs inside the next head the outline never drops under 22.4: no gap for a blow to catch, and both ends of each crescent taper in plan and in height, so it meets the air the same either way.
@@ -6681,7 +7053,7 @@ Computed mass 44.40 g.
 #### Isotherm fusion wheel
 
 Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 6727 mm³, mass 44.40 g, Z 0 to 9, largest radius 25.00 mm.
+Expected when done: volume 6027 mm³, mass 39.78 g, Z 0 to 7.4, largest radius 24.60 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Isotherm deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
@@ -8214,93 +8586,169 @@ Expected when done: volume 6323 mm³, mass 41.73 g, Z 0 to 10.2, largest radius 
 <a id="regent"></a>
 ### Regent
 
-Pro balance (defense): a heavy round band with six low crowned heads, each 1.8 mm proud and sloping down on both sides, with three crown points on top and a jewel on each. Blows glance off whichever way they come, from either spin.
+Pro balance (defense), symmetric: a heavy band with six crowned heads. Each slopes down on both sides to a 1.0 mm step at its feet, three crown points and a jewel on top. Blows glance off either way; a blade square on a foot bites now and then.
 
-Computed mass 45.75 g.
+Computed mass 45.15 g.
 
 > Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
-> Heads 1.8 mm proud, rounded and symmetric (Rev 3.5, the owner: defense slopes both ways), so Regent works the same in either spin; a catch lip under the band (lip 1.2).
+> Rev 3.6: the Series 5 crowned heads, now standing on a 1.0 mm step at both feet (HOOK_BITE), still sloping both ways above it.
 
 #### Regent fusion wheel
 
 Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
-Expected when done: volume 6932 mm³, mass 45.75 g, Z 0 to 9.1, largest radius 24.80 mm.
+Expected when done: volume 6842 mm³, mass 45.15 g, Z 0 to 8.674, largest radius 24.80 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Regent deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
 3. **ADD revolve** "Regent cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
-4. **CUT polar sweep** "Deck window at 45: a lens, pointed both ways": from 33 to 57 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+4. **CUT polar sweep** "Deck window at 30: a lens, pointed both ways": from 20 to 40 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-     33.00: 16.10    34.00: 16.35    35.00: 16.59    36.00: 16.83    37.00: 17.05    38.00: 17.26
-     39.00: 17.44    40.00: 17.61    41.00: 17.75    42.00: 17.86    43.00: 17.94    44.00: 17.98
-     45.00: 18.00    46.00: 17.98    47.00: 17.94    48.00: 17.86    49.00: 17.75    50.00: 17.61
-     51.00: 17.44    52.00: 17.26    53.00: 17.05    54.00: 16.83    55.00: 16.59    56.00: 16.35
-     57.00: 16.10
+     20.00: 16.10    21.00: 16.40    22.00: 16.69    23.00: 16.96    24.00: 17.22    25.00: 17.44
+     26.00: 17.64    27.00: 17.79    28.00: 17.91    29.00: 17.98    30.00: 18.00    31.00: 17.98
+     32.00: 17.91    33.00: 17.79    34.00: 17.64    35.00: 17.44    36.00: 17.22    37.00: 16.96
+     38.00: 16.69    39.00: 16.40    40.00: 16.10
    ```
-5. **CUT polar sweep** "Deck window at 135: a lens, pointed both ways": from 123 to 147 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+5. **CUT polar sweep** "Deck window at 90: a lens, pointed both ways": from 80 to 100 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    123.00: 16.10   124.00: 16.35   125.00: 16.59   126.00: 16.83   127.00: 17.05   128.00: 17.26
-    129.00: 17.44   130.00: 17.61   131.00: 17.75   132.00: 17.86   133.00: 17.94   134.00: 17.98
-    135.00: 18.00   136.00: 17.98   137.00: 17.94   138.00: 17.86   139.00: 17.75   140.00: 17.61
-    141.00: 17.44   142.00: 17.26   143.00: 17.05   144.00: 16.83   145.00: 16.59   146.00: 16.35
-    147.00: 16.10
+     80.00: 16.10    81.00: 16.40    82.00: 16.69    83.00: 16.96    84.00: 17.22    85.00: 17.44
+     86.00: 17.64    87.00: 17.79    88.00: 17.91    89.00: 17.98    90.00: 18.00    91.00: 17.98
+     92.00: 17.91    93.00: 17.79    94.00: 17.64    95.00: 17.44    96.00: 17.22    97.00: 16.96
+     98.00: 16.69    99.00: 16.40   100.00: 16.10
    ```
-6. **CUT polar sweep** "Deck window at 225: a lens, pointed both ways": from 213 to 237 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+6. **CUT polar sweep** "Deck window at 150: a lens, pointed both ways": from 140 to 160 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    213.00: 16.10   214.00: 16.35   215.00: 16.59   216.00: 16.83   217.00: 17.05   218.00: 17.26
-    219.00: 17.44   220.00: 17.61   221.00: 17.75   222.00: 17.86   223.00: 17.94   224.00: 17.98
-    225.00: 18.00   226.00: 17.98   227.00: 17.94   228.00: 17.86   229.00: 17.75   230.00: 17.61
-    231.00: 17.44   232.00: 17.26   233.00: 17.05   234.00: 16.83   235.00: 16.59   236.00: 16.35
-    237.00: 16.10
+    140.00: 16.10   141.00: 16.40   142.00: 16.69   143.00: 16.96   144.00: 17.22   145.00: 17.44
+    146.00: 17.64   147.00: 17.79   148.00: 17.91   149.00: 17.98   150.00: 18.00   151.00: 17.98
+    152.00: 17.91   153.00: 17.79   154.00: 17.64   155.00: 17.44   156.00: 17.22   157.00: 16.96
+    158.00: 16.69   159.00: 16.40   160.00: 16.10
    ```
-7. **CUT polar sweep** "Deck window at 315: a lens, pointed both ways": from 303 to 327 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+7. **CUT polar sweep** "Deck window at 210: a lens, pointed both ways": from 200 to 220 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
    r_out sampled (angle deg : radius mm):
    ```
-    303.00: 16.10   304.00: 16.35   305.00: 16.59   306.00: 16.83   307.00: 17.05   308.00: 17.26
-    309.00: 17.44   310.00: 17.61   311.00: 17.75   312.00: 17.86   313.00: 17.94   314.00: 17.98
-    315.00: 18.00   316.00: 17.98   317.00: 17.94   318.00: 17.86   319.00: 17.75   320.00: 17.61
-    321.00: 17.44   322.00: 17.26   323.00: 17.05   324.00: 16.83   325.00: 16.59   326.00: 16.35
-    327.00: 16.10
+    200.00: 16.10   201.00: 16.40   202.00: 16.69   203.00: 16.96   204.00: 17.22   205.00: 17.44
+    206.00: 17.64   207.00: 17.79   208.00: 17.91   209.00: 17.98   210.00: 18.00   211.00: 17.98
+    212.00: 17.91   213.00: 17.79   214.00: 17.64   215.00: 17.44   216.00: 17.22   217.00: 16.96
+    218.00: 16.69   219.00: 16.40   220.00: 16.10
    ```
-8. **ADD polar sweep** "Crowned band: six heads on a heavy round band": from 0 to 360 deg (one column every 0.3 deg, 15 across the radius); r_in = 19.9; r_out = 23.0 .. 24.8 per 60 deg: a rounded head at d 30, sloping down 15 deg on both sides; z_bottom = catch lip: 1.2 under the outer edge (the band's underside steps in); z_top = 6.1 + 0.6 head(d) + 2.4 crown(d), edges chamfered: three crown points per head.
+8. **CUT polar sweep** "Deck window at 270: a lens, pointed both ways": from 260 to 280 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 23.00     2.00: 23.00     4.00: 23.00     6.00: 23.00     8.00: 23.00    10.00: 23.00
-     12.00: 23.02    14.00: 23.19    16.00: 23.47    18.00: 23.81    20.00: 24.17    22.00: 24.48
-     24.00: 24.71    26.00: 24.80    28.00: 24.80    30.00: 24.80    32.00: 24.80    34.00: 24.80
-     36.00: 24.71    38.00: 24.48    40.00: 24.17    42.00: 23.81    44.00: 23.47    46.00: 23.19
-     48.00: 23.02    50.00: 23.00    52.00: 23.00    54.00: 23.00    56.00: 23.00    58.00: 23.00
-     60.00: 23.00
+    260.00: 16.10   261.00: 16.40   262.00: 16.69   263.00: 16.96   264.00: 17.22   265.00: 17.44
+    266.00: 17.64   267.00: 17.79   268.00: 17.91   269.00: 17.98   270.00: 18.00   271.00: 17.98
+    272.00: 17.91   273.00: 17.79   274.00: 17.64   275.00: 17.44   276.00: 17.22   277.00: 16.96
+    278.00: 16.69   279.00: 16.40   280.00: 16.10
    ```
-9. **CUT silhouette** "Jewel ring on head 1": an outline with holes, extruded Z 7.4 to 9.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-10. **CUT silhouette** "Jewel ring on head 2": an outline with holes, extruded Z 7.4 to 9.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-11. **CUT silhouette** "Jewel ring on head 3": an outline with holes, extruded Z 7.4 to 9.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-12. **CUT silhouette** "Jewel ring on head 4": an outline with holes, extruded Z 7.4 to 9.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-13. **CUT silhouette** "Jewel ring on head 5": an outline with holes, extruded Z 7.4 to 9.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-14. **CUT silhouette** "Jewel ring on head 6": an outline with holes, extruded Z 7.4 to 9.8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+9. **CUT polar sweep** "Deck window at 330: a lens, pointed both ways": from 320 to 340 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    320.00: 16.10   321.00: 16.40   322.00: 16.69   323.00: 16.96   324.00: 17.22   325.00: 17.44
+    326.00: 17.64   327.00: 17.79   328.00: 17.91   329.00: 17.98   330.00: 18.00   331.00: 17.98
+    332.00: 17.91   333.00: 17.79   334.00: 17.64   335.00: 17.44   336.00: 17.22   337.00: 16.96
+    338.00: 16.69   339.00: 16.40   340.00: 16.10
+   ```
+10. **ADD revolve** "Rim band (r 19.9..23, Z 0..5.3)": turn the closed (r, z) profile (19.9, 0) (22.4, 0) (23, 0.6) (23, 4.7) (22.4, 5.3) (19.9, 5.3) a full 360 deg about Z (144 segments).
+11. **ADD polar sweep** "Head 1 at 11..49: symmetric, a sheer step at both ends": from 11 to 49 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     11.00: 23.00    12.00: 23.38    13.00: 24.01    14.00: 24.20    15.00: 24.26    16.00: 24.32
+     17.00: 24.38    18.00: 24.44    19.00: 24.49    20.00: 24.54    21.00: 24.59    22.00: 24.63
+     23.00: 24.67    24.00: 24.70    25.00: 24.73    26.00: 24.76    27.00: 24.78    28.00: 24.79
+     29.00: 24.80    30.00: 24.80    31.00: 24.80    32.00: 24.79    33.00: 24.78    34.00: 24.76
+     35.00: 24.73    36.00: 24.70    37.00: 24.67    38.00: 24.63    39.00: 24.59    40.00: 24.54
+     41.00: 24.49    42.00: 24.44    43.00: 24.38    44.00: 24.32    45.00: 24.26    46.00: 24.20
+     47.00: 24.01    48.00: 23.38    49.00: 23.00
+   ```
+12. **CUT silhouette** "Jewel ring on head 30": an outline with holes, extruded Z 7 to 9.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+13. **ADD polar sweep** "Head 2 at 71..109: symmetric, a sheer step at both ends": from 71 to 109 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     71.00: 23.00    72.00: 23.38    73.00: 24.01    74.00: 24.20    75.00: 24.26    76.00: 24.32
+     77.00: 24.38    78.00: 24.44    79.00: 24.49    80.00: 24.54    81.00: 24.59    82.00: 24.63
+     83.00: 24.67    84.00: 24.70    85.00: 24.73    86.00: 24.76    87.00: 24.78    88.00: 24.79
+     89.00: 24.80    90.00: 24.80    91.00: 24.80    92.00: 24.79    93.00: 24.78    94.00: 24.76
+     95.00: 24.73    96.00: 24.70    97.00: 24.67    98.00: 24.63    99.00: 24.59   100.00: 24.54
+    101.00: 24.49   102.00: 24.44   103.00: 24.38   104.00: 24.32   105.00: 24.26   106.00: 24.20
+    107.00: 24.01   108.00: 23.38   109.00: 23.00
+   ```
+14. **CUT silhouette** "Jewel ring on head 90": an outline with holes, extruded Z 7 to 9.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+15. **ADD polar sweep** "Head 3 at 131..169: symmetric, a sheer step at both ends": from 131 to 169 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    131.00: 23.00   132.00: 23.38   133.00: 24.01   134.00: 24.20   135.00: 24.26   136.00: 24.32
+    137.00: 24.38   138.00: 24.44   139.00: 24.49   140.00: 24.54   141.00: 24.59   142.00: 24.63
+    143.00: 24.67   144.00: 24.70   145.00: 24.73   146.00: 24.76   147.00: 24.78   148.00: 24.79
+    149.00: 24.80   150.00: 24.80   151.00: 24.80   152.00: 24.79   153.00: 24.78   154.00: 24.76
+    155.00: 24.73   156.00: 24.70   157.00: 24.67   158.00: 24.63   159.00: 24.59   160.00: 24.54
+    161.00: 24.49   162.00: 24.44   163.00: 24.38   164.00: 24.32   165.00: 24.26   166.00: 24.20
+    167.00: 24.01   168.00: 23.38   169.00: 23.00
+   ```
+16. **CUT silhouette** "Jewel ring on head 150": an outline with holes, extruded Z 7 to 9.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+17. **ADD polar sweep** "Head 4 at 191..229: symmetric, a sheer step at both ends": from 191 to 229 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    191.00: 23.00   192.00: 23.38   193.00: 24.01   194.00: 24.20   195.00: 24.26   196.00: 24.32
+    197.00: 24.38   198.00: 24.44   199.00: 24.49   200.00: 24.54   201.00: 24.59   202.00: 24.63
+    203.00: 24.67   204.00: 24.70   205.00: 24.73   206.00: 24.76   207.00: 24.78   208.00: 24.79
+    209.00: 24.80   210.00: 24.80   211.00: 24.80   212.00: 24.79   213.00: 24.78   214.00: 24.76
+    215.00: 24.73   216.00: 24.70   217.00: 24.67   218.00: 24.63   219.00: 24.59   220.00: 24.54
+    221.00: 24.49   222.00: 24.44   223.00: 24.38   224.00: 24.32   225.00: 24.26   226.00: 24.20
+    227.00: 24.01   228.00: 23.38   229.00: 23.00
+   ```
+18. **CUT silhouette** "Jewel ring on head 210": an outline with holes, extruded Z 7 to 9.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+19. **ADD polar sweep** "Head 5 at 251..289: symmetric, a sheer step at both ends": from 251 to 289 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    251.00: 23.00   252.00: 23.38   253.00: 24.01   254.00: 24.20   255.00: 24.26   256.00: 24.32
+    257.00: 24.38   258.00: 24.44   259.00: 24.49   260.00: 24.54   261.00: 24.59   262.00: 24.63
+    263.00: 24.67   264.00: 24.70   265.00: 24.73   266.00: 24.76   267.00: 24.78   268.00: 24.79
+    269.00: 24.80   270.00: 24.80   271.00: 24.80   272.00: 24.79   273.00: 24.78   274.00: 24.76
+    275.00: 24.73   276.00: 24.70   277.00: 24.67   278.00: 24.63   279.00: 24.59   280.00: 24.54
+    281.00: 24.49   282.00: 24.44   283.00: 24.38   284.00: 24.32   285.00: 24.26   286.00: 24.20
+    287.00: 24.01   288.00: 23.38   289.00: 23.00
+   ```
+20. **CUT silhouette** "Jewel ring on head 270": an outline with holes, extruded Z 7 to 9.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+21. **ADD polar sweep** "Head 6 at 311..349: symmetric, a sheer step at both ends": from 311 to 349 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    311.00: 23.00   312.00: 23.38   313.00: 24.01   314.00: 24.20   315.00: 24.26   316.00: 24.32
+    317.00: 24.38   318.00: 24.44   319.00: 24.49   320.00: 24.54   321.00: 24.59   322.00: 24.63
+    323.00: 24.67   324.00: 24.70   325.00: 24.73   326.00: 24.76   327.00: 24.78   328.00: 24.79
+    329.00: 24.80   330.00: 24.80   331.00: 24.80   332.00: 24.79   333.00: 24.78   334.00: 24.76
+    335.00: 24.73   336.00: 24.70   337.00: 24.67   338.00: 24.63   339.00: 24.59   340.00: 24.54
+    341.00: 24.49   342.00: 24.44   343.00: 24.38   344.00: 24.32   345.00: 24.26   346.00: 24.20
+    347.00: 24.01   348.00: 23.38   349.00: 23.00
+   ```
+22. **CUT silhouette** "Jewel ring on head 330": an outline with holes, extruded Z 7 to 9.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
 
 <a id="cinder"></a>
 ### Cinder
 
-Rookie stamina: a light ring of fire. Six tongues of flame rise and fall round a thin rim held out on a web, mirror-symmetric, barely proud of the circle: the weight is at the rim and there is little to catch.
+Rookie stamina, symmetric: a light ring of fire. Six tongues of flame, each a peak with an ember at its foot, standing on a 1.4 mm step at both ends. Light and hooked: a clean hit moves it, and a blade can bite it out.
 
-Computed mass 38.00 g.
+Computed mass 38.17 g.
 
 > Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
-> Light on purpose (rookie, 36-40 g): a 1.8 mm web with six ember windows carries the flame ring out at r 21.2-24.4.
+> Rev 3.6: the flame tongues stand on 1.4 mm steps at both ends (they were barely proud of the circle, with nothing to bite).
 
 #### Cinder fusion wheel
 
 Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
-Expected when done: volume 5757 mm³, mass 38.00 g, Z 0 to 7.4, largest radius 24.40 mm.
+Expected when done: volume 5783 mm³, mass 38.17 g, Z 0 to 6.963, largest radius 24.40 mm.
 
 1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
 2. **ADD revolve** "Cinder deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
@@ -8371,78 +8819,67 @@ Expected when done: volume 5757 mm³, mass 38.00 g, Z 0 to 7.4, largest radius 2
     338.00: 17.44   339.00: 17.31   340.00: 17.16   341.00: 17.00   342.00: 16.83   343.00: 16.65
     344.00: 16.47   345.00: 16.29   346.00: 16.10
    ```
-10. **ADD revolve** "Thin web from the cup to the flame ring (Z 0..1.8)": turn the closed (r, z) profile (19.9, 0) (21.6, 0) (21.6, 1.8) (19.9, 1.8) a full 360 deg about Z (144 segments).
-11. **ADD polar sweep** "Flame ring: six tongues of flame round the rim, symmetric": from 0 to 360 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.2; r_out = 24.4 + 0.35*flame(a): six flame tongues barely proud; z_bottom = 0.5 under both edges; z_top = 3.6 + 3.8*flame(a)^0.8, rounded across.
+10. **ADD revolve** "Rim band (r 19.9..22.6, Z 0..3.8)": turn the closed (r, z) profile (19.9, 0) (22, 0) (22.6, 0.6) (22.6, 3.2) (22, 3.8) (19.9, 3.8) a full 360 deg about Z (144 segments).
+11. **ADD polar sweep** "Head 1 at 9..51: symmetric, a sheer step at both ends": from 9 to 51 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
-   r_out sampled (angle deg : radius mm) over one repeat:
+   r_out sampled (angle deg : radius mm):
    ```
-      0.00: 24.05     2.00: 24.05     4.00: 24.05     6.00: 24.06     8.00: 24.08    10.00: 24.12
-     12.00: 24.18    14.00: 24.12    16.00: 24.08    18.00: 24.06    20.00: 24.07    22.00: 24.10
-     24.00: 24.15    26.00: 24.22    28.00: 24.30    30.00: 24.40    32.00: 24.30    34.00: 24.22
-     36.00: 24.15    38.00: 24.10    40.00: 24.07    42.00: 24.06    44.00: 24.08    46.00: 24.12
-     48.00: 24.18    50.00: 24.12    52.00: 24.08    54.00: 24.06    56.00: 24.05    58.00: 24.05
-     60.00: 24.05
+      9.00: 22.60    11.00: 23.91    13.00: 24.12    15.00: 24.17    17.00: 24.23    19.00: 24.27
+     21.00: 24.31    23.00: 24.35    25.00: 24.37    27.00: 24.39    29.00: 24.40    31.00: 24.40
+     33.00: 24.39    35.00: 24.37    37.00: 24.35    39.00: 24.31    41.00: 24.27    43.00: 24.23
+     45.00: 24.17    47.00: 24.12    49.00: 23.91    51.00: 22.60
    ```
-12. **CUT prism** "Ember window at 0 through the web": 26-point outline centred near (20.65, 0.00), extruded Z -0.1 to 2. Points (x, y):
+12. **CUT silhouette** "Ember on tongue 30": an outline with holes, extruded Z 5 to 8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+13. **ADD polar sweep** "Head 2 at 69..111: symmetric, a sheer step at both ends": from 69 to 111 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (21.150,3.000) (21.133,3.129) (21.083,3.250) (21.004,3.354) (20.900,3.433) (20.779,3.483)
-   (20.650,3.500) (20.521,3.483) (20.400,3.433) (20.296,3.354) (20.217,3.250) (20.167,3.129)
-   (20.150,3.000) (20.150,-3.000) (20.167,-3.129) (20.217,-3.250) (20.296,-3.354) (20.400,-3.433)
-   (20.521,-3.483) (20.650,-3.500) (20.779,-3.483) (20.900,-3.433) (21.004,-3.354) (21.083,-3.250)
-   (21.133,-3.129) (21.150,-3.000)
+     69.00: 22.60    71.00: 23.91    73.00: 24.12    75.00: 24.17    77.00: 24.23    79.00: 24.27
+     81.00: 24.31    83.00: 24.35    85.00: 24.37    87.00: 24.39    89.00: 24.40    91.00: 24.40
+     93.00: 24.39    95.00: 24.37    97.00: 24.35    99.00: 24.31   101.00: 24.27   103.00: 24.23
+    105.00: 24.17   107.00: 24.12   109.00: 23.91   111.00: 22.60
    ```
-13. **CUT silhouette** "Ember on tongue 30": an outline with holes, extruded Z 6.6 to 7.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-14. **CUT prism** "Ember window at 60 through the web": 26-point outline centred near (10.32, 17.88), extruded Z -0.1 to 2. Points (x, y):
+14. **CUT silhouette** "Ember on tongue 90": an outline with holes, extruded Z 5 to 8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+15. **ADD polar sweep** "Head 3 at 129..171: symmetric, a sheer step at both ends": from 129 to 171 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (7.977,19.816) (7.856,19.866) (7.727,19.883) (7.598,19.866) (7.477,19.816) (7.373,19.737)
-   (7.294,19.633) (7.244,19.513) (7.227,19.383) (7.244,19.254) (7.294,19.133) (7.373,19.030)
-   (7.477,18.950) (12.673,15.950) (12.794,15.900) (12.923,15.883) (13.052,15.900) (13.173,15.950)
-   (13.277,16.030) (13.356,16.133) (13.406,16.254) (13.423,16.383) (13.406,16.513) (13.356,16.633)
-   (13.277,16.737) (13.173,16.816)
+    129.00: 22.60   131.00: 23.91   133.00: 24.12   135.00: 24.17   137.00: 24.23   139.00: 24.27
+    141.00: 24.31   143.00: 24.35   145.00: 24.37   147.00: 24.39   149.00: 24.40   151.00: 24.40
+    153.00: 24.39   155.00: 24.37   157.00: 24.35   159.00: 24.31   161.00: 24.27   163.00: 24.23
+    165.00: 24.17   167.00: 24.12   169.00: 23.91   171.00: 22.60
    ```
-15. **CUT silhouette** "Ember on tongue 90": an outline with holes, extruded Z 6.6 to 7.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-16. **CUT prism** "Ember window at 120 through the web": 26-point outline centred near (-10.32, 17.88), extruded Z -0.1 to 2. Points (x, y):
+16. **CUT silhouette** "Ember on tongue 150": an outline with holes, extruded Z 5 to 8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+17. **ADD polar sweep** "Head 4 at 189..231: symmetric, a sheer step at both ends": from 189 to 231 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (-13.173,16.816) (-13.277,16.737) (-13.356,16.633) (-13.406,16.513) (-13.423,16.383) (-13.406,16.254)
-   (-13.356,16.133) (-13.277,16.030) (-13.173,15.950) (-13.052,15.900) (-12.923,15.883) (-12.794,15.900)
-   (-12.673,15.950) (-7.477,18.950) (-7.373,19.030) (-7.294,19.133) (-7.244,19.254) (-7.227,19.383)
-   (-7.244,19.513) (-7.294,19.633) (-7.373,19.737) (-7.477,19.816) (-7.598,19.866) (-7.727,19.883)
-   (-7.856,19.866) (-7.977,19.816)
+    189.00: 22.60   191.00: 23.91   193.00: 24.12   195.00: 24.17   197.00: 24.23   199.00: 24.27
+    201.00: 24.31   203.00: 24.35   205.00: 24.37   207.00: 24.39   209.00: 24.40   211.00: 24.40
+    213.00: 24.39   215.00: 24.37   217.00: 24.35   219.00: 24.31   221.00: 24.27   223.00: 24.23
+    225.00: 24.17   227.00: 24.12   229.00: 23.91   231.00: 22.60
    ```
-17. **CUT silhouette** "Ember on tongue 150": an outline with holes, extruded Z 6.6 to 7.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-18. **CUT prism** "Ember window at 180 through the web": 26-point outline centred near (-20.65, 0.00), extruded Z -0.1 to 2. Points (x, y):
+18. **CUT silhouette** "Ember on tongue 210": an outline with holes, extruded Z 5 to 8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+19. **ADD polar sweep** "Head 5 at 249..291: symmetric, a sheer step at both ends": from 249 to 291 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (-21.150,-3.000) (-21.133,-3.129) (-21.083,-3.250) (-21.004,-3.354) (-20.900,-3.433) (-20.779,-3.483)
-   (-20.650,-3.500) (-20.521,-3.483) (-20.400,-3.433) (-20.296,-3.354) (-20.217,-3.250) (-20.167,-3.129)
-   (-20.150,-3.000) (-20.150,3.000) (-20.167,3.129) (-20.217,3.250) (-20.296,3.354) (-20.400,3.433)
-   (-20.521,3.483) (-20.650,3.500) (-20.779,3.483) (-20.900,3.433) (-21.004,3.354) (-21.083,3.250)
-   (-21.133,3.129) (-21.150,3.000)
+    249.00: 22.60   251.00: 23.91   253.00: 24.12   255.00: 24.17   257.00: 24.23   259.00: 24.27
+    261.00: 24.31   263.00: 24.35   265.00: 24.37   267.00: 24.39   269.00: 24.40   271.00: 24.40
+    273.00: 24.39   275.00: 24.37   277.00: 24.35   279.00: 24.31   281.00: 24.27   283.00: 24.23
+    285.00: 24.17   287.00: 24.12   289.00: 23.91   291.00: 22.60
    ```
-19. **CUT silhouette** "Ember on tongue 210": an outline with holes, extruded Z 6.6 to 7.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-20. **CUT prism** "Ember window at 240 through the web": 26-point outline centred near (-10.33, -17.88), extruded Z -0.1 to 2. Points (x, y):
+20. **CUT silhouette** "Ember on tongue 270": an outline with holes, extruded Z 5 to 8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+21. **ADD polar sweep** "Head 6 at 309..351: symmetric, a sheer step at both ends": from 309 to 351 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
 
+   r_out sampled (angle deg : radius mm):
    ```
-   (-7.977,-19.816) (-7.856,-19.866) (-7.727,-19.883) (-7.598,-19.866) (-7.477,-19.816) (-7.373,-19.737)
-   (-7.294,-19.633) (-7.244,-19.513) (-7.227,-19.383) (-7.244,-19.254) (-7.294,-19.133) (-7.373,-19.030)
-   (-7.477,-18.950) (-12.673,-15.950) (-12.794,-15.900) (-12.923,-15.883) (-13.052,-15.900) (-13.173,-15.950)
-   (-13.277,-16.030) (-13.356,-16.133) (-13.406,-16.254) (-13.423,-16.383) (-13.406,-16.513) (-13.356,-16.633)
-   (-13.277,-16.737) (-13.173,-16.816)
+    309.00: 22.60   311.00: 23.91   313.00: 24.12   315.00: 24.17   317.00: 24.23   319.00: 24.27
+    321.00: 24.31   323.00: 24.35   325.00: 24.37   327.00: 24.39   329.00: 24.40   331.00: 24.40
+    333.00: 24.39   335.00: 24.37   337.00: 24.35   339.00: 24.31   341.00: 24.27   343.00: 24.23
+    345.00: 24.17   347.00: 24.12   349.00: 23.91   351.00: 22.60
    ```
-21. **CUT silhouette** "Ember on tongue 270": an outline with holes, extruded Z 6.6 to 7.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
-22. **CUT prism** "Ember window at 300 through the web": 26-point outline centred near (10.32, -17.88), extruded Z -0.1 to 2. Points (x, y):
-
-   ```
-   (13.173,-16.816) (13.277,-16.737) (13.356,-16.633) (13.406,-16.513) (13.423,-16.383) (13.406,-16.254)
-   (13.356,-16.133) (13.277,-16.030) (13.173,-15.950) (13.052,-15.900) (12.923,-15.883) (12.794,-15.900)
-   (12.673,-15.950) (7.477,-18.950) (7.373,-19.030) (7.294,-19.133) (7.244,-19.254) (7.227,-19.383)
-   (7.244,-19.513) (7.294,-19.633) (7.373,-19.737) (7.477,-19.816) (7.598,-19.866) (7.727,-19.883)
-   (7.856,-19.866) (7.977,-19.816)
-   ```
-23. **CUT silhouette** "Ember on tongue 330": an outline with holes, extruded Z 6.6 to 7.6. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+22. **CUT silhouette** "Ember on tongue 330": an outline with holes, extruded Z 5 to 8. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
 
 <a id="viper"></a>
 ### Viper
@@ -9395,6 +9832,908 @@ Object name **`Ball`** · material **NBR rubber, Shore 70A** · bevel 0.05 mm (2
 Expected when done: volume 265 mm³, mass 0.32 g, Z 0 to 4.2, largest radius 5.87 mm.
 
 1. **ADD revolve** "Wide rubber ball (dia 12.4), cut flat at the top": turn the closed (r, z) profile (0, 0) (0.648, 0.034) (1.183, 0.114) (1.709, 0.24) (2.222, 0.412) (2.718, 0.627) (3.193, 0.886) (3.644, 1.184) (4.068, 1.521) (4.46, 1.893) (4.818, 2.298) (5.14, 2.733) (5.423, 3.194) (5.664, 3.678) (5.862, 4.181) (5.869, 4.2) (0, 4.2) a full 360 deg about Z (96 segments).
+
+<a id="crest"></a>
+### Crest
+
+Pro balance: three heavy rounded lobes on a band, each with a crest plate sunk in it and a crest line curling out to a 2.1 mm hook. Mostly round, so it defends and lasts; three hooks a good attacker can bite.
+
+Computed mass 44.27 g.
+
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Three hooks 2.1 mm, leading: average against attack, good at defense and stamina.
+
+#### Crest fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6707 mm³, mass 44.27 g, Z 0 to 7.6, largest radius 24.90 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Crest deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Crest cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 116: a lens, pointed both ways": from 112 to 120 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    112.00: 16.10   113.00: 16.83   114.00: 17.44   115.00: 17.86   116.00: 18.00   117.00: 17.86
+    118.00: 17.44   119.00: 16.83   120.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 236: a lens, pointed both ways": from 232 to 240 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    232.00: 16.10   233.00: 16.83   234.00: 17.44   235.00: 17.86   236.00: 18.00   237.00: 17.86
+    238.00: 17.44   239.00: 16.83   240.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 356: a lens, pointed both ways": from 352 to 360 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    352.00: 16.10   353.00: 16.83   354.00: 17.44   355.00: 17.86   356.00: 18.00   357.00: 17.86
+    358.00: 17.44   359.00: 16.83   360.00: 16.10
+   ```
+7. **CUT polar sweep** "Deck window at 50: a lens, pointed both ways": from 32 to 68 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     32.00: 16.10    33.00: 16.27    34.00: 16.43    35.00: 16.59    36.00: 16.75    37.00: 16.90
+     38.00: 17.05    39.00: 17.19    40.00: 17.32    41.00: 17.44    42.00: 17.56    43.00: 17.66
+     44.00: 17.75    45.00: 17.82    46.00: 17.89    47.00: 17.94    48.00: 17.97    49.00: 17.99
+     50.00: 18.00    51.00: 17.99    52.00: 17.97    53.00: 17.94    54.00: 17.89    55.00: 17.82
+     56.00: 17.75    57.00: 17.66    58.00: 17.56    59.00: 17.44    60.00: 17.32    61.00: 17.19
+     62.00: 17.05    63.00: 16.90    64.00: 16.75    65.00: 16.59    66.00: 16.43    67.00: 16.27
+     68.00: 16.10
+   ```
+8. **CUT polar sweep** "Deck window at 170: a lens, pointed both ways": from 152 to 188 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    152.00: 16.10   153.00: 16.27   154.00: 16.43   155.00: 16.59   156.00: 16.75   157.00: 16.90
+    158.00: 17.05   159.00: 17.19   160.00: 17.32   161.00: 17.44   162.00: 17.56   163.00: 17.66
+    164.00: 17.75   165.00: 17.82   166.00: 17.89   167.00: 17.94   168.00: 17.97   169.00: 17.99
+    170.00: 18.00   171.00: 17.99   172.00: 17.97   173.00: 17.94   174.00: 17.89   175.00: 17.82
+    176.00: 17.75   177.00: 17.66   178.00: 17.56   179.00: 17.44   180.00: 17.32   181.00: 17.19
+    182.00: 17.05   183.00: 16.90   184.00: 16.75   185.00: 16.59   186.00: 16.43   187.00: 16.27
+    188.00: 16.10
+   ```
+9. **CUT polar sweep** "Deck window at 290: a lens, pointed both ways": from 272 to 308 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    272.00: 16.10   273.00: 16.27   274.00: 16.43   275.00: 16.59   276.00: 16.75   277.00: 16.90
+    278.00: 17.05   279.00: 17.19   280.00: 17.32   281.00: 17.44   282.00: 17.56   283.00: 17.66
+    284.00: 17.75   285.00: 17.82   286.00: 17.89   287.00: 17.94   288.00: 17.97   289.00: 17.99
+    290.00: 18.00   291.00: 17.99   292.00: 17.97   293.00: 17.94   294.00: 17.89   295.00: 17.82
+    296.00: 17.75   297.00: 17.66   298.00: 17.56   299.00: 17.44   300.00: 17.32   301.00: 17.19
+    302.00: 17.05   303.00: 16.90   304.00: 16.75   305.00: 16.59   306.00: 16.43   307.00: 16.27
+    308.00: 16.10
+   ```
+10. **ADD revolve** "Rim band (r 19.9..22.8, Z 0..4.6)": turn the closed (r, z) profile (19.9, 0) (22.2, 0) (22.8, 0.6) (22.8, 4) (22.2, 4.6) (19.9, 4.6) a full 360 deg about Z (144 segments).
+11. **ADD polar sweep** "Head 1 from 0: a back rising to a crown, a hook at 112": from 0 to 112 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1 over d 96..112 (upward scoop); z_top = zb(d) roofed (1.1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.00: 22.80     2.00: 23.07     4.00: 23.23     6.00: 23.37     8.00: 23.50    10.00: 23.62
+     12.00: 23.72    14.00: 23.82    16.00: 23.92    18.00: 24.01    20.00: 24.09    22.00: 24.17
+     24.00: 24.25    26.00: 24.32    28.00: 24.39    30.00: 24.45    32.00: 24.51    34.00: 24.56
+     36.00: 24.61    38.00: 24.66    40.00: 24.70    42.00: 24.74    44.00: 24.77    46.00: 24.80
+     48.00: 24.83    50.00: 24.85    52.00: 24.87    54.00: 24.88    56.00: 24.89    58.00: 24.90
+     60.00: 24.90    62.00: 24.90    64.00: 24.90    66.00: 24.90    68.00: 24.90    70.00: 24.90
+     72.00: 24.90    74.00: 24.90    76.00: 24.90    78.00: 24.90    80.00: 24.90    82.00: 24.90
+     84.00: 24.90    86.00: 24.90    88.00: 24.90    90.00: 24.90    92.00: 24.90    94.00: 24.90
+     96.00: 24.90    98.00: 24.90   100.00: 24.90   102.00: 24.90   104.00: 24.90   106.00: 24.90
+    108.00: 24.90   110.00: 24.20   112.00: 22.80
+   ```
+12. **CUT polar sweep** "Crest line on lobe 0.0": from 50 to 109.4 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     50.00: 23.62    52.00: 23.67    54.00: 23.72    56.00: 23.76    58.00: 23.79    60.00: 23.83
+     62.00: 23.86    64.00: 23.89    66.00: 23.92    68.00: 23.95    70.00: 23.98    72.00: 24.01
+     74.00: 24.04    76.00: 24.07    78.00: 24.10    80.00: 24.13    82.00: 24.16    84.00: 24.19
+     86.00: 24.22    88.00: 24.25    90.00: 24.28    92.00: 24.31    94.00: 24.34    96.00: 24.37
+     98.00: 24.40   100.00: 24.43   102.00: 24.46   104.00: 24.49   106.00: 24.52   108.00: 24.55
+    110.00: 23.87
+   ```
+13. **CUT prism** "Crest plate sunk into lobe 0.0": outline (x, y) (10.138, 19.083) (10.395, 21.544) (5.885, 23.186) (4.500, 21.135), extruded Z 6.1 to 20.
+14. **ADD polar sweep** "Head 2 from 120: a back rising to a crown, a hook at 232": from 120 to 232 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1 over d 96..112 (upward scoop); z_top = zb(d) roofed (1.1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.00: 22.80   122.00: 23.07   124.00: 23.23   126.00: 23.37   128.00: 23.50   130.00: 23.62
+    132.00: 23.72   134.00: 23.82   136.00: 23.92   138.00: 24.01   140.00: 24.09   142.00: 24.17
+    144.00: 24.25   146.00: 24.32   148.00: 24.39   150.00: 24.45   152.00: 24.51   154.00: 24.56
+    156.00: 24.61   158.00: 24.66   160.00: 24.70   162.00: 24.74   164.00: 24.77   166.00: 24.80
+    168.00: 24.83   170.00: 24.85   172.00: 24.87   174.00: 24.88   176.00: 24.89   178.00: 24.90
+    180.00: 24.90   182.00: 24.90   184.00: 24.90   186.00: 24.90   188.00: 24.90   190.00: 24.90
+    192.00: 24.90   194.00: 24.90   196.00: 24.90   198.00: 24.90   200.00: 24.90   202.00: 24.90
+    204.00: 24.90   206.00: 24.90   208.00: 24.90   210.00: 24.90   212.00: 24.90   214.00: 24.90
+    216.00: 24.90   218.00: 24.90   220.00: 24.90   222.00: 24.90   224.00: 24.90   226.00: 24.90
+    228.00: 24.90   230.00: 24.20   232.00: 22.80
+   ```
+15. **CUT polar sweep** "Crest line on lobe 120.0": from 170 to 229.4 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    170.00: 23.62   172.00: 23.67   174.00: 23.72   176.00: 23.76   178.00: 23.79   180.00: 23.83
+    182.00: 23.86   184.00: 23.89   186.00: 23.92   188.00: 23.95   190.00: 23.98   192.00: 24.01
+    194.00: 24.04   196.00: 24.07   198.00: 24.10   200.00: 24.13   202.00: 24.16   204.00: 24.19
+    206.00: 24.22   208.00: 24.25   210.00: 24.28   212.00: 24.31   214.00: 24.34   216.00: 24.37
+    218.00: 24.40   220.00: 24.43   222.00: 24.46   224.00: 24.49   226.00: 24.52   228.00: 24.55
+    230.00: 23.87
+   ```
+16. **CUT prism** "Crest plate sunk into lobe 120.0": outline (x, y) (-21.596, -0.762) (-23.855, -1.769) (-23.022, -6.496) (-20.554, -6.670), extruded Z 6.1 to 20.
+17. **ADD polar sweep** "Head 3 from 240: a back rising to a crown, a hook at 352": from 240 to 352 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1 over d 96..112 (upward scoop); z_top = zb(d) roofed (1.1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.00: 22.80   242.00: 23.07   244.00: 23.23   246.00: 23.37   248.00: 23.50   250.00: 23.62
+    252.00: 23.72   254.00: 23.82   256.00: 23.92   258.00: 24.01   260.00: 24.09   262.00: 24.17
+    264.00: 24.25   266.00: 24.32   268.00: 24.39   270.00: 24.45   272.00: 24.51   274.00: 24.56
+    276.00: 24.61   278.00: 24.66   280.00: 24.70   282.00: 24.74   284.00: 24.77   286.00: 24.80
+    288.00: 24.83   290.00: 24.85   292.00: 24.87   294.00: 24.88   296.00: 24.89   298.00: 24.90
+    300.00: 24.90   302.00: 24.90   304.00: 24.90   306.00: 24.90   308.00: 24.90   310.00: 24.90
+    312.00: 24.90   314.00: 24.90   316.00: 24.90   318.00: 24.90   320.00: 24.90   322.00: 24.90
+    324.00: 24.90   326.00: 24.90   328.00: 24.90   330.00: 24.90   332.00: 24.90   334.00: 24.90
+    336.00: 24.90   338.00: 24.90   340.00: 24.90   342.00: 24.90   344.00: 24.90   346.00: 24.90
+    348.00: 24.90   350.00: 24.20   352.00: 22.80
+   ```
+18. **CUT polar sweep** "Crest line on lobe 240.0": from 290 to 349.4 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    290.00: 23.62   292.00: 23.67   294.00: 23.72   296.00: 23.76   298.00: 23.79   300.00: 23.83
+    302.00: 23.86   304.00: 23.89   306.00: 23.92   308.00: 23.95   310.00: 23.98   312.00: 24.01
+    314.00: 24.04   316.00: 24.07   318.00: 24.10   320.00: 24.13   322.00: 24.16   324.00: 24.19
+    326.00: 24.22   328.00: 24.25   330.00: 24.28   332.00: 24.31   334.00: 24.34   336.00: 24.37
+    338.00: 24.40   340.00: 24.43   342.00: 24.46   344.00: 24.49   346.00: 24.52   348.00: 24.55
+    350.00: 23.87
+   ```
+19. **CUT prism** "Crest plate sunk into lobe 240.0": outline (x, y) (11.458, -18.322) (13.460, -19.775) (17.137, -16.689) (16.054, -14.465), extruded Z 6.1 to 20.
+20. **CUT revolve** "Underside channel (r 20.4..22.2, 3.8 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22.2, -0.1) (22.2, 3.4) (21.8, 3.8) (20.4, 3.8) a full 360 deg about Z (144 segments).
+
+<a id="fulcrum"></a>
+### Fulcrum
+
+Rookie balance, symmetric: six square teeth on a band, each 1.6 mm proud with sheer sides and a square sunk in its top. Good at everything, best at nothing: six faces to strike with, and six for a blade to bite.
+
+Computed mass 39.74 g.
+
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Six symmetric teeth, sheer both sides (barrage): it bites in either spin and is bitten often; light, so a good hit moves it.
+
+#### Fulcrum fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6021 mm³, mass 39.74 g, Z 0 to 6.6, largest radius 24.60 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Fulcrum deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Fulcrum cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 0: a lens, pointed both ways": from -14 to 14 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -14.00: 16.10   -13.00: 16.31   -12.00: 16.52   -11.00: 16.73   -10.00: 16.92    -9.00: 17.11
+     -8.00: 17.28    -7.00: 17.44    -6.00: 17.59    -5.00: 17.71    -4.00: 17.81    -3.00: 17.89
+     -2.00: 17.95    -1.00: 17.99     0.00: 18.00     1.00: 17.99     2.00: 17.95     3.00: 17.89
+      4.00: 17.81     5.00: 17.71     6.00: 17.59     7.00: 17.44     8.00: 17.28     9.00: 17.11
+     10.00: 16.92    11.00: 16.73    12.00: 16.52    13.00: 16.31    14.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 60: a lens, pointed both ways": from 46 to 74 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     46.00: 16.10    47.00: 16.31    48.00: 16.52    49.00: 16.73    50.00: 16.92    51.00: 17.11
+     52.00: 17.28    53.00: 17.44    54.00: 17.59    55.00: 17.71    56.00: 17.81    57.00: 17.89
+     58.00: 17.95    59.00: 17.99    60.00: 18.00    61.00: 17.99    62.00: 17.95    63.00: 17.89
+     64.00: 17.81    65.00: 17.71    66.00: 17.59    67.00: 17.44    68.00: 17.28    69.00: 17.11
+     70.00: 16.92    71.00: 16.73    72.00: 16.52    73.00: 16.31    74.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 120: a lens, pointed both ways": from 106 to 134 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    106.00: 16.10   107.00: 16.31   108.00: 16.52   109.00: 16.73   110.00: 16.92   111.00: 17.11
+    112.00: 17.28   113.00: 17.44   114.00: 17.59   115.00: 17.71   116.00: 17.81   117.00: 17.89
+    118.00: 17.95   119.00: 17.99   120.00: 18.00   121.00: 17.99   122.00: 17.95   123.00: 17.89
+    124.00: 17.81   125.00: 17.71   126.00: 17.59   127.00: 17.44   128.00: 17.28   129.00: 17.11
+    130.00: 16.92   131.00: 16.73   132.00: 16.52   133.00: 16.31   134.00: 16.10
+   ```
+7. **CUT polar sweep** "Deck window at 180: a lens, pointed both ways": from 166 to 194 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    166.00: 16.10   167.00: 16.31   168.00: 16.52   169.00: 16.73   170.00: 16.92   171.00: 17.11
+    172.00: 17.28   173.00: 17.44   174.00: 17.59   175.00: 17.71   176.00: 17.81   177.00: 17.89
+    178.00: 17.95   179.00: 17.99   180.00: 18.00   181.00: 17.99   182.00: 17.95   183.00: 17.89
+    184.00: 17.81   185.00: 17.71   186.00: 17.59   187.00: 17.44   188.00: 17.28   189.00: 17.11
+    190.00: 16.92   191.00: 16.73   192.00: 16.52   193.00: 16.31   194.00: 16.10
+   ```
+8. **CUT polar sweep** "Deck window at 240: a lens, pointed both ways": from 226 to 254 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    226.00: 16.10   227.00: 16.31   228.00: 16.52   229.00: 16.73   230.00: 16.92   231.00: 17.11
+    232.00: 17.28   233.00: 17.44   234.00: 17.59   235.00: 17.71   236.00: 17.81   237.00: 17.89
+    238.00: 17.95   239.00: 17.99   240.00: 18.00   241.00: 17.99   242.00: 17.95   243.00: 17.89
+    244.00: 17.81   245.00: 17.71   246.00: 17.59   247.00: 17.44   248.00: 17.28   249.00: 17.11
+    250.00: 16.92   251.00: 16.73   252.00: 16.52   253.00: 16.31   254.00: 16.10
+   ```
+9. **CUT polar sweep** "Deck window at 300: a lens, pointed both ways": from 286 to 314 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    286.00: 16.10   287.00: 16.31   288.00: 16.52   289.00: 16.73   290.00: 16.92   291.00: 17.11
+    292.00: 17.28   293.00: 17.44   294.00: 17.59   295.00: 17.71   296.00: 17.81   297.00: 17.89
+    298.00: 17.95   299.00: 17.99   300.00: 18.00   301.00: 17.99   302.00: 17.95   303.00: 17.89
+    304.00: 17.81   305.00: 17.71   306.00: 17.59   307.00: 17.44   308.00: 17.28   309.00: 17.11
+    310.00: 16.92   311.00: 16.73   312.00: 16.52   313.00: 16.31   314.00: 16.10
+   ```
+10. **ADD revolve** "Rim band (r 19.9..22.8, Z 0..4.4)": turn the closed (r, z) profile (19.9, 0) (22.2, 0) (22.8, 0.6) (22.8, 3.8) (22.2, 4.4) (19.9, 4.4) a full 360 deg about Z (144 segments).
+11. **ADD polar sweep** "Head 1 at 15..45: symmetric, a sheer step at both ends": from 15 to 45 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     15.00: 22.80    16.00: 23.61    17.00: 24.44    18.00: 24.46    19.00: 24.48    20.00: 24.50
+     21.00: 24.52    22.00: 24.53    23.00: 24.55    24.00: 24.56    25.00: 24.57    26.00: 24.58
+     27.00: 24.59    28.00: 24.60    29.00: 24.60    30.00: 24.60    31.00: 24.60    32.00: 24.60
+     33.00: 24.59    34.00: 24.58    35.00: 24.57    36.00: 24.56    37.00: 24.55    38.00: 24.53
+     39.00: 24.52    40.00: 24.50    41.00: 24.48    42.00: 24.46    43.00: 24.44    44.00: 23.61
+     45.00: 22.80
+   ```
+12. **CUT prism** "Square sunk in tooth 30": outline (x, y) (19.606, 9.241) (21.338, 10.241) (19.538, 13.359) (17.806, 12.359), extruded Z 5 to 20.
+13. **ADD polar sweep** "Head 2 at 75..105: symmetric, a sheer step at both ends": from 75 to 105 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     75.00: 22.80    76.00: 23.61    77.00: 24.44    78.00: 24.46    79.00: 24.48    80.00: 24.50
+     81.00: 24.52    82.00: 24.53    83.00: 24.55    84.00: 24.56    85.00: 24.57    86.00: 24.58
+     87.00: 24.59    88.00: 24.60    89.00: 24.60    90.00: 24.60    91.00: 24.60    92.00: 24.60
+     93.00: 24.59    94.00: 24.58    95.00: 24.57    96.00: 24.56    97.00: 24.55    98.00: 24.53
+     99.00: 24.52   100.00: 24.50   101.00: 24.48   102.00: 24.46   103.00: 24.44   104.00: 23.61
+    105.00: 22.80
+   ```
+14. **CUT prism** "Square sunk in tooth 90": outline (x, y) (1.800, 21.600) (1.800, 23.600) (-1.800, 23.600) (-1.800, 21.600), extruded Z 5 to 20.
+15. **ADD polar sweep** "Head 3 at 135..165: symmetric, a sheer step at both ends": from 135 to 165 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    135.00: 22.80   136.00: 23.61   137.00: 24.44   138.00: 24.46   139.00: 24.48   140.00: 24.50
+    141.00: 24.52   142.00: 24.53   143.00: 24.55   144.00: 24.56   145.00: 24.57   146.00: 24.58
+    147.00: 24.59   148.00: 24.60   149.00: 24.60   150.00: 24.60   151.00: 24.60   152.00: 24.60
+    153.00: 24.59   154.00: 24.58   155.00: 24.57   156.00: 24.56   157.00: 24.55   158.00: 24.53
+    159.00: 24.52   160.00: 24.50   161.00: 24.48   162.00: 24.46   163.00: 24.44   164.00: 23.61
+    165.00: 22.80
+   ```
+16. **CUT prism** "Square sunk in tooth 150": outline (x, y) (-17.806, 12.359) (-19.538, 13.359) (-21.338, 10.241) (-19.606, 9.241), extruded Z 5 to 20.
+17. **ADD polar sweep** "Head 4 at 195..225: symmetric, a sheer step at both ends": from 195 to 225 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    195.00: 22.80   196.00: 23.61   197.00: 24.44   198.00: 24.46   199.00: 24.48   200.00: 24.50
+    201.00: 24.52   202.00: 24.53   203.00: 24.55   204.00: 24.56   205.00: 24.57   206.00: 24.58
+    207.00: 24.59   208.00: 24.60   209.00: 24.60   210.00: 24.60   211.00: 24.60   212.00: 24.60
+    213.00: 24.59   214.00: 24.58   215.00: 24.57   216.00: 24.56   217.00: 24.55   218.00: 24.53
+    219.00: 24.52   220.00: 24.50   221.00: 24.48   222.00: 24.46   223.00: 24.44   224.00: 23.61
+    225.00: 22.80
+   ```
+18. **CUT prism** "Square sunk in tooth 210": outline (x, y) (-19.606, -9.241) (-21.338, -10.241) (-19.538, -13.359) (-17.806, -12.359), extruded Z 5 to 20.
+19. **ADD polar sweep** "Head 5 at 255..285: symmetric, a sheer step at both ends": from 255 to 285 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    255.00: 22.80   256.00: 23.61   257.00: 24.44   258.00: 24.46   259.00: 24.48   260.00: 24.50
+    261.00: 24.52   262.00: 24.53   263.00: 24.55   264.00: 24.56   265.00: 24.57   266.00: 24.58
+    267.00: 24.59   268.00: 24.60   269.00: 24.60   270.00: 24.60   271.00: 24.60   272.00: 24.60
+    273.00: 24.59   274.00: 24.58   275.00: 24.57   276.00: 24.56   277.00: 24.55   278.00: 24.53
+    279.00: 24.52   280.00: 24.50   281.00: 24.48   282.00: 24.46   283.00: 24.44   284.00: 23.61
+    285.00: 22.80
+   ```
+20. **CUT prism** "Square sunk in tooth 270": outline (x, y) (-1.800, -21.600) (-1.800, -23.600) (1.800, -23.600) (1.800, -21.600), extruded Z 5 to 20.
+21. **ADD polar sweep** "Head 6 at 315..345: symmetric, a sheer step at both ends": from 315 to 345 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    315.00: 22.80   316.00: 23.61   317.00: 24.44   318.00: 24.46   319.00: 24.48   320.00: 24.50
+    321.00: 24.52   322.00: 24.53   323.00: 24.55   324.00: 24.56   325.00: 24.57   326.00: 24.58
+    327.00: 24.59   328.00: 24.60   329.00: 24.60   330.00: 24.60   331.00: 24.60   332.00: 24.60
+    333.00: 24.59   334.00: 24.58   335.00: 24.57   336.00: 24.56   337.00: 24.55   338.00: 24.53
+    339.00: 24.52   340.00: 24.50   341.00: 24.48   342.00: 24.46   343.00: 24.44   344.00: 23.61
+    345.00: 22.80
+   ```
+22. **CUT prism** "Square sunk in tooth 330": outline (x, y) (17.806, -12.359) (19.538, -13.359) (21.338, -10.241) (19.606, -9.241), extruded Z 5 to 20.
+
+<a id="wyrm"></a>
+### Wyrm
+
+Pro attack, LEFT spin: three dragons. Each scaled back climbs into the spin to a heavy head with an eye and a brow, its sheer face leading; the lower jaw stops short of the face, so the upper jaw overhangs an open mouth. All smash: three deep faces meet right-spinners head-on and throw them, with no rubber, so it steals no spin.
+
+Computed mass 44.71 g.
+
+> LEFT SPIN: drawn with the rim moving toward +a and not mirrored, so the sheer faces lead in left spin (anticlockwise from above).
+> Faces 3.8 mm over 4 deg (a deep hook: it bites, HOOK_BITE); the open mouth is a second catch under the upper jaw.
+
+#### Wyrm fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 6774 mm³, mass 44.71 g, Z 0 to 10, largest radius 25.00 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Wyrm deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Wyrm cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 60: a lens, pointed both ways": from 46 to 74 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     46.00: 16.10    47.00: 16.31    48.00: 16.52    49.00: 16.73    50.00: 16.92    51.00: 17.11
+     52.00: 17.28    53.00: 17.44    54.00: 17.59    55.00: 17.71    56.00: 17.81    57.00: 17.89
+     58.00: 17.95    59.00: 17.99    60.00: 18.00    61.00: 17.99    62.00: 17.95    63.00: 17.89
+     64.00: 17.81    65.00: 17.71    66.00: 17.59    67.00: 17.44    68.00: 17.28    69.00: 17.11
+     70.00: 16.92    71.00: 16.73    72.00: 16.52    73.00: 16.31    74.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 180: a lens, pointed both ways": from 166 to 194 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    166.00: 16.10   167.00: 16.31   168.00: 16.52   169.00: 16.73   170.00: 16.92   171.00: 17.11
+    172.00: 17.28   173.00: 17.44   174.00: 17.59   175.00: 17.71   176.00: 17.81   177.00: 17.89
+    178.00: 17.95   179.00: 17.99   180.00: 18.00   181.00: 17.99   182.00: 17.95   183.00: 17.89
+    184.00: 17.81   185.00: 17.71   186.00: 17.59   187.00: 17.44   188.00: 17.28   189.00: 17.11
+    190.00: 16.92   191.00: 16.73   192.00: 16.52   193.00: 16.31   194.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 300: a lens, pointed both ways": from 286 to 314 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    286.00: 16.10   287.00: 16.31   288.00: 16.52   289.00: 16.73   290.00: 16.92   291.00: 17.11
+    292.00: 17.28   293.00: 17.44   294.00: 17.59   295.00: 17.71   296.00: 17.81   297.00: 17.89
+    298.00: 17.95   299.00: 17.99   300.00: 18.00   301.00: 17.99   302.00: 17.95   303.00: 17.89
+    304.00: 17.81   305.00: 17.71   306.00: 17.59   307.00: 17.44   308.00: 17.28   309.00: 17.11
+    310.00: 16.92   311.00: 16.73   312.00: 16.52   313.00: 16.31   314.00: 16.10
+   ```
+7. **ADD revolve** "Rim band (r 19.9..21.2, Z 0..4.0)": turn the closed (r, z) profile (19.9, 0) (20.6, 0) (21.2, 0.6) (21.2, 3.4) (20.6, 4) (19.9, 4) a full 360 deg about Z (144 segments).
+8. **ADD polar sweep** "Dragon 0: a scaled back climbing into the spin to a head, sheer face at 112..116": from 0 to 116 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.2 over d 90..116 (upward scoop); z_top = zb(d) roofed (1.1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.00: 21.40     2.00: 21.42     4.00: 21.45     6.00: 21.48     8.00: 21.52    10.00: 21.56
+     12.00: 21.60    14.00: 21.64    16.00: 21.69    18.00: 21.74    20.00: 21.79    22.00: 21.84
+     24.00: 21.89    26.00: 21.94    28.00: 22.00    30.00: 22.05    32.00: 22.11    34.00: 22.17
+     36.00: 22.23    38.00: 22.29    40.00: 22.35    42.00: 22.41    44.00: 22.47    46.00: 22.54
+     48.00: 22.60    50.00: 22.67    52.00: 22.73    54.00: 22.80    56.00: 22.87    58.00: 22.94
+     60.00: 23.01    62.00: 23.08    64.00: 23.15    66.00: 23.22    68.00: 23.29    70.00: 23.36
+     72.00: 23.44    74.00: 23.51    76.00: 23.58    78.00: 23.66    80.00: 23.73    82.00: 23.81
+     84.00: 23.89    86.00: 23.96    88.00: 24.04    90.00: 24.12    92.00: 24.20    94.00: 24.33
+     96.00: 24.45    98.00: 24.56   100.00: 24.67   102.00: 24.77   104.00: 24.85   106.00: 24.91
+    108.00: 24.96   110.00: 24.99   112.00: 25.00   114.00: 23.10   116.00: 21.20
+   ```
+9. **CUT polar sweep** "Back scale 1 at 22": from 21.7 to 22.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+10. **CUT polar sweep** "Back scale 2 at 34": from 33.7 to 34.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+11. **CUT polar sweep** "Back scale 3 at 46": from 45.7 to 46.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+12. **CUT polar sweep** "Back scale 4 at 58": from 57.7 to 58.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+13. **CUT polar sweep** "Back scale 5 at 70": from 69.7 to 70.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+14. **CUT polar sweep** "Back scale 6 at 82": from 81.7 to 82.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+15. **CUT polar sweep** "Open mouth under the upper jaw at 111..117": from 111 to 117 deg (one column every 0.3 deg, 15 across the radius); r_in = 22.6; r_out = 26; z_bottom = -0.1; z_top = upper jaw above.
+16. **CUT silhouette** "Eye on head 0": an outline with holes, extruded Z 9.4 to 20. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+17. **CUT polar sweep** "Brow line 0": from 88 to 112.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     88.00: 22.82    89.00: 22.89    90.00: 22.97    91.00: 23.05    92.00: 23.12    93.00: 23.22
+     94.00: 23.32    95.00: 23.42    96.00: 23.52    97.00: 23.61    98.00: 23.71    99.00: 23.80
+    100.00: 23.89   101.00: 23.97   102.00: 24.05   103.00: 24.13   104.00: 24.21   105.00: 24.28
+    106.00: 24.35   107.00: 24.41   108.00: 24.47   109.00: 24.52   110.00: 24.57   111.00: 24.62
+    112.00: 24.66
+   ```
+18. **ADD polar sweep** "Dragon 120: a scaled back climbing into the spin to a head, sheer face at 232..236": from 120 to 236 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.2 over d 90..116 (upward scoop); z_top = zb(d) roofed (1.1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    120.00: 21.40   122.00: 21.42   124.00: 21.45   126.00: 21.48   128.00: 21.52   130.00: 21.56
+    132.00: 21.60   134.00: 21.64   136.00: 21.69   138.00: 21.74   140.00: 21.79   142.00: 21.84
+    144.00: 21.89   146.00: 21.94   148.00: 22.00   150.00: 22.05   152.00: 22.11   154.00: 22.17
+    156.00: 22.23   158.00: 22.29   160.00: 22.35   162.00: 22.41   164.00: 22.47   166.00: 22.54
+    168.00: 22.60   170.00: 22.67   172.00: 22.73   174.00: 22.80   176.00: 22.87   178.00: 22.94
+    180.00: 23.01   182.00: 23.08   184.00: 23.15   186.00: 23.22   188.00: 23.29   190.00: 23.36
+    192.00: 23.44   194.00: 23.51   196.00: 23.58   198.00: 23.66   200.00: 23.73   202.00: 23.81
+    204.00: 23.89   206.00: 23.96   208.00: 24.04   210.00: 24.12   212.00: 24.20   214.00: 24.33
+    216.00: 24.45   218.00: 24.56   220.00: 24.67   222.00: 24.77   224.00: 24.85   226.00: 24.91
+    228.00: 24.96   230.00: 24.99   232.00: 25.00   234.00: 23.10   236.00: 21.20
+   ```
+19. **CUT polar sweep** "Back scale 1 at 142": from 141.7 to 142.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+20. **CUT polar sweep** "Back scale 2 at 154": from 153.7 to 154.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+21. **CUT polar sweep** "Back scale 3 at 166": from 165.7 to 166.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+22. **CUT polar sweep** "Back scale 4 at 178": from 177.7 to 178.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+23. **CUT polar sweep** "Back scale 5 at 190": from 189.7 to 190.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+24. **CUT polar sweep** "Back scale 6 at 202": from 201.7 to 202.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+25. **CUT polar sweep** "Open mouth under the upper jaw at 231..237": from 231 to 237 deg (one column every 0.3 deg, 15 across the radius); r_in = 22.6; r_out = 26; z_bottom = -0.1; z_top = upper jaw above.
+26. **CUT silhouette** "Eye on head 120": an outline with holes, extruded Z 9.4 to 20. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+27. **CUT polar sweep** "Brow line 120": from 208 to 232.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    208.00: 22.82   209.00: 22.89   210.00: 22.97   211.00: 23.05   212.00: 23.12   213.00: 23.22
+    214.00: 23.32   215.00: 23.42   216.00: 23.52   217.00: 23.61   218.00: 23.71   219.00: 23.80
+    220.00: 23.89   221.00: 23.97   222.00: 24.05   223.00: 24.13   224.00: 24.21   225.00: 24.28
+    226.00: 24.35   227.00: 24.41   228.00: 24.47   229.00: 24.52   230.00: 24.57   231.00: 24.62
+    232.00: 24.66
+   ```
+28. **ADD polar sweep** "Dragon 240: a scaled back climbing into the spin to a head, sheer face at 352..356": from 240 to 356 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.2 over d 90..116 (upward scoop); z_top = zb(d) roofed (1.1) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    240.00: 21.40   242.00: 21.42   244.00: 21.45   246.00: 21.48   248.00: 21.52   250.00: 21.56
+    252.00: 21.60   254.00: 21.64   256.00: 21.69   258.00: 21.74   260.00: 21.79   262.00: 21.84
+    264.00: 21.89   266.00: 21.94   268.00: 22.00   270.00: 22.05   272.00: 22.11   274.00: 22.17
+    276.00: 22.23   278.00: 22.29   280.00: 22.35   282.00: 22.41   284.00: 22.47   286.00: 22.54
+    288.00: 22.60   290.00: 22.67   292.00: 22.73   294.00: 22.80   296.00: 22.87   298.00: 22.94
+    300.00: 23.01   302.00: 23.08   304.00: 23.15   306.00: 23.22   308.00: 23.29   310.00: 23.36
+    312.00: 23.44   314.00: 23.51   316.00: 23.58   318.00: 23.66   320.00: 23.73   322.00: 23.81
+    324.00: 23.89   326.00: 23.96   328.00: 24.04   330.00: 24.12   332.00: 24.20   334.00: 24.33
+    336.00: 24.45   338.00: 24.56   340.00: 24.67   342.00: 24.77   344.00: 24.85   346.00: 24.91
+    348.00: 24.96   350.00: 24.99   352.00: 25.00   354.00: 23.10   356.00: 21.20
+   ```
+29. **CUT polar sweep** "Back scale 1 at 262": from 261.7 to 262.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+30. **CUT polar sweep** "Back scale 2 at 274": from 273.7 to 274.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+31. **CUT polar sweep** "Back scale 3 at 286": from 285.7 to 286.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+32. **CUT polar sweep** "Back scale 4 at 298": from 297.7 to 298.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+33. **CUT polar sweep** "Back scale 5 at 310": from 309.7 to 310.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+34. **CUT polar sweep** "Back scale 6 at 322": from 321.7 to 322.3 deg (one column every 0.4 deg, 15 across the radius); r_in = 21.6; r_out = 25.3; z_bottom = top - 0.5; z_top = 40.
+35. **CUT polar sweep** "Open mouth under the upper jaw at 351..357": from 351 to 357 deg (one column every 0.3 deg, 15 across the radius); r_in = 22.6; r_out = 26; z_bottom = -0.1; z_top = upper jaw above.
+36. **CUT silhouette** "Eye on head 240": an outline with holes, extruded Z 9.4 to 20. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+37. **CUT polar sweep** "Brow line 240": from 328 to 352.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    328.00: 22.82   329.00: 22.89   330.00: 22.97   331.00: 23.05   332.00: 23.12   333.00: 23.22
+    334.00: 23.32   335.00: 23.42   336.00: 23.52   337.00: 23.61   338.00: 23.71   339.00: 23.80
+    340.00: 23.89   341.00: 23.97   342.00: 24.05   343.00: 24.13   344.00: 24.21   345.00: 24.28
+    346.00: 24.35   347.00: 24.41   348.00: 24.47   349.00: 24.52   350.00: 24.57   351.00: 24.62
+    352.00: 24.66
+   ```
+
+<a id="serpent"></a>
+### Serpent
+
+Rookie attack (barrage), LEFT spin: three serpents, parted by 2 mm gaps, whose smooth scaled bodies are ribbed with twelve rubber ridges standing 1 mm proud, like a tyre's tread. The ridges touch first, often and lightly: the rubber soaks each blow (little smash) and grips a right-spinner's rim, dragging a little spin across. Each head is scooped up underneath, a little upper attack.
+
+Computed mass 38.99 g.
+
+> LEFT SPIN: drawn with the rim moving toward +a and not mirrored, so the sheer faces lead in left spin (anticlockwise from above).
+> Twelve rubber ridges 2.4 deg wide, 1.0 mm proud: barrage, low smash (rubber soaks the hit), steal 0.35 (was 0.6). 2 mm gaps between the bodies; underside rising 1.6 mm over the last 40 deg before each head (upper 0.2).
+
+#### Serpent fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 5883 mm³, mass 38.83 g, Z 0 to 6.6, largest radius 24.20 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Serpent deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Serpent cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 60: a lens, pointed both ways": from 44 to 76 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     44.00: 16.10    45.00: 16.29    46.00: 16.47    47.00: 16.65    48.00: 16.83    49.00: 17.00
+     50.00: 17.16    51.00: 17.31    52.00: 17.44    53.00: 17.57    54.00: 17.68    55.00: 17.78
+     56.00: 17.86    57.00: 17.92    58.00: 17.96    59.00: 17.99    60.00: 18.00    61.00: 17.99
+     62.00: 17.96    63.00: 17.92    64.00: 17.86    65.00: 17.78    66.00: 17.68    67.00: 17.57
+     68.00: 17.44    69.00: 17.31    70.00: 17.16    71.00: 17.00    72.00: 16.83    73.00: 16.65
+     74.00: 16.47    75.00: 16.29    76.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 180: a lens, pointed both ways": from 164 to 196 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    164.00: 16.10   165.00: 16.29   166.00: 16.47   167.00: 16.65   168.00: 16.83   169.00: 17.00
+    170.00: 17.16   171.00: 17.31   172.00: 17.44   173.00: 17.57   174.00: 17.68   175.00: 17.78
+    176.00: 17.86   177.00: 17.92   178.00: 17.96   179.00: 17.99   180.00: 18.00   181.00: 17.99
+    182.00: 17.96   183.00: 17.92   184.00: 17.86   185.00: 17.78   186.00: 17.68   187.00: 17.57
+    188.00: 17.44   189.00: 17.31   190.00: 17.16   191.00: 17.00   192.00: 16.83   193.00: 16.65
+    194.00: 16.47   195.00: 16.29   196.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 300: a lens, pointed both ways": from 284 to 316 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    284.00: 16.10   285.00: 16.29   286.00: 16.47   287.00: 16.65   288.00: 16.83   289.00: 17.00
+    290.00: 17.16   291.00: 17.31   292.00: 17.44   293.00: 17.57   294.00: 17.68   295.00: 17.78
+    296.00: 17.86   297.00: 17.92   298.00: 17.96   299.00: 17.99   300.00: 18.00   301.00: 17.99
+    302.00: 17.96   303.00: 17.92   304.00: 17.86   305.00: 17.78   306.00: 17.68   307.00: 17.57
+    308.00: 17.44   309.00: 17.31   310.00: 17.16   311.00: 17.00   312.00: 16.83   313.00: 16.65
+    314.00: 16.47   315.00: 16.29   316.00: 16.10
+   ```
+7. **ADD revolve** "Rim band (r 19.9..21.6, Z 0..3.8)": turn the closed (r, z) profile (19.9, 0) (21, 0) (21.6, 0.6) (21.6, 3.2) (21, 3.8) (19.9, 3.8) a full 360 deg about Z (144 segments).
+8. **ADD polar sweep** "Serpent 0: a smooth scaled body over 2.35..117.65, a 2 mm gap at each end, its head scooped up underneath": from 2.35 to 117.65 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 75.3..115.3 (upward scoop); z_top = zb(d) roofed (0.9) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      2.35: 23.10     4.35: 23.18     6.35: 23.25     8.35: 23.32    10.35: 23.39    12.35: 23.45
+     14.35: 23.51    16.35: 23.57    18.35: 23.63    20.35: 23.68    22.35: 23.73    24.35: 23.78
+     26.35: 23.82    28.35: 23.86    30.35: 23.91    32.35: 23.94    34.35: 23.98    36.35: 24.01
+     38.35: 24.04    40.35: 24.07    42.35: 24.09    44.35: 24.12    46.35: 24.14    48.35: 24.15
+     50.35: 24.17    52.35: 24.18    54.35: 24.19    56.35: 24.20    58.35: 24.20    60.35: 24.20
+     62.35: 24.20    64.35: 24.19    66.35: 24.19    68.35: 24.18    70.35: 24.16    72.35: 24.15
+     74.35: 24.13    76.35: 24.11    78.35: 24.09    80.35: 24.06    82.35: 24.03    84.35: 24.00
+     86.35: 23.97    88.35: 23.93    90.35: 23.89    92.35: 23.85    94.35: 23.81    96.35: 23.76
+     98.35: 23.71   100.35: 23.66   102.35: 23.61   104.35: 23.55   106.35: 23.49   108.35: 23.43
+    110.35: 23.37   112.35: 23.30   114.35: 23.23   116.35: 23.15   118.35: 23.07
+   ```
+9. **CUT polar sweep** "Body scale 1 at 30.35": from 30.1 to 30.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+10. **CUT polar sweep** "Body scale 2 at 58.35": from 58.1 to 58.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+11. **CUT polar sweep** "Body scale 3 at 86.35": from 86.1 to 86.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+12. **CUT silhouette** "Eye of serpent 0": an outline with holes, extruded Z 5.403 to 20. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+13. **CUT polar sweep** "Slot for rubber ridge 14": from 15.15 to 17.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+14. **CUT polar sweep** "Slot for rubber ridge 42": from 43.15 to 45.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+15. **CUT polar sweep** "Slot for rubber ridge 70": from 71.15 to 73.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+16. **CUT polar sweep** "Slot for rubber ridge 98": from 99.15 to 101.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+17. **ADD polar sweep** "Serpent 120: a smooth scaled body over 122.35..237.65, a 2 mm gap at each end, its head scooped up underneath": from 122.35 to 237.65 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 75.3..115.3 (upward scoop); z_top = zb(d) roofed (0.9) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    122.35: 23.10   124.35: 23.18   126.35: 23.25   128.35: 23.32   130.35: 23.39   132.35: 23.45
+    134.35: 23.51   136.35: 23.57   138.35: 23.63   140.35: 23.68   142.35: 23.73   144.35: 23.78
+    146.35: 23.82   148.35: 23.86   150.35: 23.91   152.35: 23.94   154.35: 23.98   156.35: 24.01
+    158.35: 24.04   160.35: 24.07   162.35: 24.09   164.35: 24.12   166.35: 24.14   168.35: 24.15
+    170.35: 24.17   172.35: 24.18   174.35: 24.19   176.35: 24.20   178.35: 24.20   180.35: 24.20
+    182.35: 24.20   184.35: 24.19   186.35: 24.19   188.35: 24.18   190.35: 24.16   192.35: 24.15
+    194.35: 24.13   196.35: 24.11   198.35: 24.09   200.35: 24.06   202.35: 24.03   204.35: 24.00
+    206.35: 23.97   208.35: 23.93   210.35: 23.89   212.35: 23.85   214.35: 23.81   216.35: 23.76
+    218.35: 23.71   220.35: 23.66   222.35: 23.61   224.35: 23.55   226.35: 23.49   228.35: 23.43
+    230.35: 23.37   232.35: 23.30   234.35: 23.23   236.35: 23.15   238.35: 23.07
+   ```
+18. **CUT polar sweep** "Body scale 1 at 150.35": from 150.1 to 150.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+19. **CUT polar sweep** "Body scale 2 at 178.35": from 178.1 to 178.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+20. **CUT polar sweep** "Body scale 3 at 206.35": from 206.1 to 206.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+21. **CUT silhouette** "Eye of serpent 120": an outline with holes, extruded Z 5.403 to 20. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+22. **CUT polar sweep** "Slot for rubber ridge 134": from 135.15 to 137.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+23. **CUT polar sweep** "Slot for rubber ridge 162": from 163.15 to 165.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+24. **CUT polar sweep** "Slot for rubber ridge 190": from 191.15 to 193.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+25. **CUT polar sweep** "Slot for rubber ridge 218": from 219.15 to 221.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+26. **ADD polar sweep** "Serpent 240: a smooth scaled body over 242.35..357.65, a 2 mm gap at each end, its head scooped up underneath": from 242.35 to 357.65 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.6 over d 75.3..115.3 (upward scoop); z_top = zb(d) roofed (0.9) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    242.35: 23.10   244.35: 23.18   246.35: 23.25   248.35: 23.32   250.35: 23.39   252.35: 23.45
+    254.35: 23.51   256.35: 23.57   258.35: 23.63   260.35: 23.68   262.35: 23.73   264.35: 23.78
+    266.35: 23.82   268.35: 23.86   270.35: 23.91   272.35: 23.94   274.35: 23.98   276.35: 24.01
+    278.35: 24.04   280.35: 24.07   282.35: 24.09   284.35: 24.12   286.35: 24.14   288.35: 24.15
+    290.35: 24.17   292.35: 24.18   294.35: 24.19   296.35: 24.20   298.35: 24.20   300.35: 24.20
+    302.35: 24.20   304.35: 24.19   306.35: 24.19   308.35: 24.18   310.35: 24.16   312.35: 24.15
+    314.35: 24.13   316.35: 24.11   318.35: 24.09   320.35: 24.06   322.35: 24.03   324.35: 24.00
+    326.35: 23.97   328.35: 23.93   330.35: 23.89   332.35: 23.85   334.35: 23.81   336.35: 23.76
+    338.35: 23.71   340.35: 23.66   342.35: 23.61   344.35: 23.55   346.35: 23.49   348.35: 23.43
+    350.35: 23.37   352.35: 23.30   354.35: 23.23   356.35: 23.15   358.35: 23.07
+   ```
+27. **CUT polar sweep** "Body scale 1 at 270.35": from 270.1 to 270.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+28. **CUT polar sweep** "Body scale 2 at 298.35": from 298.1 to 298.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+29. **CUT polar sweep** "Body scale 3 at 326.35": from 326.1 to 326.6 deg (one column every 0.4 deg, 15 across the radius); r_in = 22.2; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+30. **CUT silhouette** "Eye of serpent 240": an outline with holes, extruded Z 5.403 to 20. 2 loop(s), 96 points, traced (the points are in reference/rings/trace_<id>.json; series4.ring_traced derives this outline from them).
+31. **CUT polar sweep** "Slot for rubber ridge 254": from 255.15 to 257.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+32. **CUT polar sweep** "Slot for rubber ridge 282": from 283.15 to 285.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+33. **CUT polar sweep** "Slot for rubber ridge 310": from 311.15 to 313.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+34. **CUT polar sweep** "Slot for rubber ridge 338": from 339.15 to 341.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = 26.5; z_bottom = 1; z_top = top - 0.6.
+35. **CUT revolve** "Underside channel (r 20.4..21.8, 3 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (21.8, -0.1) (21.8, 2.6) (21.4, 3) (20.4, 3) a full 360 deg about Z (144 segments).
+
+#### Serpent rubber hook linings
+
+Object name **`CorePads`** · material **NBR rubber, Shore 70A** · bevel 0.1 mm (2 segments, edges sharper than 35 deg)
+Expected when done: volume 137 mm³, mass 0.16 g, Z 1 to 5.954, largest radius 25.16 mm.
+
+1. **ADD polar sweep** "Rubber ridge 14, 1 mm proud": from 15.15 to 17.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     15.15: 24.54    16.15: 24.56    17.15: 24.59
+   ```
+2. **ADD polar sweep** "Rubber ridge 42, 1 mm proud": from 43.15 to 45.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     43.15: 25.10    44.15: 25.11    45.15: 25.13
+   ```
+3. **ADD polar sweep** "Rubber ridge 70, 1 mm proud": from 71.15 to 73.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     71.15: 25.16    72.15: 25.15    73.15: 25.14
+   ```
+4. **ADD polar sweep** "Rubber ridge 98, 1 mm proud": from 99.15 to 101.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     99.15: 24.69   100.15: 24.67   101.15: 24.64
+   ```
+5. **ADD polar sweep** "Rubber ridge 134, 1 mm proud": from 135.15 to 137.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    135.15: 24.54   136.15: 24.56   137.15: 24.59
+   ```
+6. **ADD polar sweep** "Rubber ridge 162, 1 mm proud": from 163.15 to 165.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    163.15: 25.10   164.15: 25.11   165.15: 25.13
+   ```
+7. **ADD polar sweep** "Rubber ridge 190, 1 mm proud": from 191.15 to 193.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    191.15: 25.16   192.15: 25.15   193.15: 25.14
+   ```
+8. **ADD polar sweep** "Rubber ridge 218, 1 mm proud": from 219.15 to 221.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    219.15: 24.69   220.15: 24.67   221.15: 24.64
+   ```
+9. **ADD polar sweep** "Rubber ridge 254, 1 mm proud": from 255.15 to 257.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    255.15: 24.54   256.15: 24.56   257.15: 24.59
+   ```
+10. **ADD polar sweep** "Rubber ridge 282, 1 mm proud": from 283.15 to 285.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    283.15: 25.10   284.15: 25.11   285.15: 25.13
+   ```
+11. **ADD polar sweep** "Rubber ridge 310, 1 mm proud": from 311.15 to 313.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    311.15: 25.16   312.15: 25.15   313.15: 25.14
+   ```
+12. **ADD polar sweep** "Rubber ridge 338, 1 mm proud": from 339.15 to 341.55 deg (one column every 0.2 deg, 15 across the radius); r_in = 22.4; r_out = outline + 1; z_bottom = 1; z_top = top - 0.6.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    339.15: 24.69   340.15: 24.67   341.15: 24.64
+   ```
+
+<a id="nocturne"></a>
+### Nocturne
+
+Pro balance: a saw of five faceted blocks and five curved sickle claws, alternating. The blocks are flat-topped, symmetric on 2.0 mm steps, and turn blows aside either way; the claws sweep out to a sharp tip with a 2.6 mm hook and a small scoop under it, and strike. Good at attack and defense, average at stamina.
+
+Computed mass 44.11 g.
+
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> Claws: hooks 2.6 mm (bite, HOOK_BITE_POW 3), underside rising 1.4 mm under the tip (upper 0.15). Blocks: 2.0 mm steps, symmetric.
+
+#### Nocturne fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 6683 mm³, mass 44.11 g, Z 0 to 7.9, largest radius 25.00 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Nocturne deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Nocturne cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 51: a lens, pointed both ways": from 40 to 62 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     40.00: 16.10    41.00: 16.37    42.00: 16.64    43.00: 16.89    44.00: 17.13    45.00: 17.34
+     46.00: 17.54    47.00: 17.70    48.00: 17.83    49.00: 17.92    50.00: 17.98    51.00: 18.00
+     52.00: 17.98    53.00: 17.92    54.00: 17.83    55.00: 17.70    56.00: 17.54    57.00: 17.34
+     58.00: 17.13    59.00: 16.89    60.00: 16.64    61.00: 16.37    62.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 123: a lens, pointed both ways": from 112 to 134 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    112.00: 16.10   113.00: 16.37   114.00: 16.64   115.00: 16.89   116.00: 17.13   117.00: 17.34
+    118.00: 17.54   119.00: 17.70   120.00: 17.83   121.00: 17.92   122.00: 17.98   123.00: 18.00
+    124.00: 17.98   125.00: 17.92   126.00: 17.83   127.00: 17.70   128.00: 17.54   129.00: 17.34
+    130.00: 17.13   131.00: 16.89   132.00: 16.64   133.00: 16.37   134.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 195: a lens, pointed both ways": from 184 to 206 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    184.00: 16.10   185.00: 16.37   186.00: 16.64   187.00: 16.89   188.00: 17.13   189.00: 17.34
+    190.00: 17.54   191.00: 17.70   192.00: 17.83   193.00: 17.92   194.00: 17.98   195.00: 18.00
+    196.00: 17.98   197.00: 17.92   198.00: 17.83   199.00: 17.70   200.00: 17.54   201.00: 17.34
+    202.00: 17.13   203.00: 16.89   204.00: 16.64   205.00: 16.37   206.00: 16.10
+   ```
+7. **CUT polar sweep** "Deck window at 267: a lens, pointed both ways": from 256 to 278 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    256.00: 16.10   257.00: 16.37   258.00: 16.64   259.00: 16.89   260.00: 17.13   261.00: 17.34
+    262.00: 17.54   263.00: 17.70   264.00: 17.83   265.00: 17.92   266.00: 17.98   267.00: 18.00
+    268.00: 17.98   269.00: 17.92   270.00: 17.83   271.00: 17.70   272.00: 17.54   273.00: 17.34
+    274.00: 17.13   275.00: 16.89   276.00: 16.64   277.00: 16.37   278.00: 16.10
+   ```
+8. **CUT polar sweep** "Deck window at 339: a lens, pointed both ways": from 328 to 350 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    328.00: 16.10   329.00: 16.37   330.00: 16.64   331.00: 16.89   332.00: 17.13   333.00: 17.34
+    334.00: 17.54   335.00: 17.70   336.00: 17.83   337.00: 17.92   338.00: 17.98   339.00: 18.00
+    340.00: 17.98   341.00: 17.92   342.00: 17.83   343.00: 17.70   344.00: 17.54   345.00: 17.34
+    346.00: 17.13   347.00: 16.89   348.00: 16.64   349.00: 16.37   350.00: 16.10
+   ```
+9. **ADD revolve** "Rim band (r 19.9..22.4, Z 0..4.4)": turn the closed (r, z) profile (19.9, 0) (21.8, 0) (22.4, 0.6) (22.4, 3.8) (21.8, 4.4) (19.9, 4.4) a full 360 deg about Z (144 segments).
+10. **ADD polar sweep** "Block 1 at 0..30: flat-topped, its outer edge cut to a broad facet, a 2.0 mm step at both ends": from 0 to 30 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      0.00: 22.40     1.00: 23.90     2.00: 24.46     3.00: 24.49     4.00: 24.52     5.00: 24.55
+      6.00: 24.58     7.00: 24.60     8.00: 24.62     9.00: 24.64    10.00: 24.66    11.00: 24.67
+     12.00: 24.69    13.00: 24.69    14.00: 24.70    15.00: 24.70    16.00: 24.70    17.00: 24.69
+     18.00: 24.69    19.00: 24.67    20.00: 24.66    21.00: 24.64    22.00: 24.62    23.00: 24.60
+     24.00: 24.58    25.00: 24.55    26.00: 24.52    27.00: 24.49    28.00: 24.46    29.00: 23.90
+     30.00: 22.40
+   ```
+11. **CUT polar sweep** "Facet break 1 at 15": from 14.75 to 15.25 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+12. **ADD polar sweep** "Sickle claw 1 from 32: curving out to a sharp tip, a 2.6 mm hook at 70": from 32 to 70 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.4 over d 18..38 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     32.00: 22.40    33.00: 22.40    34.00: 22.41    35.00: 22.43    36.00: 22.46    37.00: 22.49
+     38.00: 22.53    39.00: 22.58    40.00: 22.65    41.00: 22.71    42.00: 22.79    43.00: 22.87
+     44.00: 22.97    45.00: 23.06    46.00: 23.17    47.00: 23.27    48.00: 23.38    49.00: 23.50
+     50.00: 23.61    51.00: 23.73    52.00: 23.85    53.00: 23.96    54.00: 24.08    55.00: 24.19
+     56.00: 24.29    57.00: 24.40    58.00: 24.49    59.00: 24.58    60.00: 24.67    61.00: 24.74
+     62.00: 24.81    63.00: 24.87    64.00: 24.91    65.00: 24.95    66.00: 24.98    67.00: 24.99
+     68.00: 25.00    69.00: 23.70    70.00: 22.40
+   ```
+13. **CUT polar sweep** "Sickle edge 1": from 37 to 67.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     37.00: 21.26    38.00: 21.35    39.00: 21.44    40.00: 21.54    41.00: 21.65    42.00: 21.76
+     43.00: 21.89    44.00: 22.02    45.00: 22.15    46.00: 22.29    47.00: 22.44    48.00: 22.59
+     49.00: 22.74    50.00: 22.90    51.00: 23.06    52.00: 23.21    53.00: 23.37    54.00: 23.52
+     55.00: 23.67    56.00: 23.82    57.00: 23.96    58.00: 24.10    59.00: 24.22    60.00: 24.35
+     61.00: 24.46    62.00: 24.57    63.00: 24.66    64.00: 24.75    65.00: 24.83    66.00: 24.89
+     67.00: 24.95
+   ```
+14. **ADD polar sweep** "Block 2 at 72..102: flat-topped, its outer edge cut to a broad facet, a 2.0 mm step at both ends": from 72 to 102 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     72.00: 22.40    73.00: 23.90    74.00: 24.46    75.00: 24.49    76.00: 24.52    77.00: 24.55
+     78.00: 24.58    79.00: 24.60    80.00: 24.62    81.00: 24.64    82.00: 24.66    83.00: 24.67
+     84.00: 24.69    85.00: 24.69    86.00: 24.70    87.00: 24.70    88.00: 24.70    89.00: 24.69
+     90.00: 24.69    91.00: 24.67    92.00: 24.66    93.00: 24.64    94.00: 24.62    95.00: 24.60
+     96.00: 24.58    97.00: 24.55    98.00: 24.52    99.00: 24.49   100.00: 24.46   101.00: 23.90
+    102.00: 22.40
+   ```
+15. **CUT polar sweep** "Facet break 1 at 87": from 86.75 to 87.25 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+16. **ADD polar sweep** "Sickle claw 2 from 104: curving out to a sharp tip, a 2.6 mm hook at 142": from 104 to 142 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.4 over d 18..38 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    104.00: 22.40   105.00: 22.40   106.00: 22.41   107.00: 22.43   108.00: 22.46   109.00: 22.49
+    110.00: 22.53   111.00: 22.58   112.00: 22.65   113.00: 22.71   114.00: 22.79   115.00: 22.87
+    116.00: 22.97   117.00: 23.06   118.00: 23.17   119.00: 23.27   120.00: 23.38   121.00: 23.50
+    122.00: 23.61   123.00: 23.73   124.00: 23.85   125.00: 23.96   126.00: 24.08   127.00: 24.19
+    128.00: 24.29   129.00: 24.40   130.00: 24.49   131.00: 24.58   132.00: 24.67   133.00: 24.74
+    134.00: 24.81   135.00: 24.87   136.00: 24.91   137.00: 24.95   138.00: 24.98   139.00: 24.99
+    140.00: 25.00   141.00: 23.70   142.00: 22.40
+   ```
+17. **CUT polar sweep** "Sickle edge 2": from 109 to 139.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    109.00: 21.26   110.00: 21.35   111.00: 21.44   112.00: 21.54   113.00: 21.65   114.00: 21.76
+    115.00: 21.89   116.00: 22.02   117.00: 22.15   118.00: 22.29   119.00: 22.44   120.00: 22.59
+    121.00: 22.74   122.00: 22.90   123.00: 23.06   124.00: 23.21   125.00: 23.37   126.00: 23.52
+    127.00: 23.67   128.00: 23.82   129.00: 23.96   130.00: 24.10   131.00: 24.22   132.00: 24.35
+    133.00: 24.46   134.00: 24.57   135.00: 24.66   136.00: 24.75   137.00: 24.83   138.00: 24.89
+    139.00: 24.95
+   ```
+18. **ADD polar sweep** "Block 3 at 144..174: flat-topped, its outer edge cut to a broad facet, a 2.0 mm step at both ends": from 144 to 174 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    144.00: 22.40   145.00: 23.90   146.00: 24.46   147.00: 24.49   148.00: 24.52   149.00: 24.55
+    150.00: 24.58   151.00: 24.60   152.00: 24.62   153.00: 24.64   154.00: 24.66   155.00: 24.67
+    156.00: 24.69   157.00: 24.69   158.00: 24.70   159.00: 24.70   160.00: 24.70   161.00: 24.69
+    162.00: 24.69   163.00: 24.67   164.00: 24.66   165.00: 24.64   166.00: 24.62   167.00: 24.60
+    168.00: 24.58   169.00: 24.55   170.00: 24.52   171.00: 24.49   172.00: 24.46   173.00: 23.90
+    174.00: 22.40
+   ```
+19. **CUT polar sweep** "Facet break 1 at 159": from 158.75 to 159.25 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+20. **ADD polar sweep** "Sickle claw 3 from 176: curving out to a sharp tip, a 2.6 mm hook at 214": from 176 to 214 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.4 over d 18..38 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    176.00: 22.40   177.00: 22.40   178.00: 22.41   179.00: 22.43   180.00: 22.46   181.00: 22.49
+    182.00: 22.53   183.00: 22.58   184.00: 22.65   185.00: 22.71   186.00: 22.79   187.00: 22.87
+    188.00: 22.97   189.00: 23.06   190.00: 23.17   191.00: 23.27   192.00: 23.38   193.00: 23.50
+    194.00: 23.61   195.00: 23.73   196.00: 23.85   197.00: 23.96   198.00: 24.08   199.00: 24.19
+    200.00: 24.29   201.00: 24.40   202.00: 24.49   203.00: 24.58   204.00: 24.67   205.00: 24.74
+    206.00: 24.81   207.00: 24.87   208.00: 24.91   209.00: 24.95   210.00: 24.98   211.00: 24.99
+    212.00: 25.00   213.00: 23.70   214.00: 22.40
+   ```
+21. **CUT polar sweep** "Sickle edge 3": from 181 to 211.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    181.00: 21.26   182.00: 21.35   183.00: 21.44   184.00: 21.54   185.00: 21.65   186.00: 21.76
+    187.00: 21.89   188.00: 22.02   189.00: 22.15   190.00: 22.29   191.00: 22.44   192.00: 22.59
+    193.00: 22.74   194.00: 22.90   195.00: 23.06   196.00: 23.21   197.00: 23.37   198.00: 23.52
+    199.00: 23.67   200.00: 23.82   201.00: 23.96   202.00: 24.10   203.00: 24.22   204.00: 24.35
+    205.00: 24.46   206.00: 24.57   207.00: 24.66   208.00: 24.75   209.00: 24.83   210.00: 24.89
+    211.00: 24.95
+   ```
+22. **ADD polar sweep** "Block 4 at 216..246: flat-topped, its outer edge cut to a broad facet, a 2.0 mm step at both ends": from 216 to 246 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    216.00: 22.40   217.00: 23.90   218.00: 24.46   219.00: 24.49   220.00: 24.52   221.00: 24.55
+    222.00: 24.58   223.00: 24.60   224.00: 24.62   225.00: 24.64   226.00: 24.66   227.00: 24.67
+    228.00: 24.69   229.00: 24.69   230.00: 24.70   231.00: 24.70   232.00: 24.70   233.00: 24.69
+    234.00: 24.69   235.00: 24.67   236.00: 24.66   237.00: 24.64   238.00: 24.62   239.00: 24.60
+    240.00: 24.58   241.00: 24.55   242.00: 24.52   243.00: 24.49   244.00: 24.46   245.00: 23.90
+    246.00: 22.40
+   ```
+23. **CUT polar sweep** "Facet break 1 at 231": from 230.75 to 231.25 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+24. **ADD polar sweep** "Sickle claw 4 from 248: curving out to a sharp tip, a 2.6 mm hook at 286": from 248 to 286 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.4 over d 18..38 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    248.00: 22.40   249.00: 22.40   250.00: 22.41   251.00: 22.43   252.00: 22.46   253.00: 22.49
+    254.00: 22.53   255.00: 22.58   256.00: 22.65   257.00: 22.71   258.00: 22.79   259.00: 22.87
+    260.00: 22.97   261.00: 23.06   262.00: 23.17   263.00: 23.27   264.00: 23.38   265.00: 23.50
+    266.00: 23.61   267.00: 23.73   268.00: 23.85   269.00: 23.96   270.00: 24.08   271.00: 24.19
+    272.00: 24.29   273.00: 24.40   274.00: 24.49   275.00: 24.58   276.00: 24.67   277.00: 24.74
+    278.00: 24.81   279.00: 24.87   280.00: 24.91   281.00: 24.95   282.00: 24.98   283.00: 24.99
+    284.00: 25.00   285.00: 23.70   286.00: 22.40
+   ```
+25. **CUT polar sweep** "Sickle edge 4": from 253 to 283.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    253.00: 21.26   254.00: 21.35   255.00: 21.44   256.00: 21.54   257.00: 21.65   258.00: 21.76
+    259.00: 21.89   260.00: 22.02   261.00: 22.15   262.00: 22.29   263.00: 22.44   264.00: 22.59
+    265.00: 22.74   266.00: 22.90   267.00: 23.06   268.00: 23.21   269.00: 23.37   270.00: 23.52
+    271.00: 23.67   272.00: 23.82   273.00: 23.96   274.00: 24.10   275.00: 24.22   276.00: 24.35
+    277.00: 24.46   278.00: 24.57   279.00: 24.66   280.00: 24.75   281.00: 24.83   282.00: 24.89
+    283.00: 24.95
+   ```
+26. **ADD polar sweep** "Block 5 at 288..318: flat-topped, its outer edge cut to a broad facet, a 2.0 mm step at both ends": from 288 to 318 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    288.00: 22.40   289.00: 23.90   290.00: 24.46   291.00: 24.49   292.00: 24.52   293.00: 24.55
+    294.00: 24.58   295.00: 24.60   296.00: 24.62   297.00: 24.64   298.00: 24.66   299.00: 24.67
+    300.00: 24.69   301.00: 24.69   302.00: 24.70   303.00: 24.70   304.00: 24.70   305.00: 24.69
+    306.00: 24.69   307.00: 24.67   308.00: 24.66   309.00: 24.64   310.00: 24.62   311.00: 24.60
+    312.00: 24.58   313.00: 24.55   314.00: 24.52   315.00: 24.49   316.00: 24.46   317.00: 23.90
+    318.00: 22.40
+   ```
+27. **CUT polar sweep** "Facet break 1 at 303": from 302.75 to 303.25 deg (one column every 0.4 deg, 15 across the radius); r_in = 21; r_out = 25.3; z_bottom = top - 0.4; z_top = 40.
+28. **ADD polar sweep** "Sickle claw 5 from 320: curving out to a sharp tip, a 2.6 mm hook at 358": from 320 to 358 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = ramp: underside rising 1.4 over d 18..38 (upward scoop); z_top = zb(d) roofed (1.2) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    320.00: 22.40   321.00: 22.40   322.00: 22.41   323.00: 22.43   324.00: 22.46   325.00: 22.49
+    326.00: 22.53   327.00: 22.58   328.00: 22.65   329.00: 22.71   330.00: 22.79   331.00: 22.87
+    332.00: 22.97   333.00: 23.06   334.00: 23.17   335.00: 23.27   336.00: 23.38   337.00: 23.50
+    338.00: 23.61   339.00: 23.73   340.00: 23.85   341.00: 23.96   342.00: 24.08   343.00: 24.19
+    344.00: 24.29   345.00: 24.40   346.00: 24.49   347.00: 24.58   348.00: 24.67   349.00: 24.74
+    350.00: 24.81   351.00: 24.87   352.00: 24.91   353.00: 24.95   354.00: 24.98   355.00: 24.99
+    356.00: 25.00   357.00: 23.70   358.00: 22.40
+   ```
+29. **CUT polar sweep** "Sickle edge 5": from 325 to 355.5 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 1.5; r_out = outline - 1.5 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    325.00: 21.26   326.00: 21.35   327.00: 21.44   328.00: 21.54   329.00: 21.65   330.00: 21.76
+    331.00: 21.89   332.00: 22.02   333.00: 22.15   334.00: 22.29   335.00: 22.44   336.00: 22.59
+    337.00: 22.74   338.00: 22.90   339.00: 23.06   340.00: 23.21   341.00: 23.37   342.00: 23.52
+    343.00: 23.67   344.00: 23.82   345.00: 23.96   346.00: 24.10   347.00: 24.22   348.00: 24.35
+    349.00: 24.46   350.00: 24.57   351.00: 24.66   352.00: 24.75   353.00: 24.83   354.00: 24.89
+    355.00: 24.95
+   ```
+30. **CUT revolve** "Underside channel (r 20.4..22, 1.8 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22, -0.1) (22, 1.4) (21.6, 1.8) (20.4, 1.8) a full 360 deg about Z (144 segments).
 
 <a id="g_talon"></a>
 ### Talon

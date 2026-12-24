@@ -18,6 +18,13 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
 ## To do
 
 1. [x] **Gimbal 4D**: five fat straight ribs per lobe and mirrored waves on the skirt's top and underside (63.1 g); catch lip 1.2; tuned to 69-70% (rim factor 0.87). Attack rivals still win only 17-23%: see item 7
+1b. [x] **Series 6, regular wheels with hooks that bite** (owner, 24 Dec): the game now gives hooks a bite (`HOOK_BITE` 8, lesson 67). Targets: stamina wheels can be rung out by attack; attackers smash each other out; defenders rarely; barrage wheels get bitten often; balance wheels average to good at all three. Hooks drawn into each wheel's motif; defense and symmetric stamina wheels symmetric.
+   - [x] Physics: `HOOK_BITE` in `collideImpulse`, tuning row, lesson 67
+   - [x] Batch 1 approved: Granite (symmetric), Pyre, Paradox (sheet 57)
+   - [x] Approved and drawn: Rampart, Bastion, Regent (sheet 58), Kindle, Cinder, Orbit (59), Crest, Fulcrum (60); Isotherm and Equinox keep their earlier looks (owner); Gyrodisc stays smooth; Viper and Forgewing keep their Series 5 hooks
+   - [x] Exported (13 models, Crest/Equinox/Fulcrum now drawn), `lip` per role, `HOOK_BITE_POW` 3, surveyed (lesson 68)
+   - [x] Approved and in the game (sheets 61-62, lesson 69): Wyrm (left, pure smash, steal 0), Serpent (left, barrage: twelve rubber ridges, 2 mm gaps, small scoops, steal 0.35), Nocturne (new Pro balance: faceted blocks and sickle claws); Equinox labelled balance with high attack and good stamina, otherwise unchanged
+   - [ ] Open, for the counter-matrix (item 7): Pyre (and Cinder) lose to Rampart (old weakness); Orbit's hand-set rEff 1.18 dominates balance (1.07-1.10 looks right); Wyrm and Serpent beat Rampart 65-80%
 2. [ ] **Tempest 4D (57.5 g) and Eclipse 4D (55.8 g)**: bring up into the champion range (58-64 g)
 3. [ ] **Pro wheels**: Forgewing, Regent and Viper win only 15-37% against the full campaign; check them against their own tier and tune
 4. [ ] **Stadiums**, drawings first:
@@ -26,7 +33,7 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [ ] Grit Pit and Glass Dish: grippy and slick floors (per-stadium friction)
    - [ ] Keep: favours defense without being unbeatable
 5. [ ] **Series 4 attack drafts** (Talon, Strix, Hornet, Arbalest): mirror for right spin, owner approval, then into the game
-6. [ ] **Tier field** on every part (rookie / pro / champion)
+6. [ ] **Tier field** on every part (rookie / pro / champion): the owner confirmed (24 Dec) all parts get the three tiers: wheels, 4D wheels (champion), energy rings, tracks and tips, each with a `tier` field the menus and rivals can filter on
 7. [ ] **Counter-matrix**: every build has an answer that beats it 25-40% of the time across launch leans (script and report)
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [x] **Viewer artifact**: all 28 modelled wheels, tier filter, phone layout

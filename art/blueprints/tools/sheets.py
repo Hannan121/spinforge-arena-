@@ -25,7 +25,7 @@ BLUE = '#1d64c8'
 RED = '#c62828'
 GRID = '#dfe6ee'
 PAPER = '#fbfcfd'
-REV = 'Rev 3.5'
+REV = 'Rev 3.6'
 DATE = '2026-12-22'
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 7.5, 'axes.linewidth': 0.6})
 
@@ -664,6 +664,15 @@ def main():
             plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
     if 'tip_cf' in data:
         plan.append(('Series 5 tip: Clutch Flat, two states', lambda: states_sheet(asms['tip_cf'], data['tip_cf'], *nos['s5cf']), 's5cf', ''))
+    # Series 6: the regular wheels redrawn with hooks that bite (for approval)
+    for t, ids, key in [('Series 6 hooked wheels I: Granite, Pyre, Paradox', ['granite', 'pyre', 'paradox'], 's6w1'),
+                        ('Series 6 hooked wheels II, defense: Rampart, Bastion, Regent', ['rampart', 'bastion', 'regent'], 's6w2'),
+                        ('Series 6 hooked wheels III, stamina: Kindle, Cinder, Orbit', ['kindle', 'cinder', 'orbit'], 's6w3'),
+                        ('Series 6 hooked wheels IV, balance: Crest, Fulcrum', ['crest', 'fulcrum'], 's6w4'),
+                        ('Series 6 left spin: Wyrm, Serpent', ['wyrm', 'serpent'], 's6w5'),
+                        ('Series 6 balance: Nocturne', ['nocturne'], 's6w6')]:
+        if all(i in data for i in ids):
+            plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
     total = len(plan) + 1
     nos = {'cover': (1, total)}
     for i, (t, f, key, m) in enumerate(plan):

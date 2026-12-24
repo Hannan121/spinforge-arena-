@@ -917,7 +917,12 @@ function collideImpulse(world, a, b) {
   // closing speed (< 0): the bodies, and the share of the spinning rims that strikes
   // (a wheel meeting the other's plastic track has no blade there to strike with)
   const onTrack = hd > P.UNDER || hd < -P.UNDER;
-  const vn = bodyX * nx + bodyZ * nz + (onTrack ? 0 : P.RIM_STRIKE * P.RIM_SURF * (surfX * nx + surfZ * nz));
+  // a bite: two sheer faces that lean the same way lock together (an attacker's blade meeting
+  // a hook), so far more of the rims' speed goes into the shove than where a blade meets a
+  // round rim or a ramp (HOOK_BITE). A hooked wheel can be smashed out; a smooth one glances.
+  const lean = Math.sign(ea.psi + eb.psi);
+  const bite = onTrack ? 0 : (Math.max(0, Math.min(ea.psi * lean, eb.psi * lean)) / P.FACE_MAX) ** P.HOOK_BITE_POW;
+  const vn = bodyX * nx + bodyZ * nz + (onTrack ? 0 : P.RIM_STRIKE * (1 + P.HOOK_BITE * bite) * P.RIM_SURF * (surfX * nx + surfZ * nz));
   if (vn >= 0) return;
   // rubber (steal: gripping pads) grips and soaks the hit up; a plastic track soaks it all
   const rub = Math.max(A.steal ?? 0, bLive ? B.steal ?? 0 : 0);

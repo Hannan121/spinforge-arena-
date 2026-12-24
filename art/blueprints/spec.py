@@ -798,7 +798,7 @@ def equinox():
             return 8.0 + 6.6 * k * ss(15, 21, r)
         return 8.0 + 4.0 * k * ss(15, 21, r) - 1.5 * lin(out(a) - 2.0, out(a), r) ** 2
     ops = [add(hub_collar(11.0)), add(Polar('Body: 2 smash wings + 2 deflect arcs', 0, 360, 11.2, o, 0.0, Fn('wings rise to 14.6, arcs to 12.0 with a rounded edge', top, 'ar'), step=0.5)),
-           underside('under the body', 13.8, 19.6, 5.0)]
+           underside('under the body, deep enough to bring it to the Pro range (44 g)', 13.8, 20.65, 6.5)]
     for a in (135, 315):
         for j, r in enumerate((19.2, 21.0)):
             ops.append(cut(Polar(f'Engraved groove {j} on arc {a}', a - 30, a + 30, r, r + 0.6, 11.2, 13.0)))
@@ -965,10 +965,10 @@ def tip_shift_drop():
 
 # =======================================================================================
 def all_assemblies():
-    import series3, series4, series5
+    import series3, series4, series5, series6
     pool = ([quetzal(), vortex(), aegis(), cyclone(), tempest(), eclipse(), phalanx(), vari_ares()] +
             [aerostrike(), gyrodisc(), equinox()] + tracks() + [tip_defense(), tip_wide_defense(), tip_shift_drop()] +
-            series3.assemblies() + series4.assemblies() + series5.assemblies())
+            series3.assemblies() + series4.assemblies() + series5.assemblies() + series6.assemblies())
     # a later part replaces an earlier one of the same id (Series 4 redraws some), in its place
     last = {a.id: a for a in pool}
     seen, out = set(), []
