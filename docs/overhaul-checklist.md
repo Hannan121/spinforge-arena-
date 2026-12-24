@@ -37,7 +37,7 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
 6. [ ] **Tier field** on every part (rookie / pro / champion): the owner confirmed (24 Dec) all parts get the three tiers: wheels, 4D wheels (champion), energy rings, tracks and tips, each with a `tier` field the menus and rivals can filter on
 7. [ ] **Counter-matrix**: every build has an answer that beats it 25-40% of the time across launch leans (script and report)
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
-9. [x] **Viewer artifact**: 31 wheels, tier filter, phone layout. Still to add: Wyrm, Serpent, Nocturne
+9. [ ] **Viewer artifact**: 31 wheels, tier filter, phone layout. Still to add: Wyrm, Serpent, Nocturne, and the new Pyre and Cinder
 10. [ ] **Play-test**: a full battle in the browser (not only the garage), no console errors; `npm run check` and `npm run build`
 11. [ ] **Record** lessons in `docs/physics/06-lessons-and-open-problems.md`, sheets and `BUILD_GUIDE.md` regenerated
 12. [ ] **Commit and push** everything to GitHub
