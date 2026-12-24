@@ -64,10 +64,13 @@ def granite():
                    ['Symmetric (the owner: defense wheels symmetric): a 1.3 mm hook at both ends of every crag, so it bites, rarely, the same in either spin (HOOK_BITE). The band under the gaps keeps them shallow.',
                     'Catch lip 1.05 (was 1.3): no scooped underside, so an upper attack rarely lifts it (lesson 67: Updraft rang the old Granite out 9 times in 10).'])
 
-# ---- Pyre (pro, stamina): six flame tongues, curling into hooks -------------------------
-# Stamina: attackers should ring it out now and then. Six tongues of flame rise toward their
-# tips and curl into hooks (2.1 mm) over a deeper bite lip; the band keeps the weight at the rim.
-P_BAND = 22.4
+# ---- Pyre (pro, stamina): six flame tongues, alternate ones turned round, arrows between ----
+# Symmetric (the owner): every other tongue is mirrored, so the tongues pair up face to face.
+# Between each pair's two sheer faces stands a small arrowhead pointing straight out; between
+# the swept tails a narrow gap 2.2 mm deep parts the rim (the owner: not a continuous wheel; a
+# blade can hook it). The arrows give an attacker something hard to recoil from. Mirror-symmetric about each arrow, so three hooks (2.1 mm)
+# lead in either spin, and it is rung out the same either way round.
+P_BAND, P_SPAN, P_PITCH = 22.4, 52.5, 60.0
 
 def pyre_out(d):
     if d <= 46: return P_BAND + 2.1 * sin(min(1.0, d / 46) * pi / 2) ** 2
@@ -75,24 +78,37 @@ def pyre_out(d):
     return 24.5 - 2.1 * lin(50, 52.5, d)
 
 def pyre_top(d):
-    return 5.8 + 3.0 * min(1.0, d / 50) ** 1.6
+    return 7.0 + 2.6 * min(1.0, d / 50) ** 1.6
 
 def pyre():
-    R, H = 24.6, 8.8
-    ops = fw_base('Pyre', [(c + 56, 4) for c in range(0, 360, 60)])
-    ops.append(rim_band(f'Rim band (r 19.9..{P_BAND:g}, Z 0..5.0): a flywheel ring, the weight out at the rim', P_BAND, 5.0))
-    for c in range(0, 360, 60):
-        ops.append(atk_block(f'Flame tongue from {c}: rising to its tip and curling into a 2.1 mm hook at {c + 50:g}..{c + 52.5:g}', c, 52.5, pyre_out, pyre_top, ramp=(1.5, 34, 52.5), ridge=1.2))
-        # a flame lick: a groove sweeping out along the tongue
-        ops.append(cut(Polar(f'Flame lick on tongue {c}', c + 14, c + 44, Fn('21.2 + 2.0*t^1.4 (sweeping out)', lambda a, c=c: 21.2 + 2.0 * ((a - c - 14) / 30) ** 1.4),
-                             Fn('line + 0.6', lambda a, c=c: 21.8 + 2.0 * ((a - c - 14) / 30) ** 1.4),
-                             Fn('top - 0.55', lambda a, r, c=c: pyre_top(a - c) - 1.2 * 0.5 - 0.55 - 0.6, 'ar'), 40.0, step=0.4, rows=[0.0, 0.5, 1.0])))
-    ops.append(channel(20.4, 21.6, 2.2))
+    R, H = 24.6, 9.6
+    ops = fw_base('Pyre', [(k * P_PITCH + 116.25 - 60 * (k % 2), 4) for k in range(0, 6, 2)] + [(k * P_PITCH + 56.25, 3) for k in range(0, 6, 2)])
+    ops.append(rim_band(f'Rim band (r 19.9..{P_BAND:g}, Z 0..5.8): a flywheel ring, the weight out at the rim', P_BAND, 5.8))
+    for k in range(6):
+        c = k * P_PITCH
+        if k % 2 == 0:   # tail at c, face at c + 52.5
+            out, top, d_of = pyre_out, pyre_top, (lambda a, c=c: a - c)
+            ops.append(atk_block(f'Flame tongue {k + 1} from {c:g}: rising to its tip and curling into a 2.1 mm hook at {c + 50:g}..{c + P_SPAN:g}', c, P_SPAN, out, top, ramp=(1.5, 34, 52.5), rin=21.0, ridge=0.7, ch_out=1.6))
+        else:            # turned round: face at c, tail at c + 52.5
+            out, top = (lambda d: pyre_out(P_SPAN - d)), (lambda d: pyre_top(P_SPAN - d))
+            d_of = lambda a, c=c: P_SPAN - (a - c)
+            ops.append(atk_block(f'Flame tongue {k + 1}, turned round: a 2.1 mm hook at {c:g}..{c + 2.5:g}, its tail at {c + P_SPAN:g}', c, P_SPAN, out, top, ramp=(1.5, 18.5, 0.0), rin=21.0, ridge=0.7, ch_out=1.6))
+    for k in range(0, 6, 2):
+        m = k * P_PITCH + (P_SPAN + P_PITCH) / 2      # between the two sheer faces
+        ops.append(add(local_poly(f'Arrow at {m:g}, pointing straight out between two hooks', m,
+                                  [(20.6, -0.5), (22.7, -0.5), (22.7, -1.25), (24.2, 0.0), (22.7, 1.25), (22.7, 0.5), (20.6, 0.5)], 0.0, 6.6)))
+    for k in range(1, 6, 2):
+        g = k * P_PITCH + (P_SPAN + P_PITCH) / 2      # where two swept tails meet
+        ops.append(cut(Polar(f'Gap between the tails at {g:g}: 1 mm wide, 2.2 mm deep, through the rim to r 20.2', g - 1.2, g + 1.2, 20.2, 26.0, -0.1, 20.0)))
+    ops.append(channel(20.4, 21.9, 3.4))
     return single5('pyre', 'Pyre', R, ops, H,
-                   'Pro stamina: six tongues of flame on a flywheel band. Each rises toward its tip and curls into a hook with a deeper bite lip under it. The weight stays out at the rim for spin; the six hooks give an attacker something to catch, so it can be rung out.',
+                   'Pro stamina, symmetric: six smooth, rounded tongues of flame on a heavy flywheel band, every other one turned round, so they pair up face to face. A small arrowhead points straight out between each pair of hooks; the swept tails meet across a narrow gap 2.2 mm deep, where a blade can hook it. Three hooks lead in either spin: an attacker can bite it out either way round, and its weight stays at the rim.',
                    {'diameter': 2 * R, 'height': H, 'game_weight': 42, 'lip': 1.25},
-                   ['Six hooks, 2.1 mm, faces leading: a smash attacker bites one of them often (stamina is meant to be beaten by attack).',
-                    'Bite lip: the underside rises 1.5 mm over the last 18 deg before each hook (catch lip 1.25, an upper attack lifts it).'])
+                   ['Smooth, rounded tongues standing on the outer rim only (r 21.0 out), the inside hollowed under the band: little drag and the weight carried out at the rim, for a long spin.',
+                    'Mirror-symmetric about each arrow: three 2.1 mm hooks lead in either spin (was six, all one way).',
+                    'Arrows: 2.5 mm wide, tip at r 24.2 (0.3 inside the hooks\' tips), 6.6 high.',
+                    'Gaps between the tails: 1 mm wide, 2.2 mm deep (to r 20.2), through the full height: the rim is three pairs, not one ring, and a blade can hook a gap.',
+                    'Bite lip under each hook: the underside rises 1.5 mm over the 18 deg before it (catch lip 1.25).'])
 
 # ---- Paradox (pro, balance): five rounded lobes, each ending in a hook ------------------
 # Balance: average to good at everything. Five round lobes deflect most blows and keep the
@@ -142,12 +158,12 @@ def one_out(band, peak, span, face=2.6, crown=None, pw=2.0):
         return peak - (peak - band) * lin(span - face, span, d)
     return f
 
-def sym_wheel(id, name, R, n, span, band, out, top, band_top, windows, details, ch, H, summary, doc, notes):
+def sym_wheel(id, name, R, n, span, band, out, top, band_top, windows, details, ch, H, summary, doc, notes, blk=None):
     ops = fw_base(name, windows)
     ops.append(rim_band(f'Rim band (r 19.9..{band:g}, Z 0..{band_top:g})', band, band_top))
     for k in range(n):
         c0 = k * 360.0 / n + (360.0 / n - span) / 2
-        ops.append(atk_block(f'Head {k + 1} at {c0:g}..{c0 + span:g}: symmetric, a sheer step at both ends', c0, span, out, top, ridge=1.0))
+        ops.append(atk_block(f'Head {k + 1} at {c0:g}..{c0 + span:g}: symmetric, a sheer step at both ends', c0, span, out, top, **(blk or {'ridge': 1.0})))
         ops += details(c0)
     if ch: ops.append(channel(*ch))
     return single5(id, name, R, ops, H, summary, doc, notes)
@@ -232,21 +248,55 @@ def kindle():
                      {'diameter': 50.0, 'height': 8.7, 'game_weight': 42, 'lip': 1.2},
                      ['Steps 1.6 mm at both ends of each block: stamina is meant to be beaten by attack (HOOK_BITE), the same in either spin.'])
 
-# ---- Cinder (rookie, stamina): six tongues of flame, symmetric -----------------------------
-CI_SPAN, CI_BAND = 42.0, 22.6
-ci_out = sym_out(CI_BAND, 1.4, 0.4, CI_SPAN)
+# ---- Cinder (rookie, stamina): two big and two small flames, swept at both ends -----------
+# The owner: more swept, rounded, four flames (two big ones opposite each other, two smaller
+# between them), symmetric, the ends swept, with tiny deep gaps between them. Each flame is
+# mirror-symmetric: a rounded crest in its middle (1.8 mm proud on the big flames, 1.2 on the
+# small) sweeping down both ways to a thin tail at each end; the tails meet across tiny gaps
+# (1 mm) cut deep through the band, which is where a blade can catch it. Low and smooth, the
+# weight in a tall band at the rim (lesson 70), about 40 g.
+CI_BAND = 23.3
+CI_GAP = 2.4     # a tiny gap (1 mm) between neighbouring tails, cut deep through the band
+CI_FLAMES = [(-56.0, 112.0, 1.8, 1.9), (58.4, 63.2, 1.2, 1.1), (124.0, 112.0, 1.8, 1.9), (238.4, 63.2, 1.2, 1.1)]   # start, span, crest, rise
 
-def ci_top(d):
-    from series5 import tri
-    return 4.2 + 2.8 * tri((d - CI_SPAN / 2) / (CI_SPAN / 2)) ** 1.4
+CI_TIP = 0.9    # the tails stay this proud of the band right to the end, where they come to a point
+def ci_flame(span, crest, rise):
+    def x(d): return min(1.0, max(0.0, d / span))
+    def out(d): return CI_BAND + CI_TIP + (crest - CI_TIP) * sin(pi * x(d)) ** 1.1
+    def top(d): return 5.5 + 0.5 + (rise - 0.5) * sin(pi * x(d)) ** 1.1
+    return out, top
+
+def ci_point(label, tip, length, sign, out_at):
+    # a V-slot under a tail: narrow where it starts, opening to the tip, so the tail is left a
+    # thin swept point standing free (0.6 mm at its end)
+    a0, a1 = (tip - length, tip) if sign > 0 else (tip, tip + length)
+    def r1(a):
+        t = (a - a0) / length if sign > 0 else (a1 - a) / length
+        return 21.1 + (out_at - 0.6 - 21.1) * max(0.0, min(1.0, t)) ** 1.3
+    return cut(Polar(label, a0, a1, 21.0, Fn('opening toward the tip', r1), -0.1, 20.0, step=0.3))
 
 def cinder():
-    return sym_wheel('cinder', 'Cinder', 24.4, 6, CI_SPAN, CI_BAND, ci_out, ci_top, 3.8, [(c, 16) for c in range(30, 390, 60)],
-                     lambda c0: [cut(ring_on(f'Ember on tongue {c0 + CI_SPAN / 2:g}', 22.9, c0 + CI_SPAN / 2, 0.5, 0.8, 5.0, 8.0))],
-                     None, 7.0,
-                     'Rookie stamina, symmetric: a light ring of fire. Six tongues of flame, each a peak with an ember at its foot, standing on a 1.4 mm step at both ends. Light and hooked: a clean hit moves it, and a blade can bite it out.',
-                     {'diameter': 48.8, 'height': 7.0, 'game_weight': 38, 'lip': 1.2},
-                     ['Rev 3.6: the flame tongues stand on 1.4 mm steps at both ends (they were barely proud of the circle, with nothing to bite).'])
+    ops = fw_base('Cinder', [(c, 14) for c in (45, 135, 225, 315)])
+    ops.append(rim_band(f'Rim band (r 19.9..{CI_BAND:g}, Z 0..5.5): a tall flywheel ring, the weight out at the rim', CI_BAND, 5.5))
+    for c, span, crest, rise in CI_FLAMES:
+        half = span / 2
+        out, top = ci_flame(span, crest, rise)
+        size = 'Big' if span > 80 else 'Small'
+        ops.append(atk_block(f'{size} flame {c:g}..{c + span:g}: a rounded crest {crest:g} mm proud in its middle, swept down both ways to a thin tail', c, span, out, top, rin=21.0, ridge=0.5, ch_out=1.4))
+        ops.append(cut(ring_on(f'Ember on the crest of flame {c + half:g}', 23.6, c + half, 0.5, 0.8, top(half) - 0.5, 9.0)))
+        ops.append(claw_line(f'Flame line {c:g}, one way', c, half + 4, span - 6, out, top, curl=0.6))
+        ops.append(claw_line(f'Flame line {c:g}, the other way', c, 6, half - 4, out, top, curl=-0.6))
+        L = 9.0 if span > 80 else 6.5
+        ops.append(ci_point(f'Point at the leading tail of flame {c:g}', c, L, -1, out(0)))
+        ops.append(ci_point(f'Point at the trailing tail of flame {c:g}', c + span, L, 1, out(span)))
+    for g in (57.2, 122.8, 237.2, 302.8):
+        ops.append(cut(Polar(f'Gap between two tails at {g:g}: 1 mm wide, cut deep through the rim to r 20.2', g - CI_GAP / 2, g + CI_GAP / 2, 20.2, 26.0, -0.1, 20.0)))
+    ops.append(channel(20.4, 22.35, 5.0))
+    return single5('cinder', 'Cinder', 25.1, ops, 7.4,
+                   'Rookie stamina, symmetric: a ring of fire. Two big flames opposite each other and two small ones between them, each a rounded crest with an ember at its heart, swept out both ways to sharp swept-back points that face each other across tiny deep gaps. Smooth and low, its weight out at the rim, so it spins on; a blade can catch it in the gaps, the same in either spin.',
+                   {'diameter': 50.2, 'height': 7.4, 'game_weight': 40, 'lip': 1.2},
+                   ['Mirror-symmetric about the middle of every flame and every gap: crests 1.8 mm proud on the big flames, 1.2 mm on the small, swept out to a point at both ends: each tail stays 0.9 mm proud and a V-slot under it leaves a free point 0.6 mm thick; no hook faces, only the points and the 1 mm gaps for a blade to catch.',
+                    'Flames stand on the outer rim only (r 21.0 out); the band is tall and the inside hollowed under it: little drag and the weight at the rim (lesson 70).'])
 
 # ---- Orbit (rookie, stamina): four rails, symmetric ---------------------------------------
 OR_SPAN, OR_BAND = 80.0, 24.2

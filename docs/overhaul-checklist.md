@@ -24,7 +24,8 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Approved and drawn: Rampart, Bastion, Regent (sheet 58), Kindle, Cinder, Orbit (59), Crest, Fulcrum (60); Isotherm and Equinox keep their earlier looks (owner); Gyrodisc stays smooth; Viper and Forgewing keep their Series 5 hooks
    - [x] Exported (13 models, Crest/Equinox/Fulcrum now drawn), `lip` per role, `HOOK_BITE_POW` 3, surveyed (lesson 68)
    - [x] Approved and in the game (sheets 61-62, lesson 69): Wyrm (left, pure smash, steal 0), Serpent (left, barrage: twelve rubber ridges, 2 mm gaps, small scoops, steal 0.35), Nocturne (new Pro balance: faceted blocks and sickle claws); Equinox labelled balance with high attack and good stamina, otherwise unchanged
-   - [ ] Open, for the counter-matrix (item 7): Pyre (and Cinder) lose to Rampart (old weakness); Orbit's hand-set rEff 1.18 dominates balance (1.07-1.10 looks right); Wyrm and Serpent beat Rampart 65-80%
+   - [x] Pyre redrawn (owner, sheet 57, lesson 70): symmetric, alternate tongues turned round, arrows between the hooks, 2.2 mm gaps between the tails, smooth tongues with the weight at the rim (41.6 g, rEff 1.125, air 0.0019): alone 155 s, beats Rampart 70-75%, rung out by Aerostrike 3 and Updraft 11 of 20
+   - [x] Cinder redrawn (owner, sheet 59, lesson 71): four flames (two big, two small), symmetric, swept to sharp points with tiny deep gaps between, the weight at the rim (39.8 g, rEff 1.111, air 0.0019): alone 154 s, beats Rampart 60-85%, rung out by Aerostrike 2 and Updraft 14 of 20
 2. [ ] **Tempest 4D (57.5 g) and Eclipse 4D (55.8 g)**: bring up into the champion range (58-64 g)
 3. [ ] **Pro wheels**: Forgewing, Regent and Viper win only 15-37% against the full campaign; check them against their own tier and tune
 4. [ ] **Stadiums**, drawings first:
@@ -32,11 +33,11 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [ ] Rebound Rail: a wall that pushes tops back into the centre to force contact, with a gear rail for Gear Flat
    - [ ] Grit Pit and Glass Dish: grippy and slick floors (per-stadium friction)
    - [ ] Keep: favours defense without being unbeatable
-5. [ ] **Series 4 attack drafts** (Talon, Strix, Hornet, Arbalest): mirror for right spin, owner approval, then into the game
+5. [ ] **Series 4 attack drafts** (Talon, Strix, Hornet, Arbalest): mirror for right spin, owner approval, then into the game. Zephyr is still outline-only too
 6. [ ] **Tier field** on every part (rookie / pro / champion): the owner confirmed (24 Dec) all parts get the three tiers: wheels, 4D wheels (champion), energy rings, tracks and tips, each with a `tier` field the menus and rivals can filter on
 7. [ ] **Counter-matrix**: every build has an answer that beats it 25-40% of the time across launch leans (script and report)
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
-9. [x] **Viewer artifact**: all 28 modelled wheels, tier filter, phone layout
+9. [x] **Viewer artifact**: 31 wheels, tier filter, phone layout. Still to add: Wyrm, Serpent, Nocturne
 10. [ ] **Play-test**: a full battle in the browser (not only the garage), no console errors; `npm run check` and `npm run build`
 11. [ ] **Record** lessons in `docs/physics/06-lessons-and-open-problems.md`, sheets and `BUILD_GUIDE.md` regenerated
 12. [ ] **Commit and push** everything to GitHub
