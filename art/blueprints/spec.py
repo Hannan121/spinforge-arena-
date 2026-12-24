@@ -965,10 +965,10 @@ def tip_shift_drop():
 
 # =======================================================================================
 def all_assemblies():
-    import series3, series4
+    import series3, series4, series5
     pool = ([quetzal(), vortex(), aegis(), cyclone(), tempest(), eclipse(), phalanx(), vari_ares()] +
             [aerostrike(), gyrodisc(), equinox()] + tracks() + [tip_defense(), tip_wide_defense(), tip_shift_drop()] +
-            series3.assemblies() + series4.assemblies())
+            series3.assemblies() + series4.assemblies() + series5.assemblies())
     # a later part replaces an earlier one of the same id (Series 4 redraws some), in its place
     last = {a.id: a for a in pool}
     seen, out = set(), []

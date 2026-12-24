@@ -153,7 +153,7 @@ Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circle
 | `WALL_BOUNCE`, `WALL_BUMP_SPIN` | 1.45, 0.004 | A real wall hit: impulse factor (restitution 0.45), and spin taken per unit speed (÷ `RIM_SURF`) |
 | `POCKET_V` | 3 | How fast a top must head out to leave by a pocket |
 | `DASH_T`, `SKIRT_BITE_T` | 3, 0.35 | Wide Defense: longest dash, and how long after a touch a landing skirt bites |
-| `SKID_MU`, `SKID_DRAG`, `SKID_DRIVE` | 0.45, 0.02, 0.25 | A fixed skid disc on a track (DS85): its grip on the floor, the spin it scrapes off, and the lurch its spinning edge gives | `skidbattle` probe: DS85 on its disc 0.6% of a battle, on its rim 0.3% (T85: 0.9%) |
+| `SKID_MU`, `SKID_DRAG`, `SKID_DRIVE` | 0.45, 0.02, 0.25 | A fixed skid disc on a track (DS85): its grip on the floor, the spin it scrapes off, and the lurch its spinning edge gives  A skid can set its own `mu` and `drive` (a share of `SKID_DRIVE`): TW105's rubber pads, 0.8 and 1.6 | `skidbattle` probe: DS85 on its disc 0.6% of a battle, on its rim 0.3% (T85: 0.9%) |
 | `SKID_FREE_MU`, `SKID_FREE_DRAG`, `SKID_RISE` | 0.12, 0.0006, 0.3 | A free skid ring (FR100): its grip, the spin it costs, and how fast a skid ring or disc props the top up | `solo.mjs`: FR100 catches the top in its last seconds; it never lies on its rim |
 | `SKID_FREE_LOW`, `SKID_FREE_OUT` | 0.025, 0.27 | Resting on a free skid ring, the top keeps turning, as on Eternal Wide Defense's free saucer (`skirtLow`, `skirtOut`) | as above |
 
@@ -177,6 +177,7 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `TRACK_E`, `TRACK_MU` | 0.1, 0.12 | Meeting the plastic track: soft, never a smash, no strike term | Tall top moved 0.17 and never staggered (was 0.45, always) |
 | `BAND_E`, `FREE_DISC_MU` | 0, 0.02 | A wheel passing under and meeting an R145 rubber band: no bounce; an ED145 free disc: almost no grip (it turns with the touch) | Only met by a wheel 9 mm lower (06, lesson 30) |
 | `BALANCER` | 0.3 | A GB145 ball race takes this share off every knock | `recoil.mjs` |
+| `BALLS_SOAK` | 0.35 | Free steel balls in the wheel (Gimbal 4D Free, wheel field `balls`): a rim hit on either top bounces this much less (the balls slide and take up part of it, like a dead-blow hammer's shot). The same wheel also counts as a balancer (`BALANCER`) | `partbench.mjs` (Gimbal Lock against Free) |
 | `LIFT_SPAN` | 40 (4 mm) | A ramp this far below the other wheel gets fully under it (upper attack) | `upper.mjs` (noisy: 0–6 of 16 wins with a ramp across runs) |
 | `RIM_WOBBLE` | 10 (1 mm) | Rims wobble up and down by up to this, drawn once per touch: the chance part of passing under and of an upper ramp catching | `recoil.mjs` (track and upper columns) |
 | `MM_PER_UNIT` | 33 | World unit in mm, to turn a top's lean into its rim's height (0 turns lean off) | |

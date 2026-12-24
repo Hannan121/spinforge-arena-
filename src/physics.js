@@ -608,7 +608,8 @@ function moveTop(world, t, dt) {
       const fq = floorAt(st, t.x + rx, t.z + rz);
       const dq = (fq.h - (t.y + ry)) * fq.ny;
       if (dq > -0.002) {
-        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, sk.free ? P.SKID_FREE_MU : P.SKID_MU, dt, (sk.free ? 0.01 : 0.4) * P.SPIN_DRAIN);
+        // (a skid can carry its own grip and drive: TW105's rubber pads grip harder and lurch further)
+        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, sk.free ? P.SKID_FREE_MU : sk.mu ?? P.SKID_MU, dt, (sk.free ? 0.01 : 0.4) * P.SPIN_DRAIN);
         if (j > 0) {
           t.onSkid = true;
           const w = spinRate(t);
@@ -617,7 +618,7 @@ function moveTop(world, t, dt) {
           if (h > 0.02) {
             const ex = t.ax / h, ez = t.az / h, sig = S.spin;
             if (!sk.free) {
-              const dv = P.SKID_DRIVE * Math.min(j / t.m, P.G * dt);
+              const dv = (sk.drive ?? 1) * P.SKID_DRIVE * Math.min(j / t.m, P.G * dt);
               t.vx += (sig > 0 ? ez : -ez) * dv; t.vz += (sig > 0 ? -ex : ex) * dv;
             }
             tiltBy(t, -Math.min(Math.asin(Math.min(1, h)), P.SKID_RISE * Math.min(1, (t.s / 0.4) ** 2) * dt), Math.atan2(-ex, ez));
@@ -923,7 +924,9 @@ function collideImpulse(world, a, b) {
   // (whose track: a rubber band on it soaks the blow, a free disc on it barely grips)
   const trackOf = hd > P.UNDER ? A : B;
   // (armour plates are hard and stiff: the attacker bounces off them, ARMOR_E)
-  const e = onTrack ? (trackOf.band ? P.BAND_E : trackOf.armor ? P.ARMOR_E : P.TRACK_E) : P.RIM_E * (1 - 0.7 * rub);
+  // (free steel balls in either wheel slide along their slots as the blow lands and soak up part of its bounce: BALLS_SOAK)
+  const balls = Math.max(A.balls ?? 0, bLive ? B.balls ?? 0 : 0);
+  const e = onTrack ? (trackOf.band ? P.BAND_E : trackOf.armor ? P.ARMOR_E : P.TRACK_E) : P.RIM_E * (1 - 0.7 * rub) * (1 - P.BALLS_SOAK * balls);
   const mu = onTrack ? (trackOf.freeDisc ? P.FREE_DISC_MU : P.TRACK_MU) : P.RIM_FRICTION + 0.6 * rub;
   const kn = kAlong(a, rax, ray, raz, nx, 0, nz, holdA) + kAlong(b, rbx, rby, rbz, nx, 0, nz, holdB);
   let jn = -(1 + e) * vn / kn;
@@ -1149,7 +1152,8 @@ function collide(world, a, b) {
 // A fast top barely notices; one with less spin is knocked well off balance, and if that
 // puts its rim on the floor it may never get up.
 // A ball race on the track (GB145) is an automatic balancer: its balls roll round to the side
-// that cancels a wobble, so a knock tips the top over less (BALANCER).
+// that cancels a wobble, so a knock tips the top over less (BALANCER). So do free balls in the
+// wheel (Gimbal 4D Free).
 export function knock(t, dLx, dLz) {
   if (t.geo.kind === 'ball') { dLx *= P.BALL_STEADY; dLz *= P.BALL_STEADY; }
   if (t.stats.balancer) { dLx *= 1 - P.BALANCER; dLz *= 1 - P.BALANCER; }

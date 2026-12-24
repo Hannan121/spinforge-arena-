@@ -72,12 +72,14 @@ export function resolveBuild(build) {
     upper: w.upper ?? 0,
     // how much an upper attack from below catches on its underside (1: as most wheels)
     lip: w.lip ?? 1,
+    // free steel balls in the wheel (0..1, Gimbal 4D Free): a balancer, and they soak up a hit's bounce
+    balls: w.balls ?? 0,
     atk, def, sta,
     height: track.height,
     // track extras the physics feels: wings smooth the air, claws reach down
     wings: extraCount(track, 'wings'),
     claws: extraCount(track, 'claws'),
-    band: extraCount(track, 'band'), freeDisc: extraCount(track, 'freedisc'), balancer: extraCount(track, 'race'), armor: extraCount(track, 'armor'),
+    band: extraCount(track, 'band'), freeDisc: extraCount(track, 'freedisc'), balancer: extraCount(track, 'race') + (w.balls ? 1 : 0), armor: extraCount(track, 'armor'),
     // a skid ring or disc low on the track: { r, at, free } (it touches the floor when the top leans)
     skid: (track.extras ?? []).find((e) => e.kind === 'skid') ?? null,
     tip,

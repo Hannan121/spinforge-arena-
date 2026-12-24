@@ -25,7 +25,7 @@ BLUE = '#1d64c8'
 RED = '#c62828'
 GRID = '#dfe6ee'
 PAPER = '#fbfcfd'
-REV = 'Rev 3.4'
+REV = 'Rev 3.5'
 DATE = '2026-12-22'
 plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 7.5, 'axes.linewidth': 0.6})
 
@@ -650,6 +650,20 @@ def main():
                         ('Series 4 attack wheels II: Hornet, Arbalest', ['hornet', 'arbalest'], 's4a2')]:
         if all(i in data for i in ids):
             plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
+    # Series 5: lower-tier wheels, a ball 4D wheel, gimmick tracks and tips (for approval)
+    for t, ids, key in [('Series 5 wheels I: Forgewing, Regent', ['forgewing', 'regent'], 's5w1'),
+                        ('Series 5 wheels II: Cinder, Viper', ['cinder', 'viper'], 's5w2')]:
+        if all(i in data for i in ids):
+            plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
+    if 'gimbal4d' in data:
+        plan.append(('Gimbal 4D: parts', lambda: parts_sheet(asms['gimbal4d'], data['gimbal4d'], *nos['gimbal4dp']), 'gimbal4dp', mass_str(data['gimbal4d'], asms['gimbal4d'])))
+        plan.append(('Gimbal 4D: modes', lambda: modes_sheet(asms['gimbal4d'], data['gimbal4d'], *nos['gimbal4dm']), 'gimbal4dm', ''))
+    for t, ids, key in [('Series 5 spin tracks: TW105, SK130, SW170', ['tw105', 'sk130', 'sw170'], 's5t1'),
+                        ('Series 5 tips: Free Ball, Gear Flat, Rubber Ball', ['tip_fb', 'tip_gf', 'tip_rb'], 's5p1')]:
+        if all(i in data for i in ids):
+            plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
+    if 'tip_cf' in data:
+        plan.append(('Series 5 tip: Clutch Flat, two states', lambda: states_sheet(asms['tip_cf'], data['tip_cf'], *nos['s5cf']), 's5cf', ''))
     total = len(plan) + 1
     nos = {'cover': (1, total)}
     for i, (t, f, key, m) in enumerate(plan):

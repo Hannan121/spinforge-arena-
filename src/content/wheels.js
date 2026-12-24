@@ -54,6 +54,7 @@ function drawn(id, ...parts) {
   };
 }
 const drawnMode = (id, m) => DRAWN[id].modes[m];
+const G4_RIM = 0.87; // Gimbal 4D: see its entry
 const drawnTop = (id) => DRAWN[id].modes.as_built.top;
 // a drawn wheel's own weight (g) and how far out it carries it (rEff), measured from the blueprint
 const drawnWeight = (id) => Math.round(DRAWN[id].mass);
@@ -115,20 +116,20 @@ export const WHEELS = [
     // wall the ring sinks into, turned in the core's plane
     core: { shape: drawn('tempest4d', 'core'), n: 1 }, frame: { shape: drawn('tempest4d', 'frame'), n: 1 }, hub: '#1f6fe0',
     model: { url: DRAWN.tempest4d.url, core: 'Core', frame: ['Frame'] },
-    desc: 'Three pairs of zigzag lightning bolts on the core and three more on a frame that is the cup wall the ring sinks into. Set the frame\'s bolts inside each pair for three long wings of three bolts, or beside the pairs for six wings, long and short.',
+    desc: 'Three broad swept wings on the core and three smaller ones on a frame that is the cup wall the ring sinks into. Every wing has a raised leading lip and an underside that sweeps steeply up toward it. Close the frame\'s wings up behind the core\'s for three long wings with open gaps, or set them in the gaps for six.',
     modes: [
-      { id: 'assault', name: 'Assault Mode', blurb: 'each frame bolt fills the gap in a pair: three long wings of three zigzag bolts, wide gaps between, scooped underneath, for big hits that lift', ...drawnMode('tempest4d', 'assault'), atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0, upper: 0.5 },
-      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame bolts moved beside one bolt of each pair: six wings, long and short in turn, land more, smaller hits', ...drawnMode('tempest4d', 'barrage'), atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0, upper: 0.4 },
+      { id: 'assault', name: 'Assault Mode', blurb: 'each frame wing closes up behind a core wing: three long swept wings with open gaps before them, scooped steeply up at the front, for big hits that lift', ...drawnMode('tempest4d', 'assault'), atk: 0.86, def: 0.4, sta: 0.42, air: 0.0037, steal: 0, upper: 0.65 },
+      { id: 'barrage', name: 'Barrage Mode', blurb: 'frame wings set in the gaps: six wings, big and small in turn, each scooped up at the front, land more, smaller hits', ...drawnMode('tempest4d', 'barrage'), atk: 0.78, def: 0.44, sta: 0.44, air: 0.0039, steal: 0, upper: 0.5 },
     ] },
   { id: 'eclipse4d', name: 'Eclipse 4D', type: '4D', spin: -1, weight: drawnWeight('eclipse4d'), radius: DRAWN.eclipse4d.radius, is4D: true, rEff: drawnREff('eclipse4d'),
     // two layers (art/blueprints/series4.py, sheets 12-13): a base carrying three rubber wedges
     // (the core, with its rubber) and a metal upper with three sloped claws (the frame)
     core: { shape: drawn('eclipse4d', 'core', 'pads'), n: 1 }, frame: { shape: drawn('eclipse4d', 'frame'), n: 1 }, hub: '#6b2bd9',
     model: { url: DRAWN.eclipse4d.url, core: ['Core', 'CorePads'], frame: ['Frame'] },
-    desc: 'LEFT SPIN. Three sloped metal claws over three rubber wedges. In Smash the metal lies along the rubber like a mask and runs past it to a low tip, so the metal leads; turn the upper 60 degrees and it drops 1.4 mm, the claws standing beside the bare rubber wedges.',
+    desc: 'LEFT SPIN. Three sloped metal claws over three rubber wedges, each claw with five spikes along its back and a saw of five scales at its edge, every scale sheer in front and scooped up underneath. In Smash the metal lies along the rubber like a mask and runs past it to a low wedge nose, so the metal leads; turn the upper 60 degrees and it drops 1.4 mm, the claws standing beside the bare rubber wedges.',
     modes: [
-      { id: 'smash', name: 'Smash Mode', blurb: 'metal claws laid over the rubber wedges: a low metal tip leads, its top rising behind it, for heavy side smash and upper attack', ...drawnMode('eclipse4d', 'smash'), atk: 0.86, def: 0.42, sta: 0.44, air: 0.0037, steal: 0.15, upper: 0.55 },
-      { id: 'barrage', name: 'Barrage Mode', blurb: 'upper turned 60 degrees and dropped: the rubber wedges stand bare between the metal claws and grip an opposite spinner\'s rim, the metal strikes between them: six hits a turn', ...drawnMode('eclipse4d', 'barrage'), atk: 0.66, def: 0.5, sta: 0.6, air: 0.0032, steal: 0.5, upper: 0.3 },
+      { id: 'smash', name: 'Smash Mode', blurb: 'metal claws laid over the rubber wedges: a low metal tip leads, its top rising behind it, for heavy side smash and upper attack', ...drawnMode('eclipse4d', 'smash'), atk: 0.88, def: 0.4, sta: 0.42, air: 0.0038, steal: 0.15, upper: 0.7 },
+      { id: 'barrage', name: 'Barrage Mode', blurb: 'upper turned 60 degrees and dropped: the rubber wedges stand bare between the metal claws and grip an opposite spinner\'s rim, the metal strikes between them: six hits a turn', ...drawnMode('eclipse4d', 'barrage'), atk: 0.68, def: 0.5, sta: 0.58, air: 0.0033, steal: 0.5, upper: 0.35 },
     ] },
   { id: 'bulwark4d', name: 'Bulwark 4D', type: '4D', spin: 1, weight: drawnWeight('bulwark4d'), radius: DRAWN.bulwark4d.radius, is4D: true, rEff: drawnREff('bulwark4d'),
     core: { shape: drawn('bulwark4d', 'core'), n: 1 }, frame: { shape: drawn('bulwark4d', 'frame'), n: 1 }, hub: '#d98a1f',
@@ -248,4 +249,34 @@ export const WHEELS = [
       { id: 'left', name: 'Left Spin', blurb: 'launched the other way round: against right-spinners the rims mesh and share spin', spin: -1, turn: 0, flip: false, atk: 0.82, def: 0.4, sta: 0.44, air: 0.0036, steal: 0, upper: 0.45 },
     ] },
 
+  // ---- Series 5 (art/blueprints/series5.py, sheets 50-53): pro and rookie fusion wheels and a ball 4D ----
+  { id: 'forgewing', name: 'Forgewing', type: 'Attack', spin: 1, weight: drawnWeight('forgewing'), radius: DRAWN.forgewing.radius,
+    atk: 0.84, def: 0.34, sta: 0.36, rEff: drawnREff('forgewing'), air: 0.0035, contacts: 1, shape: drawn('forgewing', 'wheel'), steal: 0, upper: 0.6,
+    model: { url: DRAWN.forgewing.url, core: 'Wheel', top: drawnTop('forgewing') },
+    desc: 'Three spread wings. Each feathered back sweeps out into a broad head with a sheer face and a crest along its brow, its underside scooped steeply up, with an open gap in front. Light for an attacker, so it hits from below and lifts rather than trading blows.' },
+  { id: 'regent', name: 'Regent', type: 'Balance', spin: 1, weight: drawnWeight('regent'), radius: DRAWN.regent.radius,
+    atk: 0.4, def: 0.78, sta: 0.64, rEff: drawnREff('regent'), air: 0.0027, contacts: 1, shape: drawn('regent', 'wheel'), steal: 0, lip: 1.2,
+    model: { url: DRAWN.regent.url, core: 'Wheel', top: drawnTop('regent') },
+    desc: 'A heavy round band with six low crowned heads, each rounded and sloping down on both sides, a jewel set in each. Blows glance off whichever way they come, in either spin, and its weight sits out at the band.' },
+  { id: 'cinder', name: 'Cinder', type: 'Stamina', spin: 1, weight: drawnWeight('cinder'), radius: DRAWN.cinder.radius,
+    atk: 0.16, def: 0.42, sta: 0.9, rEff: drawnREff('cinder'), air: 0.002, contacts: 1, shape: drawn('cinder', 'wheel'), steal: 0,
+    model: { url: DRAWN.cinder.url, core: 'Wheel', top: drawnTop('cinder') },
+    desc: 'A low ring of fire: smooth flames all round the rim and six lens windows in its deck. Its weight is out at the flames and nothing catches, so it spins on; light, so a clean hit moves it.' },
+  { id: 'viper', name: 'Viper', type: 'Balance', spin: 1, weight: drawnWeight('viper'), radius: DRAWN.viper.radius,
+    atk: 0.6, def: 0.52, sta: 0.54, rEff: drawnREff('viper'), air: 0.0031, contacts: 1, shape: drawn('viper', 'wheel'), steal: 0, upper: 0.2,
+    model: { url: DRAWN.viper.url, core: 'Wheel', top: drawnTop('viper') },
+    desc: 'Two scaled serpents, each coiling smoothly round half the wheel to a head with two fangs and a sheer face: two hard strikes a turn, and long smooth bodies that let blows slide.' },
+  // Gimbal 4D's rim factor (balance, lesson 66). As drawn, its 63 g sat so far out that it won
+  // ~88% against the campaign; the owner set 60-70%. 0.87 of the drawn rEff (the balls sit in
+  // cells, which carry less rim weight than solid zinc would). Its waved underside: lip 1.2.
+  { id: 'gimbal4d', name: 'Gimbal 4D', type: '4D', spin: 1, weight: drawnWeight('gimbal4d'), radius: DRAWN.gimbal4d.radius, is4D: true, rEff: drawnREff('gimbal4d') * G4_RIM, lip: 1.2,
+    // a heavy zinc core with four steel balls in radial slots, under a frame with four rounded lobes
+    // whose gates either pin the balls at the rim (Lock) or let them roll (Free: balls, physics.js)
+    core: { shape: drawn('gimbal4d', 'core'), n: 1 }, frame: { shape: drawn('gimbal4d', 'frame'), n: 1 }, hub: '#7c8a99',
+    model: { url: DRAWN.gimbal4d.url, core: ['Core', 'Balls'], frame: ['Frame'] },
+    desc: 'A heavy zinc core with four radial slots, a 6 mm steel ball in each, under a frame with four rounded lobes. Lock pins the balls at the rim for weight and spin; turn the frame 45 degrees and it rises onto sockets, and the balls roll free: they steady the top against a knock and soak up part of every hit.',
+    modes: [
+      { id: 'lock', name: 'Lock Mode', blurb: 'gates drop into the slots and pin each ball at the rim: a heavy, steady flywheel', ...drawnMode('gimbal4d', 'lock'), atk: 0.46, def: 0.72, sta: 0.74, air: 0.0026, steal: 0 },
+      { id: 'free', name: 'Free Mode', blurb: 'frame turned 45 degrees onto its sockets: the balls roll free, steadying the top against knocks and soaking up hits', ...drawnMode('gimbal4d', 'free'), atk: 0.4, def: 0.82, sta: 0.66, air: 0.0027, steal: 0, balls: 1, rEff: drawnREff('gimbal4d') * G4_RIM * 0.97 },
+    ] },
 ];

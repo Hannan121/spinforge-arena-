@@ -225,6 +225,10 @@ export const SAG = tune('SAG', 3.7, 'Sag while staggered at low spin'), SAG_S = 
 export const BALL_STEADY = tune('BALL_STEADY', 0.5, 'Ball tips: share of a knock felt');
 // a ball race on the track (GB145) is an automatic balancer: a knock tips it over this much less
 export const BALANCER = tune('BALANCER', 0.3, 'Ball-race track (GB145): knock reduction');
+// free steel balls in the wheel (Gimbal 4D, Free Mode): they roll to cancel a wobble (BALANCER, as a
+// ball race does) and, sliding along their slots as a hit lands, soak up this share of its bounce
+// (a dead-blow hammer's shot). Series 5, lesson 65
+export const BALLS_SOAK = tune('BALLS_SOAK', 0.35, 'Free balls in the wheel (Gimbal 4D Free): bounce soaked up');
 
 // ---------- the end of a spin ----------
 group('The end of a spin');

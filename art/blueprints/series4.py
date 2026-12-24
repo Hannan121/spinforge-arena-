@@ -9,9 +9,11 @@ from spec import Sphere, Silhouette
 from series3 import fw_base, fw_block, FW_DECK, FW_CUP, ring_part, tri
 
 # ---------------------------------------------------------------------------------------
-# Attack wheels. Angles CCW; the rim moves toward +a, so a face where the radius drops as a
-# grows leads (meets the other top first). Each block: a long back rising into a head, then a
-# sheer face and an open gap in front of it.
+# Attack wheels. Angles CCW. CAUTION (Rev 3.4, lesson 64): right spin turns CLOCKWISE seen from
+# above (spec.py, and the game: physics edgeAt and render spinAngle), so the rim moves toward -a
+# and a leading face is on the LOW-angle side. These four drafts were drawn as if the rim moved
+# toward +a: their sheer faces (high-angle ends) trail. Mirror them (y -> -y) before they go in.
+# Each block: a long back rising into a head, then a sheer face and an open gap in front of it.
 # ---------------------------------------------------------------------------------------
 
 def per_d(a, c, period):
@@ -527,55 +529,60 @@ def vortex5():
                'Each talon is a slab between two parallel edges that lean forward, 1.4 deg/mm to r 23 then 3.6 deg/mm: a hook. Neighbours lean alike, so every gap runs parallel.',
                'Two key lugs, not four: with four, the smash and barrage notches would fall 6 deg apart and run into each other.'])
 
-# ---------------------------------------------------------------- TEMPEST 4D (Rev 3.2) -
-# Lightning: each bolt is a slab that zigzags, leaning forward to r 23 and back beyond: a
-# bolt of lightning seen from above. Three pairs on the core, three on a frame that is the cup
-# wall, at the game's turns (25 / 75 deg of each 120).
+# ---------------------------------------------------------------- TEMPEST 4D (Rev 3.5) -
+# Blitz-style wings (the owner: "more wing-like protrusions of Blitz and more upper attack"):
+# three broad swept wings on the core and three smaller ones on a frame that is the thin cup
+# wall. Assault: each frame wing closes up behind a core wing, three long wings with wide open
+# gaps (smash). Barrage: the frame wings sit in the gaps, six wings big and small. Every wing
+# sweeps forward, has a raised leading lip, and its underside scoops steeply up toward its
+# leading edge (upper attack).
 def tempest5():
-    R, DECK, WTOP, BASE = 26.0, 4.6, 9.6, 3.6
+    R, DECK, WTOP, BASE = 26.0, 4.6, 9.6, 4.4
     RC = WO + 0.3
-    SEGS = lambda r0: [(r0, 22.9, 2.6), (22.9, R, -2.2)]
-    TR, TT = 11.2, 8.2
-    top = roof(TR, TT, WO, R, ridge=0.5, fall=1.0)
-    core_bot = lambda u, r: 2.4 * lin(22.6, R, r) ** 1.3
+    SEGS = lambda r0: [(r0, 23.0, 1.0), (23.0, R, 3.0)]     # swept forward, harder toward the tip
+    WA, WF = 46.0, 28.0                                      # core wing and frame wing widths, deg
+    ASSAULT, BARRAGE = -(WF + 0.5), 69.0                     # the frame wing's start, drawn, relative to a core wing
+    TR, TT = 11.2, 10.0
+    top = roof(TR, TT, WO, R, ridge=0.78, fall=1.3, lead_ch=0.5, trail_ch=0.8)
+    scoop = lambda u, r: 2.6 * min(1.0, max(0.0, u)) ** 1.6 * lin(21.8, R, r)
+    core_bot = lambda u, r: 2.4 * lin(22.6, R, r) ** 1.3 + scoop(u, r)
     core_ops = nest_deck('Core:', DECK, WO - 0.05)
-    core_ops.append(add(Revolve('Core base ring (r to 21.6, Z 0..3.6), chamfered', [(WO - 0.1, 0.0), (21.0, 0.0), (21.6, 0.6), (21.6, BASE), (WO - 0.1, BASE)])))
+    core_ops.append(add(Revolve(f'Core base ring (r to 21.6, Z 0..{BASE:g}), chamfered', [(WO - 0.1, 0.0), (21.0, 0.0), (21.6, 0.6), (21.6, BASE), (WO - 0.1, BASE)])))
     for k in range(3):
-        for a0 in (0.0, 50.0):
-            s = a0 + 120 * k
-            core_ops += bent(f'Core bolt {"A" if a0 == 0 else "B"} at {s:g}', s, 26.0, SEGS(RC), top, core_bot)
-            core_ops += bent(f'Zigzag line on bolt {s:g}', s + 12.3, 1.4, SEGS(RC), lambda u, r: top(0.5, r) + 0.2, lambda u, r: top(0.5, r) - 0.35, op=cut)
-    LUG = 13.0
-    core_ops += key_notches(18.95, 19.75, 2.5, DECK - 1.0, DECK + 0.1, [LUG + d + 120 * k for d in (25, 75) for k in range(3)], 'Frame key notch')
+        c = 120 * k
+        core_ops += bent(f'Core wing at {c:g}: {WA:g} deg, swept, its lip raised and its underside scooped up toward the leading edge', c, WA, SEGS(RC), top, core_bot, rows=22)
+        for uu in (0.34, 0.6):
+            core_ops += bent(f'Feather line on core wing {c:g} at {uu:g}', c + uu * WA, 0.9, SEGS(RC), lambda u, r, uu=uu: top(uu, r) + 0.2, lambda u, r, uu=uu: top(uu, r) - 0.35, op=cut)
+    LUG = 12.0
+    core_ops += key_notches(18.95, 19.75, 2.5, DECK - 1.0, DECK + 0.1, [LUG + d + 120 * k for d in (ASSAULT, BARRAGE) for k in range(3)], 'Frame key notch')
     core_ops.append(ring_seat_clear(DECK, WTOP))
-    core = Part('core', 'Tempest 4D core: deck, base plate and three pairs of lightning bolts', 'zamak', core_ops, bevel=0.2, mirror=True, obj='Core')
+    core = Part('core', 'Tempest 4D core: deck, base plate and three broad swept wings', 'zamak', core_ops, bevel=0.2, mirror=True, obj='Core')
     fz = lambda zw: zw - DECK
     frame_ops = cup_wall('Frame: the thin cup wall the ring sinks into', CUP0 + 0.05, WO, 0.0, fz(WTOP))
     ftop = lambda u, r: top(u, r) - DECK
-    # over the base ring the frame's blades stand on it; past it they reach down nearly to the floor, scooped like the core's
-    fbot = lambda u, r: 0.0 if r < WO + 0.1 else fz(BASE + 0.05) if r < 21.75 else fz(0.6) + 2.4 * lin(22.6, R, r) ** 1.3
+    # over the base ring the frame's wings stand on it; past it they reach down nearly to the floor, scooped like the core's
+    fbot = lambda u, r: 0.0 if r < WO + 0.1 else fz(BASE + 0.05) if r < 21.75 else fz(0.6) + 2.4 * lin(22.6, R, r) ** 1.3 + scoop(u, r)
     for k in range(3):
-        s = 120 * k
-        frame_ops += bent(f'Frame bolt at {s + 1.5:g}', s + 1.5, 23.0, SEGS(WO - 0.15), ftop, fbot)
-        frame_ops += bent(f'Zigzag line on frame bolt {s + 1.5:g}', s + 12.3, 1.4, SEGS(WO - 0.15), lambda u, r: ftop(0.5, r) + 0.2, lambda u, r: ftop(0.5, r) - 0.35, op=cut)
-        frame_ops.append(add(rbox(f'Key lug at {s + LUG:g} (under the wall)', s + LUG, 19.1, 19.6, 2.0, -0.9, 0.1)))
-    frame_ops.append(cut(tri_mark('Index arrow (frame 13 deg)', LUG, 18.9, 19.7, 0.5, fz(WTOP) - 0.3, fz(WTOP) + 0.1)))
-    frame = Part('frame', 'Tempest 4D frame: the cup wall with three lightning bolts', 'zamak_frame', frame_ops, bevel=0.2, mirror=True, obj='Frame')
+        c = 120 * k
+        frame_ops += bent(f'Frame wing at {c:g}: {WF:g} deg, swept and scooped like the core\'s', c, WF, SEGS(WO - 0.15), ftop, fbot, rows=22)
+        frame_ops += bent(f'Feather line on frame wing {c:g}', c + 0.5 * WF, 0.9, SEGS(WO - 0.15), lambda u, r: ftop(0.5, r) + 0.2, lambda u, r: ftop(0.5, r) - 0.35, op=cut)
+        frame_ops.append(add(rbox(f'Key lug at {c + LUG:g} (under the wall)', c + LUG, 19.1, 19.6, 2.0, -0.9, 0.1)))
+    frame_ops.append(cut(tri_mark(f'Index arrow (frame {LUG:g} deg)', LUG, 18.9, 19.7, 0.5, fz(WTOP) - 0.3, fz(WTOP) + 0.1)))
+    frame = Part('frame', 'Tempest 4D frame: the cup wall with three swept wings', 'zamak_frame', frame_ops, bevel=0.2, mirror=True, obj='Frame')
     modes = [
-        Mode('assault', 'Mode A: Assault (frame at 25 deg)', {'core': Place(), 'frame': Place(rot=-25, z=DECK)}, TR,
-             'Each frame bolt fills the gap inside a core pair: three long wings of three zigzag bolts, wide gaps between (smash).'),
-        Mode('barrage', 'Mode B: Barrage (frame at 75 deg)', {'core': Place(), 'frame': Place(rot=-75, z=DECK)}, TR,
-             'Frame turned 50 deg on: each frame bolt closes up behind bolt B: 1-2-1-2-1-2, six wings long and short (barrage).'),
+        Mode('assault', f'Mode A: Assault (frame at {-ASSAULT:g} deg)', {'core': Place(), 'frame': Place(rot=-ASSAULT, z=DECK)}, TR,
+             'Each frame wing closes up behind a core wing: three long wings of 74.5 deg, wide open gaps in front of them, every leading edge scooped up (smash and upper attack).'),
+        Mode('barrage', f'Mode B: Barrage (frame at {-BARRAGE:g} deg)', {'core': Place(), 'frame': Place(rot=-BARRAGE, z=DECK)}, TR,
+             'Frame turned so its wings sit in the gaps: six wings, big and small in turn, each scooped up at its leading edge (barrage).'),
     ]
     return Assembly('tempest4d', 'Tempest 4D', '4d', {'core': core, 'frame': frame}, modes, spin=1, sheet_r=29.0,
-        summary='In-plane 4D wheel with a nested ring: three pairs of zigzag lightning bolts on the core and three on a frame that is the thin cup wall.',
+        summary='In-plane 4D wheel with a nested ring and Blitz-style wings: three broad swept wings on the core and three smaller ones on the cup-wall frame, joined into three long wings (Assault) or spread into six (Barrage). Every wing scoops up toward its leading edge.',
         doc={'diameter': 2 * R, 'heights': {'assault': TR, 'barrage': TR}, 'ring_seat': DECK},
-        game={'id': 'tempest4d', 'turns': {'assault': '25/120', 'barrage': '75/120'}},
-        index=[('Core bolt A (per pair)', [0, -120, -240]), ('Core bolt B', [-50, -170, -290]), ('Frame bolts (frame 0 deg)', [-1.5, -121.5, -241.5]),
-               ('Frame key lugs', [-13, -133, -253]), ('Core notches (assault)', [-38, -158, -278]), ('Core notches (barrage)', [-88, -208, -328])],
-        notes=['Drawn with the bolts leading at the high angle, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer, scooped faces lead. Angles on the sheets are after the mirror.',
-               'Each bolt leans forward 2.6 deg/mm to r 22.9, then back 2.2 deg/mm: a zigzag. Neighbours zigzag alike, so the 0.5 deg gaps run parallel.',
-               'Same turns as before (25 and 75 deg of each 120), so the modes play as they did.'])
+        index=[('Core wings', [0, -120, -240]), ('Frame wings (frame 0 deg)', [0, -120, -240]), ('Frame key lugs', [-LUG, -LUG - 120, -LUG - 240]),
+               ('Core notches (assault)', [-(LUG + ASSAULT + 120 * k) for k in range(3)]), ('Core notches (barrage)', [-(LUG + BARRAGE + 120 * k) for k in range(3)])],
+        notes=['Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel each wing\'s scooped leading edge leads. Angles on the sheets are after the mirror.',
+               'Wings in the manner of the owner\'s Blitz reference (traced, Assault: a long wing and a short one each 120 deg, open gaps between), drawn as the game\'s own.',
+               'Each wing\'s underside rises 2.6 mm toward its leading edge over the outer 4 mm, and its top peaks near that edge (a raised lip): upper attack. Each wing sweeps forward 1.0 deg/mm to r 23, then 3.0 deg/mm.'])
 
 # ---------------------------------------------------------------- ECLIPSE 4D (Rev 3.3) -
 # Two layers, as the owner drew it: a heavy metal upper wheel with three swept dragon-claw
@@ -594,7 +601,7 @@ def bend_f(segs, r, rref=20.0):
     return f
 
 def eclipse5():
-    R = 26.6                                    # the metal claws' reach
+    R = 26.6                                    # the metal claws' reach (their scales reach 27.2)
     RZ = 4.0                                    # Smash: the upper's own Z0 (it stands on the merlons, over the rubber)
     DK, WT_ = 2.4, 10.8                         # world (Smash): deck top RZ + DK, cup wall top
     DECK = RZ + DK                              # the ring rests here
@@ -641,14 +648,17 @@ def eclipse5():
 
     # ---- the upper: deck, cup wall and three sloped metal claws (frame) ------------------
     def spikes(u, r):
-        """Three spikes on the claw's back, each sheer at its trailing side: they lean back."""
+        """Five spikes on the claw's back (Rev 3.5: spikier), each sheer at its trailing side and
+        sloping up from the front: they lean back like scales on a dragon's spine."""
         h = 0.0
-        for u0, hh in ((0.10, 2.0), (0.27, 1.7), (0.44, 1.4)):
-            s = (u - u0) / 0.15
+        for u0, hh in ((0.06, 2.6), (0.18, 2.4), (0.30, 2.2), (0.42, 1.9), (0.54, 1.6)):
+            s = (u - u0) / 0.11
             if 0.0 <= s <= 1.0:
-                h = max(h, hh * (1 - s) ** 0.8 * lin(0.0, 0.07, s))
+                h = max(h, hh * (1 - s) ** 1.3 * lin(0.0, 0.05, s))
         return h * max(0.0, 1 - ((r - 24.2) / 2.6) ** 4)
-    top_w = lambda u, r: TT1 + (TT0 - TT1) * (1 - min(1.0, max(0.0, u))) ** 1.5 - 0.5 * lin(R - 1.0, R, r) ** 2 - 0.3 * lin(0.94, 1.0, u) - 0.5 * lin(0.05, 0.0, u) + spikes(u, r)
+    NOSE = 3.6                                  # Rev 3.5: the tip's top falls this much over its last 16%: a wedge nose that slips under and lifts
+    top_w = lambda u, r: (TT1 + (TT0 - TT1) * (1 - min(1.0, max(0.0, u))) ** 1.5 - 0.5 * lin(R - 1.0, R, r) ** 2 - 0.5 * lin(0.05, 0.0, u) + spikes(u, r)
+                          - NOSE * lin(0.84, 1.0, u) ** 1.3)
     vv = lambda u: (u * W - (W / 2 - WR / 2 - SMASH)) / WR      # the rubber's v under the claw's u, in Smash
     bot_w = lambda u, r: prof(vv(u)) + 0.15 if r > RM else RZ
     top = lambda u, r: fz(top_w(u, r))
@@ -662,15 +672,34 @@ def eclipse5():
         for uu, r0, r1 in ((0.74, 22.6, 25.8), (0.86, 23.2, 25.2)):
             frame_ops += bent(f'Flame line on claw {c} at {uu:g}', a_t + uu * W, 0.9, [(r0, 23.2, 1.6), (23.2, r1, 3.6)] if r0 < 23.2 else [(r0, r1, 3.6)],
                               lambda u, r, uu=uu: top(uu, r) + 0.2, lambda u, r, uu=uu: top(uu, r) - 0.3, op=cut)
+    # Rev 3.5: scales along each claw's rim edge, a saw of five: each rises 1.1 mm (to r 27.2) toward
+    # its leading end and drops sheer there (side smash), its underside scooping up 0.9 toward that
+    # face (upper attack). Left spin moves the rim toward +a: the sheer drop is at each scale's
+    # high-angle end, so it leads.
+    segs_c = SEGS(WO - 0.15)
+    SC_LO, SC_HI = R - 0.5, R + 0.6
+    for c in (0, 120, 240):
+        a_t = c - W / 2
+        uu = lambda a, r, a_t=a_t: (a - a_t - bend_f(segs_c, min(r, R))) / W
+        for j in range(5):
+            u0, du = 0.20 + 0.15 * j, 0.15
+            a0 = a_t + bend_f(segs_c, R) + u0 * W
+            a1 = a0 + du * W
+            t = lambda a, a0=a0, a1=a1: min(1.0, max(0.0, (a - a0) / (a1 - a0)))
+            zb = lambda a, r, t=t, uu=uu: fz(bot_w(min(1.0, uu(a, r)), R)) + 0.9 * t(a) ** 1.5
+            zt = lambda a, r, t=t, uu=uu, zb=zb: max(zb(a, r) + 0.8, top(min(1.0, uu(a, r)), R) - 0.5 * lin(R, SC_HI, r))
+            frame_ops.append(add(Polar(f'Scale {j + 1} on claw {c}: rises to r {SC_HI:g}, sheer at its leading end, scooped up underneath',
+                                       a0, a1, R - 1.0, Fn(f'{SC_LO:g} + 1.1*t^1.3: a saw tooth', lambda a, t=t: SC_LO + (SC_HI - SC_LO) * t(a) ** 1.3),
+                                       Fn('claw underside + 0.9*t^1.5 (scoops up toward the face)', zb, 'ar'), Fn('claw top at the rim, chamfered outward', zt, 'ar'), step=0.25)))
     for k in range(3):
         frame_ops.append(add(Polar(f'Tooth under the hub at {120 * k} (r {NB:g}..14.6, {D:g} deep)', 120 * k - 29, 120 * k + 29, NB, 14.6, -D, 0.05, step=0.5)))
     for k in range(6):
         z0 = -D - 0.1 if k % 2 == 0 else -0.1
         frame_ops.append(cut(rbox(f'Nub socket at {60 * k} ({"in a tooth: Smash" if k % 2 == 0 else "in the deck: Barrage"})', 60 * k, 11.8, 13.0, 1.6, z0, z0 + 0.9)))
     frame_ops.append(cut(tri_mark('Index arrow (upper 0 deg)', 0, 18.9, 19.7, 0.5, fz(WT_) - 0.3, fz(WT_) + 0.1)))
-    frame = Part('frame', 'Eclipse 4D upper: metal wheel with three sloped, spiked claws', 'zamak_frame', frame_ops, bevel=0.2, obj='Frame')
+    frame = Part('frame', 'Eclipse 4D upper: metal wheel with three sloped, spiked, scaled claws', 'zamak_frame', frame_ops, bevel=0.2, obj='Frame')
 
-    H = 11.6
+    H = 12.3                                    # Rev 3.5: the taller spikes
     modes = [
         Mode('smash', f'Mode A: Smash (upper at {SMASH:g} deg, on the rubber)', {'core': Place(), 'pads': Place(), 'frame': Place(rot=SMASH, z=RZ)}, H,
              'Each metal claw lies along its rubber wedge like a mask and runs past its thin tail to a low tip: the metal leads, its top rising behind the tip (upper attack) above a sheer face (side smash).'),

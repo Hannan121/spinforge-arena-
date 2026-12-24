@@ -14,7 +14,9 @@
 //                                little spin (it adds no spin inertia, since it doesn't spin with the top)
 //   { kind: 'skid', r, at, free } a ring or disc low on the track (at: 0..1 up it) that touches the
 //                                floor when the top leans, before the wheel's rim: a fixed disc
-//                                scrapes and bites; a free one (free: true) turns with the floor
+//                                scrapes and bites; a free one (free: true) turns with the floor.
+//                                mu, drive (optional, fixed only): its own grip (SKID_MU if left out)
+//                                and how hard it lurches, a share of SKID_DRIVE (rubber pads: TW105)
 //   { kind: 'armor', r, n, at } armour: a wide hard skirt under the wheel (at: 0..1 up the track)
 //                                with n plates sloping down and out. A low attacker's ramp meets
 //                                the plates, which slope the wrong way to lift it (ARMOR_LIFT),
@@ -56,5 +58,12 @@ export const TRACKS = [
     desc: 'A track you set: a base and four risers that lock between it and the wheel, so it stands 100, 120, 140, 160 or 180. Set it low to fight under tall tops, high to let low attackers pass under. You can reset it before each launch.' },
   { id: 'ar145', name: 'AR145', height: 145, weight: 3.3, atk: 0, def: 0.1, sta: 0.01, extras: [{ kind: 'armor', r: 0.47, n: 6, at: 0.72 }],
     desc: 'Armoured: six heavy plates slope down and out from a skirt just under the wheel. A low attacker that dives under meets the plates instead of the rim: they slope the wrong way for its ramp, so it barely lifts the top, and it bounces off hard plastic. The heaviest track.' },
+  // Series 5 (art/blueprints/series5.py, sheet 54)
+  { id: 'tw105', name: 'TW105', height: 105, weight: 2.1, atk: 0.04, def: 0.02, sta: -0.02, extras: [{ kind: 'wings', n: 3 }, { kind: 'skid', r: 0.38, at: 0.2, mu: 0.8, drive: 1.6 }],
+    desc: 'Three turbine wings swept back off a hub ring low on the track, each tipped in rubber. Banked hard or knocked into a lean, a rubber tip lands on the floor first and kicks the top forward: a rush back into the fight, at a cost in spin.' },
+  { id: 'sk130', name: 'SK130', height: 130, weight: 2.6, atk: 0, def: 0.07, sta: 0.04, extras: [{ kind: 'disc', r: 0.42, h: 0.03, at: 0.5 }],
+    desc: 'Six curved spokes carry a scalloped weight rim halfway up a tall track: weight out at the rim of the disc, for a steadier, heavier top, and a top passing under meets the disc instead of the shaft.' },
+  { id: 'sw170', name: 'SW170', height: 170, weight: 2.2, atk: -0.02, def: 0, sta: 0.08, extras: [{ kind: 'skid', r: 0.37, at: 0.15, free: true }],
+    desc: 'A tall track with a free ring of three swept wings low on it. Late in the spin, leaning far, a wing tip lands first and the ring rolls with the floor, so the top keeps turning on it. Tall, so most wheels pass under it, but top-heavy.' },
   { id: 't230', name: 'T230', height: 230, weight: 2.2, atk: -0.04, def: 0, sta: 0.08, desc: 'The tallest track: almost every wheel passes under it. Top-heavy, so it topples sooner.' },
 ];

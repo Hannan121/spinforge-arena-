@@ -264,4 +264,34 @@ export const TIPS = [
       contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.075, a: 0.05, edge: 0.018, spinDrag: 0.0024, couple: 0.13, drive: 0.22, driveTo: 0.7 },
       look: { move: { drop: -0.06 } }, label: 'FLAT' },
     desc: '4D: a sharp point while it spins fast. At half spin a flat ring drops to the floor and launches it off at speed, and it races round as a flat.' },
+  // Series 5 (art/blueprints/series5.py, sheets 55-56)
+  { id: 'cf', name: 'Clutch Flat', short: 'CF', mu: 0.9, drag: 0.022, stab: 0.5, kb: 0.06, def: 0,
+    // a rubber flat ring round a plastic ball core on a centrifugal clutch: spinning fast, three
+    // weights fly out and hold the ball up inside the ring; below the clutch speed the ball drops
+    contact: { kind: 'flat', rise: 0.05, th: 0.1, r: 0.078, a: 0.056, edge: 0.018, spinDrag: 0.0038, couple: 0.13, drive: 0.22, driveTo: 0.7 },
+    look: { color: '#e8e9ee', accent: '#d23b3b', accentRough: 0.9, parts: [...BODY, { cyl: [0.094, 0.094, 0.022], y: 0.06 },
+      { cyl: [0.098, 0.088, 0.048], y: 0.024, mat: 'accent', open: true, name: 'ring' }, { ball: 0.05, y: 0.058, name: 'core' }] },
+    shiftAt: 0.45,
+    after: { mu: 0.22, drag: 0.012, stab: 0.86, kb: 0.08, def: 0.08,
+      contact: { kind: 'ball', rise: 0.35, r: 0.05, a: 0.03, spinDrag: 0.0024, couple: 0.12 },
+      look: { move: { core: -0.035 } }, label: 'BALL' },
+    desc: 'A rubber flat ring round a ball core on a clutch. Spinning fast, it attacks on the rubber; once the spin gauge falls to 45% the clutch lets go, the ball drops through the ring and it settles on the ball to last.' },
+  { id: 'fb', name: 'Free Ball', short: 'FB', weight: 2.0, mu: 0.12, drag: 0.008, stab: 0.92, kb: 0.06, def: 0.06,
+    // a steel ball turning in its own bearing cup: the floor barely drags on the spin and the
+    // ball doesn't roll the top round the bowl (free), so it parks in the middle and lasts
+    contact: { kind: 'ball', rise: 0.45, free: true, r: 0.065, a: 0.032, spinDrag: 0.0016, couple: 0.06, slide: 0.13 },
+    look: { parts: [...BODY, { cyl: [0.085, 0.07, 0.03], y: 0.06, mat: 'dark' }, { ball: 0.065, y: 0.065, mat: 'metal' }] },
+    desc: 'A steel ball turning freely in a bearing cup. The floor hardly touches the spin and the ball doesn\'t roll it round the bowl, so it parks in the middle and spins on. Pushed, it slides.' },
+  { id: 'gf', name: 'Gear Flat', short: 'GF', mu: 0.72, drag: 0.02, stab: 0.5, kb: 0.02, def: 0,
+    // a flat with sixteen square teeth round its edge: riding the edge, they bite and drive harder
+    // than a smooth flat, without rubber's spin cost
+    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.1, a: 0.06, edge: 0.018, spinDrag: 0.0034, couple: 0.13, drive: 0.3, driveTo: 0.75 },
+    look: { parts: [...BODY, { cyl: [0.09, 0.09, 0.04], y: 0.045 }, { cyl: [0.1, 0.1, 0.025], y: 0.0125 }, { ribs: [0.1, 0.025, 16], y: 0.0125, w: 0.012 }] },
+    desc: 'A wide flat with sixteen square teeth round its edge. Riding its edge, the teeth bite and drive it hard: it races round faster than Flat without the spin rubber costs.' },
+  { id: 'rb', name: 'Rubber Ball', short: 'RB', mu: 0.85, drag: 0.024, stab: 0.8, kb: 0.18, def: 0.14,
+    // the widest rubber tip: a big rubber ball that grips the floor, so it stands up to hits and
+    // wanders round the middle, but rubber scrubs off spin
+    contact: { kind: 'ball', rise: 0.35, r: 0.144, a: 0.07, spinDrag: 0.0034, couple: 0.14 },
+    look: { accent: '#2b2b30', accentRough: 0.95, parts: [{ cyl: [0.118, 0.118, 0.026], y: 0.107 }, { ribs: [0.118, 0.022, 18], y: 0.107, w: 0.01 }, { ball: 0.144, y: 0.098, sy: 0.65, mat: 'accent' }] },
+    desc: 'The widest rubber tip: a big rubber ball that grips the floor, so it stands up to hits and holds its ground, wandering round the middle. Rubber costs spin, so it doesn\'t last.' },
 ];
