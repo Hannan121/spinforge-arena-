@@ -542,10 +542,10 @@ def tempest5():
     SEGS = lambda r0: [(r0, 23.0, 1.0), (23.0, R, 3.0)]     # swept forward, harder toward the tip
     WA, WF = 46.0, 28.0                                      # core wing and frame wing widths, deg
     ASSAULT, BARRAGE = -(WF + 0.5), 69.0                     # the frame wing's start, drawn, relative to a core wing
-    TR, TT = 11.2, 10.0
+    TR, TT = 11.2, 10.5        # Rev 3.6: wings 0.5 thicker (into the champion range, 58 g)
     top = roof(TR, TT, WO, R, ridge=0.78, fall=1.3, lead_ch=0.5, trail_ch=0.8)
     scoop = lambda u, r: 2.6 * min(1.0, max(0.0, u)) ** 1.6 * lin(21.8, R, r)
-    core_bot = lambda u, r: 2.4 * lin(22.6, R, r) ** 1.3 + scoop(u, r)
+    core_bot = lambda u, r: 1.9 * lin(22.6, R, r) ** 1.3 + scoop(u, r)
     core_ops = nest_deck('Core:', DECK, WO - 0.05)
     core_ops.append(add(Revolve(f'Core base ring (r to 21.6, Z 0..{BASE:g}), chamfered', [(WO - 0.1, 0.0), (21.0, 0.0), (21.6, 0.6), (21.6, BASE), (WO - 0.1, BASE)])))
     for k in range(3):
@@ -561,7 +561,7 @@ def tempest5():
     frame_ops = cup_wall('Frame: the thin cup wall the ring sinks into', CUP0 + 0.05, WO, 0.0, fz(WTOP))
     ftop = lambda u, r: top(u, r) - DECK
     # over the base ring the frame's wings stand on it; past it they reach down nearly to the floor, scooped like the core's
-    fbot = lambda u, r: 0.0 if r < WO + 0.1 else fz(BASE + 0.05) if r < 21.75 else fz(0.6) + 2.4 * lin(22.6, R, r) ** 1.3 + scoop(u, r)
+    fbot = lambda u, r: 0.0 if r < WO + 0.1 else fz(BASE + 0.05) if r < 21.75 else fz(0.6) + 1.9 * lin(22.6, R, r) ** 1.3 + scoop(u, r)
     for k in range(3):
         c = 120 * k
         frame_ops += bent(f'Frame wing at {c:g}: {WF:g} deg, swept and scooped like the core\'s', c, WF, SEGS(WO - 0.15), ftop, fbot, rows=22)
@@ -609,7 +609,7 @@ def eclipse5():
     RB, RT, RL = 0.6, 6.0, 1.85                 # rubber wedge: bottom, top at its tall (trailing) end, top at its thin (leading) tail
     D = RL + 0.15 - RB                          # Barrage drop: the metal's tip comes down from just over the rubber's tail to the rubber's base
     M = RZ - D                                  # top of the base's three merlons
-    TT0, TT1 = 10.2, 7.4                        # metal claw top (Smash): at its trailing end, at its leading tip
+    TT0, TT1 = 11.4, 8.6                        # metal claw top (Smash): at its trailing end, at its leading tip (Rev 3.6: 1.2 thicker, into the champion range)
     W, WR = 58.0, 44.0                          # metal claw and rubber wedge widths, deg
     SEGS = lambda r0, r1=R: [(r0, 23.2, 1.6), (23.2, r1, 3.6)]   # swept: leaning harder toward the tip
     RR = 26.1                                   # rubber reach (the metal reaches R)
@@ -699,7 +699,7 @@ def eclipse5():
     frame_ops.append(cut(tri_mark('Index arrow (upper 0 deg)', 0, 18.9, 19.7, 0.5, fz(WT_) - 0.3, fz(WT_) + 0.1)))
     frame = Part('frame', 'Eclipse 4D upper: metal wheel with three sloped, spiked, scaled claws', 'zamak_frame', frame_ops, bevel=0.2, obj='Frame')
 
-    H = 12.3                                    # Rev 3.5: the taller spikes
+    H = 13.5                                    # Rev 3.6: claws 1.2 thicker (58.7 g); Rev 3.5: the taller spikes
     modes = [
         Mode('smash', f'Mode A: Smash (upper at {SMASH:g} deg, on the rubber)', {'core': Place(), 'pads': Place(), 'frame': Place(rot=SMASH, z=RZ)}, H,
              'Each metal claw lies along its rubber wedge like a mask and runs past its thin tail to a low tip: the metal leads, its top rising behind the tip (upper attack) above a sheer face (side smash).'),

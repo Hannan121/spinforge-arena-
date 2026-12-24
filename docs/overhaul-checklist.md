@@ -26,7 +26,7 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Approved and in the game (sheets 61-62, lesson 69): Wyrm (left, pure smash, steal 0), Serpent (left, barrage: twelve rubber ridges, 2 mm gaps, small scoops, steal 0.35), Nocturne (new Pro balance: faceted blocks and sickle claws); Equinox labelled balance with high attack and good stamina, otherwise unchanged
    - [x] Pyre redrawn (owner, sheet 57, lesson 70): symmetric, alternate tongues turned round, arrows between the hooks, 2.2 mm gaps between the tails, smooth tongues with the weight at the rim (41.6 g, rEff 1.125, air 0.0019): alone 155 s, beats Rampart 70-75%, rung out by Aerostrike 3 and Updraft 11 of 20
    - [x] Cinder redrawn (owner, sheet 59, lesson 71): four flames (two big, two small), symmetric, swept to sharp points with tiny deep gaps between, the weight at the rim (39.8 g, rEff 1.111, air 0.0019): alone 154 s, beats Rampart 60-85%, rung out by Aerostrike 2 and Updraft 14 of 20
-2. [ ] **Tempest 4D (57.5 g) and Eclipse 4D (55.8 g)**: bring up into the champion range (58-64 g)
+2. [x] **Tempest 4D and Eclipse 4D** in the champion range, looks unchanged (lesson 72): Tempest 58.9 g (wings 0.5 mm thicker), Eclipse 58.7 g (claws 1.2 mm thicker); no loss in battle. Before and after drawings: `art/blueprints/sheets/Before_After_2026-12-24.pdf`
 3. [ ] **Pro wheels**: Forgewing, Regent and Viper win only 15-37% against the full campaign; check them against their own tier and tune
 4. [ ] **Stadiums**, drawings first:
    - [ ] Colosseum: a very large stadium

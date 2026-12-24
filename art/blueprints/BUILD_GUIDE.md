@@ -1247,7 +1247,7 @@ Expected when done: volume 1672 mm³, mass 11.04 g, Z 0 to 2.5, largest radius 2
 
 In-plane 4D wheel with a nested ring and Blitz-style wings: three broad swept wings on the core and three smaller ones on the cup-wall frame, joined into three long wings (Assault) or spread into six (Barrage). Every wing scoops up toward its leading edge.
 
-Computed mass 57.53 g.
+Computed mass 58.87 g.
 
 > Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel each wing's scooped leading edge leads. Angles on the sheets are after the mirror.
 > Wings in the manner of the owner's Blitz reference (traced, Assault: a long wing and a short one each 120 deg, open gaps between), drawn as the game's own.
@@ -1258,7 +1258,7 @@ Index angles (deg, as assembled): Core wings: 0, -120, -240; Frame wings (frame 
 #### Tempest 4D core: deck, base plate and three broad swept wings
 
 Object name **`Core`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
-Expected when done: volume 6552 mm³, mass 43.24 g, Z 0 to 11.159, largest radius 26.02 mm.
+Expected when done: volume 6678 mm³, mass 44.08 g, Z 0 to 11.175, largest radius 26.02 mm.
 
 1. **ADD revolve** "Core: hub and deck plate (the ring rests on it, Z 4.6)": turn the closed (r, z) profile (11, 0.5) (11.5, 0) (19.25, 0) (19.85, 0.6) (19.85, 4.6) (11.5, 4.6) (11, 4.1) a full 360 deg about Z (144 segments).
 2. **CUT revolve** "Core: engraved hub line (r 13.4..13.8, 0.3 deep)": turn the closed (r, z) profile (13.4, 4.3) (13.8, 4.3) (13.8, 4.7) (13.4, 4.7) a full 360 deg about Z (144 segments).
@@ -1478,7 +1478,7 @@ Expected when done: volume 6552 mm³, mass 43.24 g, Z 0 to 11.159, largest radiu
 #### Tempest 4D frame: the cup wall with three swept wings
 
 Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
-Expected when done: volume 2164 mm³, mass 14.29 g, Z -4 to 6.6, largest radius 26.02 mm.
+Expected when done: volume 2242 mm³, mass 14.79 g, Z -4 to 6.6, largest radius 26.02 mm.
 
 1. **ADD revolve** "Frame: the thin cup wall the ring sinks into": turn the closed (r, z) profile (18.75, 0) (19.9, 0) (19.9, 4.4) (19.3, 5) (19.25, 5) (18.75, 4.5) a full 360 deg about Z (144 segments).
 2. **CUT revolve** "Frame: the thin cup wall the ring sinks into: engraved line round its top": turn the closed (r, z) profile (19.245, 4.7) (19.605, 4.7) (19.605, 5.1) (19.245, 5.1) a full 360 deg about Z (144 segments).
@@ -1605,7 +1605,7 @@ Expected when done: volume 2164 mm³, mass 14.29 g, Z -4 to 6.6, largest radius 
 | Mode B: Barrage (frame at -69 deg) | Frame | -69.00 deg | no | 4.6 | +0 mm along 0 deg | 11.2 (spec 11.2) | passed |
 
 - **Mode A: Assault (frame at 28.5 deg)**: Each frame wing closes up behind a core wing: three long wings of 74.5 deg, wide open gaps in front of them, every leading edge scooped up (smash and upper attack).
-  Checks: clear core/frame = 0.001; rests (frame 0.05 lower overlaps) = 6.069; locked (frame turned +1.5 deg overlaps) = 0.348; locked (frame turned -1.5 deg overlaps) = 38.29
+  Checks: clear core/frame = 0.001; rests (frame 0.05 lower overlaps) = 6.069; locked (frame turned +1.5 deg overlaps) = 0.348; locked (frame turned -1.5 deg overlaps) = 41.04
 - **Mode B: Barrage (frame at -69 deg)**: Frame turned so its wings sit in the gaps: six wings, big and small in turn, each scooped up at its leading edge (barrage).
   Checks: clear core/frame = 0.001; rests (frame 0.05 lower overlaps) = 6.069; locked (frame turned +1.5 deg overlaps) = 0.348; locked (frame turned -1.5 deg overlaps) = 0.348
 
@@ -1614,10 +1614,10 @@ Expected when done: volume 2164 mm³, mass 14.29 g, Z -4 to 6.6, largest radius 
 
 Left-spin, two layers: three sloped metal claws over three rubber wedges. Smash: the metal lies on the rubber and leads. Barrage: turned 60 deg and dropped, metal and rubber side by side.
 
-Computed mass 55.78 g.
+Computed mass 58.69 g.
 
 > Drawn as it spins: left spin turns counter-clockwise, so each claw's low metal tip (its high-angle end) leads and the rubber wedge's tall end trails. Not mirrored.
-> Seen from the side (the owner's sketch): each rubber wedge is 6 tall at its trailing end and tapers to a thin tail; the metal claw's underside follows its slope 0.15 above it, runs on past the tail to a low tip, and its top rises from 7.4 at the tip to 10.2 at the back, with three spikes leaning back.
+> Seen from the side (the owner's sketch): each rubber wedge is 6 tall at its trailing end and tapers to a thin tail; the metal claw's underside follows its slope 0.15 above it, runs on past the tail to a low tip, and its top rises from 8.6 at the tip to 11.4 at the back, with three spikes leaning back.
 > Smash: the upper's teeth stand on the base's merlons (Z 4). Barrage: turned 60 deg, the teeth drop into the crenels and the upper comes down 1.4 mm, so the metal tips sit on the rubber's base line, beside the wedges. A nub on each merlon keys it either way.
 
 Index angles (deg, as assembled): Metal claws (upper 0 deg): 0, 120, 240; Rubber wedges: 0, 120, 240; Upper teeth (upper 0 deg): 0, 120, 240; Base merlons and nubs: 6, 126, 246.
@@ -1797,7 +1797,7 @@ Expected when done: volume 525 mm³, mass 0.63 g, Z 0.6 to 5.562, largest radius
 #### Eclipse 4D upper: metal wheel with three sloped, spiked, scaled claws
 
 Object name **`Frame`** · material **Zamak-3 die-cast zinc (4D frame)** · bevel 0.2 mm (2 segments, edges sharper than 35 deg)
-Expected when done: volume 5984 mm³, mass 39.50 g, Z -2 to 8.337, largest radius 27.20 mm.
+Expected when done: volume 6426 mm³, mass 42.41 g, Z -2 to 9.537, largest radius 27.20 mm.
 
 1. **ADD revolve** "Upper: hub and deck plate (the ring rests on it, Z 2.4)": turn the closed (r, z) profile (11, 0.5) (11.5, 0) (19.25, 0) (19.85, 0.6) (19.85, 2.4) (11.5, 2.4) (11, 1.9) a full 360 deg about Z (144 segments).
 2. **CUT revolve** "Upper: engraved hub line (r 13.4..13.8, 0.3 deep)": turn the closed (r, z) profile (13.4, 2.1) (13.8, 2.1) (13.8, 2.5) (13.4, 2.5) a full 360 deg about Z (144 segments).
@@ -1870,7 +1870,7 @@ Expected when done: volume 5984 mm³, mass 39.50 g, Z -2 to 8.337, largest radiu
 9. **ADD revolve** "Upper: the cup wall the ring sinks into": turn the closed (r, z) profile (18.7, 0) (19.9, 0) (19.9, 6.2) (19.3, 6.8) (19.2, 6.8) (18.7, 6.3) a full 360 deg about Z (144 segments).
 10. **CUT revolve** "Upper: the cup wall the ring sinks into: engraved line round its top": turn the closed (r, z) profile (19.22, 6.5) (19.58, 6.5) (19.58, 6.9) (19.22, 6.9) a full 360 deg about Z (144 segments).
 11. **ADD revolve** "Upper: base ring round the wall (r to 22.2, Z 4..10)": turn the closed (r, z) profile (19.8, 0) (21.6, 0) (22.2, 0.6) (22.2, 6) (19.8, 6) a full 360 deg about Z (144 segments).
-12. **ADD polar sweep** "Metal claw at 0: 10.2 back to 7.4 tip, laid on the rubber, part 1": from -29.39 to 34.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = -29 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+12. **ADD polar sweep** "Metal claw at 0: 11.4 back to 8.6 tip, laid on the rubber, part 1": from -29.39 to 34.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = -29 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -1881,7 +1881,7 @@ Expected when done: volume 5984 mm³, mass 39.50 g, Z -2 to 8.337, largest radiu
      18.61: 23.20    20.61: 23.20    22.61: 23.20    24.61: 23.20    26.61: 23.20    28.61: 23.20
      30.61: 23.20    32.61: 23.20    34.61: 23.53
    ```
-13. **ADD polar sweep** "Metal claw at 0: 10.2 back to 7.4 tip, laid on the rubber, part 2": from -24.05 to 46.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = -29 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+13. **ADD polar sweep** "Metal claw at 0: 11.4 back to 8.6 tip, laid on the rubber, part 2": from -24.05 to 46.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = -29 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -1912,7 +1912,7 @@ Expected when done: volume 5984 mm³, mass 39.50 g, Z -2 to 8.337, largest radiu
      32.41: 23.22    33.41: 23.48    34.41: 23.76    35.41: 24.04    36.41: 24.31    37.41: 24.59
      38.41: 24.87    39.41: 25.15    40.41: 25.20
    ```
-17. **ADD polar sweep** "Metal claw at 120: 10.2 back to 7.4 tip, laid on the rubber, part 1": from 90.61 to 154.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 91 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+17. **ADD polar sweep** "Metal claw at 120: 11.4 back to 8.6 tip, laid on the rubber, part 1": from 90.61 to 154.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 91 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -1923,7 +1923,7 @@ Expected when done: volume 5984 mm³, mass 39.50 g, Z -2 to 8.337, largest radiu
     138.61: 23.20   140.61: 23.20   142.61: 23.20   144.61: 23.20   146.61: 23.20   148.61: 23.20
     150.61: 23.20   152.61: 23.20   154.61: 23.53
    ```
-18. **ADD polar sweep** "Metal claw at 120: 10.2 back to 7.4 tip, laid on the rubber, part 2": from 95.95 to 166.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 91 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+18. **ADD polar sweep** "Metal claw at 120: 11.4 back to 8.6 tip, laid on the rubber, part 2": from 95.95 to 166.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 91 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -1954,7 +1954,7 @@ Expected when done: volume 5984 mm³, mass 39.50 g, Z -2 to 8.337, largest radiu
     152.41: 23.22   153.41: 23.48   154.41: 23.76   155.41: 24.04   156.41: 24.31   157.41: 24.59
     158.41: 24.87   159.41: 25.15   160.41: 25.20
    ```
-22. **ADD polar sweep** "Metal claw at 240: 10.2 back to 7.4 tip, laid on the rubber, part 1": from 210.61 to 274.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 211 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+22. **ADD polar sweep** "Metal claw at 240: 11.4 back to 8.6 tip, laid on the rubber, part 1": from 210.61 to 274.11 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 211 + -0.4 + 1.6*(r - 19.75) and 58 deg ahead; r 19.75..23.2; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -1965,7 +1965,7 @@ Expected when done: volume 5984 mm³, mass 39.50 g, Z -2 to 8.337, largest radiu
     258.61: 23.20   260.61: 23.20   262.61: 23.20   264.61: 23.20   266.61: 23.20   268.61: 23.20
     270.61: 23.20   272.61: 23.20   274.61: 23.53
    ```
-23. **ADD polar sweep** "Metal claw at 240: 10.2 back to 7.4 tip, laid on the rubber, part 2": from 215.95 to 286.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 211 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
+23. **ADD polar sweep** "Metal claw at 240: 11.4 back to 8.6 tip, laid on the rubber, part 2": from 215.95 to 286.35 deg (one column every 0.25 deg, 25 across the radius); r_in = leaning edges: a = 211 + 4.94 + 3.6*(r - 23.15) and 58 deg ahead; r 23.15..26.6; r_out = the far side of the slab; z_bottom = bottom(u, r); z_top = top(u, r), u = 0 trailing edge .. 1 leading edge.
 
    r_out sampled (angle deg : radius mm):
    ```
@@ -2116,12 +2116,12 @@ Expected when done: volume 5984 mm³, mass 39.50 g, Z -2 to 8.337, largest radiu
 
 | Mode | Part | Rotate about Z | Turned over | Local Z0 placed at | Slide | Expected height | Checks |
 |---|---|---|---|---|---|---|---|
-| Mode A: Smash (upper at 6 deg, on the rubber) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 12.337 (spec 12.3) | passed |
-| Mode A: Smash (upper at 6 deg, on the rubber) | CorePads | +0.00 deg | no | 0 | +0 mm along 0 deg | 12.337 (spec 12.3) | passed |
-| Mode A: Smash (upper at 6 deg, on the rubber) | Frame | +6.00 deg | no | 4 | +0 mm along 0 deg | 12.337 (spec 12.3) | passed |
-| Mode B: Barrage (upper at 66 deg, dropped 1.4) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 10.937 (spec 10.9) | passed |
-| Mode B: Barrage (upper at 66 deg, dropped 1.4) | CorePads | +0.00 deg | no | 0 | +0 mm along 0 deg | 10.937 (spec 10.9) | passed |
-| Mode B: Barrage (upper at 66 deg, dropped 1.4) | Frame | +66.00 deg | no | 2.6 | +0 mm along 0 deg | 10.937 (spec 10.9) | passed |
+| Mode A: Smash (upper at 6 deg, on the rubber) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 13.537 (spec 13.5) | passed |
+| Mode A: Smash (upper at 6 deg, on the rubber) | CorePads | +0.00 deg | no | 0 | +0 mm along 0 deg | 13.537 (spec 13.5) | passed |
+| Mode A: Smash (upper at 6 deg, on the rubber) | Frame | +6.00 deg | no | 4 | +0 mm along 0 deg | 13.537 (spec 13.5) | passed |
+| Mode B: Barrage (upper at 66 deg, dropped 1.4) | Core | +0.00 deg | no | 0 | +0 mm along 0 deg | 12.137 (spec 12.1) | passed |
+| Mode B: Barrage (upper at 66 deg, dropped 1.4) | CorePads | +0.00 deg | no | 0 | +0 mm along 0 deg | 12.137 (spec 12.1) | passed |
+| Mode B: Barrage (upper at 66 deg, dropped 1.4) | Frame | +66.00 deg | no | 2.6 | +0 mm along 0 deg | 12.137 (spec 12.1) | passed |
 
 - **Mode A: Smash (upper at 6 deg, on the rubber)**: Each metal claw lies along its rubber wedge like a mask and runs past its thin tail to a low tip: the metal leads, its top rising behind the tip (upper attack) above a sheer face (side smash).
   Checks: clear core/pads = 0; clear core/frame = 0; clear frame/pads = 0.016; rests (frame 0.05 lower overlaps) = 6.709; locked (frame turned +1.5 deg overlaps) = 0.471; locked (frame turned -1.5 deg overlaps) = 0.471
