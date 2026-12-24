@@ -36,6 +36,8 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
 5. [ ] **Series 4 attack drafts** (Talon, Strix, Hornet, Arbalest): mirror for right spin, owner approval, then into the game. Zephyr is still outline-only too
 6. [ ] **Tier field** on every part (rookie / pro / champion): the owner confirmed (24 Dec) all parts get the three tiers: wheels, 4D wheels (champion), energy rings, tracks and tips, each with a `tier` field the menus and rivals can filter on
 7. [ ] **Counter-matrix**: every build has an answer that beats it 25-40% of the time across launch leans (script and report)
+   - [ ] Defense beats attack 83-86% (owner's target 60-70%): no tuning value moves it; attackers rarely meet the defender (lesson 73; lesson 75 on `beta_physics` calls ~80% the real triangle). Main (physics 1.4.2) merged in. Needs a movement change in `physics.js` or acceptance of ~80%: owner to decide
+   - [ ] Orbit rEff 1.07-1.10; Wyrm and Serpent beat Rampart 65-80%; Gimbal's attackers win 17-23%
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [ ] **Viewer artifact**: 31 wheels, tier filter, phone layout. Still to add: Wyrm, Serpent, Nocturne, and the new Pyre and Cinder
 10. [ ] **Play-test**: a full battle in the browser (not only the garage), no console errors; `npm run check` and `npm run build`
