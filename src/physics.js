@@ -423,7 +423,8 @@ function moveTop(world, t, dt) {
   if (depth > -0.002) {
     const wn = spinRate(t) * Math.abs(t.ax * fc.nx + t.ay * fc.ny + t.az * fc.nz);
     // knocked off balance, the tip skips and chatters instead of gripping
-    const grip = t.stagger > 0 ? P.STAGGER_GRIP : 1, holdUp = t.stagger > 0 ? P.STAGGER_RISE : 1;
+    // (the stadium's floor: a gritty one grips every tip harder, a glass one less: st.grip)
+    const grip = (t.stagger > 0 ? P.STAGGER_GRIP : 1) * (world.st.grip ?? 1), holdUp = t.stagger > 0 ? P.STAGGER_RISE : 1;
     const round = g.kind === 'ball' && !g.free;
     const surf = round || (g.kind === 'flat' && P.FLAT_ROLL) ? P.TIP_SURF : 1, patchSurf = round ? P.TIP_PATCH_SURF : g.kind === 'flat' ? P.TIP_SURF : 1;
     // (the share of the tip's friction torque that reaches the spin is a wear like the others:
@@ -758,7 +759,8 @@ function moveTop(world, t, dt) {
       if (vr > 0) {
         // the wall pushes back at wheel height, a little above the centre of mass: a top
         // that meets it head-on bounces off, one riding round pressed against it stays there
-        const j = (vr > P.WALL_RIDE ? P.WALL_BOUNCE : 1) * vr * t.m;
+        // (a springy wall, st.wallBounce, throws a top back harder: Rebound Rail)
+        const j = (vr > P.WALL_RIDE ? st.wallBounce ?? P.WALL_BOUNCE : 1) * vr * t.m;
         impulse(t, nx * rad, 0.04, nz * rad, -nx * j, 0, -nz * j);
         if (spinning && vr > P.WALL_RIDE) addSpin(t, -P.WALL_BUMP_SPIN * vr / P.RIM_SURF);
         // the spinning rim grinds along the wall: like a gear on a rack, it drives the top
@@ -766,7 +768,10 @@ function moveTop(world, t, dt) {
         if (spinning) {
           const tx = -nz, tz = nx; // round the wall, the way the angle grows
           const slip = t.vx * tx + t.vz * tz + S.spin * spinRate(t) * rad * P.RIM_SURF;
-          const jt = Math.min(Math.abs(slip) * t.m, P.WALL_FRICTION * j) * Math.sign(slip);
+          // (a toothed rail at the wall's foot, st.gearRail: a gear tip meshes with it like a
+          // pinion on a rack, and is driven round GEAR_RAIL times harder)
+          const rack = st.gearRail && S.tip.gear ? P.GEAR_RAIL : 1;
+          const jt = Math.min(Math.abs(slip) * t.m, P.WALL_FRICTION * rack * j) * Math.sign(slip);
           t.vx -= tx * jt / t.m; t.vz -= tz * jt / t.m;
           addSpin(t, -Math.abs(jt) * rad / (t.I3 * P.W0 * P.RIM_SURF));
         }

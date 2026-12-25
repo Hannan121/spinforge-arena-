@@ -93,6 +93,9 @@ Measured (`scripts/physics/upper.mjs`): a low Talon W105 RF against a tall Rampa
 | `wallH` | Wall height (drawing) |
 | `hop` | Outward speed at the wall that throws a top over it. At real speed, walled stadiums use 7–9 (Gravity Well `Infinity`) |
 | `pockets` | Gaps in the wall (`a` angle, `w` width). A top must head out faster than `POCKET_V` (3) to leave through one |
+| `grip` | Floor friction for every tip, a multiple of the usual (default 1): gritty floors above 1, glass below |
+| `wallBounce` | How hard the wall throws a top back (default `WALL_BOUNCE` 1.45, restitution 0.45): a springy wall above that |
+| `gearRail` | A toothed rail at the foot of the wall: a tip with `gear` (Gear Flat) meshes and is driven round `GEAR_RAIL` times harder |
 | `open` | No wall at all: past `R` is out (Open Mesa) |
 | `rails` | Glowing rings drawn at ridge radii |
 

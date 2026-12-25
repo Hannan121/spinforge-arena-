@@ -152,6 +152,7 @@ Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circle
 | `WALL_FRICTION` | 0.02 | Rim grinding along the wall. Was mostly drain once the edge did the rolling |
 | `WALL_RIDE` | 3 | Slower than this outward, a top riding the wall is held, not bounced. **Anything charged per wall contact must use it** (lesson 7) |
 | `WALL_BOUNCE`, `WALL_BUMP_SPIN` | 1.45, 0.004 | A real wall hit: impulse factor (restitution 0.45), and spin taken per unit speed (÷ `RIM_SURF`) |
+| `GEAR_RAIL` | 8 | How many times harder a gear tip (`gear`: Gear Flat) is driven round a wall with a gear rail (`gearRail`: Rebound Rail draft) | checked when the stadium goes in |
 | `POCKET_V` | 3 | How fast a top must head out to leave by a pocket |
 | `DASH_T`, `SKIRT_BITE_T` | 3, 0.35 | Wide Defense: longest dash, and how long after a touch a landing skirt bites |
 | `SKID_MU`, `SKID_DRAG`, `SKID_DRIVE` | 0.45, 0.02, 0.25 | A fixed skid disc on a track (DS85): its grip on the floor, the spin it scrapes off, and the lurch its spinning edge gives  A skid can set its own `mu` and `drive` (a share of `SKID_DRIVE`): TW105's rubber pads, 0.8 and 1.6 | `skidbattle` probe: DS85 on its disc 0.6% of a battle, on its rim 0.3% (T85: 0.9%) |

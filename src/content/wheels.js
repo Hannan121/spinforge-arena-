@@ -93,7 +93,7 @@ export const WHEELS = [
   { id: 'counter', name: 'Counter', tier: 'rookie', type: 'Defense', spin: 1, weight: drawnWeight('counter'), radius: DRAWN.counter.radius,
     atk: 0.35, def: 0.75, sta: 0.5, rEff: drawnREff('counter'), air: 0.003, contacts: 1, shape: drawn('counter', 'wheel'), steal: 0, lip: 1.05,
     model: { url: DRAWN.counter.url, core: 'Wheel', top: drawnTop('counter') },
-    desc: 'Six broad blocks round a low rim, each a flat-topped slab with its outer edge and both ends chamfered, open gaps between them. Symmetric: blows glance off the bevelled corners in either spin, and a blade bites a step only when it meets one square. The rookie wall.' },
+    desc: 'Six broad blocks round a low rim, each a flat-topped slab with its outer edge chamfered, parted by deep gaps. Every block ends in a sheer hook at both ends: it strikes back hard in either spin, while the chamfered tops turn glancing blows aside. A defender that counter-attacks, but a blade can bite those hooks too.' },
   { id: 'orbit', name: 'Orbit', tier: 'rookie', type: 'Stamina', spin: 1, weight: 36, radius: DRAWN.orbit.radius,
     atk: 0.2, def: 0.45, sta: 0.92, rEff: 1.18, air: 0.0022, contacts: 1, shape: drawn('orbit', 'wheel'), steal: 0, lip: 1.15,
     model: { url: DRAWN.orbit.url, core: 'Wheel', top: drawnTop('orbit'), seat: drawnMode('orbit', 'as_built').seat },

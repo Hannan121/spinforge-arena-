@@ -282,7 +282,7 @@ export const TIPS = [
     contact: { kind: 'ball', rise: 0.45, free: true, r: 0.065, a: 0.032, spinDrag: 0.0016, couple: 0.06, slide: 0.13 },
     look: { parts: [...BODY, { cyl: [0.085, 0.07, 0.03], y: 0.06, mat: 'dark' }, { ball: 0.065, y: 0.065, mat: 'metal' }] },
     desc: 'A steel ball turning freely in a bearing cup. The floor hardly touches the spin and the ball doesn\'t roll it round the bowl, so it parks in the middle and spins on. Pushed, it slides.' },
-  { id: 'gf', name: 'Gear Flat', tier: 'pro', short: 'GF', mu: 0.72, drag: 0.02, stab: 0.5, kb: 0.02, def: 0,
+  { id: 'gf', name: 'Gear Flat', tier: 'pro', short: 'GF', gear: true, mu: 0.72, drag: 0.02, stab: 0.5, kb: 0.02, def: 0,
     // a flat with sixteen square teeth round its edge: riding the edge, they bite and drive harder
     // than a smooth flat, without rubber's spin cost
     contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.1, a: 0.06, edge: 0.018, spinDrag: 0.0034, couple: 0.13, drive: 0.3, driveTo: 0.75 },

@@ -29,18 +29,21 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
 2. [x] **Tempest 4D and Eclipse 4D** in the champion range, looks unchanged (lesson 72): Tempest 58.9 g (wings 0.5 mm thicker), Eclipse 58.7 g (claws 1.2 mm thicker); no loss in battle. Before and after drawings: `art/blueprints/sheets/Before_After_2026-12-24.pdf`
 3. [ ] **Pro wheels**: Forgewing, Regent and Viper win only 15-37% against the full campaign; check them against their own tier and tune
 4. [ ] **Stadiums**, drawings first:
+   - [x] Drafts drawn (`art/stadiums/sheets/`), physics fields ready (`grip`, `wallBounce`, `gearRail` with `GEAR_RAIL`): waiting for the owner's approval
    - [ ] Colosseum: a very large stadium
    - [ ] Rebound Rail: a wall that pushes tops back into the centre to force contact, with a gear rail for Gear Flat
    - [ ] Grit Pit and Glass Dish: grippy and slick floors (per-stadium friction)
    - [ ] Keep: favours defense without being unbeatable
-5. [ ] **Series 4 attack drafts** (Talon, Strix, Hornet, Arbalest): mirror for right spin, owner approval, then into the game. Zephyr is still outline-only too
-6. [ ] **Tier field** on every part (rookie / pro / champion): the owner confirmed (24 Dec) all parts get the three tiers: wheels, 4D wheels (champion), energy rings, tracks and tips, each with a `tier` field the menus and rivals can filter on
+5. [ ] **Series 4 attack drafts** (Talon, Strix, Hornet, Arbalest): mirrored for right spin and reweighed into the pro range (Talon 42.5 g, Strix 41.8, Hornet 41.6, Arbalest 46.0; sheets 48-49); Zephyr drawn (rookie upper attack, three wings of four feathers, 37.2 g, sheet 64). Waiting for the owner's approval, then into the game
+6. [x] **Tier field** on every part (rookie / pro / champion): every wheel, ring, track, tip and bolt has `tier`; `npm run check` checks it (4D champion, rookie single wheels 36-40 g, pro 42-46 g); the garage shows it; `docs/part-tiers.md` lists it
+6b. [x] **Counter** (owner's reference, 25 Dec): rookie defense, six broad chamfered blocks, deep gaps with sheer 3.2 mm hooks at both ends (the owner: hooks and some smash from the gaps), 38.0 g, sheet 63; filled the rookie tier's missing defense wheel
 7. [ ] **Counter-matrix**: every build has an answer that beats it 25-40% of the time across launch leans (script and report)
    - [x] Defense beats attack 67-70% (owner's target 60-70%) after the owner's video: recoil from sheer attack blades (`STRIKE_FACE` 8, lesson 76); stamina still beats defense in the Series 6 survey. Still open: Talon and Aerostrike (flat attackers) rarely touch defenders and lose 92-100%
    - [x] Orbit keeps rEff 1.18 (balance now beats it 31-56%, defense 25-38%); Gimbal's attackers now win 33-40% (lesson 77)
-   - [ ] Opposite spin: left-spin attackers beat Rampart 94% by drawing spin through rim friction, and Coil's build draws 15-16 of 16 at the time limit (lesson 77): physics, open
+   - [x] Opposite spin: `OPP_RIM_MU` 0.5 (Wyrm vs Rampart 94% -> 56%) and `JUDGE_L` (no more locked draws at the time limit), lesson 78; Serpent keeps beating defenders by steal and late contact, beaten by an orbiting flat (owner: as designed)
+   - [ ] `scripts/tiermatrix.mjs` per tier: rookie run (lesson 79), pro and champion runs
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
-9. [ ] **Viewer artifact**: 31 wheels, tier filter, phone layout. Still to add: Wyrm, Serpent, Nocturne, and the new Pyre and Cinder
+9. [x] **Viewer artifact**: 35 wheels with tier filter and phone layout, Wyrm, Serpent, Nocturne, Counter, new Pyre, Cinder, Tempest, Eclipse
 10. [ ] **Play-test**: a full battle in the browser (not only the garage), no console errors; `npm run check` and `npm run build`
 11. [ ] **Record** lessons in `docs/physics/06-lessons-and-open-problems.md`, sheets and `BUILD_GUIDE.md` regenerated
 12. [ ] **Commit and push** everything to GitHub

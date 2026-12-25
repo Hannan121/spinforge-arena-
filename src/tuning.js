@@ -248,6 +248,7 @@ export const WALL_FRICTION = tune('WALL_FRICTION', 0.02, 'Wall: grinding frictio
 // bounced (else it would be charged for a wall hit every substep: lesson 7)
 export const WALL_RIDE = tune('WALL_RIDE', 3, 'Wall: speed below which a top rides it');
 export const WALL_BOUNCE = tune('WALL_BOUNCE', 1.45, 'Wall: bounce strength'); // wall impulse factor for a real hit (e 0.45)
+export const GEAR_RAIL = tune('GEAR_RAIL', 8, 'Wall: a gear tip meshing with a stadium gear rail drives this many times harder');
 export const WALL_BUMP_SPIN = tune('WALL_BUMP_SPIN', 0.004, 'Wall: spin lost per hit'); // spin a wall hit takes per unit speed (÷ RIM_SURF)
 export const POCKET_V = tune('POCKET_V', 3, 'Pocket: speed needed to leave'); // how fast a top must head out to leave by a pocket
 
