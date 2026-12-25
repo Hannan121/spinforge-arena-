@@ -42,7 +42,9 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Orbit keeps rEff 1.18 (balance now beats it 31-56%, defense 25-38%); Gimbal's attackers now win 33-40% (lesson 77)
    - [x] Opposite spin: `OPP_RIM_MU` 0.5 (Wyrm vs Rampart 94% -> 56%) and `JUDGE_L` (no more locked draws at the time limit), lesson 78; Serpent keeps beating defenders by steal and late contact, beaten by an orbiting flat (owner: as designed)
    - [x] `scripts/tiermatrix.mjs` per tier: rookie and pro runs (lesson 79); every build has an answer winning at least 25%
-   - [ ] Champion tier run; rookie attack beats defense 58-83% (too high)
+   - [x] Champion tier run (lesson 80: every build has an answer winning 75-100%; stamina 25%)
+   - [ ] Rookie attack beats defense 58-88% (too high)
+   - [x] Launch decides the path: banked flats and balls run flowers whose petals turn round the bowl, flat tangential launches orbit (lesson 80)
    - [ ] Defense beats attack 83% among the rivals after `JUDGE_L` (was 67% with Coil's 20 locked rounds counted as draws; about 80% of decided rounds before as well). Kestrel, Riptide, Gust and Harrier lose 100% because they rarely touch a defender (lesson 73); Vortex rings defenders out 7 of 10. Owner's target 60-70%: open
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [x] **Viewer artifact**: 35 wheels with tier filter and phone layout, Wyrm, Serpent, Nocturne, Counter, new Pyre, Cinder, Tempest, Eclipse

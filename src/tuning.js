@@ -132,6 +132,13 @@ export const RISE_K = tune('RISE_K', 0.13, 'Righting strength (all tips)'), RISE
 // (and its flower) at once; at 4 the upright orbit still broke at half spin
 // round tips (ball, wide ball) right themselves toward plumb at BALL_RISE times their tip's `rise`
 export const BALL_RISE = tune('BALL_RISE', 2, 'Ball tips: righting strength');
+// a leaning ball rolls the top along as a flat's edge does, BALL_DRIVE as hard (a flat's `drive`
+// is 0.3-1) and up to BALL_TOP of a Flat's speed, fully from a lean of BALL_LEAN_FULL (rad)
+// At 0 a banked ball only spiralled into the middle; at 0.6 a hard bank along the bowl tipped
+// it over in 3 s; at 0.45 a banked ball runs slower, rounder flowers than a flat, or orbits,
+// and an upright one still settles in the middle
+export const BALL_DRIVE = tune('BALL_DRIVE', 0.45, 'Ball tips: rolling drive (0: none)'), BALL_TOP = tune('BALL_TOP', 0.6, 'Ball tips: top speed (share of a Flat)'), BALL_LEAN_FULL = tune('BALL_LEAN_FULL', 0.2, 'Ball tips: lean for full drive (rad)');
+export const BALL_LEAN_MAX = tune('BALL_LEAN_MAX', 2, 'Ball tips: no drive past this many BALL_LEAN_FULL of lean'), BALL_CIRCLE = tune('BALL_CIRCLE', 0.5, 'Ball tips: share of a circle memory kept');
 export const FLAT_RISE = tune('FLAT_RISE', 8, 'Flat tips: righting strength');
 // ...toward this blend of plumb (1) and the floor's normal under it (0). Toward the normal, a
 // flat orbiting on the slope leans into the bowl, and that lean flips its drive once it drifts
@@ -202,6 +209,10 @@ export const LAUNCH_MEMORY = tune('LAUNCH_MEMORY', 1, 'Launcher memory: strength
 export const MEMORY_TIME = tune('MEMORY_TIME', 15, 'Launcher memory: how long it lasts (s, fades)');
 export const FLOWER_STEER = tune('FLOWER_STEER', 0.5, 'Launcher memory: flower, keep running through the centre');
 export const FLOWER_DAMP = tune('FLOWER_DAMP', 5, 'Launcher memory: flower, how fast circling motion dies (per s)');
+// FLOWER_SWIRL: at 0 every pass ran the same line through the middle (a flower in one place,
+// curling into loops); at 0.4 it still bunched; at 0.8 the petals sweep round the bowl
+// (scripts/physics/pathsvg.mjs, AIMS=all BAND=4)
+export const FLOWER_SWIRL = tune('FLOWER_SWIRL', 0.8, 'Launcher memory: flower, how fast its petals turn round the bowl (rad/s)');
 export const FLOWER_TOP = tune('FLOWER_TOP', 1, 'Launcher memory: flower, top speed (share)');
 export const FLOWER_OUT = tune('FLOWER_OUT', 0, 'Launcher memory: flower, drive on the way out (share)');
 export const CIRCLE_STEER = tune('CIRCLE_STEER', 1, 'Launcher memory: circle, keep driving round the bowl');

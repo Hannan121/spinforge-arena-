@@ -169,11 +169,12 @@ export function launch(top, { x, z, aim, bank, power, perfect, axis = 'side' }) 
   top.launchPower = power;
   top.plan = { x, z };
   top.needsSeat = true;
-  // Launcher memory (flat tips; P.LAUNCH_MEMORY): how the throw meets the bowl, kept for a while.
+  // Launcher memory (flat and ball tips; P.LAUNCH_MEMORY): how the throw meets the bowl, kept for a while.
   // toward: 0 thrown along the bowl, 1 straight at the centre; lean: the bank, a forward-lean
   // bank counting MEMORY_PITCH of it. A banked throw at the centre remembers a flower, a
   // banked throw along the bowl a circle, the more the harder it was banked.
-  const rl = Math.hypot(x, z), toward = rl > 1e-6 ? Math.max(0, -(dx * x + dz * z) / rl) : 0;
+  // (a millionth of "toward" from rounding an exactly tangential aim counts as none)
+  const rl = Math.hypot(x, z), tw = rl > 1e-6 ? -(dx * x + dz * z) / rl : 0, toward = tw > 1e-4 ? tw : 0;
   const lean = Math.abs(bank) * (axis === 'pitch' ? P.MEMORY_PITCH : 1);
   top.memory = { flower: lean * toward, circle: lean * (1 - toward), r0: rl, t0: null };
 }
@@ -398,11 +399,19 @@ function moveTop(world, t, dt) {
   let cx, cy, cz; // contact point
   let patch = g.a; // radius of the spinning contact patch
   let edgeQ = 0; // a flat face: how far onto its edge it rides
+  let ballWin = 1; // a ball: 0 while it leans too far to drive
   if (g.kind === 'ball') {
     // ball centre sits r up the axis; it touches the floor straight down its normal
     const ox = bx + t.ax * g.r, oy = by + t.ay * g.r, oz = bz + t.az * g.r;
     f = floorAt(st, ox, oz);
     cx = ox - f.nx * g.r; cy = oy - f.ny * g.r; cz = oz - f.nz * g.r;
+    // (leaning against the floor under it, the ball touches off the axis: how far, as a share
+    // of a lean of BALL_LEAN_FULL, for its rolling drive below. Leaning past BALL_LEAN_MAX times
+    // that, the drive is gone again until it rights itself: driven while it leaned hard, the ball's
+    // slipping side tipped it further and it raced round the wall and fell in 3 s)
+    const lq = Math.hypot(cx - bx, cz - bz) / g.r / Math.max(1e-3, P.BALL_LEAN_FULL);
+    ballWin = Math.max(0, Math.min(1, P.BALL_LEAN_MAX - lq));
+    edgeQ = Math.min(1, lq) * ballWin;
   } else {
     // a flat face touches at its edge on the side leaning into the floor
     const d = f.nx * t.ax + f.ny * t.ay + f.nz * t.az;
@@ -462,13 +471,17 @@ function moveTop(world, t, dt) {
       // outer wall, as a rubber flat does. It rolls toward the edge's own surface speed (at a
       // real top's spin, TIP_SURF), pushing or holding back as hard as its grip allows, and
       // the push is paid for in spin (as much of the edge's friction as reaches it: couple).
-      if (g.kind === 'flat' && g.drive) {
+      // (a leaning ball does the same, more gently: it touches off the axis too, and rolls the
+      // top along square to that offset, BALL_DRIVE as hard and BALL_TOP as fast as a Flat)
+      // (not while its rim scrapes: driven against the Pro Stadium's rail, a ball ground its spin away there)
+      const ballDrive = g.kind === 'ball' && !g.free && P.BALL_DRIVE > 0 && !t.onRim;
+      if ((g.kind === 'flat' && g.drive) || ballDrive) {
         const sig = S.spin;
         const ox = cx - bx, oz = cz - bz;
         let ol = Math.hypot(ox, oz);
         // (barely on its edge, the edge's direction is all but undefined: it drives in gently,
         // so the path curves smoothly instead of kinking when the lean swings through upright)
-        let onEdge = P.FLAT_EDGE_IN > 0 ? Math.min(1, edgeQ / P.FLAT_EDGE_IN) ** 2 : 1;
+        let onEdge = ballDrive ? edgeQ ** 2 : P.FLAT_EDGE_IN > 0 ? Math.min(1, edgeQ / P.FLAT_EDGE_IN) ** 2 : 1;
         let dx = ol > 1e-4 ? sig * oz / ol : 0, dz = ol > 1e-4 ? -sig * ox / ol : 0;
         {
           // Launcher memory: for a while after a banked launch the drive keeps the path the
@@ -482,7 +495,9 @@ function moveTop(world, t, dt) {
             if (mem.t0 == null) mem.t0 = world.t;
             const fade = Math.exp(-(world.t - mem.t0) / P.MEMORY_TIME) * Math.min(1, t.s / P.RISE_FADE_S) * P.LAUNCH_MEMORY;
             const sp = Math.hypot(t.vx, t.vz), rr = Math.hypot(t.x, t.z);
-            const wF = Math.min(1, mem.flower * P.FLOWER_STEER * fade), wC = Math.min(1, mem.circle * P.CIRCLE_STEER * fade);
+            // (a ball keeps no circle, BALL_CIRCLE: held round the bowl at speed, it ran up the wall
+            // of the Pro, Well and Cyclone stadiums and fell over within 3-5 s)
+            const wF = Math.min(1, mem.flower * P.FLOWER_STEER * fade), wC = Math.min(1, mem.circle * P.CIRCLE_STEER * fade * (ballDrive ? P.BALL_CIRCLE : 1));
             memF = Math.min(1, mem.flower * fade);
             if (wF > 0 && rr > 1e-3) {
               // flower (a "rush"): it drives in and out along the line through the middle, climbs
@@ -496,11 +511,15 @@ function moveTop(world, t, dt) {
               const out = t.vx * t.x + t.vz * t.z >= 0 ? 1 : -1;
               const cx = out * t.x / rr * near + gx * (1 - near), cz = out * t.z / rr * near + gz * (1 - near);
               dx = dx * (1 - wF) + cx * wF; dz = dz * (1 - wF) + cz * wF;
-              // ...and its motion round the bowl dies away (FLOWER_DAMP per physics second), so it
-              // runs in and out through the middle instead of being slung into an orbit
+              // ...and its motion round the bowl settles (FLOWER_DAMP per physics second) to the line
+              // turning slowly round, FLOWER_SWIRL rad per physics second the way its spin orbits:
+              // it runs in and out through the middle instead of being slung into an orbit, and
+              // each pass leaves at a new angle, so the petals turn round the bowl (at 0 they ran
+              // the same line over and over: a flower in one place)
               const ux = t.x / rr, uz = t.z / rr, vt = t.vz * ux - t.vx * uz;
+              const vtT = -sig * P.FLOWER_SWIRL * rr;
               const kd = Math.min(1, wF * P.FLOWER_DAMP * dt);
-              t.vx += uz * vt * kd; t.vz -= ux * vt * kd;
+              t.vx -= uz * (vtT - vt) * kd; t.vz += ux * (vtT - vt) * kd;
             }
             if (wC > 0 && rr > 1e-3) {
               // round the bowl, the way it is going round, held to the widest circle it has run
@@ -520,17 +539,17 @@ function moveTop(world, t, dt) {
             // (while it remembers, it keeps riding its edge: upright in the flat middle a flat
             // has no edge to drive with, and would stop there)
             const w = Math.max(wF, wC);
-            onEdge = Math.max(onEdge, w); ol = Math.max(ol, g.r * w);
+            onEdge = Math.max(onEdge, w * ballWin); ol = Math.max(ol, g.r * w);
           }
           if (Math.hypot(dx, dz) < 0.5) { /* no edge and no memory: nothing drives it */ } else {
           const vd = t.vx * dx + t.vz * dz;
-          const top = P.FLAT_TOP * (g.driveTo ?? P.FLAT_DRIVE_TO) / P.FLAT_DRIVE_TO * Math.sqrt(g.r / P.FLAT_REF_R) * (P.FLAT_TOP_MU + P.FLAT_TOP_MU_K * t.mu) * (P.FLAT_TOP_S > 0 ? Math.min(1, t.s / P.FLAT_TOP_S) ** P.FLAT_TOP_POW : 1);
+          const top = (ballDrive ? P.BALL_TOP : 1) * P.FLAT_TOP * (g.driveTo ?? P.FLAT_DRIVE_TO) / P.FLAT_DRIVE_TO * Math.sqrt(g.r / P.FLAT_REF_R) * (P.FLAT_TOP_MU + P.FLAT_TOP_MU_K * t.mu) * (P.FLAT_TOP_S > 0 ? Math.min(1, t.s / P.FLAT_TOP_S) ** P.FLAT_TOP_POW : 1);
           // (a rush runs a little slower than an all-out race round the wall, FLOWER_TOP: faster, it
           // reaches the wall before the slope turns it back, and loops round the edge instead of
           // running petals)
           const vRoll = Math.min(top * (1 - memF * (1 - P.FLOWER_TOP)), Math.abs(spinRate(t)) * ol * P.TIP_SURF);
           const want = Math.max(-1, Math.min(1, (vRoll - vd) / P.FLAT_WANT_V));
-          const traction = g.drive * P.FLAT_GRIP * t.muC * grip * (jTip / t.m) * onEdge;
+          const traction = (ballDrive ? P.BALL_DRIVE : g.drive) * P.FLAT_GRIP * t.muC * grip * (jTip / t.m) * onEdge;
           let dv = traction * want;
           // (a rush builds its speed toward the middle and coasts out: on the way out a flower
           // memory drives only FLOWER_OUT as hard, or it slams the wall each petal and tips over)
