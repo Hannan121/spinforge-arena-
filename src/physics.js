@@ -925,7 +925,16 @@ function collideImpulse(world, a, b) {
   // round rim or a ramp (HOOK_BITE). A hooked wheel can be smashed out; a smooth one glances.
   const lean = Math.sign(ea.psi + eb.psi);
   const bite = onTrack ? 0 : (Math.max(0, Math.min(ea.psi * lean, eb.psi * lean)) / P.FACE_MAX) ** P.HOOK_BITE_POW;
-  const vn = bodyX * nx + bodyZ * nz + (onTrack ? 0 : P.RIM_STRIKE * (1 + P.HOOK_BITE * bite) * P.RIM_SURF * (surfX * nx + surfZ * nz));
+  // recoil: a square, sheer face throws more of a fast rim's speed into the hit than a round rim
+  // does, whatever it meets (01: sheer protrusions give strong attack and strong recoil), so a
+  // slow touch between fast tops can still smash (STRIKE_FACE, read from the sheerest face at
+  // the contact; STRIKE_ATK, the same from the attack ratings alone, kept to compare: off). Lesson 76
+  // (each face counts by its own wheel's attack rating as far as STRIKE_FACE_ATK says: a stamina
+  // wheel's hooks are there to be bitten, not to strike)
+  const faceOf = (e, S) => (Math.abs(e.psi) / P.FACE_MAX) ** P.STRIKE_FACE_POW * (1 - P.STRIKE_FACE_ATK + P.STRIKE_FACE_ATK * (S.atk ?? 0));
+  const sheer = Math.max(faceOf(ea, A), bLive ? faceOf(eb, B) : 0);
+  const recoil = 1 + P.STRIKE_FACE * sheer + P.STRIKE_ATK * Math.max(A.atk ?? 0, bLive ? B.atk ?? 0 : 0);
+  const vn = bodyX * nx + bodyZ * nz + (onTrack ? 0 : P.RIM_STRIKE * (1 + P.HOOK_BITE * bite) * recoil * P.RIM_SURF * (surfX * nx + surfZ * nz));
   if (vn >= 0) return;
   // rubber (steal: gripping pads) grips and soaks the hit up; a plastic track soaks it all
   const rub = Math.max(A.steal ?? 0, bLive ? B.steal ?? 0 : 0);

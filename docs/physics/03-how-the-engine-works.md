@@ -140,6 +140,7 @@ Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`s
 5. **Contact point** on the line between them, at the lower wheel's height if one passes under, else halfway between the two heights.
 6. **Velocities at the contact,** split in two: the bodies' motion and wobble, and the rims' surfaces spinning past.
    - Closing speed `vn` = body part along the normal + `RIM_STRIKE` (0.03) × `RIM_SURF` (6) × surface part along the normal.
+   - That strike share grows with a bite (`HOOK_BITE`, two sheer faces locking) and with recoil: `1 + STRIKE_FACE × face`, the sheerest face at the contact (`(psi / FACE_MAX) ^ STRIKE_FACE_POW`) weighted by its wheel's attack rating, so a fast attacker's sheer blade smashes even on a slow touch (lesson 76).
    - So a leading face sweeping into the other rim strikes, but only a small share of the huge real rim speed becomes a shove: rims flex, and faces only clip.
    - If they're not closing, nothing happens.
 7. **Normal impulse:** `jn = −(1 + e) × vn / (k_a + k_b)`, where `k` is each top's inverse effective mass along the normal at its contact, including rotation.

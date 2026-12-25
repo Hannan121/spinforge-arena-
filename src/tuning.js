@@ -279,6 +279,9 @@ export const RIM_STRIKE = tune('RIM_STRIKE', 0.03, 'Hits: share of rim speed tha
 // of the two faces. Hooks on a defender or stamina wheel let a smash attacker ring it out
 export const HOOK_BITE = tune('HOOK_BITE', 8, 'Hits: extra strike where two sheer faces lock (a hook bites)');
 export const HOOK_BITE_POW = tune('HOOK_BITE_POW', 3, 'Hits: how much steeper a face must be to bite (1: any steep step; 3: only deep sheer hooks)');
+export const STRIKE_FACE = tune('STRIKE_FACE', 8, 'Hits: extra strike from a sheer face at the contact (recoil)'), STRIKE_FACE_POW = tune('STRIKE_FACE_POW', 3, 'Hits: how sheer a face must be to add strike');
+export const STRIKE_FACE_ATK = tune('STRIKE_FACE_ATK', 1, 'Hits: sheer-face strike weighted by its wheel attack rating (0 none, 1 fully)');
+export const STRIKE_ATK = tune('STRIKE_ATK', 0, 'Hits: extra strike from the attack rating (to compare with STRIKE_FACE)');
 // a defender's grip (def) takes up this much of a shove: hold = (1 - def * RIM_HOLD) * (1 - kb)
 export const RIM_HOLD = tune('RIM_HOLD', 0.45, 'Hits: defense grip absorbs this much');
 export const HOLD_DEF = tune('HOLD_DEF', 1, 'Hits: share of part defense ratings that grips the floor');
