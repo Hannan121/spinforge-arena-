@@ -37,7 +37,8 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
 6. [ ] **Tier field** on every part (rookie / pro / champion): the owner confirmed (24 Dec) all parts get the three tiers: wheels, 4D wheels (champion), energy rings, tracks and tips, each with a `tier` field the menus and rivals can filter on
 7. [ ] **Counter-matrix**: every build has an answer that beats it 25-40% of the time across launch leans (script and report)
    - [x] Defense beats attack 67-70% (owner's target 60-70%) after the owner's video: recoil from sheer attack blades (`STRIKE_FACE` 8, lesson 76); stamina still beats defense in the Series 6 survey. Still open: Talon and Aerostrike (flat attackers) rarely touch defenders and lose 92-100%
-   - [ ] Orbit rEff 1.07-1.10; Wyrm and Serpent beat Rampart 65-80%; Gimbal's attackers win 17-23%
+   - [x] Orbit keeps rEff 1.18 (balance now beats it 31-56%, defense 25-38%); Gimbal's attackers now win 33-40% (lesson 77)
+   - [ ] Opposite spin: left-spin attackers beat Rampart 94% by drawing spin through rim friction, and Coil's build draws 15-16 of 16 at the time limit (lesson 77): physics, open
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [ ] **Viewer artifact**: 31 wheels, tier filter, phone layout. Still to add: Wyrm, Serpent, Nocturne, and the new Pyre and Cinder
 10. [ ] **Play-test**: a full battle in the browser (not only the garage), no console errors; `npm run check` and `npm run build`
