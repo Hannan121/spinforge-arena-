@@ -125,7 +125,7 @@ export const SCRUB_TILT = tune('SCRUB_TILT', 2, 'Tip scrub: extra when leaning')
 // them back (Flat about 100 s, Rubber Flat about 75 s)
 export const FLAT_SCRUB = tune('FLAT_SCRUB', 0.85, 'Flat tips: spin loss (stamina)');
 // ...and round tips' and points' (a wide ball scrubs much more than a fine point, by its patch)
-export const ROUND_SCRUB = tune('ROUND_SCRUB', 1, 'Round tips: spin loss (stamina)');
+export const ROUND_SCRUB = tune('ROUND_SCRUB', 1.4, 'Round tips: spin loss (stamina)'); // 1.4: stamina tops about 3 min alone (owner, lesson 82)
 // rising (rise()): the friction torque that stands a top back up, RISE_K * stab^3 * rise * N * l,
 // fading out below RISE_FADE_S of spin (when a real top starts to wobble)
 export const RISE_K = tune('RISE_K', 0.13, 'Righting strength (all tips)'), RISE_FADE_S = tune('RISE_FADE_S', 0.35, 'Righting fades below this spin');
@@ -293,6 +293,14 @@ export const SKID_RISE = tune('SKID_RISE', 0.3, 'Skid ring or disc: how fast it 
 // resting on a free skid ring it keeps turning, as on a free saucer (Eternal Wide Defense's skirtLow, skirtOut)
 export const SKID_FREE_LOW = tune('SKID_FREE_LOW', 0.025, 'Free skid ring: lowest spin it stays up at'), SKID_FREE_OUT = tune('SKID_FREE_OUT', 0.27, 'Free skid ring: out lying on it below this spin');
 export const SKIRT_SURF = tune('SKIRT_SURF', 0.3, 'Wide Defense: share of the saucer rim\'s speed that rolls it when not biting');
+// The tyre (lesson 83): a saucer's bite goes with the share of the top's weight on it
+export const TYRE_FROM = tune('TYRE_FROM', 0.15, 'Wide Defense tyre: weight share on the saucer where it starts to bite');
+export const TYRE_FULL = tune('TYRE_FULL', 1, 'Wide Defense tyre: weight share for a full bite (a dash)');
+export const TYRE_MAX = tune('TYRE_MAX', 0.6, 'Wide Defense tyre: strongest bite from leaning alone (a hard hit bites in full)');
+export const TYRE_V = tune('TYRE_V', 1, 'Wide Defense tyre: fastest a leaning bite drives it (world units/s)');
+export const TYRE_MU = tune('TYRE_MU', 1, 'Wide Defense tyre: saucer grip needed (a free saucer slips)');
+export const TYRE_DRIVE = tune('TYRE_DRIVE', 2, 'Wide Defense tyre: drive (times skirtDrive)');
+export const TYRE_RISE = tune('TYRE_RISE', 1, 'Wide Defense tyre: how fast it stands up off the saucer (times skirtRise)');
 export const SKIRT_BITE_T = tune('SKIRT_BITE_T', 0.35, 'Wide Defense: skirt bite time after a hit'); // after a touch, a landing skirt bites this long
 
 // ---------- collisions: the impulse model (collideImpulse, the default) ----------

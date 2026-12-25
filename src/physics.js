@@ -610,27 +610,61 @@ function moveTop(world, t, dt) {
       if (dq > -0.002) {
         // spinning fast at that radius, a biting skirt throws the top off at speed: after a
         // knock that staggers it, or when a bump from the other top tips it onto the skirt
-        const bite = t.dash > 0 || (world.t - t.hitT < P.SKIRT_BITE_T && t.s > 0.3);
+        const hard = t.dash > 0 || (world.t - t.hitT < P.SKIRT_BITE_T && t.s > 0.3);
+        // The tyre (TYRE_FROM, TYRE_FULL, TYRE_MU; owner, lesson 83): how hard the saucer bites
+        // goes with how much of the top's weight comes down on it, at any spin and after any
+        // knock. Brushing the floor (an upright top on the bowl's slope) it barely grips; pressed
+        // down (a top that leans: knocked, dying, or tall and so easily tipped) its edge rolls
+        // on the floor like a tyre and throws the top off in a straight dash, until it stands
+        // up off the saucer at the new spot. A free saucer (EWD) turns with the floor instead.
+        const grippy = (g.skirtMu ?? 0) >= P.TYRE_MU;
+        const press = grippy ? Math.max(0, Math.min(1, ((t.skirtPress ?? 0) - P.TYRE_FROM) / Math.max(1e-3, P.TYRE_FULL - P.TYRE_FROM))) : 0;
+        const bt = hard ? 1 : Math.min(P.TYRE_MAX, press), bite = bt > 0.05;
         // (resting on it without a bite, as an upright top does on a steep wall, the saucer only
         // brushes the floor: SKIRT_SURF of its rim's speed rolls it along. At full speed a banked
         // Wide Defense rolled round the wall on its saucer at 10 m/s for 40 s; a real one dashes
         // once and comes back in)
-        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, bite ? g.skirtMu ?? 0.2 : 0.2, dt, (g.skirtCouple ?? 0.4) * P.SPIN_DRAIN, 0, bite ? 1 : P.SKIRT_SURF);
+        // (only a hard hit grips with the whole saucer at full speed: grading the grip by the
+        // weight fed itself, the grip tipping it further onto the saucer, and threw a dying top
+        // onto its rim at 2.5 units/s. A leaning bite is the straight shove below, capped at TYRE_V)
+        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, hard ? g.skirtMu ?? 0.2 : 0.2, dt, (g.skirtCouple ?? 0.4) * P.SPIN_DRAIN, 0, hard ? 1 : P.SKIRT_SURF);
+        // the share of its weight the saucer carried this step (smoothed over a few steps)
+        t.skirtPress = (t.skirtPress ?? 0) + (Math.max(0, j) / (t.m * P.G * dt) - (t.skirtPress ?? 0)) * Math.min(1, dt / 0.03);
         if (j > 0) {
           t.onSkirt = true;
           const w = spinRate(t);
           addSpin(t, -Math.sign(w) * Math.min(Math.abs(w) * t.I3, j * (g.skirtDrag ?? 0.022) * P.SPIN_LOSS) / (t.I3 * P.W0));
-          const h = Math.hypot(t.ax, t.az);
-          if (h > 0.02) {
-            // the spinning edge drives it sideways, the way a leaning flat tip's edge does
-            const ex = t.ax / h, ez = t.az / h, sig = S.spin;
-            const dv = bite ? (g.skirtDrive ?? 0) * Math.min(j / t.m, P.G * dt) : 0;
-            t.vx += (sig > 0 ? ez : -ez) * dv; t.vz += (sig > 0 ? -ex : ex) * dv;
-            if (g.skirtRise) tiltBy(t, -Math.min(Math.asin(Math.min(1, h)), g.skirtRise * Math.min(1, (t.s / 0.4) ** 2) * dt), Math.atan2(-ex, ez));
+          // which way it leans against the floor under it (not against plumb: on the bowl's
+          // slope an upright top leans into the rising floor)
+          const qx = -px / pl, qz = -pz / pl, qh = Math.hypot(qx, qz);
+          if (qh > 0.02) {
+            const ex = qx / qh, ez = qz / qh, sig = S.spin;
+            // the spinning edge drives it sideways, the way a leaning flat tip's edge does. A bite
+            // rolls it along one line: the way the edge first touched down (lesson 83; left to
+            // follow the lean, a dash curled round the wall)
+            if (bite && t.biteX == null) { t.biteX = sig > 0 ? ez : -ez; t.biteZ = sig > 0 ? -ex : ex; }
+            const dv = bite ? (g.skirtDrive ?? 0) * Math.min(j / t.m, P.G * dt) * (hard ? 1 : P.TYRE_DRIVE * bt) : 0;
+            if (bite && (hard || t.vx * t.biteX + t.vz * t.biteZ < P.TYRE_V)) {
+              t.vx += t.biteX * dv; t.vz += t.biteZ * dv;
+              // a leaning bite pushes where the saucer meets the floor, not at the middle: the
+              // push at the base turns the top back up against the drag of its point, where a
+              // push at its middle had toppled a dying top onto its rim (lesson 83)
+              if (!hard) {
+                const jx = t.biteX * dv * t.m, jz = t.biteZ * dv * t.m;
+                const ax = ry * jz, ay = rz * jx - rx * jz, az = -ry * jx;
+                const al = ax * t.ax + ay * t.ay + az * t.az;
+                t.Lx += ax - al * t.ax; t.Ly += ay - al * t.ay; t.Lz += az - al * t.az;
+              }
+            }
+            // and the saucer props it back up square to the floor it is on, so a dash ends as it
+            // stands up off the saucer
+            const lean = Math.acos(Math.max(-1, Math.min(1, d)));
+            if (g.skirtRise) tiltBy(t, -Math.min(lean, g.skirtRise * (1 + (P.TYRE_RISE - 1) * bt) * Math.min(1, (t.s / 0.4) ** 2) * dt), Math.atan2(-ex, ez));
           }
         }
       }
     }
+    if (!t.onSkirt) { t.biteX = null; t.biteZ = null; t.skirtPress = (t.skirtPress ?? 0) * Math.max(0, 1 - dt / 0.03); }
     // the dash lasts until the top stands up off its skirt again (or DASH_T at most)
     if (t.dash > 0) {
       t.dash = Math.max(0, t.dash - dt);

@@ -90,7 +90,7 @@ export const TIPS = [
     look: { parts: [...BODY, { cyl: [0.1, 0.118, 0.034], y: 0.055 }, { cyl: [0.118, 0.105, 0.038], y: 0.019 }, { disc: [0.06, 0.1], y: 0.0005 }] },
     desc: 'The widest flat, in hard plastic: sweeps round in big loops. Less grip than rubber, so it skids when hit.' },
   { id: 'sf', name: 'Semi-Flat', tier: 'rookie', short: 'SF', mu: 0.36, drag: 0.014, stab: 0.72, kb: 0.02, def: 0.02,
-    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0027, couple: 0.12, drive: 0.15, driveTo: 0.6 },
+    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0034, couple: 0.12, drive: 0.15, driveTo: 0.6 },
     look: { parts: [...BODY, { cyl: [0.088, 0.045, 0.072], y: 0.036 }] },
     desc: 'Half flat, half point: moves, then settles. A middle ground.' },
   { id: 's', name: 'Sharp', tier: 'rookie', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02,

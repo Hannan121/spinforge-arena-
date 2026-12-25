@@ -59,7 +59,7 @@ Measured (`scripts/physics/upper.mjs`): a low Talon W105 RF against a tall Rampa
 | `couple` | How much of the contact's friction torque reaches the spin |
 | `drive` (flat) | How hard the edge, rolling like a wheel, drives the top (always on, as far as grip allows) |
 | `driveTo` (flat) | Read by `beta_overhaul`'s drive (a tip's own top speed) and the old drive; the current drive caps speed with `FLAT_TOP` |
-| `skirt`, `skirtH`, `skirtMu`, `skirtCouple`, `skirtDrag`, `skirtDrive`, `skirtRise`, `skirtLow` | A wide saucer above the point (Wide Defense): props the top up when leaning, bites and dashes when knocked, lets it spin on at low spin |
+| `skirt`, `skirtH`, `skirtMu`, `skirtCouple`, `skirtDrag`, `skirtDrive`, `skirtRise`, `skirtLow` | A wide saucer above the point (Wide Defense): props the top up when leaning, bites and dashes when knocked, lets it spin on at low spin A saucer gripping at least `TYRE_MU` (1) is a tyre: the more of the top's weight comes down on it, the harder it bites and the straighter and longer the dash, at any spin (lesson 83); a taller track's higher centre of mass leans harder onto it. A free saucer (EWD, `skirtMu` 0.4) slips instead |
 | `mu`, `kb`, `def`, `stab` | `mu` sets the sliding friction (via `muC`) and traction. `kb` and `def` set floor grip in hits. `stab` scales rising (cubed) |
 
 **Behaviour by tip (v1.2.1):**
