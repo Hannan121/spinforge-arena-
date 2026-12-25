@@ -43,8 +43,10 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Opposite spin: `OPP_RIM_MU` 0.5 (Wyrm vs Rampart 94% -> 56%) and `JUDGE_L` (no more locked draws at the time limit), lesson 78; Serpent keeps beating defenders by steal and late contact, beaten by an orbiting flat (owner: as designed)
    - [x] `scripts/tiermatrix.mjs` per tier: rookie and pro runs (lesson 79); every build has an answer winning at least 25%
    - [x] Champion tier run (lesson 80: every build has an answer winning 75-100%; stamina 25%)
-   - [ ] Rookie attack beats defense 58-88% (too high)
+   - [ ] Rookie attack beats defense 58-88% (too high); 63-75% after lessons 81-82 (4 a pair), recheck with more runs
    - [x] Launch decides the path: banked flats and balls run flowers whose petals turn round the bowl, flat tangential launches orbit (lesson 80)
+   - [x] Real paths from the owner's drawings and videos: petals and ellipses round off into a shrinking circle and settle at the centre; Wide Defense comes in within about 30 s, dashes once when knocked and circles back in; every top wobbles on the spot at the end (lesson 81). Not done: Wide Defense's triangle death away from the centre
+   - [x] Tip stamina in the real order: free tips, then sharps (10-20 s+ past balls), Wide Defense, balls, flats, rubber; Free Sharp no longer falls over early (lesson 82). Stamina tops now 3.5-3.9 min alone: owner to confirm
    - [ ] Defense beats attack 83% among the rivals after `JUDGE_L` (was 67% with Coil's 20 locked rounds counted as draws; about 80% of decided rounds before as well). Kestrel, Riptide, Gust and Harrier lose 100% because they rarely touch a defender (lesson 73); Vortex rings defenders out 7 of 10. Owner's target 60-70%: open
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [x] **Viewer artifact**: 35 wheels with tier filter and phone layout, Wyrm, Serpent, Nocturne, Counter, new Pyre, Cinder, Tempest, Eclipse

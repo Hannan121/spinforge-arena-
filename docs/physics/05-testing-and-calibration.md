@@ -48,7 +48,7 @@ All the physics runs headless in Node: no browser, no rendering. Every script im
 | Wide Defense against Wide Ball | Wide Defense roams wider (V1, WIKI) |
 | Same-spin flats | Circle the bowl the same way (WBO) |
 | Flat's launch | Upright: orbits round the centre for its whole life. Banked: flower petals through the centre, turning into ellipses as the lean fades. Not the flower all the time (user, from the videos) |
-| Solo spin times | Stamina tops 2–3 min, balls in between, a metal flat 1.5–2 min, a rubber flat 1–1.15 min (you, from real tops) |
+| Solo spin times | Stamina tops 2–3 min, balls in between, a metal flat 1.5–2 min, a rubber flat 1–1.15 min (you, from real tops). On one top: free tips longest (the free wide tip most), then sharps, at least 10–20 s past balls, then flats, rubber least (owner, 26 Dec; lesson 82: stamina tops now 3.5–3.9 min) |
 | Flat slowing down | As its spin goes, it slows and its path shrinks inward; spin falls gradually (user) |
 | Weight in a hit | The lighter top is moved more; the heavier recoils less (user, Newton) |
 | Grip in a hit | A rubber tip is thrown less than a plastic one (user) |

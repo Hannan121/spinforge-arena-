@@ -65,7 +65,7 @@ The game's tops spin 3.5–6 times too slowly for their size (to read on screen 
 | --- | --- | --- | --- |
 | `PATCH_SCRUB` | 0.1 | Share of the patch's scrub that reaches the spin | Main stamina dial for all tips. Check `life.mjs`, `settle.mjs` |
 | `SCRUB_TILT` | 2 | Scrub grows by (1 + 2 × tilt) | Leaning tops burn spin faster |
-| `FLAT_SCRUB` | 0.65 | Flat faces' scrub and spin drag multiplier: the flats' own stamina dial, on top of `SPIN_DRAIN` | At `FLAT_TOP` 7.5: Flat 94–103 s, Rubber Flat 64–70 s, Semi-Flat 125–133 s (`solo.mjs`). At 1 the faster flats lived 78 s and 52 s |
+| `FLAT_SCRUB` | 0.85 | Flat faces' scrub and spin drag multiplier: the flats' own stamina dial, on top of `SPIN_DRAIN` | At 0.65 (before settling): Flat 94–103 s, Rubber Flat 64–70 s, Semi-Flat 125–133 s (`solo.mjs`). Settled flats circle calmly instead of tearing round in rosettes and spent less (Rubber Flat 88 s, Flat 116 s); at 0.85 Flat 100 s, Rubber Flat 75 s (61 s from the computer's attack launch), Semi-Flat 116 s, Metal Flat 132 s. At 1 the faster flats lived 78 s and 52 s |
 | `ROUND_SCRUB` | 1 | The same for round tips and points (a wide ball scrubs much more than a fine point) | 3 cut stamina tops to 75 s |
 | `RISE_K`, `RISE_FADE_S` | 0.13, 0.35 | Rising torque `0.13 × stab³ × rise × N × l`, fading below s 0.35. Also fades nutation damping | Stronger: round tips stand up faster but lose their loops (balls sink to the centre); weaker: they lean and wobble |
 | `BALL_RISE` | 2 | Round tips' (Ball, Wide Ball) righting, times their tip's `rise` | At 1 a Wide Ball launched leaning 25° kept the lean for 4 s at full spin, leaned further while circling and fell at 7 s (Classic, forward tilt at the centre) or 4 s (Pro, along the bowl). At 2 no ball falls early, and balls still run petals from a throw at the centre and circles along the bowl |
@@ -129,6 +129,10 @@ While it remembers, the edge stays engaged (upright in the flat middle a flat ha
 | `CIRCLE_MAX_R` | 0.8 | The circle it holds is the widest it has run, up to this share of R (a perpendicular launch circles the perimeter). Holding the launch radius steered a fast flat that swung wide straight back through the middle |
 | `CIRCLE_IN` | 0 | Most it steers inward. At 0.3 the strong drive aimed down the slope sent a fully tilted Rubber Flat across the bowl and over the far wall within a second, every time |
 | `MEMORY_PITCH` | 1 | Share of a forward-lean bank (axis `pitch`) that counts. A forward tilt toward the centre is the real "rush" launch (your launch video): it counts in full |
+| `SETTLE_STEER` | 0.6 | **Settling**, as the memory fades (and from the start for an upright launch): this share of the edge's drive turns to round the bowl the way the top is going. With `SETTLE_DAMP` it makes ellipses and petals into circles that shrink as the spin falls (the owner's drawings, lesson 81) |
+| `SETTLE_DAMP` | 2 per s | Settling: its motion in and out of the bowl dies at this rate. Without it an upright Flat ran a rosette from 0.1 to 0.9 R every second from 10 to 40 s. At 0.8 the rosette still ran to 20 s; at 2 it rounds off by 20-25 s and spirals in; at 4 it's a perfect circle by 14 s (too tidy) |
+| `SETTLE_BANK` | 0.6 | Settling waits while a banked launch is remembered: a bank of this share or more holds it off in full, fading as the memory's square (so the petals run first, then round off). At 0.25 with a plain fade it waited too long and Rubber Flat curled into loops on one side at 20-30 s; at 1.5 it started too soon |
+| `SETTLE_HIT_T` | 1 s | Settling is off this long after a hit (and while staggered), so a knock flies out as far as it did |
 
 Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circles from any throw along the bowl, banked or not (after a loop or two when thrown against its spin's natural direction); runs flower petals from a fully banked throw at the centre, a weaker crossing at half bank; circles unbanked. Rubber Flat circles along the bowl in its natural direction, but loops near the middle rather than running clear petals when thrown at the centre (its grippy tip's friction outweighs the steer). What didn't work as a memory: an explicit rotating petal line (loops off to one side), circling the way the throw went (fights the spin's direction), circling the way the edge drives (flips with the lean).
 
@@ -149,6 +153,7 @@ Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circle
 | `RIM_OUT_T`, `RIM_OUT_S` | 1.6 s, 0.3 | On its rim for 1.6 s below s 0.3: out |
 | `RIM_T_STG`, `RIM_S_STG` | 0.8 s, 0.45 | ...or, while staggered, 0.8 s below s 0.45 |
 | `FALL_TILT` | 1.3 rad (74°) | Leaning past this: fallen. Watch for tops reaching it at mid spin (a lean problem, not stamina) |
+| `WOBBLE_S`, `WOBBLE_MAX`, `WOBBLE_TURN` | 0.09, 0.1 rad, 9 rad/s | **The dying wobble.** Below `WOBBLE_S` of spin the axis is led toward a cone round plumb, up to `WOBBLE_MAX` wide at the end, turning `WOBBLE_TURN` the way it spins, so its tip runs a small circle under it (owner, and the Wide Defense stamina video: it wobbles on the spot at the end). Before, a top standing exactly upright in the middle had nothing to tip it and sat dead still until it stopped. Kept small (about 3° when it stops) so its rim never touches first: it doesn't end a top any sooner |
 | `RIM_MU`, `RIM_SCRAPE` | 0.32, 0.03 | The rim on the floor: friction, and spin the scraping takes |
 
 ## Walls and pockets
@@ -161,6 +166,7 @@ Results (Classic Bowl, `AIMS=all node scripts/physics/pathsvg.mjs`): Flat circle
 | `GEAR_RAIL` | 8 | How many times harder a gear tip (`gear`: Gear Flat) is driven round a wall with a gear rail (`gearRail`: Rebound Rail draft) | checked when the stadium goes in |
 | `POCKET_V` | 3 | How fast a top must head out to leave by a pocket |
 | `DASH_T`, `SKIRT_BITE_T` | 3, 0.35 | Wide Defense: longest dash, and how long after a touch a landing skirt bites |
+| `SKIRT_SURF` | 0.3 | Wide Defense: resting on its saucer without a bite (an upright top on a steep wall touches it), this share of the saucer rim's speed rolls it along. At full speed a banked Wide Defense rolled round the wall on its saucer at 10 m/s for 40 s; at 0.3 it comes in to the middle in about 30 s, as in the owner's video, and a knocked one dashes once and circles back in |
 | `SKID_MU`, `SKID_DRAG`, `SKID_DRIVE` | 0.45, 0.02, 0.25 | A fixed skid disc on a track (DS85): its grip on the floor, the spin it scrapes off, and the lurch its spinning edge gives  A skid can set its own `mu` and `drive` (a share of `SKID_DRIVE`): TW105's rubber pads, 0.8 and 1.6 | `skidbattle` probe: DS85 on its disc 0.6% of a battle, on its rim 0.3% (T85: 0.9%) |
 | `SKID_FREE_MU`, `SKID_FREE_DRAG`, `SKID_RISE` | 0.12, 0.0006, 0.3 | A free skid ring (FR100): its grip, the spin it costs, and how fast a skid ring or disc props the top up | `solo.mjs`: FR100 catches the top in its last seconds; it never lies on its rim |
 | `SKID_FREE_LOW`, `SKID_FREE_OUT` | 0.025, 0.27 | Resting on a free skid ring, the top keeps turning, as on Eternal Wide Defense's free saucer (`skirtLow`, `skirtOut`) | as above |
@@ -214,7 +220,8 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 
 | Script | Result |
 | --- | --- |
-| `solo.mjs` (Classic) | Stamina (Orbit Sharp, Orbit Wide Defense) 155–173 s; Defense 133–141 s; Ball 144–149 s, Wide Ball 134–141 s; Flat 94–103 s; Semi-Flat 125–133 s; Rubber Flat 64–70 s; Metal Flat 144–149 s; Hollow Flat 106–117 s; Metal Ball 174–175 s; Metal Sharp 183–192 s |
+| `solo.mjs` (Classic, 26 Dec, after lessons 81-82) | Stamina (Orbit Sharp, Orbit Wide Defense) 210–232 s; Defense 148–152 s; Ball 148–155 s, Wide Ball 141–146 s; Metal Ball 159–165 s; Flat 92–100 s; Semi-Flat 119–128 s; Rubber Flat 60–75 s; Metal Flat 132 s; Hollow Flat 107–109 s; Metal Sharp 227–232 s |
+| `solo.mjs` (Classic, 22 Dec) | Stamina (Orbit Sharp, Orbit Wide Defense) 155–173 s; Defense 133–141 s; Ball 144–149 s, Wide Ball 134–141 s; Flat 94–103 s; Semi-Flat 125–133 s; Rubber Flat 64–70 s; Metal Flat 144–149 s; Hollow Flat 106–117 s; Metal Ball 174–175 s; Metal Sharp 183–192 s |
 | `solo.mjs pro` | Flat 85–89 s; Semi-Flat 124–132 s; Rubber Flat 41–56 s |
 | `AIMS=all AXIS=pitch pathsvg.mjs f classic 0,0.5,1 10` | Flat and Rubber Flat: petals through the middle from a tilted throw at the centre (half or full tilt); circles from a level throw or along the bowl; balls run petals from the push alone, smaller than the flats' |
 | early endings (launch alone for 10 s: Flat, Rubber Flat, Ball, Wide Ball; 3 aims × 3 banks × 4 spots; side and forward tilt) | Classic: none. Pro: 3 of 36 Rubber Flat launches per tilt direction, at 5–9 s |
@@ -224,4 +231,4 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 | `recoil.mjs` | Heavy striker throws a light top 1.84, a light striker 1.37; tall top leaning 12° away: 25% of touches reach its track; upper attacker W105 at H145 pushes 2.0 |
 | `typematrix.mjs 3 classic` | Attack beats stamina 63–72% (2–4 ring-outs), defense beats attack 78–81%, stamina beats defense 67%, balance beats attack 67–70%; 4–8 ring-outs in all |
 | `typematrix.mjs 3 pro` (at `FLAT_TOP_POW` 1.5) | Attack 44/6/26/9; defense beats attack 81%; stamina beats defense 83% |
-| `fingerprint.mjs` | -1943222493 (the values in this page; it uses random wobble draws seeded with the rest) |
+| `fingerprint.mjs` | 2120559015 (26 Dec, after lessons 81-82; it uses random wobble draws seeded with the rest) |

@@ -490,7 +490,7 @@ function moveTop(world, t, dt) {
           // the way it is going round, on the circle it was launched on. Fades over MEMORY_TIME and
           // as the spin goes.
           const mem = t.memory;
-          let memF = 0;
+          let memF = 0, wMem = 0;
           if (mem && P.LAUNCH_MEMORY > 0 && (mem.flower > 0 || mem.circle > 0)) {
             if (mem.t0 == null) mem.t0 = world.t;
             const fade = Math.exp(-(world.t - mem.t0) / P.MEMORY_TIME) * Math.min(1, t.s / P.RISE_FADE_S) * P.LAUNCH_MEMORY;
@@ -539,7 +539,28 @@ function moveTop(world, t, dt) {
             // (while it remembers, it keeps riding its edge: upright in the flat middle a flat
             // has no edge to drive with, and would stop there)
             const w = Math.max(wF, wC);
+            // (settling waits while it remembers: any bank past SETTLE_BANK counts in full, fading as the memory does)
+            wMem = Math.min(1, Math.max(w, (mem.flower + mem.circle) / Math.max(1e-3, P.SETTLE_BANK) * fade * fade));
             onEdge = Math.max(onEdge, w * ballWin); ol = Math.max(ol, g.r * w);
+          }
+          // Settling (SETTLE_STEER, SETTLE_DAMP): as the launch is forgotten, a real flat rounds its
+          // path off. Its edge rolls it round the bowl and the tip's sideways scrub kills its motion
+          // in and out, so ellipses and petals become circles; the circle shrinks as the spin (and
+          // so the rolling speed) falls, and it spirals in to the centre. Left to the lean alone,
+          // the lean swung with the motion in and out, the rolling line swung with it, and a flat
+          // ran a rosette from 0.1 to 0.9 R every second for 30 s (lesson 81). Not for SETTLE_HIT_T
+          // after a hit or while staggered, so a knock still flies out as far as it did.
+          const rrS = Math.hypot(t.x, t.z);
+          if ((P.SETTLE_STEER > 0 || P.SETTLE_DAMP > 0) && rrS > 1e-3 && t.stagger <= 0 && world.t - t.hitT > P.SETTLE_HIT_T && Math.hypot(dx, dz) > 0.5) {
+            const near = Math.min(1, rrS / (0.1 * world.st.R)), free = 1 - wMem;
+            const ux = t.x / rrS, uz = t.z / rrS;
+            let tx = -uz, tz = ux;
+            if (t.vx * tx + t.vz * tz < 0) { tx = -tx; tz = -tz; }
+            const wS = Math.min(1, P.SETTLE_STEER * free * near);
+            dx = dx * (1 - wS) + tx * wS; dz = dz * (1 - wS) + tz * wS;
+            const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+            const vr = t.vx * ux + t.vz * uz, k = Math.min(1, P.SETTLE_DAMP * free * near * Math.min(1, onEdge + 0.25) * dt);
+            t.vx -= ux * vr * k; t.vz -= uz * vr * k;
           }
           if (Math.hypot(dx, dz) < 0.5) { /* no edge and no memory: nothing drives it */ } else {
           const vd = t.vx * dx + t.vz * dz;
@@ -590,7 +611,11 @@ function moveTop(world, t, dt) {
         // spinning fast at that radius, a biting skirt throws the top off at speed: after a
         // knock that staggers it, or when a bump from the other top tips it onto the skirt
         const bite = t.dash > 0 || (world.t - t.hitT < P.SKIRT_BITE_T && t.s > 0.3);
-        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, bite ? g.skirtMu ?? 0.2 : 0.2, dt, (g.skirtCouple ?? 0.4) * P.SPIN_DRAIN);
+        // (resting on it without a bite, as an upright top does on a steep wall, the saucer only
+        // brushes the floor: SKIRT_SURF of its rim's speed rolls it along. At full speed a banked
+        // Wide Defense rolled round the wall on its saucer at 10 m/s for 40 s; a real one dashes
+        // once and comes back in)
+        const j = contact(t, rx, ry, rz, fq.nx, fq.ny, fq.nz, dq, bite ? g.skirtMu ?? 0.2 : 0.2, dt, (g.skirtCouple ?? 0.4) * P.SPIN_DRAIN, 0, bite ? 1 : P.SKIRT_SURF);
         if (j > 0) {
           t.onSkirt = true;
           const w = spinRate(t);
@@ -733,6 +758,21 @@ function moveTop(world, t, dt) {
   t.rimPhase = (t.rimPhase ?? 0) + S.spin * spinRate(t) * dt;
   t.s = Math.max(0, spinRate(t) / P.W0);
   t.tilt = Math.acos(Math.max(-1, Math.min(1, t.ay)));
+
+  // --- the last of its spin: a wobble on the spot (WOBBLE_S, WOBBLE_MAX, WOBBLE_TURN) ---
+  // A real top's balance is never perfect: as the spin runs out it starts to precess, its axis
+  // coning round plumb wider and wider, and its tip runs in a small circle under it. Standing
+  // exactly upright in the middle the engine had nothing to tip it, so every top sat dead still
+  // to the end. Below WOBBLE_S of spin the axis is led toward a cone round plumb up to
+  // WOBBLE_MAX wide (rad) at the end, turning WOBBLE_TURN rad/s the way it spins; small enough
+  // that its rim never touches before it stops, so it doesn't end a top any sooner (lesson 81).
+  if (spinning && t.grounded && P.WOBBLE_S > 0 && t.s < P.WOBBLE_S && !t.onRim && !(t.stagger > 0)) {
+    const want = Math.sin(P.WOBBLE_MAX * (1 - t.s / P.WOBBLE_S));
+    if (t.wobPh == null) t.wobPh = Math.atan2(t.az, t.ax);
+    t.wobPh += S.spin * P.WOBBLE_TURN * dt;
+    const ex = want * Math.cos(t.wobPh) - t.ax, ez = want * Math.sin(t.wobPh) - t.az, el = Math.hypot(ex, ez);
+    if (el > 1e-5) tiltBy(t, Math.min(el, P.WOBBLE_TURN * want * 1.5 * dt + 1e-4), Math.atan2(-ex / el, ez / el));
+  }
 
   // --- the end of the spin: it falls onto its rim and stops ---
   if (spinning) {

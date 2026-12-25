@@ -120,8 +120,10 @@ export const SCRUB_TILT = tune('SCRUB_TILT', 2, 'Tip scrub: extra when leaning')
 // a flat face's scrub and spin drag, times this: its stamina dial. Flats that slow down as their
 // spin goes (FLAT_TOP_S) save the spin racing cost them, and lived 1.5-2x longer; at 2 their
 // solo lives match v1.3's again (scripts/physics/life.mjs, Classic and Pro). At FLAT_TOP 7.5,
-// 0.65 puts Flat at about 100 s and Rubber Flat at 64-70 s, the real solo times (solo.mjs)
-export const FLAT_SCRUB = tune('FLAT_SCRUB', 0.65, 'Flat tips: spin loss (stamina)');
+// 0.65 put Flat at about 100 s and Rubber Flat at 64-70 s, the real solo times (solo.mjs). Settled
+// flats (SETTLE_*) circle calmly instead of tearing round in rosettes and spent less: 0.85 brings
+// them back (Flat about 100 s, Rubber Flat about 75 s)
+export const FLAT_SCRUB = tune('FLAT_SCRUB', 0.85, 'Flat tips: spin loss (stamina)');
 // ...and round tips' and points' (a wide ball scrubs much more than a fine point, by its patch)
 export const ROUND_SCRUB = tune('ROUND_SCRUB', 1, 'Round tips: spin loss (stamina)');
 // rising (rise()): the friction torque that stands a top back up, RISE_K * stab^3 * rise * N * l,
@@ -219,6 +221,14 @@ export const CIRCLE_STEER = tune('CIRCLE_STEER', 1, 'Launcher memory: circle, ke
 export const CIRCLE_MAX_R = tune('CIRCLE_MAX_R', 0.8, 'Launcher memory: circle, widest radius it holds (share of R)');
 export const CIRCLE_IN = tune('CIRCLE_IN', 0, 'Launcher memory: circle, most it steers inward');
 export const CIRCLE_HOLD = tune('CIRCLE_HOLD', 0.15, 'Launcher memory: circle, steer back within this share of R');
+// Settling: once the memory fades (and with no memory at all, an upright launch) the edge drive
+// rounds the path off: SETTLE_STEER of its direction turns to round the bowl the way it goes,
+// and SETTLE_DAMP per physics second of its motion in and out dies, so it circles and spirals
+// in as its spin falls instead of running rosettes (lesson 81). Off for SETTLE_HIT_T after a hit.
+export const SETTLE_STEER = tune('SETTLE_STEER', 0.6, 'Settling: share of the drive turned round the bowl');
+export const SETTLE_DAMP = tune('SETTLE_DAMP', 2, 'Settling: motion in and out dies at this rate (per s)');
+export const SETTLE_BANK = tune('SETTLE_BANK', 0.6, 'Settling: waits in full for a launch banked this far (share)');
+export const SETTLE_HIT_T = tune('SETTLE_HIT_T', 1, 'Settling: off for this long after a hit (s)');
 export const MEMORY_PITCH = tune('MEMORY_PITCH', 1, 'Launcher memory: share for a forward-lean bank');
 
 // ---------- knocks and staggers ----------
@@ -249,6 +259,11 @@ group('The end of a spin');
 export const RIM_OUT_T = tune('RIM_OUT_T', 1.6, 'Time lying on its rim before out'), RIM_OUT_S = tune('RIM_OUT_S', 0.3, 'Out when lying on rim below this spin');
 export const RIM_T_STG = tune('RIM_T_STG', 0.8, 'Staggered: time on rim before out'), RIM_S_STG = tune('RIM_S_STG', 0.45, 'Staggered: out below this spin');
 export const FALL_TILT = tune('FALL_TILT', 1.3, 'Fallen when leaning past (radians)');
+// the last of the spin: below WOBBLE_S its axis cones round plumb, up to WOBBLE_MAX (rad) at
+// the end, turning WOBBLE_TURN rad/s: a real top's dying wobble, its tip circling under it
+export const WOBBLE_S = tune('WOBBLE_S', 0.09, 'Dying wobble: starts below this spin');
+export const WOBBLE_MAX = tune('WOBBLE_MAX', 0.1, 'Dying wobble: widest cone at the end (rad)');
+export const WOBBLE_TURN = tune('WOBBLE_TURN', 9, 'Dying wobble: how fast the axis cones round (rad/s)');
 export const RIM_MU = tune('RIM_MU', 0.32, 'Rim on floor: friction'); // the wheel's rim on the floor
 export const RIM_SCRAPE = tune('RIM_SCRAPE', 0.03, 'Rim on floor: spin lost'); // spin the rim scraping the floor takes
 
@@ -277,6 +292,7 @@ export const SKID_FREE_DRAG = tune('SKID_FREE_DRAG', 0.0006, 'Free skid ring: sp
 export const SKID_RISE = tune('SKID_RISE', 0.3, 'Skid ring or disc: how fast it props the top up');
 // resting on a free skid ring it keeps turning, as on a free saucer (Eternal Wide Defense's skirtLow, skirtOut)
 export const SKID_FREE_LOW = tune('SKID_FREE_LOW', 0.025, 'Free skid ring: lowest spin it stays up at'), SKID_FREE_OUT = tune('SKID_FREE_OUT', 0.27, 'Free skid ring: out lying on it below this spin');
+export const SKIRT_SURF = tune('SKIRT_SURF', 0.3, 'Wide Defense: share of the saucer rim\'s speed that rolls it when not biting');
 export const SKIRT_BITE_T = tune('SKIRT_BITE_T', 0.35, 'Wide Defense: skirt bite time after a hit'); // after a touch, a landing skirt bites this long
 
 // ---------- collisions: the impulse model (collideImpulse, the default) ----------

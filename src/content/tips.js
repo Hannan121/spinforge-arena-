@@ -90,19 +90,24 @@ export const TIPS = [
     look: { parts: [...BODY, { cyl: [0.1, 0.118, 0.034], y: 0.055 }, { cyl: [0.118, 0.105, 0.038], y: 0.019 }, { disc: [0.06, 0.1], y: 0.0005 }] },
     desc: 'The widest flat, in hard plastic: sweeps round in big loops. Less grip than rubber, so it skids when hit.' },
   { id: 'sf', name: 'Semi-Flat', tier: 'rookie', short: 'SF', mu: 0.36, drag: 0.014, stab: 0.72, kb: 0.02, def: 0.02,
-    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0034, couple: 0.12, drive: 0.15, driveTo: 0.6 },
+    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0027, couple: 0.12, drive: 0.15, driveTo: 0.6 },
     look: { parts: [...BODY, { cyl: [0.088, 0.045, 0.072], y: 0.036 }] },
     desc: 'Half flat, half point: moves, then settles. A middle ground.' },
   { id: 's', name: 'Sharp', tier: 'rookie', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02,
-    contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.012, a: 0.004, spinDrag: 0.0042, couple: 0.3 },
+    // (spinDrag 0.0026: a fine point loses the least spin of the fixed tips; at 0.0042 it lost
+    // more than Ball's 0.0022 and spun 131 s on the top a Ball spun 155 s; now 173 s)
+    contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.012, a: 0.004, spinDrag: 0.0026, couple: 0.3 },
     look: { parts: [...BODY, { cone: [0.09, 0.074] }] },
     desc: 'A fine point: skates round the bowl in small, slow loops, spiralling into the centre and spinning on. Slides when pushed.' },
   { id: 'fs', name: 'Free Sharp', tier: 'pro', short: 'FS', mu: 0.04, drag: 0.006, stab: 0.95, kb: -0.06, def: -0.02,
     // a point that spins in its casing: the floor barely drags on the spin, and since it
     // turns with the floor instead of scrubbing it, it does little to stand the top up
-    contact: { kind: 'ball', rise: 0.6, free: true, r: 0.012, a: 0.003, spinDrag: 0.0014, couple: 0.05 },
+    // (not `free` in the engine: a free contact loses the patch glide that keeps a round tip
+    // standing, and it fell over at s 0.5, 107 s, shorter than Sharp. Its casing is in its tiny
+    // spinDrag and couple instead: 0.0005, 180 s, past Sharp and Metal Sharp)
+    contact: { kind: 'ball', rise: 0.6, r: 0.012, a: 0.003, spinDrag: 0.0005, couple: 0.05 },
     look: { parts: [{ cone: [0.06, TIP_H], mat: 'metal' }, { cyl: [0.1, 0.075, 0.07], y: TIP_H - 0.035 }] },
-    desc: 'A sharp point that spins freely in its casing: barely any friction, so it spins the longest. Easily pushed.' },
+    desc: 'A sharp point that spins freely in its casing: barely any friction, so it outlasts every fixed tip. Easily pushed.' },
   { id: 'b', name: 'Ball', tier: 'rookie', short: 'B', mu: 0.2, drag: 0.013, stab: 0.85, kb: 0.1, def: 0.1,
     contact: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.0022, couple: 0.12 },
     look: { parts: [...BODY, { ball: 0.082, y: 0.082 }] },
@@ -135,7 +140,7 @@ export const TIPS = [
     // itself once it is leaning, slower than Defense's stout cone. Knocked into a lean, the
     // saucer's edge bites the floor and the top dashes off. Its fine point grips little, so
     // it is easier to push around than Wide Ball, and it skates round the bowl in slow loops
-    contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.0041, couple: 0.18,
+    contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.003, couple: 0.18,
       skirt: 0.2, skirtH: 0.034, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.0015, skirtDrive: 0.3, skirtRise: 0.35,
       skirtLow: 0.03, skirtOut: 0.27, slide: 0.07 },
     // from the floor up: a shallow cone from the point out to a broad saucer with a
@@ -155,7 +160,7 @@ export const TIPS = [
   { id: 'cs', name: 'Coat Sharp', tier: 'pro', short: 'CS', mu: 0.07, drag: 0.008, stab: 1.0, kb: -0.03, def: 0,
     // a steel point in a rubber coat whose edge sits 0.78 mm up: upright only the point
     // touches; leaning 12 degrees, the rubber edge grips the floor and stands the top back up
-    contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.012, a: 0.004, spinDrag: 0.0044, couple: 0.3,
+    contact: { kind: 'ball', rise: 0.15, skate: 0.3, r: 0.012, a: 0.004, spinDrag: 0.0028, couple: 0.3,
       skirt: 0.062, skirtH: 0.014, skirtMu: 1.2, skirtCouple: 0.3, skirtDrag: 0.008, skirtDrive: 0.12, skirtRise: 0.9 },
     look: { color: '#e8e9ee', accent: '#1d1d20', accentRough: 0.9, parts: [
       { cone: [0.02, 0.022], mat: 'metal' },
@@ -171,7 +176,7 @@ export const TIPS = [
     // Wide Defense whose saucer turns on a spindle: leaning onto it costs almost no spin, and
     // it keeps going on it to a lower spin. Its saucer turns with the floor, so it can't bite
     // and dash the way Wide Defense's does
-    contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.0039, couple: 0.18,
+    contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.0019, couple: 0.18,
       skirt: 0.2, skirtH: 0.036, skirtMu: 0.4, skirtCouple: 0.01, skirtDrag: 0.0003, skirtDrive: 0.05, skirtRise: 0.3,
       skirtLow: 0.025, skirtOut: 0.27, slide: 0.07 },
     look: { color: '#ece8dc', parts: [
@@ -200,13 +205,13 @@ export const TIPS = [
     // a steel ball: heavy and low (it pulls the top's centre of mass down), and steel on the
     // stadium's plastic grips far less than a plastic ball, so it rolls round the bowl in wide,
     // slow loops and scrubs off much less spin. Pushed, it slides rather than digging in
-    contact: { kind: 'ball', rise: 0.3, r: 0.09, a: 0.045, spinDrag: 0.0019, couple: 0.1, slide: 0.14 },
+    contact: { kind: 'ball', rise: 0.3, r: 0.09, a: 0.045, spinDrag: 0.0026, couple: 0.1, slide: 0.14 },
     look: { parts: [...BODY, { ball: 0.082, y: 0.082, mat: 'metal' }] },
     desc: 'A steel ball: twice a plastic ball\'s weight, low down, and it grips the floor far less. It rolls round the bowl in wide, slow loops, scrubs off little spin, and is hard to topple. Pushed hard, it slides.' },
   { id: 'ms', name: 'Metal Sharp', tier: 'pro', short: 'MS', weight: 2.8, mu: 0.04, drag: 0.006, stab: 1.0, kb: -0.04, def: -0.02,
     // a hardened steel point: heavier than a plastic sharp and far smoother on the floor, so it
     // spins on longer in the centre. It skates further when hit
-    contact: { kind: 'ball', rise: 0.14, skate: 0.25, r: 0.011, a: 0.0035, spinDrag: 0.0036, couple: 0.26, slide: 0.09 },
+    contact: { kind: 'ball', rise: 0.14, skate: 0.25, r: 0.011, a: 0.0035, spinDrag: 0.0021, couple: 0.26, slide: 0.09 },
     look: { parts: [...BODY, { cone: [0.09, 0.074], mat: 'metal' }] },
     desc: 'A hardened steel point, nearly twice a plastic sharp\'s weight. It barely scrubs the floor, so it settles in the centre and spins on longer than Sharp. Hit, it skates away.' },
   { id: 'hf', name: 'Hollow Flat', tier: 'pro', short: 'HF', mu: 0.5, drag: 0.013, stab: 0.52, kb: 0, def: 0,

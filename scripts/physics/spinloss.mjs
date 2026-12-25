@@ -7,7 +7,7 @@
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 const [tip = 'f', stId = 'classic', bankArg = '0', secArg = '6', wheel = 'talon', track = 't85'] = process.argv.slice(2);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = path.resolve(here, '../../src');
@@ -26,8 +26,8 @@ code = code.replace('function moveTop(world, t, dt) {', 'function moveTop(world,
 // (read the spin fresh before each call: t.s can be stale between calls)
 code += `\nglobalThis.spinLoss = { total: 0, at: {} };\nfunction addSpinTagged(line, t, x) { const b = Math.max(0, spinRate(t) / W0); addSpin(t, x); if (t.probe) globalThis.spinLoss.at[line] = (globalThis.spinLoss.at[line] || 0) + b - t.s; }\n`;
 fs.writeFileSync(pf, code);
-const { STADIUMS } = await import(path.join(tmp, 'src', 'stadiums.js'));
-const { createTop, createWorld, launch, step } = await import(path.join(tmp, 'src', 'physics.js'));
+const { STADIUMS } = await import(pathToFileURL(path.join(tmp, 'src', 'stadiums.js')).href);
+const { createTop, createWorld, launch, step } = await import(pathToFileURL(path.join(tmp, 'src', 'physics.js')).href);
 const st = STADIUMS.find((s) => s.id === stId);
 const N = 3;
 for (let k = 0; k < N; k++) {

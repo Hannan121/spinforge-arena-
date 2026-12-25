@@ -53,7 +53,7 @@ Measured (`scripts/physics/upper.mjs`): a low Talon W105 RF against a tall Rampa
 | `th` (flat) | The lean relative to the floor at which it's fully on its edge |
 | `rise` | How hard friction stands it back up (1 if left out). **Low for points (0.09–0.15)** so the lean lasts and turns into loops. Balls 0.35. Flats about 0.05–0.08 |
 | `skate` (round tips) | The share of sliding friction left against sliding sideways (0.3 for points: they skate). Spin still scrubs at full friction |
-| `free` (round tips) | The point spins in its own casing: no rolling from the spin (Free Sharp) |
+| `free` (round tips) | The point spins in its own casing: no rolling from the spin (Free Ball). It also drops the patch glide that keeps a round tip standing, so a fine free point falls over at mid spin: Free Sharp is not `free` and carries its casing in a tiny `spinDrag` instead (lesson 82) |
 | `slide` | The sliding friction, if not 0.15 + 0.8·`mu` |
 | `spinDrag` | The spin lost per unit of normal force (plus patch scrub) |
 | `couple` | How much of the contact's friction torque reaches the spin |
