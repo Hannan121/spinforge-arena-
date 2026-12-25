@@ -27,7 +27,7 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Pyre redrawn (owner, sheet 57, lesson 70): symmetric, alternate tongues turned round, arrows between the hooks, 2.2 mm gaps between the tails, smooth tongues with the weight at the rim (41.6 g, rEff 1.125, air 0.0019): alone 155 s, beats Rampart 70-75%, rung out by Aerostrike 3 and Updraft 11 of 20
    - [x] Cinder redrawn (owner, sheet 59, lesson 71): four flames (two big, two small), symmetric, swept to sharp points with tiny deep gaps between, the weight at the rim (39.8 g, rEff 1.111, air 0.0019): alone 154 s, beats Rampart 60-85%, rung out by Aerostrike 2 and Updraft 14 of 20
 2. [x] **Tempest 4D and Eclipse 4D** in the champion range, looks unchanged (lesson 72): Tempest 58.9 g (wings 0.5 mm thicker), Eclipse 58.7 g (claws 1.2 mm thicker); no loss in battle. Before and after drawings: `art/blueprints/sheets/Before_After_2026-12-24.pdf`
-3. [ ] **Pro wheels**: Forgewing, Regent and Viper win only 15-37% against the full campaign; check them against their own tier and tune
+3. [x] **Pro wheels** checked against their own tier (lesson 79): Regent 84%, Forgewing 71% in the pro tier (their 15-37% was against champion rivals); Viper is now rookie, 42-46% there. Weakest pro builds: Hornet 22%, Talon and Pyre 26% (Talon and Hornet are being redrawn, item 5)
 4. [ ] **Stadiums**, drawings first:
    - [x] Drafts drawn (`art/stadiums/sheets/`), physics fields ready (`grip`, `wallBounce`, `gearRail` with `GEAR_RAIL`): waiting for the owner's approval
    - [ ] Colosseum: a very large stadium
@@ -41,7 +41,9 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Defense beats attack 67-70% (owner's target 60-70%) after the owner's video: recoil from sheer attack blades (`STRIKE_FACE` 8, lesson 76); stamina still beats defense in the Series 6 survey. Still open: Talon and Aerostrike (flat attackers) rarely touch defenders and lose 92-100%
    - [x] Orbit keeps rEff 1.18 (balance now beats it 31-56%, defense 25-38%); Gimbal's attackers now win 33-40% (lesson 77)
    - [x] Opposite spin: `OPP_RIM_MU` 0.5 (Wyrm vs Rampart 94% -> 56%) and `JUDGE_L` (no more locked draws at the time limit), lesson 78; Serpent keeps beating defenders by steal and late contact, beaten by an orbiting flat (owner: as designed)
-   - [ ] `scripts/tiermatrix.mjs` per tier: rookie run (lesson 79), pro and champion runs
+   - [x] `scripts/tiermatrix.mjs` per tier: rookie and pro runs (lesson 79); every build has an answer winning at least 25%
+   - [ ] Champion tier run; rookie attack beats defense 58-83% (too high)
+   - [ ] Defense beats attack 83% among the rivals after `JUDGE_L` (was 67% with Coil's 20 locked rounds counted as draws; about 80% of decided rounds before as well). Kestrel, Riptide, Gust and Harrier lose 100% because they rarely touch a defender (lesson 73); Vortex rings defenders out 7 of 10. Owner's target 60-70%: open
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [x] **Viewer artifact**: 35 wheels with tier filter and phone layout, Wyrm, Serpent, Nocturne, Counter, new Pyre, Cinder, Tempest, Eclipse
 10. [ ] **Play-test**: a full battle in the browser (not only the garage), no console errors; `npm run check` and `npm run build`
