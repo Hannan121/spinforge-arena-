@@ -31,6 +31,16 @@ export function validateContent(c) {
     if (g.kind === 'flat') num(where + ' contact', g, 'th', 'edge');
   };
 
+  // every part has a tier (docs/part-tiers.md): 4D wheels are champion; single wheels weigh
+  // 36-40 g as rookie and 42-46 g as pro
+  const tiered = (name, list) => { for (const p of list ?? []) if (!SKILLS.includes(p.tier)) bad(`${name} ${p.id}`, `needs a tier (${SKILLS.join(', ')})`); };
+  tiered('bolt', c.BOLTS); tiered('ring', c.RINGS); tiered('wheel', c.WHEELS); tiered('track', c.TRACKS); tiered('tip', c.TIPS);
+  for (const w of c.WHEELS ?? []) {
+    if (w.is4D && w.tier !== 'champion') bad(`wheel ${w.id}`, 'a 4D wheel is a champion part');
+    if (!w.is4D && w.tier === 'champion') bad(`wheel ${w.id}`, 'only 4D wheels are champion parts');
+    if (!w.is4D && w.tier === 'rookie' && !(w.weight >= 36 && w.weight <= 40.5)) bad(`wheel ${w.id}`, `a rookie wheel weighs 36-40 g, not ${w.weight}`);
+    if (!w.is4D && w.tier === 'pro' && !(w.weight >= 41.5 && w.weight <= 46.5)) bad(`wheel ${w.id}`, `a pro wheel weighs 42-46 g, not ${w.weight}`);
+  }
   unique('bolt', c.BOLTS);
   for (const b of c.BOLTS) { colour(`bolt ${b.id}`, b.color); num(`bolt ${b.id}`, b, 'weight'); if (typeof b.glyph !== 'function') bad(`bolt ${b.id}`, 'needs a glyph(g) drawing function'); }
   unique('ring', c.RINGS);

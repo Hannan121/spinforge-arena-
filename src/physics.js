@@ -944,7 +944,10 @@ function collideImpulse(world, a, b) {
   // (free steel balls in either wheel slide along their slots as the blow lands and soak up part of its bounce: BALLS_SOAK)
   const balls = Math.max(A.balls ?? 0, bLive ? B.balls ?? 0 : 0);
   const e = onTrack ? (trackOf.band ? P.BAND_E : trackOf.armor ? P.ARMOR_E : P.TRACK_E) : P.RIM_E * (1 - 0.7 * rub) * (1 - P.BALLS_SOAK * balls);
-  const mu = onTrack ? (trackOf.freeDisc ? P.FREE_DISC_MU : P.TRACK_MU) : P.RIM_FRICTION + 0.6 * rub;
+  // (opposite spins: the rims run the same way where they touch and don't grind (01), so bare
+  // metal passes only OPP_RIM_MU of its friction across; rubber still grips and steals)
+  const opp = bLive && A.spin !== B.spin;
+  const mu = onTrack ? (trackOf.freeDisc ? P.FREE_DISC_MU : P.TRACK_MU) : P.RIM_FRICTION * (opp ? P.OPP_RIM_MU : 1) + 0.6 * rub;
   const kn = kAlong(a, rax, ray, raz, nx, 0, nz, holdA) + kAlong(b, rbx, rby, rbz, nx, 0, nz, holdB);
   let jn = -(1 + e) * vn / kn;
   // no single touch throws a top faster than HIT_CAP: rims can only push so hard
@@ -1230,8 +1233,12 @@ export function judge(world, timeLimit = 90) {
     return { winner, loser, finish: loser.state === 'out' ? 'ringout' : 'outspin', points: pts(loser) };
   }
   if (world.t > timeLimit) {
-    if (Math.abs(a.s - b.s) < 0.02) return { winner: null, finish: 'draw', points: 0 };
-    const winner = a.s > b.s ? a : b;
+    // at the bell, the top with more spin left wins: by spin rate, or with JUDGE_L by the spin
+    // it has stored (rate × spin inertia, its angular momentum): two opposite spinners grinding
+    // together even out their rates, and then the heavier, rim-weighted top has more left
+    const m = (t) => (P.JUDGE_L ? t.s * t.I3 / 0.2 : t.s);
+    if (Math.abs(m(a) - m(b)) < 0.02 * (P.JUDGE_L ? Math.max(m(a), m(b)) / 0.2 : 1)) return { winner: null, finish: 'draw', points: 0 };
+    const winner = m(a) > m(b) ? a : b;
     return { winner, loser: winner === a ? b : a, finish: 'decision', points: 1 };
   }
   return null;

@@ -42,6 +42,13 @@ def grooves(label, c, ds, z_of, r0=21.0, r1=25.3, w=0.8, depth=0.7):
     return [cut(Polar(f'{label} {i + 1} at {c + d:g}', c + d - w / 2, c + d + w / 2, r0, r1, Fn(f'top - {depth:g}', lambda a, r, d=d: z_of(d) - depth - 1.3, 'ar'), 40.0, step=0.4))
             for i, d in enumerate(ds)]
 
+def single_r(id, name, R, ops, height, summary, doc, notes=()):
+    """spec.single, mirrored for right spin (lesson 64): drawn with the rim moving toward +a, then
+    mirrored (y -> -y), so on the built wheel the sheer faces lead when it turns clockwise."""
+    p = Part('wheel', f'{name} fusion wheel', 'zamak', ops, mirror=True, obj='Wheel')
+    return Assembly(id, name, 'single', {'wheel': p}, [Mode('as_built', 'As built', {'wheel': Place()}, height, '')], spin=1,
+                    summary=summary, doc=doc, notes=['Mirrored for right spin (y -> -y): the sheer faces lead.'] + list(notes))
+
 # ---- Talon: three hooked claws --------------------------------------------------------
 def talon_out(d):
     if d <= 84: return 21.4 + 3.6 * (d / 84) ** 1.3
@@ -49,17 +56,17 @@ def talon_out(d):
     return 25.0 - 5.0 * lin(88, 91.5, d)
 
 def talon_top(d):
-    return 5.6 + 4.6 * min(1.0, d / 86) ** 1.25
+    return 6.5 + 4.6 * min(1.0, d / 86) ** 1.25
 
 def talon():
-    R, H = 25.0, 10.2
+    R, H = 25.0, 11.1
     ops = fw_base('Talon', [(c + 106, 13) for c in (0, 120, 240)])
     for c in (0, 120, 240):
         ops.append(atk_block(f'Claw from {c}: a long back sweeping out and up into a hooked claw, sheer face at {c + 88:g}..{c + 91.5:g}', c, 91.5, talon_out, talon_top, ramp=(2.6, 72, 91.5)))
         # the hook: the claw's top curls forward over its face
-        ops.append(add(local_poly(f'Hook curling over the face at {c + 88:g}', c + 88.6, [(22.6, -0.9), (24.9, -0.9), (24.9, 0.45), (23.6, 1.15), (22.6, 0.6)], 8.2, 10.2)))
+        ops.append(add(local_poly(f'Hook curling over the face at {c + 88:g}', c + 88.6, [(22.6, -0.9), (24.9, -0.9), (24.9, 0.45), (23.6, 1.15), (22.6, 0.6)], 9.1, 11.1)))
         ops += grooves('Knuckle groove', c, (58, 66, 74), talon_top)
-    return single('talon', 'Talon', R, ops, H, 'Attack: three hooked claws, each a long back sweeping out and up into a claw whose top curls forward over a sheer face, its underside scooped upward. Open gaps in front of the claws.',
+    return single_r('talon', 'Talon', R, ops, H, 'Attack: three hooked claws, each a long back sweeping out and up into a claw whose top curls forward over a sheer face, its underside scooped upward. Open gaps in front of the claws.',
                   {'diameter': 50.0, 'height': H, 'game_weight': 44, 'upper': 0.4},
                   ['Each face drops 4.8 mm in 3.5 deg (about 76 deg to the rim): the other rim meets a head, not a slope.',
                    'The underside rises 2.6 mm over the last 20 deg before each face: the faces sweep slightly up (upper 0.4).'])
@@ -71,23 +78,23 @@ def strix_out(d):
     return 25.0 - 4.8 * lin(95, 98.5, d)
 
 def strix_top(d):
-    return 6.0 + 1.4 * min(1.0, d / 76) + 3.2 * ss(76, 86, d)
+    return 7.1 + 1.4 * min(1.0, d / 76) + 3.2 * ss(76, 86, d)
 
 def strix():
-    R, H = 25.0, 11.6
+    R, H = 25.0, 12.7
     ops = fw_base('Strix', [(c + 110, 9) for c in (0, 120, 240)])
     for c in (0, 120, 240):
         ops.append(atk_block(f'Owl head and back from {c}: the back curves out over 76 deg, the head bulges to the rim, sheer face at {c + 95:g}', c, 98.5, strix_out, strix_top, ramp=(3.4, 80, 98.5), ridge=1.0))
         ops.append(cut(stadium(f'Slot along the back at {c + 40:g}', 21.6, c + 40, 7.0, 1.0, 90, -0.1, 12.0)))
         # the face: two ear tufts standing up at the front corners, two eyes, a beak between
-        ops.append(add(local_poly(f'Ear tuft (outer) at {c + 92:g}', c + 92, [(23.0, -1.0), (24.6, -0.2), (24.0, 1.0)], 9.6, 11.6)))
-        ops.append(add(local_poly(f'Ear tuft (inner) at {c + 92:g}', c + 92, [(20.6, -1.0), (22.2, -0.2), (21.6, 1.0)], 9.6, 11.6)))
+        ops.append(add(local_poly(f'Ear tuft (outer) at {c + 92:g}', c + 92, [(23.0, -1.0), (24.6, -0.2), (24.0, 1.0)], 10.7, 12.7)))
+        ops.append(add(local_poly(f'Ear tuft (inner) at {c + 92:g}', c + 92, [(20.6, -1.0), (22.2, -0.2), (21.6, 1.0)], 10.7, 12.7)))
         for rr in (21.6, 23.6):
             a_e = radians(c + 88)
-            ops.append(cut(cyl(f'Eye at r {rr:g}, {c + 88:g}', rr, c + 88, 0.9, 9.9, 11.0)))
-            ops.append(add(Sphere(f'Pupil at r {rr:g}', (rr * cos(a_e), rr * sin(a_e), 9.6), 0.55)))
-        ops.append(add(local_poly(f'Beak at {c + 93:g}', c + 93.2, [(22.0, -0.5), (23.4, -0.5), (22.7, 0.9)], 9.4, 10.9)))
-    return single('strix', 'Strix', R, ops, H, 'Attack: three owl heads at the front of long curved backs, open gaps before them. Each head has two ear tufts, two eyes and a beak on top; its face is sheer and its underside scoops upward.',
+            ops.append(cut(cyl(f'Eye at r {rr:g}, {c + 88:g}', rr, c + 88, 0.9, 11.0, 12.1)))
+            ops.append(add(Sphere(f'Pupil at r {rr:g}', (rr * cos(a_e), rr * sin(a_e), 10.7), 0.55)))
+        ops.append(add(local_poly(f'Beak at {c + 93:g}', c + 93.2, [(22.0, -0.5), (23.4, -0.5), (22.7, 0.9)], 10.5, 12.0)))
+    return single_r('strix', 'Strix', R, ops, H, 'Attack: three owl heads at the front of long curved backs, open gaps before them. Each head has two ear tufts, two eyes and a beak on top; its face is sheer and its underside scoops upward.',
                   {'diameter': 50.0, 'height': H, 'game_weight': 46, 'upper': 0.5},
                   ['The backs stay low (4.4 to 6.2) and slotted; the heads stand 10.4, so the weight that hits sits in the heads.',
                    'Underside rising 3.4 mm into each face (upper 0.5): from a low track it gets under the other top.'])
@@ -100,10 +107,10 @@ def hornet_out(d):
     return 22.3
 
 def hornet_top(d):
-    return 6.0 + 3.4 * lin(0, 19, d) ** 1.2 if d <= 21 else 6.0
+    return 6.3 + 3.4 * lin(0, 19, d) ** 1.2 if d <= 21 else 6.3
 
 def hornet():
-    R, H = 25.0, 9.4
+    R, H = 25.0, 9.7
     ops = fw_base('Hornet', [(c, 16) for c in range(30, 390, 60)])
     ops.append(add(Polar('Striped band round the cup', 0, 360, 19.9, 22.6, Fn('0.7*lin(21.6, 22.6, r)', lambda a, r: 0.7 * lin(21.6, 22.6, r), 'ar'),
                          Fn('6.0 - 0.9*lin(21.6, 22.6, r)', lambda a, r: 6.0 - 0.9 * lin(21.6, 22.6, r), 'ar'), step=1.0)))
@@ -111,7 +118,7 @@ def hornet():
     for k in range(12):
         c = 30 * k
         ops.append(atk_block(f'Stinger at {c + 19:g}: rises over 18 deg to a point, sheer 2 deg face', c, 21, hornet_out, hornet_top, rin=22.0, ridge=0.8, ch_out=0.9, ramp=(1.6, 10, 21)))
-    return single('hornet', 'Hornet', R, ops, H, 'Barrage attack: twelve short stingers on a striped band, each rising to a point with a sheer face and an underside that slopes up: rapid small hits that grind spin away.',
+    return single_r('hornet', 'Hornet', R, ops, H, 'Barrage attack: twelve short stingers on a striped band, each rising to a point with a sheer face and an underside that slopes up: rapid small hits that grind spin away.',
                   {'diameter': 50.0, 'height': H, 'game_weight': 42, 'upper': 0.3},
                   ['Twelve faces 2.7 mm deep: many small touches (barrage), none deep enough to recoil hard.'])
 
@@ -124,20 +131,20 @@ def arb_out(d):
     return 20.2
 
 def arb_top(d):
-    return 6.2 + 4.2 * lin(8, 70, d) ** 0.8
+    return 5.4 + 4.2 * lin(8, 70, d) ** 0.8
 
 def arbalest():
-    R, H = 25.0, 10.4
+    R, H = 25.0, 9.6
     ops = fw_base('Arbalest', [(c + 82, 9) for c in (0, 90, 180, 270)])
     for c in (0, 90, 180, 270):
         ops.append(atk_block(f'Arrowhead at {c}: shoulders 8..30 deg, broad flat rim 30..70, flat sheer face {c + 70:g}..{c + 72.5:g}', c + 8, 64.5, lambda d, c=c: arb_out(d + 8), lambda d: arb_top(d + 8), ridge=1.8, ch_out=1.0))
         # the arrow's point: a raised chevron on top, pointing into the spin
-        ops.append(add(local_poly(f'Arrow chevron at {c + 60:g}', c + 60, [(21.6, -4.6), (23.0, 1.4), (24.3, -4.6), (23.5, -4.6), (23.0, -1.6), (22.4, -4.6)], 8.4, 10.4)))
+        ops.append(add(local_poly(f'Arrow chevron at {c + 60:g}', c + 60, [(21.6, -4.6), (23.0, 1.4), (24.3, -4.6), (23.5, -4.6), (23.0, -1.6), (22.4, -4.6)], 7.6, 9.6)))
         # fletching: three slanted grooves near the tail
         for j, d in enumerate((22, 28, 34)):
             ops.append(cut(stadium(f'Fletching groove {j + 1} at {c + d:g}', 23.2, c + d, 3.6, 0.6, 50, 7.2, 12.0)))
-    return single('arbalest', 'Arbalest', R, ops, H, 'Recoil smash attack: four heavy arrowheads, each a broad flat rim ending in a flat, square, sheer face with nothing to slide on. Every hit lands square: it throws the other top hard and is thrown hard itself.',
-                  {'diameter': 50.0, 'height': H, 'game_weight': 48, 'recoil': 1.0},
+    return single_r('arbalest', 'Arbalest', R, ops, H, 'Recoil smash attack: four heavy arrowheads, each a broad flat rim ending in a flat, square, sheer face with nothing to slide on. Every hit lands square: it throws the other top hard and is thrown hard itself.',
+                  {'diameter': 50.0, 'height': H, 'game_weight': 46, 'recoil': 1.0},
                   ['Flat sheer faces 4.8 mm deep and 8 mm tall, square to the rim: no ramp (upper 0), so all of a hit goes sideways.',
                    'Heavy (48 g), so it survives its own recoil more often than a light wheel would; still the easiest attacker to knock out with a well-placed defender.'])
 

@@ -1,4 +1,4 @@
-# Part tiers (draft for the owner's approval)
+# Part tiers
 
 Every part belongs to a tier: **rookie**, **pro** or **champion**. Rookie parts are yours from the start;
 pro parts unlock when you beat the rookie bladers, champion parts when you beat the pro bladers. The
@@ -26,19 +26,22 @@ a low track hitting up under it.
 
 ## Which part is in which tier
 
+Every part carries this as its `tier` field in `src/content/` (`npm run check` checks it: a 4D wheel is
+champion, a rookie single wheel weighs 36-40 g, a pro one 42-46 g). A single wheel's tier follows its weight.
+
 **Wheels**
-- Rookie: Zephyr, Hornet, Serpent (attack); Rampart, Granite (defense); Orbit, Pyre (stamina); Fulcrum, Equinox (balance)
-- Pro: Talon, Strix, Wyrm, Arbalest, Aerostrike, Seraph, Updraft (attack); Bastion (defense); Gyrodisc, Kindle, Isotherm (stamina); Crest, Paradox (balance)
-- Champion: Tempest 4D, Eclipse 4D, Bulwark 4D, Phalanx 4D, Quetzal 4D, Vortex 4D, Aegis 4D, Cyclone 4D, Variares 4D, Kraken 4D, Solaris 4D
+- Rookie: Zephyr, Serpent (attack); Counter (defense); Orbit, Gyrodisc, Isotherm, Cinder (stamina); Fulcrum, Viper (balance)
+- Pro: Talon, Strix, Wyrm, Hornet, Aerostrike, Seraph, Updraft, Forgewing (attack); Granite, Rampart, Bastion (defense); Pyre, Kindle (stamina); Equinox, Nocturne, Crest, Paradox, Regent (balance)
+- Champion: Tempest 4D, Eclipse 4D, Bulwark 4D, Phalanx 4D, Quetzal 4D, Vortex 4D, Aegis 4D, Cyclone 4D, Variares 4D, Kraken 4D, Solaris 4D, Gimbal 4D
 
 **Tracks**
 - Rookie: T70, T85, T100, T130, W105
-- Pro: D125, H145, C145, R145, ED145, FR100, DS85, T230
+- Pro: D125, H145, C145, R145, ED145, FR100, DS85, T230, TW105, SK130, SW170
 - Champion: BD145, GB145, AR145, VH
 
 **Tips**
-- Rookie: Flat, Rubber Flat, Semi-Flat, Sharp, Ball, Defense
-- Pro: Swirl Rubber Flat, Extreme Flat, Free Sharp, Wide Ball, Wide Defense, Coat Sharp, Hollow Flat, Metal Flat, Metal Sharp, Metal Ball
+- Rookie: Flat, Rubber Flat, Semi-Flat, Sharp, Ball, Defense, Rubber Ball
+- Pro: Swirl Rubber Flat, Extreme Flat, Free Sharp, Wide Ball, Wide Defense, Coat Sharp, Hollow Flat, Metal Flat, Metal Sharp, Metal Ball, Clutch Flat, Free Ball, Gear Flat
 - Champion: Eternal Wide Defense, Tri-Dial, Shift 4D, Gyro Ball 4D, Drop 4D
 
 **Energy rings**

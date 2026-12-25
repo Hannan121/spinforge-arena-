@@ -443,6 +443,61 @@ def nocturne():
                    {'diameter': 50.0, 'height': 8.0, 'game_weight': 44, 'upper': 0.15, 'lip': 1.1},
                    ['Claws: hooks 2.6 mm (bite, HOOK_BITE_POW 3), underside rising 1.4 mm under the tip (upper 0.15). Blocks: 2.0 mm steps, symmetric.'])
 
+# ---- Counter (rookie, defense): six broad chamfered blocks ------------------------------
+# The owner's reference (25 Dec): six wide blocks round the rim, each a flat-topped slab with
+# its outer edge chamfered, parted by deep open gaps with a small square notch in the floor of
+# each. The rookie defense wheel (no rookie tier had one), and a counter-attacker (the owner: the
+# gaps give it hooks and some smash): a sheer 3.2 mm step at both ends of every block, so it
+# strikes back the same in either spin, while the chamfered tops turn glancing blows aside.
+CO_SPAN, CO_BAND, CO_STEP = 44.0, 21.6, 3.2
+co_out = sym_out(CO_BAND, CO_STEP, 0.2, CO_SPAN, edge=2.2, pw=0.4)
+co_top = sym_top(6.0, 0.15, CO_SPAN)
+
+def counter():
+    R, H = 25.0, 6.6
+    ops = fw_base('Counter', [(k * 60.0, 12) for k in range(6)])
+    ops.append(rim_band(f'Rim band (r 19.9..{CO_BAND:g}, Z 0..3.6): the floor of the deep gaps', CO_BAND, 3.6))
+    for k in range(6):
+        c0 = k * 60.0 + (60.0 - CO_SPAN) / 2
+        ops.append(atk_block(f'Block {k + 1} at {c0:g}..{c0 + CO_SPAN:g}: a flat-topped slab, its outer edge chamfered, a bevelled {CO_STEP:g} mm step at both ends', c0, CO_SPAN, co_out, co_top, ridge=0.3, ch_out=1.6))
+        ops.append(claw_line(f'Chamfer line along block {k + 1}', c0, 5, CO_SPAN - 5, co_out, co_top, inset=2.0, curl=0.0))
+        g = k * 60.0
+        ops.append(cut(Polar(f'Square notch in the gap at {g:g}', g - 2.4, g + 2.4, 20.6, 22.2, 2.5, 6.0, step=0.3)))
+    ops.append(channel(20.4, 22.45, 3.3))
+    return single5('counter', 'Counter', R, ops, H,
+                   'Rookie defense, counter-attack, symmetric: six broad blocks round a low rim band, each a flat-topped slab with its outer edge chamfered, parted by deep open gaps with a square notch in each. Each block ends in a sheer 3.2 mm hook at both ends: it strikes back hard in either spin, and the chamfered tops turn glancing blows aside. A blade can bite those hooks too.',
+                   {'diameter': 2 * R, 'height': H, 'game_weight': 38, 'lip': 1.05},
+                   ['From the owner\'s reference (25 Dec): six chamfered blocks, open gaps, a notch in each gap floor; drawn in the Series 5 construction (deck, cup, keyed hub).',
+                    f'Hooks {CO_STEP:g} mm deep at both ends, sheer (over 2.2 deg): the owner wants smash from the gaps. It bites back (HOOK_BITE, STRIKE_FACE), and can be bitten.'])
+
+# ---- Zephyr (rookie, upper attack): three wings of four feathers ------------------------
+# Light, with three wings, each four feathered sub-wings in a row that grow toward the front:
+# the lead feather is the tallest and widest, ending in a sheer 2.4 mm hook, and every feather's
+# underside curves up toward its tip (an upward scoop: from a low track it gets under a taller
+# top and lifts it). Drawn with the rim moving toward +a, mirrored for right spin.
+ZE_BAND, ZE_FEATHER = 21.4, 23.0
+
+def ze_out(k):
+    peak = 23.4 + 0.53 * k
+    return one_out(ZE_BAND, peak, ZE_FEATHER, face=2.2, crown=ZE_FEATHER - 5.0, pw=1.6)
+
+def ze_top(k):
+    return lambda d: 4.8 + 0.55 * k + 1.4 * min(1.0, d / (ZE_FEATHER - 3)) ** 1.4
+
+def zephyr():
+    R, H = 25.0, 7.85
+    ops = fw_base('Zephyr', [(c + 108, 10) for c in (0, 120, 240)])
+    ops.append(rim_band(f'Rim band (r 19.9..{ZE_BAND:g}, Z 0..3.8)', ZE_BAND, 3.8))
+    for c in (0, 120, 240):
+        for k in range(4):
+            f0 = c + 2 + k * 24.0
+            ops.append(atk_block(f'Wing {c // 120 + 1}, feather {k + 1} from {f0:g}: rising to a tip, a hook at {f0 + ZE_FEATHER:g}, its underside curving up', f0, ZE_FEATHER, ze_out(k), ze_top(k), ramp=(1.6 + 0.4 * k, 8, ZE_FEATHER), ridge=0.9, ch_out=1.0))
+            ops.append(claw_line(f'Feather vane {k + 1}', f0, 4, ZE_FEATHER - 3, ze_out(k), ze_top(k), inset=1.4, w=0.45, depth=0.4, curl=0.8))
+    return single5('zephyr', 'Zephyr', R, ops, H,
+                   'Rookie attack (upper): light, with three wings of four feathered sub-wings each, growing toward the front: the lead feather is the tallest, ending in a sheer hook. Every feather\'s underside curves up toward its tip, so from a low track it reaches under taller tops and lifts them.',
+                   {'diameter': 2 * R, 'height': H, 'game_weight': 37, 'upper': 0.55},
+                   ['Lead feather hook 2.4 mm (bites, HOOK_BITE); the three behind it 0.8-1.9 mm: smaller touches.', 'Undersides rising 1.6-2.8 mm toward each feather tip: an upward scoop (upper 0.55).'])
+
 # Isotherm and Equinox keep their earlier designs (series3.isotherm, spec.equinox): the owner preferred their looks.
 def assemblies():
-    return [granite(), pyre(), paradox(), rampart(), bastion(), regent(), kindle(), cinder(), orbit(), crest(), fulcrum(), wyrm(), serpent(), nocturne()]
+    return [granite(), pyre(), paradox(), rampart(), bastion(), regent(), kindle(), cinder(), orbit(), crest(), fulcrum(), wyrm(), serpent(), nocturne(), counter(), zephyr()]

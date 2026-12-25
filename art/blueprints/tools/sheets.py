@@ -670,7 +670,9 @@ def main():
                         ('Series 6 hooked wheels III, stamina: Kindle, Cinder, Orbit', ['kindle', 'cinder', 'orbit'], 's6w3'),
                         ('Series 6 hooked wheels IV, balance: Crest, Fulcrum', ['crest', 'fulcrum'], 's6w4'),
                         ('Series 6 left spin: Wyrm, Serpent', ['wyrm', 'serpent'], 's6w5'),
-                        ('Series 6 balance: Nocturne', ['nocturne'], 's6w6')]:
+                        ('Series 6 balance: Nocturne', ['nocturne'], 's6w6'),
+                        ('Series 6 rookie defense: Counter', ['counter'], 's6w7'),
+                        ('Series 6 rookie upper attack: Zephyr', ['zephyr'], 's6w8')]:
         if all(i in data for i in ids):
             plan.append((t, lambda ids=ids, t=t, key=key: gallery_sheet(t.upper().replace(':', '  ·'), '', [(asms[i], data[i]) for i in ids], *nos[key]), key, ''))
     total = len(plan) + 1

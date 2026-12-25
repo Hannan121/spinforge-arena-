@@ -394,7 +394,10 @@ function refreshGarage() {
     tipSet: p.setting ? `${p.setting.name}: ${p.setting.blurb}. You can also turn the dial before each launch.` : 'Only dial tips have settings.',
     paint: `${p.paint.name}: a colour scheme for the whole top. Looks only; it changes nothing in battle.`,
   };
-  $('partDesc').textContent = descs[lastRow] ?? p.wheel.desc;
+  // the part's tier (rookie, pro or champion: docs/part-tiers.md) leads its description
+  const rowPart = { bolt: p.bolt, ring: p.ring, wheel: p.wheel, mode: p.wheel, track: byId(TRACKS, b.track), trackSet: byId(TRACKS, b.track), tip: p.tip, tipSet: p.tip }[lastRow ?? 'wheel'];
+  const tier = rowPart?.tier ? `${rowPart.tier[0].toUpperCase()}${rowPart.tier.slice(1)} part. ` : '';
+  $('partDesc').textContent = tier + (descs[lastRow] ?? p.wheel.desc);
   const bar = (label, v, color, txt, tip = '') => `<div class="st" title="${tip}"><span>${label}</span><span class="b"><i style="width:${Math.round(Math.max(0.03, Math.min(1, v)) * 100)}%;background:${color}"></i></span><span class="v">${txt}</span></div>`;
   const pct = (v) => Math.round(v * 100);
   $('stats').innerHTML =

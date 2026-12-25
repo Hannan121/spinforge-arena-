@@ -125,7 +125,7 @@ A spinning top goes to sleep, a 1-point outspin, when any of these happens:
 - while staggered, it has been on its rim over `RIM_T_STG` (0.8 s) below `RIM_S_STG` (0.45)
 - it leans over 1.3 rad (about 75°)
 
-Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`skirtLow`). A top that leaves the stadium is out, a 2-point ring-out, and tumbles away in `flyOut`. `judge()` decides the round, with a 90 s time limit decided on remaining spin.
+Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`skirtLow`). A top that leaves the stadium is out, a 2-point ring-out, and tumbles away in `flyOut`. `judge()` decides the round, with a 90 s time limit decided on remaining spin: by the spin each top has stored (rate × spin inertia, `JUDGE_L`), a draw only within 2%.
 
 ## 9. Collisions: the impulse model (`collideImpulse`, the default)
 
@@ -151,7 +151,7 @@ Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`s
    - `jn` is capped so no top gains more than `HIT_CAP` (8.5) of speed from one touch.
 8. **Friction** between the rims sliding past each other at full real speed (`RIM_SURF` × surface part), with `μ = RIM_FRICTION (0.25) + 0.6 × rubber`, capped at μ·jn.
    - **Same spin:** the rims race past each other (about 2ωR), so friction saturates and both lose spin.
-   - **Opposite spin:** the rims run the same way, so the slip is only their difference. Friction drags the slower one along and holds the faster back: spin flows across (absorption, or "steal").
+   - **Opposite spin:** the rims run the same way, so the slip is only their difference. Friction drags the slower one along and holds the faster back: spin flows across (absorption, or "steal"). Bare metal passes only `OPP_RIM_MU` (0.5) of `RIM_FRICTION` here; rubber (`steal`) grips in full.
 9. **Upper attack.** If a top's wheel is lower than the other's (by the effective gap above, so a ramp sometimes catches a top it isn't quite low enough for), by up to `UNDER`, with full effect from `LIFT_SPAN` (40, 4 mm) lower, `upper × jn` of vertical impulse lifts the other top (the striker presses down). The lifted top loses that share × `LIFT_UNWEIGHT` (1.5) of its grip for the touch, so the same blow pushes it further sideways (W105 Zephyr at H145: 2.0 against about 1.6).
 10. **Applying it** (`shove`): b gets +J at its contact, a gets −J.
     - Linear: J × hold / m.

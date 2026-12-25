@@ -271,6 +271,8 @@ export const SKIRT_BITE_T = tune('SKIRT_BITE_T', 0.35, 'Wide Defense: skirt bite
 group('Collisions: the impulse model');
 export const RIM_E = tune('RIM_E', 0.35, 'Hits: bounciness of metal rims'); // restitution of metal rims meeting head-on
 export const RIM_FRICTION = tune('RIM_FRICTION', 0.25, 'Hits: rim-on-rim friction'); // metal on metal, rims sliding past
+export const OPP_RIM_MU = tune('OPP_RIM_MU', 0.5, 'Hits: share of rim friction between opposite-spin metal rims (rubber grips in full)');
+export const JUDGE_L = tune('JUDGE_L', 1, 'Time limit: judge by spin stored (1: rate x spin inertia) or by spin rate (0)');
 // only this share of the rims' real surface speed along the normal becomes a shove (rims flex,
 // faces only clip). Calibrated so hard hits match the old model's count and size (lesson 9)
 export const RIM_STRIKE = tune('RIM_STRIKE', 0.03, 'Hits: share of rim speed that shoves');

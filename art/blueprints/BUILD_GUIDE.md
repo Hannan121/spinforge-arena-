@@ -158,6 +158,7 @@ Check every mode as the reference build did, with boolean INTERSECT on the unbev
 - [Wyrm](#wyrm) (single)
 - [Serpent](#serpent) (single)
 - [Nocturne](#nocturne) (single)
+- [Counter](#counter) (single)
 - [Talon](#g_talon) (single)
 - [Strix](#g_strix) (single)
 - [Zephyr](#g_zephyr) (single)
@@ -10781,6 +10782,214 @@ Expected when done: volume 6683 mm³, mass 44.11 g, Z 0 to 7.9, largest radius 2
     355.00: 24.95
    ```
 30. **CUT revolve** "Underside channel (r 20.4..22, 1.8 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22, -0.1) (22, 1.4) (21.6, 1.8) (20.4, 1.8) a full 360 deg about Z (144 segments).
+
+<a id="counter"></a>
+### Counter
+
+Rookie defense, symmetric: six broad blocks round a low rim band, each a flat-topped slab with its outer edge and both ends chamfered, parted by open gaps with a square notch in each. Blows glance off the bevelled corners in either spin; a blade meeting a step square bites now and then.
+
+Computed mass 38.16 g.
+
+> Drawn with the rim moving toward +a, then mirrored (y -> -y): right spin turns clockwise, so on the wheel the sheer faces lead.
+> From the owner's reference (25 Dec): six chamfered blocks, open gaps, a notch in each gap floor; drawn in the Series 5 construction (deck, cup, keyed hub).
+> Steps 2 mm at both ends, bevelled over 5 deg (less sheer than Granite's 2.5 deg): a blade bites them only when it meets one square.
+
+#### Counter fusion wheel
+
+Object name **`Wheel`** · material **Zamak-3 die-cast zinc (core / single wheel)** · bevel 0.25 mm (2 segments, edges sharper than 35 deg) · **mirror in Y as the last step (left spin)**
+Expected when done: volume 5782 mm³, mass 38.16 g, Z 0 to 6.6, largest radius 25.00 mm.
+
+1. **ADD revolve** "Hub collar (bore 22.0)": turn the closed (r, z) profile (11, 0) (13.5, 0) (13.5, 5.8) (12.9, 6.4) (11, 6.4) a full 360 deg about Z (144 segments).
+2. **ADD revolve** "Counter deck plate, its outer underside chamfered": turn the closed (r, z) profile (11.2, 0) (18.9, 0) (18.9, 3.2) (11.2, 3.2) a full 360 deg about Z (144 segments).
+3. **ADD revolve** "Counter cup wall the ring nests in, chamfered both top edges": turn the closed (r, z) profile (18.7, 0) (20.1, 0) (20.1, 6.1) (19.6, 6.6) (19.3, 6.6) (18.7, 6) a full 360 deg about Z (144 segments).
+4. **CUT polar sweep** "Deck window at 0: a lens, pointed both ways": from -12 to 12 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    -12.00: 16.10   -11.00: 16.35   -10.00: 16.59    -9.00: 16.83    -8.00: 17.05    -7.00: 17.26
+     -6.00: 17.44    -5.00: 17.61    -4.00: 17.75    -3.00: 17.86    -2.00: 17.94    -1.00: 17.98
+      0.00: 18.00     1.00: 17.98     2.00: 17.94     3.00: 17.86     4.00: 17.75     5.00: 17.61
+      6.00: 17.44     7.00: 17.26     8.00: 17.05     9.00: 16.83    10.00: 16.59    11.00: 16.35
+     12.00: 16.10
+   ```
+5. **CUT polar sweep** "Deck window at 60: a lens, pointed both ways": from 48 to 72 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     48.00: 16.10    49.00: 16.35    50.00: 16.59    51.00: 16.83    52.00: 17.05    53.00: 17.26
+     54.00: 17.44    55.00: 17.61    56.00: 17.75    57.00: 17.86    58.00: 17.94    59.00: 17.98
+     60.00: 18.00    61.00: 17.98    62.00: 17.94    63.00: 17.86    64.00: 17.75    65.00: 17.61
+     66.00: 17.44    67.00: 17.26    68.00: 17.05    69.00: 16.83    70.00: 16.59    71.00: 16.35
+     72.00: 16.10
+   ```
+6. **CUT polar sweep** "Deck window at 120: a lens, pointed both ways": from 108 to 132 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    108.00: 16.10   109.00: 16.35   110.00: 16.59   111.00: 16.83   112.00: 17.05   113.00: 17.26
+    114.00: 17.44   115.00: 17.61   116.00: 17.75   117.00: 17.86   118.00: 17.94   119.00: 17.98
+    120.00: 18.00   121.00: 17.98   122.00: 17.94   123.00: 17.86   124.00: 17.75   125.00: 17.61
+    126.00: 17.44   127.00: 17.26   128.00: 17.05   129.00: 16.83   130.00: 16.59   131.00: 16.35
+    132.00: 16.10
+   ```
+7. **CUT polar sweep** "Deck window at 180: a lens, pointed both ways": from 168 to 192 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    168.00: 16.10   169.00: 16.35   170.00: 16.59   171.00: 16.83   172.00: 17.05   173.00: 17.26
+    174.00: 17.44   175.00: 17.61   176.00: 17.75   177.00: 17.86   178.00: 17.94   179.00: 17.98
+    180.00: 18.00   181.00: 17.98   182.00: 17.94   183.00: 17.86   184.00: 17.75   185.00: 17.61
+    186.00: 17.44   187.00: 17.26   188.00: 17.05   189.00: 16.83   190.00: 16.59   191.00: 16.35
+    192.00: 16.10
+   ```
+8. **CUT polar sweep** "Deck window at 240: a lens, pointed both ways": from 228 to 252 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    228.00: 16.10   229.00: 16.35   230.00: 16.59   231.00: 16.83   232.00: 17.05   233.00: 17.26
+    234.00: 17.44   235.00: 17.61   236.00: 17.75   237.00: 17.86   238.00: 17.94   239.00: 17.98
+    240.00: 18.00   241.00: 17.98   242.00: 17.94   243.00: 17.86   244.00: 17.75   245.00: 17.61
+    246.00: 17.44   247.00: 17.26   248.00: 17.05   249.00: 16.83   250.00: 16.59   251.00: 16.35
+    252.00: 16.10
+   ```
+9. **CUT polar sweep** "Deck window at 300: a lens, pointed both ways": from 288 to 312 deg (one column every 0.5 deg, 2 across the radius); r_in = 16.1 - 1.9*sin(pi*t); r_out = 16.1 + 1.9*sin(pi*t); z_bottom = -0.1; z_top = 3.3.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    288.00: 16.10   289.00: 16.35   290.00: 16.59   291.00: 16.83   292.00: 17.05   293.00: 17.26
+    294.00: 17.44   295.00: 17.61   296.00: 17.75   297.00: 17.86   298.00: 17.94   299.00: 17.98
+    300.00: 18.00   301.00: 17.98   302.00: 17.94   303.00: 17.86   304.00: 17.75   305.00: 17.61
+    306.00: 17.44   307.00: 17.26   308.00: 17.05   309.00: 16.83   310.00: 16.59   311.00: 16.35
+    312.00: 16.10
+   ```
+10. **ADD revolve** "Rim band (r 19.9..22.8, Z 0..4.0): the floor of the gaps": turn the closed (r, z) profile (19.9, 0) (22.2, 0) (22.8, 0.6) (22.8, 3.4) (22.2, 4) (19.9, 4) a full 360 deg about Z (144 segments).
+11. **ADD polar sweep** "Block 1 at 8..52: a flat-topped slab, its outer edge chamfered, a bevelled 2 mm step at both ends": from 8 to 52 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+      8.00: 22.80    10.00: 23.54    12.00: 24.70    14.00: 24.94    16.00: 24.96    18.00: 24.97
+     20.00: 24.98    22.00: 24.99    24.00: 24.99    26.00: 25.00    28.00: 25.00    30.00: 25.00
+     32.00: 25.00    34.00: 25.00    36.00: 24.99    38.00: 24.99    40.00: 24.98    42.00: 24.97
+     44.00: 24.96    46.00: 24.94    48.00: 24.70    50.00: 23.54    52.00: 22.80
+   ```
+12. **CUT polar sweep** "Chamfer line along block 1": from 13 to 47 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 2; r_out = outline - 2 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     13.00: 23.21    14.00: 23.22    15.00: 23.22    16.00: 23.23    17.00: 23.24    18.00: 23.24
+     19.00: 23.25    20.00: 23.25    21.00: 23.26    22.00: 23.26    23.00: 23.26    24.00: 23.27
+     25.00: 23.27    26.00: 23.27    27.00: 23.27    28.00: 23.27    29.00: 23.27    30.00: 23.27
+     31.00: 23.27    32.00: 23.27    33.00: 23.27    34.00: 23.27    35.00: 23.27    36.00: 23.27
+     37.00: 23.26    38.00: 23.26    39.00: 23.26    40.00: 23.25    41.00: 23.25    42.00: 23.24
+     43.00: 23.24    44.00: 23.23    45.00: 23.22    46.00: 23.22    47.00: 23.21
+   ```
+13. **CUT polar sweep** "Square notch in the gap at 0": from -2.4 to 2.4 deg (one column every 0.3 deg, 2 across the radius); r_in = 21.6; r_out = 23.6; z_bottom = 2.9; z_top = 6.
+14. **ADD polar sweep** "Block 2 at 68..112: a flat-topped slab, its outer edge chamfered, a bevelled 2 mm step at both ends": from 68 to 112 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     68.00: 22.80    70.00: 23.54    72.00: 24.70    74.00: 24.94    76.00: 24.96    78.00: 24.97
+     80.00: 24.98    82.00: 24.99    84.00: 24.99    86.00: 25.00    88.00: 25.00    90.00: 25.00
+     92.00: 25.00    94.00: 25.00    96.00: 24.99    98.00: 24.99   100.00: 24.98   102.00: 24.97
+    104.00: 24.96   106.00: 24.94   108.00: 24.70   110.00: 23.54   112.00: 22.80
+   ```
+15. **CUT polar sweep** "Chamfer line along block 2": from 73 to 107 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 2; r_out = outline - 2 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+     73.00: 23.21    74.00: 23.22    75.00: 23.22    76.00: 23.23    77.00: 23.24    78.00: 23.24
+     79.00: 23.25    80.00: 23.25    81.00: 23.26    82.00: 23.26    83.00: 23.26    84.00: 23.27
+     85.00: 23.27    86.00: 23.27    87.00: 23.27    88.00: 23.27    89.00: 23.27    90.00: 23.27
+     91.00: 23.27    92.00: 23.27    93.00: 23.27    94.00: 23.27    95.00: 23.27    96.00: 23.27
+     97.00: 23.26    98.00: 23.26    99.00: 23.26   100.00: 23.25   101.00: 23.25   102.00: 23.24
+    103.00: 23.24   104.00: 23.23   105.00: 23.22   106.00: 23.22   107.00: 23.21
+   ```
+16. **CUT polar sweep** "Square notch in the gap at 60": from 57.6 to 62.4 deg (one column every 0.3 deg, 2 across the radius); r_in = 21.6; r_out = 23.6; z_bottom = 2.9; z_top = 6.
+17. **ADD polar sweep** "Block 3 at 128..172: a flat-topped slab, its outer edge chamfered, a bevelled 2 mm step at both ends": from 128 to 172 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    128.00: 22.80   130.00: 23.54   132.00: 24.70   134.00: 24.94   136.00: 24.96   138.00: 24.97
+    140.00: 24.98   142.00: 24.99   144.00: 24.99   146.00: 25.00   148.00: 25.00   150.00: 25.00
+    152.00: 25.00   154.00: 25.00   156.00: 24.99   158.00: 24.99   160.00: 24.98   162.00: 24.97
+    164.00: 24.96   166.00: 24.94   168.00: 24.70   170.00: 23.54   172.00: 22.80
+   ```
+18. **CUT polar sweep** "Chamfer line along block 3": from 133 to 167 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 2; r_out = outline - 2 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    133.00: 23.21   134.00: 23.22   135.00: 23.22   136.00: 23.23   137.00: 23.24   138.00: 23.24
+    139.00: 23.25   140.00: 23.25   141.00: 23.26   142.00: 23.26   143.00: 23.26   144.00: 23.27
+    145.00: 23.27   146.00: 23.27   147.00: 23.27   148.00: 23.27   149.00: 23.27   150.00: 23.27
+    151.00: 23.27   152.00: 23.27   153.00: 23.27   154.00: 23.27   155.00: 23.27   156.00: 23.27
+    157.00: 23.26   158.00: 23.26   159.00: 23.26   160.00: 23.25   161.00: 23.25   162.00: 23.24
+    163.00: 23.24   164.00: 23.23   165.00: 23.22   166.00: 23.22   167.00: 23.21
+   ```
+19. **CUT polar sweep** "Square notch in the gap at 120": from 117.6 to 122.4 deg (one column every 0.3 deg, 2 across the radius); r_in = 21.6; r_out = 23.6; z_bottom = 2.9; z_top = 6.
+20. **ADD polar sweep** "Block 4 at 188..232: a flat-topped slab, its outer edge chamfered, a bevelled 2 mm step at both ends": from 188 to 232 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    188.00: 22.80   190.00: 23.54   192.00: 24.70   194.00: 24.94   196.00: 24.96   198.00: 24.97
+    200.00: 24.98   202.00: 24.99   204.00: 24.99   206.00: 25.00   208.00: 25.00   210.00: 25.00
+    212.00: 25.00   214.00: 25.00   216.00: 24.99   218.00: 24.99   220.00: 24.98   222.00: 24.97
+    224.00: 24.96   226.00: 24.94   228.00: 24.70   230.00: 23.54   232.00: 22.80
+   ```
+21. **CUT polar sweep** "Chamfer line along block 4": from 193 to 227 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 2; r_out = outline - 2 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    193.00: 23.21   194.00: 23.22   195.00: 23.22   196.00: 23.23   197.00: 23.24   198.00: 23.24
+    199.00: 23.25   200.00: 23.25   201.00: 23.26   202.00: 23.26   203.00: 23.26   204.00: 23.27
+    205.00: 23.27   206.00: 23.27   207.00: 23.27   208.00: 23.27   209.00: 23.27   210.00: 23.27
+    211.00: 23.27   212.00: 23.27   213.00: 23.27   214.00: 23.27   215.00: 23.27   216.00: 23.27
+    217.00: 23.26   218.00: 23.26   219.00: 23.26   220.00: 23.25   221.00: 23.25   222.00: 23.24
+    223.00: 23.24   224.00: 23.23   225.00: 23.22   226.00: 23.22   227.00: 23.21
+   ```
+22. **CUT polar sweep** "Square notch in the gap at 180": from 177.6 to 182.4 deg (one column every 0.3 deg, 2 across the radius); r_in = 21.6; r_out = 23.6; z_bottom = 2.9; z_top = 6.
+23. **ADD polar sweep** "Block 5 at 248..292: a flat-topped slab, its outer edge chamfered, a bevelled 2 mm step at both ends": from 248 to 292 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    248.00: 22.80   250.00: 23.54   252.00: 24.70   254.00: 24.94   256.00: 24.96   258.00: 24.97
+    260.00: 24.98   262.00: 24.99   264.00: 24.99   266.00: 25.00   268.00: 25.00   270.00: 25.00
+    272.00: 25.00   274.00: 25.00   276.00: 24.99   278.00: 24.99   280.00: 24.98   282.00: 24.97
+    284.00: 24.96   286.00: 24.94   288.00: 24.70   290.00: 23.54   292.00: 22.80
+   ```
+24. **CUT polar sweep** "Chamfer line along block 5": from 253 to 287 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 2; r_out = outline - 2 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    253.00: 23.21   254.00: 23.22   255.00: 23.22   256.00: 23.23   257.00: 23.24   258.00: 23.24
+    259.00: 23.25   260.00: 23.25   261.00: 23.26   262.00: 23.26   263.00: 23.26   264.00: 23.27
+    265.00: 23.27   266.00: 23.27   267.00: 23.27   268.00: 23.27   269.00: 23.27   270.00: 23.27
+    271.00: 23.27   272.00: 23.27   273.00: 23.27   274.00: 23.27   275.00: 23.27   276.00: 23.27
+    277.00: 23.26   278.00: 23.26   279.00: 23.26   280.00: 23.25   281.00: 23.25   282.00: 23.24
+    283.00: 23.24   284.00: 23.23   285.00: 23.22   286.00: 23.22   287.00: 23.21
+   ```
+25. **CUT polar sweep** "Square notch in the gap at 240": from 237.6 to 242.4 deg (one column every 0.3 deg, 2 across the radius); r_in = 21.6; r_out = 23.6; z_bottom = 2.9; z_top = 6.
+26. **ADD polar sweep** "Block 6 at 308..352: a flat-topped slab, its outer edge chamfered, a bevelled 2 mm step at both ends": from 308 to 352 deg (one column every 0.4 deg, 15 across the radius); r_in = 18.75; r_out = outline out(d); z_bottom = underside chamfer 0.8 at the outer edge; z_top = zb(d) roofed (0.3) and chamfered.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    308.00: 22.80   310.00: 23.54   312.00: 24.70   314.00: 24.94   316.00: 24.96   318.00: 24.97
+    320.00: 24.98   322.00: 24.99   324.00: 24.99   326.00: 25.00   328.00: 25.00   330.00: 25.00
+    332.00: 25.00   334.00: 25.00   336.00: 24.99   338.00: 24.99   340.00: 24.98   342.00: 24.97
+    344.00: 24.96   346.00: 24.94   348.00: 24.70   350.00: 23.54   352.00: 22.80
+   ```
+27. **CUT polar sweep** "Chamfer line along block 6": from 313 to 347 deg (one column every 0.3 deg, 3 across the radius); r_in = outline - 2; r_out = outline - 2 + 0.55; z_bottom = top - 0.5; z_top = 40.
+
+   r_out sampled (angle deg : radius mm):
+   ```
+    313.00: 23.21   314.00: 23.22   315.00: 23.22   316.00: 23.23   317.00: 23.24   318.00: 23.24
+    319.00: 23.25   320.00: 23.25   321.00: 23.26   322.00: 23.26   323.00: 23.26   324.00: 23.27
+    325.00: 23.27   326.00: 23.27   327.00: 23.27   328.00: 23.27   329.00: 23.27   330.00: 23.27
+    331.00: 23.27   332.00: 23.27   333.00: 23.27   334.00: 23.27   335.00: 23.27   336.00: 23.27
+    337.00: 23.26   338.00: 23.26   339.00: 23.26   340.00: 23.25   341.00: 23.25   342.00: 23.24
+    343.00: 23.24   344.00: 23.23   345.00: 23.22   346.00: 23.22   347.00: 23.21
+   ```
+28. **CUT polar sweep** "Square notch in the gap at 300": from 297.6 to 302.4 deg (one column every 0.3 deg, 2 across the radius); r_in = 21.6; r_out = 23.6; z_bottom = 2.9; z_top = 6.
+29. **CUT revolve** "Underside channel (r 20.4..22.45, 3.3 deep): weight trimmed, the rest stays at the rim": turn the closed (r, z) profile (20.4, -0.1) (22.45, -0.1) (22.45, 2.9) (22.05, 3.3) (20.4, 3.3) a full 360 deg about Z (144 segments).
 
 <a id="g_talon"></a>
 ### Talon
