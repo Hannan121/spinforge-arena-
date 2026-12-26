@@ -92,8 +92,10 @@ export const TIPS = [
     desc: 'The widest flat, in hard plastic: sweeps round in big loops. Less grip than rubber, so it skids when hit.' },
   { id: 'sf', name: 'Semi-Flat', tier: 'rookie', short: 'SF', mu: 0.36, drag: 0.014, stab: 0.72, kb: 0.02, def: 0.02,
     // (spinDrag 0.0048: under Metal Flat, over Hollow Flat; at 0.0034 it lasted as long as Sharp
-    // on a heavy top and won most time-limit decisions against Wide Ball defenders, lesson 84)
-    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0048, couple: 0.12, drive: 0.15, driveTo: 0.6 },
+    // on a heavy top and won most time-limit decisions against Wide Ball defenders, lesson 84;
+    // driveTo 0.15: its small face rolls it round slowly, so it orbits about 2 out and closes in;
+    // at 0.6 it orbited 3.3 out, wider and longer than Flat, and never met a top at the centre, lesson 85)
+    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0048, couple: 0.12, drive: 0.15, driveTo: 0.15 },
     look: { parts: [...BODY, { cyl: [0.088, 0.045, 0.072], y: 0.036 }] },
     desc: 'Half flat, half point: moves, then settles. A middle ground.' },
   { id: 's', name: 'Sharp', tier: 'rookie', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02,
@@ -211,8 +213,10 @@ export const TIPS = [
     // a steel ball: heavy and low (it pulls the top's centre of mass down), and steel on the
     // stadium's plastic grips far less than a plastic ball, so it rolls round the bowl in wide,
     // slow loops and scrubs off much less spin. Pushed, it slides rather than digging in
-    // (spinDrag 0.0024: past Ball on every track; at 0.0026 it fell under Ball on low tracks, lesson 84)
-    contact: { kind: 'ball', rise: 0.3, r: 0.09, a: 0.045, spinDrag: 0.0024, couple: 0.1, slide: 0.14 },
+    // (rise 0.45: at 0.3 its slick steel righted it too weakly, so half the computer's banked
+    // launches leaned further while the ball drove it faster, scraped the rim and fell at 6 s;
+    // at 0.8 it spun for ever. spinDrag 0.0026 keeps it just past Ball, lesson 85)
+    contact: { kind: 'ball', rise: 0.45, r: 0.09, a: 0.045, spinDrag: 0.0026, couple: 0.1, slide: 0.14 },
     look: { parts: [...BODY, { ball: 0.082, y: 0.082, mat: 'metal' }] },
     desc: 'A steel ball: twice a plastic ball\'s weight, low down, and it grips the floor far less. It rolls round the bowl in wide, slow loops, scrubs off little spin, and is hard to topple. Pushed hard, it slides.' },
   { id: 'ms', name: 'Metal Sharp', tier: 'pro', short: 'MS', weight: 2.8, mu: 0.04, drag: 0.006, stab: 1.0, kb: -0.04, def: -0.02,

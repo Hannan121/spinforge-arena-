@@ -10,7 +10,7 @@ import { aiLaunch, DIFFICULTY, styleFor } from './ai.js';
 import { createView, buildStadium, buildTop, buildMarker, createSparks, createTrail, createShockwaves, createPathLine, loadModels } from './render.js';
 import { sound, unlockAudio, createHum, playMusic, setVolume, audioSettings } from './audio.js';
 import { createInput } from './input.js';
-import { P } from './tuning.js';
+import { P, MATCH_BACKSTOP } from './tuning.js';
 import { devTap, initDevtools } from './devtools.js';
 
 if (CONTENT_PROBLEMS.length) console.error('Problems in src/content (run npm run check):\n' + CONTENT_PROBLEMS.join('\n'));
@@ -1356,7 +1356,7 @@ function practiceJudge() {
   const t = actors[0].top;
   if (t.state === 'out' && world.t - t.endT > 0.9) return { finish: 'ringout', solo: true };
   if (t.state === 'asleep' && world.t - t.endT > 0.6) return { finish: 'outspin', solo: true };
-  if (world.t > 240) return { finish: 'time', solo: true };
+  if (world.t > MATCH_BACKSTOP) return { finish: 'time', solo: true };
   return null;
 }
 
@@ -1608,7 +1608,8 @@ function updateHud() {
     el.classList.toggle('low', k < 0.2 && t.state === 'spinning');
   }
   const wt = world ? world.t : 0;
-  $('timer').textContent = solo() ? wt.toFixed(0) : Math.max(0, Math.ceil(90 - wt));
+  // (no countdown in a battle: it runs until a top stops, MATCH_LIMIT; practice alone shows its spin time)
+  $('timer').textContent = solo() ? wt.toFixed(0) : P.MATCH_LIMIT > 0 ? Math.max(0, Math.ceil(P.MATCH_LIMIT - wt)) : '';
   if (practice() && world && runStats && !$('tele').hidden) {
     const t = actors[0].top, on = t.state === 'spinning';
     $('tTime').textContent = (on ? wt : t.endT).toFixed(1) + ' s';

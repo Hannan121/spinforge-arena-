@@ -308,6 +308,11 @@ group('Collisions: the impulse model');
 export const RIM_E = tune('RIM_E', 0.35, 'Hits: bounciness of metal rims'); // restitution of metal rims meeting head-on
 export const RIM_FRICTION = tune('RIM_FRICTION', 0.25, 'Hits: rim-on-rim friction'); // metal on metal, rims sliding past
 export const OPP_RIM_MU = tune('OPP_RIM_MU', 0.5, 'Hits: share of rim friction between opposite-spin metal rims (rubber grips in full)');
+// No timer (owner, 26 Dec): a match runs until one top stops or leaves the stadium. MATCH_LIMIT
+// above 0 brings back a time limit, judged by JUDGE_L; at 0 only a hidden backstop of MATCH_BACKSTOP
+// seconds remains, far past any top's spin (about 3.5 min at most), so a stuck simulation still ends
+export const MATCH_LIMIT = tune('MATCH_LIMIT', 0, 'Match: time limit (s); 0 = none, until a top stops');
+export const MATCH_BACKSTOP = 900;
 export const JUDGE_L = tune('JUDGE_L', 1, 'Time limit: judge by spin stored (1: rate x spin inertia) or by spin rate (0)');
 // only this share of the rims' real surface speed along the normal becomes a shove (rims flex,
 // faces only clip). Calibrated so hard hits match the old model's count and size (lesson 9)

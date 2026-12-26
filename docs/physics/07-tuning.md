@@ -190,6 +190,7 @@ Each stadium's `hop` (outward speed that throws a top over its wall), wall heigh
 | `STRIKE_FACE_ATK` | 1 | Each face counts by its own wheel's attack rating (0 none, 1 fully): a stamina wheel's hooks are there to be bitten, not to strike | At 0 a defender meeting Pyre's hooks struck hard: Pyre against Rampart 67% → 8% |
 | `STRIKE_ATK` | 0 | The same extra strike from the attack ratings alone, kept to compare | 2.5: defense beats attack 63%, but stamina beat defense only 46% and attack beat stamina 82% |
 | `OPP_RIM_MU` | 0.5 | Share of `RIM_FRICTION` between opposite-spin rims (their surfaces run the same way and don't grind; rubber `steal` still grips in full) | 1: Wyrm (Gale, T85, RF) beat Rampart 94% by drawing its spin; 0.25: 38%; 0: Serpent still beat stamina by steal and late contact (lesson 78) |
+| `MATCH_LIMIT` | 0 | Time limit in seconds; 0 = none, a round runs until a top stops or leaves (the owner: "no timers"), with a hidden backstop of `MATCH_BACKSTOP` 900 s for a stuck simulation | At 90 (before lesson 85) stamina tops of about 3 min took most slow fights to the bell, where stored spin decided them: balance on Semi-Flat beat defense 78%, stamina beat balance 91-100% |
 | `JUDGE_L` | 1 | At the time limit, judge by spin stored (rate × spin inertia, angular momentum) instead of rate; a draw only within 2% | 0: two opposite spinners locked together end within 0.02 and draw (Coil's build drew 15-16 of 16 against Rampart) |
 | `RIM_HOLD` | 0.45 | A defender's `def` takes up this much of a shove | |
 | `HOLD_DEF` | 1 | Share of the parts' defense ratings (wheel, ring, track) that counts as floor grip in a touch; the tip's own `tipDef` always counts | 0.5 and 0 didn't add ring-outs of stamina tops (`ringout.mjs`, `typematrix.mjs`): the hold isn't what kept them in. Left at 1 |
@@ -236,4 +237,4 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 | `recoil.mjs` | Heavy striker throws a light top 1.84, a light striker 1.37; tall top leaning 12° away: 25% of touches reach its track; upper attacker W105 at H145 pushes 2.0 |
 | `typematrix.mjs 3 classic` | Attack beats stamina 63–72% (2–4 ring-outs), defense beats attack 78–81%, stamina beats defense 67%, balance beats attack 67–70%; 4–8 ring-outs in all |
 | `typematrix.mjs 3 pro` (at `FLAT_TOP_POW` 1.5) | Attack 44/6/26/9; defense beats attack 81%; stamina beats defense 83% |
-| `fingerprint.mjs` | 309261090 (26 Dec, after lesson 84; it uses random wobble draws seeded with the rest) |
+| `fingerprint.mjs` | -233062440 (26 Dec, after lesson 85; it uses random wobble draws seeded with the rest) |

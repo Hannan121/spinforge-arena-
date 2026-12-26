@@ -22,7 +22,7 @@ import { TIP_H } from './content/tips.js';
 import { rimR } from './shapes.js';
 
 // Every tunable number lives in src/tuning.js (documented in docs/physics/07-tuning.md).
-import { P, COLLIDE_MODEL, G, W0, MAX_BANK, TIME_SCALE } from './tuning.js';
+import { P, COLLIDE_MODEL, G, W0, MAX_BANK, TIME_SCALE, MATCH_BACKSTOP } from './tuning.js';
 // (the values as the game started, for other modules; the physics reads the live ones in P)
 export { G, W0, MAX_BANK, TIME_SCALE };
 
@@ -1306,7 +1306,7 @@ function strike(A, B, g) {
 }
 
 // Decide a finished round. Returns null while it's still going.
-export function judge(world, timeLimit = 90) {
+export function judge(world, timeLimit = P.MATCH_LIMIT > 0 ? P.MATCH_LIMIT : MATCH_BACKSTOP) {
   const [a, b] = world.tops;
   const done = (t) => t.state === 'asleep' || t.state === 'out';
   const pts = (t) => (t.state === 'out' ? 2 : 1);
@@ -1331,6 +1331,7 @@ export function judge(world, timeLimit = 90) {
     return { winner, loser, finish: loser.state === 'out' ? 'ringout' : 'outspin', points: pts(loser) };
   }
   if (world.t > timeLimit) {
+    // (no time limit by default, MATCH_LIMIT: only a stuck simulation reaches the backstop)
     // at the bell, the top with more spin left wins: by spin rate, or with JUDGE_L by the spin
     // it has stored (rate × spin inertia, its angular momentum): two opposite spinners grinding
     // together even out their rates, and then the heavier, rim-weighted top has more left

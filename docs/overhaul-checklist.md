@@ -49,9 +49,14 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Tip stamina in the real order: free tips, then sharps (10-20 s+ past balls), Wide Defense, balls, flats, rubber; Free Sharp no longer falls over early (lesson 82). Stamina tops back to about 3 min alone (owner, `ROUND_SCRUB` 1.4)
    - [x] Wide Defense's saucer is a tyre: the bite grows with the weight on it, dashes straight and lifts off (lesson 83). Not done: clean triangle death (a dying one curls into loops at the centre)
    - [x] Pro tier: balance beat defense 78% (defense 3%) after the 3-minute scaling; now 32-47% after the tips were put in clear steps (lesson 84)
-   - [ ] Stamina beats balance 91-100% in every tier since lesson 84 (balance builds run on Semi-Flat)
+   - [x] Stamina beat balance 91-100% (lesson 84): Semi-Flat now settles inward and there is no timer; pro 50-50, rivals 47-53%, rookie 72% (lesson 85)
+   - [x] No timer (owner): a round runs until a top stops or leaves (`MATCH_LIMIT` 0, lesson 85)
+   - [x] Metal Ball no longer falls at 6 s from banked launches (`rise` 0.45, lesson 85)
+   - [ ] With no timer, pro balance beats defense 83% again: the pro balance wheels carry more spin inertia than four of five pro defense wheels (part weights, better_asthetics branch; lesson 85)
+   - [ ] Rookie attack beats defense 100% with no timer (Counter is the tier's only defense build)
+   - [ ] Champion with no timer: Eclipse 4D loses to defense 97% and beats stamina 100%
    - [x] Champion: Eclipse 4D wins every bell against the defense 4Ds (more spin inertia): the owner is fine with it (26 Dec)
-   - [ ] Champion: defense beats attack only 45%
+   - [ ] Champion: defense beats attack only 45% (still 45% with no timer)
    - [ ] Defense beats attack 67% among the rivals after lesson 84 (typematrix; 77% after lesson 83 (83% after `JUDGE_L`; was 67% with Coil's 20 locked rounds counted as draws; about 80% of decided rounds before as well). Kestrel, Riptide, Gust and Harrier lose 100% because they rarely touch a defender (lesson 73); Vortex rings defenders out 7 of 10. Owner's target 60-70%: open
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [x] **Viewer artifact**: 35 wheels with tier filter and phone layout, Wyrm, Serpent, Nocturne, Counter, new Pyre, Cinder, Tempest, Eclipse

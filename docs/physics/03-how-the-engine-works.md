@@ -125,7 +125,7 @@ A spinning top goes to sleep, a 1-point outspin, when any of these happens:
 - while staggered, it has been on its rim over `RIM_T_STG` (0.8 s) below `RIM_S_STG` (0.45)
 - it leans over 1.3 rad (about 75°)
 
-Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`skirtLow`). A top that leaves the stadium is out, a 2-point ring-out, and tumbles away in `flyOut`. `judge()` decides the round, with a 90 s time limit decided on remaining spin: by the spin each top has stored (rate × spin inertia, `JUDGE_L`), a draw only within 2%.
+Lying on a skirt counts at half rate, unless the skirt is one it can rest on (`skirtLow`). A top that leaves the stadium is out, a 2-point ring-out, and tumbles away in `flyOut`. `judge()` decides the round. There is no time limit (owner, 26 Dec; `MATCH_LIMIT` 0): a round runs until one top stops or leaves, with a hidden 900 s backstop (`MATCH_BACKSTOP`) far past any top's spin. A `MATCH_LIMIT` above 0 brings back a time limit decided on remaining spin: by the spin each top has stored (rate × spin inertia, `JUDGE_L`), a draw only within 2%.
 
 ## 9. Collisions: the impulse model (`collideImpulse`, the default)
 
