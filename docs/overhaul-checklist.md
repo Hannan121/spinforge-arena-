@@ -50,7 +50,8 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Wide Defense's saucer is a tyre: the bite grows with the weight on it, dashes straight and lifts off (lesson 83). Not done: clean triangle death (a dying one curls into loops at the centre)
    - [x] Pro tier: balance beat defense 78% (defense 3%) after the 3-minute scaling; now 32-47% after the tips were put in clear steps (lesson 84)
    - [ ] Stamina beats balance 91-100% in every tier since lesson 84 (balance builds run on Semi-Flat)
-   - [ ] Champion: Eclipse 4D wins every bell against the defense 4Ds (more spin inertia); defense beats attack only 45% there
+   - [x] Champion: Eclipse 4D wins every bell against the defense 4Ds (more spin inertia): the owner is fine with it (26 Dec)
+   - [ ] Champion: defense beats attack only 45%
    - [ ] Defense beats attack 67% among the rivals after lesson 84 (typematrix; 77% after lesson 83 (83% after `JUDGE_L`; was 67% with Coil's 20 locked rounds counted as draws; about 80% of decided rounds before as well). Kestrel, Riptide, Gust and Harrier lose 100% because they rarely touch a defender (lesson 73); Vortex rings defenders out 7 of 10. Owner's target 60-70%: open
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [x] **Viewer artifact**: 35 wheels with tier filter and phone layout, Wyrm, Serpent, Nocturne, Counter, new Pyre, Cinder, Tempest, Eclipse
