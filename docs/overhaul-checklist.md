@@ -53,8 +53,9 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] No timer (owner): a round runs until a top stops or leaves (`MATCH_LIMIT` 0, lesson 85)
    - [x] Metal Ball no longer falls at 6 s from banked launches (`rise` 0.45, lesson 85)
    - [ ] With no timer, pro balance beats defense 83% again: the pro balance wheels carry more spin inertia than four of five pro defense wheels (part weights, better_asthetics branch; lesson 85)
-   - [ ] Rookie attack beats defense 100% with no timer (Counter is the tier's only defense build)
-   - [ ] Champion with no timer: Eclipse 4D loses to defense 97% and beats stamina 100%
+   - [x] Rubber evens out spin with an opposite spinner: a weak launch catches up within about 4 s of contact (`RUBBER_EVEN`, owner, lesson 86)
+   - [ ] Rookie attack beats defense 75% (100% before rubber evening; Counter is the tier's only defense build)
+   - [x] Champion with no timer: Eclipse 4D on the stock Semi-Flat loses to defense 97%; on Wide Defense its Barrage Mode beats every champion defense build 18 of 18 and still loses to attack 63% (owner: the player picks the build for the job; lesson 85)
    - [x] Champion: Eclipse 4D wins every bell against the defense 4Ds (more spin inertia): the owner is fine with it (26 Dec)
    - [ ] Champion: defense beats attack only 45% (still 45% with no timer)
    - [ ] Defense beats attack 67% among the rivals after lesson 84 (typematrix; 77% after lesson 83 (83% after `JUDGE_L`; was 67% with Coil's 20 locked rounds counted as draws; about 80% of decided rounds before as well). Kestrel, Riptide, Gust and Harrier lose 100% because they rarely touch a defender (lesson 73); Vortex rings defenders out 7 of 10. Owner's target 60-70%: open

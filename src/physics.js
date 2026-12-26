@@ -1061,6 +1061,22 @@ function collideImpulse(world, a, b) {
   // b takes +J at its contact, a takes -J
   shove(a, rax, ray, raz, -Jx, -Jy, -Jz, holdA, baseA);
   shove(b, rbx, rby, rbz, Jx, Jy, Jz, holdB, baseB);
+  // rubber evens out spin with an opposite spinner (RUBBER_EVEN, lesson 86): the rims run the same
+  // way where they touch, and rubber grips even on a light touch, so each touch closes part of
+  // the gap between the rims' surface speeds, the faster rim dragging the slower along (angular
+  // momentum kept). A weak launch is pulled up to the other within a few touches and then the
+  // two run even (the owner's hand-launched rubber top against a launcher's); neither gains past
+  // that. (The rim friction above is capped by how hard they push, so gentle touches barely did it)
+  const rubE = Math.max(A.steal ?? 0, bLive ? B.steal ?? 0 : 0);
+  if (opp && bLive && !onTrack && rubE > 0 && P.RUBBER_EVEN > 0) {
+    const sa = spinRate(a) / P.W0, sb = spinRate(b) / P.W0, rA = A.radius, rB = B.radius;
+    if (sa > 0 && sb > 0) {
+      const slip = sa * rA - sb * rB;
+      const x = slip / (rA * rA / a.I3 + rB * rB / b.I3);
+      const f = Math.min(1, P.RUBBER_EVEN * rubE * Math.min(1, jn / Math.min(a.m, b.m) / P.RUBBER_EVEN_V));
+      addSpin(a, -f * x * rA / a.I3); addSpin(b, f * x * rB / b.I3);
+    }
+  }
 
   // what the touch did: for the flat tips' recovery drive, the sparks and the sound
   a.hitT = world.t; if (bLive) b.hitT = world.t;

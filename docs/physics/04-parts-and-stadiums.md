@@ -11,7 +11,7 @@ This file is for anyone designing parts (the better_asthetics branch does that) 
 | `radius` | Reach, and the lever arm of everything at the rim |
 | `rEff` | How far out the weight sits: spin inertia (flywheel), and so stamina and how little spin each hit takes. Workshop limit: weight × rEff² ≤ 50 |
 | `air` | Air drag (a torque, so less effect on heavy, rim-weighted tops) |
-| `steal` | Rubber on the rim: more rim friction (grips, trades spin with opposite spinners) and less bounce |
+| `steal` | Rubber on the rim: more rim friction and less bounce; against an opposite spinner each touch evens out the rims' speeds (`RUBBER_EVEN`, lesson 86), so a weak launch catches up and then the two run even |
 | `upper` (0–1, optional, per mode too) | How far the striking faces ramp upward. Lifts a taller top this wheel gets under |
 | `lip` (optional, default 1) | How much of an underside the wheel gives an upper attack to catch (a catch lip, low heads): it scales the lift this wheel takes when a lower wheel's ramp gets under it, up to `LIP_MAX`. Above 1: caught more (Rampart, Bastion 1.4, Granite 1.3, Pyre 1.2, Orbit 1.15). Below 1: a smooth sloping underside the ramp slides off |
 | `def` | With the ring's, track's and tip's: the floor grip that takes up part of a shove (`RIM_HOLD`) |

@@ -308,6 +308,11 @@ group('Collisions: the impulse model');
 export const RIM_E = tune('RIM_E', 0.35, 'Hits: bounciness of metal rims'); // restitution of metal rims meeting head-on
 export const RIM_FRICTION = tune('RIM_FRICTION', 0.25, 'Hits: rim-on-rim friction'); // metal on metal, rims sliding past
 export const OPP_RIM_MU = tune('OPP_RIM_MU', 0.5, 'Hits: share of rim friction between opposite-spin metal rims (rubber grips in full)');
+// Rubber evens out spin with an opposite spinner (owner, lesson 86): each touch closes RUBBER_EVEN
+// x steal of the gap between the rims' surface speeds (in full for a touch changing a top's speed by
+// RUBBER_EVEN_V or more), so a weak launch catches up within a few touches; neither gains past even
+export const RUBBER_EVEN = tune('RUBBER_EVEN', 0.2, 'Hits: rubber evens spin with an opposite spinner (share per touch)');
+export const RUBBER_EVEN_V = tune('RUBBER_EVEN_V', 0.3, 'Hits: rubber evening, full for a touch this hard (speed change)');
 // No timer (owner, 26 Dec): a match runs until one top stops or leaves the stadium. MATCH_LIMIT
 // above 0 brings back a time limit, judged by JUDGE_L; at 0 only a hidden backstop of MATCH_BACKSTOP
 // seconds remains, far past any top's spin (about 3.5 min at most), so a stuck simulation still ends
