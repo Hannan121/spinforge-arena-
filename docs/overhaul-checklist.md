@@ -43,13 +43,15 @@ Tiers (from `docs/part-tiers.md`): Rookie single wheels 36-40 g, Pro single whee
    - [x] Opposite spin: `OPP_RIM_MU` 0.5 (Wyrm vs Rampart 94% -> 56%) and `JUDGE_L` (no more locked draws at the time limit), lesson 78; Serpent keeps beating defenders by steal and late contact, beaten by an orbiting flat (owner: as designed)
    - [x] `scripts/tiermatrix.mjs` per tier: rookie and pro runs (lesson 79); every build has an answer winning at least 25%
    - [x] Champion tier run (lesson 80: every build has an answer winning 75-100%; stamina 25%)
-   - [ ] Rookie attack beats defense 58-88% (too high); 63-75% after lessons 81-83 (4 a pair), recheck with more runs
+   - [ ] Rookie attack beats defense 58-88% (too high); 63-75% after lessons 81-83, 75% after lesson 84 (4 a pair), recheck with more runs
    - [x] Launch decides the path: banked flats and balls run flowers whose petals turn round the bowl, flat tangential launches orbit (lesson 80)
    - [x] Real paths from the owner's drawings and videos: petals and ellipses round off into a shrinking circle and settle at the centre; Wide Defense comes in within about 30 s, dashes once when knocked and circles back in; every top wobbles on the spot at the end (lesson 81). Not done: Wide Defense's triangle death away from the centre
    - [x] Tip stamina in the real order: free tips, then sharps (10-20 s+ past balls), Wide Defense, balls, flats, rubber; Free Sharp no longer falls over early (lesson 82). Stamina tops back to about 3 min alone (owner, `ROUND_SCRUB` 1.4)
    - [x] Wide Defense's saucer is a tyre: the bite grows with the weight on it, dashes straight and lifts off (lesson 83). Not done: clean triangle death (a dying one curls into loops at the centre)
-   - [ ] Pro tier: balance beats defense 78% (defense wins 3%) after the 3-minute scaling
-   - [ ] Defense beats attack 77% among the rivals after lesson 83 (83% after `JUDGE_L`; was 67% with Coil's 20 locked rounds counted as draws; about 80% of decided rounds before as well). Kestrel, Riptide, Gust and Harrier lose 100% because they rarely touch a defender (lesson 73); Vortex rings defenders out 7 of 10. Owner's target 60-70%: open
+   - [x] Pro tier: balance beat defense 78% (defense 3%) after the 3-minute scaling; now 32-47% after the tips were put in clear steps (lesson 84)
+   - [ ] Stamina beats balance 91-100% in every tier since lesson 84 (balance builds run on Semi-Flat)
+   - [ ] Champion: Eclipse 4D wins every bell against the defense 4Ds (more spin inertia); defense beats attack only 45% there
+   - [ ] Defense beats attack 67% among the rivals after lesson 84 (typematrix; 77% after lesson 83 (83% after `JUDGE_L`; was 67% with Coil's 20 locked rounds counted as draws; about 80% of decided rounds before as well). Kestrel, Riptide, Gust and Harrier lose 100% because they rarely touch a defender (lesson 73); Vortex rings defenders out 7 of 10. Owner's target 60-70%: open
 8. [ ] **Vortex 4D** (optional): shorten the talons' sweep for more smash, if the owner wants it
 9. [x] **Viewer artifact**: 35 wheels with tier filter and phone layout, Wyrm, Serpent, Nocturne, Counter, new Pyre, Cinder, Tempest, Eclipse
 10. [ ] **Play-test**: a full battle in the browser (not only the garage), no console errors; `npm run check` and `npm run build`

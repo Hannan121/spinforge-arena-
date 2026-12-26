@@ -70,7 +70,8 @@ const BODY = [
 
 export const TIPS = [
   { id: 'f', name: 'Flat', tier: 'rookie', short: 'F', mu: 0.62, drag: 0.016, stab: 0.55, kb: 0, def: 0,
-    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.016, spinDrag: 0.0031, couple: 0.13, drive: 0.22, driveTo: 0.7 },
+    // (spinDrag 0.0039: the plastic flats step down under the balls, Rubber Flat last, lesson 84)
+    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.016, spinDrag: 0.0039, couple: 0.13, drive: 0.22, driveTo: 0.7 },
     look: { parts: [...BODY, { cyl: [0.09, 0.08, 0.06], y: 0.041 }, { cyl: [0.08, 0.075, 0.011], y: 0.0055 }] },
     desc: 'Flat and grippy: races around in aggressive flower patterns. Wobbles when hit.' },
   { id: 'rf', name: 'Rubber Flat', tier: 'rookie', short: 'RF', mu: 0.95, drag: 0.024, stab: 0.48, kb: 0.08, def: 0,
@@ -90,7 +91,9 @@ export const TIPS = [
     look: { parts: [...BODY, { cyl: [0.1, 0.118, 0.034], y: 0.055 }, { cyl: [0.118, 0.105, 0.038], y: 0.019 }, { disc: [0.06, 0.1], y: 0.0005 }] },
     desc: 'The widest flat, in hard plastic: sweeps round in big loops. Less grip than rubber, so it skids when hit.' },
   { id: 'sf', name: 'Semi-Flat', tier: 'rookie', short: 'SF', mu: 0.36, drag: 0.014, stab: 0.72, kb: 0.02, def: 0.02,
-    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0034, couple: 0.12, drive: 0.15, driveTo: 0.6 },
+    // (spinDrag 0.0048: under Metal Flat, over Hollow Flat; at 0.0034 it lasted as long as Sharp
+    // on a heavy top and won most time-limit decisions against Wide Ball defenders, lesson 84)
+    contact: { kind: 'flat', rise: 0.07, th: 0.14, r: 0.045, a: 0.03, edge: 0.012, spinDrag: 0.0048, couple: 0.12, drive: 0.15, driveTo: 0.6 },
     look: { parts: [...BODY, { cyl: [0.088, 0.045, 0.072], y: 0.036 }] },
     desc: 'Half flat, half point: moves, then settles. A middle ground.' },
   { id: 's', name: 'Sharp', tier: 'rookie', short: 'S', mu: 0.05, drag: 0.0075, stab: 1.0, kb: -0.05, def: -0.02,
@@ -109,11 +112,13 @@ export const TIPS = [
     look: { parts: [{ cone: [0.06, TIP_H], mat: 'metal' }, { cyl: [0.1, 0.075, 0.07], y: TIP_H - 0.035 }] },
     desc: 'A sharp point that spins freely in its casing: barely any friction, so it outlasts every fixed tip. Easily pushed.' },
   { id: 'b', name: 'Ball', tier: 'rookie', short: 'B', mu: 0.2, drag: 0.013, stab: 0.85, kb: 0.1, def: 0.1,
-    contact: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.0022, couple: 0.12 },
+    // (spinDrag 0.0021: decent stamina, the owner's ask: past Wide Ball and every flat, lesson 84)
+    contact: { kind: 'ball', rise: 0.35, r: 0.09, a: 0.05, spinDrag: 0.0021, couple: 0.12 },
     look: { parts: [...BODY, { ball: 0.082, y: 0.082 }] },
     desc: 'Rounded: its spinning ball rolls it round the bowl in slow flower loops, and it rolls with hits. A steady defender.' },
   { id: 'wb', name: 'Wide Ball', tier: 'pro', short: 'WB', mu: 0.26, drag: 0.0135, stab: 0.95, kb: 0.16, def: 0.16,
-    contact: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.002, couple: 0.12 },
+    // (spinDrag 0.00175: under Ball, over the flats; at 0.002 its wide patch scrubbed it below Flat, lesson 84)
+    contact: { kind: 'ball', rise: 0.35, r: 0.13, a: 0.065, spinDrag: 0.00175, couple: 0.12 },
     look: { parts: [{ ball: 0.13, y: 0.08, sy: 0.62 }] },
     desc: 'A wide dome: rolls round the bowl in wide, slow loops, and is very hard to topple or push.' },
   { id: 'd', name: 'Defense', tier: 'rookie', short: 'D', mu: 0.12, drag: 0.009, stab: 0.95, kb: 0.12, def: 0.12,
@@ -140,7 +145,7 @@ export const TIPS = [
     // itself once it is leaning, slower than Defense's stout cone. Knocked into a lean, the
     // saucer's edge bites the floor and the top dashes off. Its fine point grips little, so
     // it is easier to push around than Wide Ball, and it skates round the bowl in slow loops
-    contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.003, couple: 0.18,
+    contact: { kind: 'ball', rise: 0.09, skate: 0.3, r: 0.018, a: 0.006, spinDrag: 0.0029, couple: 0.18,
       skirt: 0.2, skirtH: 0.034, skirtMu: 1.5, skirtCouple: 0.05, skirtDrag: 0.0015, skirtDrive: 0.3, skirtRise: 0.35,
       skirtLow: 0.03, skirtOut: 0.27, slide: 0.07 },
     // from the floor up: a shallow cone from the point out to a broad saucer with a
@@ -196,8 +201,9 @@ export const TIPS = [
     // a steel flat face: it grips the floor far less than plastic, so it skates and holds a
     // speed instead of digging in; little scrub, so it keeps that speed a long time (the real
     // metal flat circling a stadium's ridge for ever). Knocked, it slides away. Its low
-    // friction makes it outlast plastic flats: about 145 s alone, against Flat's 100
-    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.014, spinDrag: 0.0024, couple: 0.1, drive: 0.2, driveTo: 0.8, slide: 0.12 },
+    // friction makes it outlast plastic flats, the longest flat but under the balls and sharps
+    // (spinDrag 0.0042; at 0.0024 it outlasted Sharp by 20 s, lesson 84)
+    contact: { kind: 'flat', rise: 0.06, th: 0.12, r: 0.07, a: 0.05, edge: 0.014, spinDrag: 0.0042, couple: 0.1, drive: 0.2, driveTo: 0.8, slide: 0.12 },
     look: { accent: '#9aa3ad', accentRough: 0.25, parts: [...BODY, { cyl: [0.09, 0.08, 0.05], y: 0.046 }, { cyl: [0.08, 0.072, 0.021], y: 0.0105, mat: 'metal' }] },
     desc: 'A steel flat face. It grips far less than plastic, so it skates round the stadium at a steady speed and keeps it a long time, holding a line round a ridge for ages. Knocked, it slides away instead of digging in.' },
   // Series 3.3 (art/blueprints/series3.py): metal tips and a hollow flat
@@ -205,7 +211,8 @@ export const TIPS = [
     // a steel ball: heavy and low (it pulls the top's centre of mass down), and steel on the
     // stadium's plastic grips far less than a plastic ball, so it rolls round the bowl in wide,
     // slow loops and scrubs off much less spin. Pushed, it slides rather than digging in
-    contact: { kind: 'ball', rise: 0.3, r: 0.09, a: 0.045, spinDrag: 0.0026, couple: 0.1, slide: 0.14 },
+    // (spinDrag 0.0024: past Ball on every track; at 0.0026 it fell under Ball on low tracks, lesson 84)
+    contact: { kind: 'ball', rise: 0.3, r: 0.09, a: 0.045, spinDrag: 0.0024, couple: 0.1, slide: 0.14 },
     look: { parts: [...BODY, { ball: 0.082, y: 0.082, mat: 'metal' }] },
     desc: 'A steel ball: twice a plastic ball\'s weight, low down, and it grips the floor far less. It rolls round the bowl in wide, slow loops, scrubs off little spin, and is hard to topple. Pushed hard, it slides.' },
   { id: 'ms', name: 'Metal Sharp', tier: 'pro', short: 'MS', weight: 2.8, mu: 0.04, drag: 0.006, stab: 1.0, kb: -0.04, def: -0.02,
@@ -217,8 +224,9 @@ export const TIPS = [
   { id: 'hf', name: 'Hollow Flat', tier: 'pro', short: 'HF', mu: 0.5, drag: 0.013, stab: 0.52, kb: 0, def: 0,
     // a flat face with a hollow centre: only a ring touches the floor. Upright it scrubs far less
     // than a solid flat (no patch at the middle), so it keeps more spin; on its edge it drives as
-    // a flat does, so it still races round in flower patterns
-    contact: { kind: 'flat', rise: 0.06, th: 0.11, r: 0.075, a: 0.042, edge: 0.015, spinDrag: 0.0028, couple: 0.12, drive: 0.19, driveTo: 0.68 },
+    // a flat does, so it still races round in flower patterns (spinDrag 0.004: just past Flat,
+    // under the balls; at 0.0028 it outlasted Ball, lesson 84)
+    contact: { kind: 'flat', rise: 0.06, th: 0.11, r: 0.075, a: 0.042, edge: 0.015, spinDrag: 0.004, couple: 0.12, drive: 0.19, driveTo: 0.68 },
     look: { parts: [...BODY, { cyl: [0.09, 0.082, 0.056], y: 0.043 }, { cyl: [0.082, 0.078, 0.015], y: 0.0075 }, { disc: [0.0, 0.05], y: 0.0005, mat: 'dark' }] },
     desc: 'A flat face with a hollow centre: only a ring touches the floor. It races round in flower patterns like Flat, but upright it scrubs off far less spin, so it lasts longer.' },
   { id: 'shift4d', name: 'Shift 4D', tier: 'champion', short: 'XS', is4D: true, mu: 0.75, drag: 0.024, stab: 0.52, kb: 0.04, def: 0,

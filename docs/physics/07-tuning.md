@@ -223,6 +223,7 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 
 | Script | Result |
 | --- | --- |
+| `solo.mjs` (Classic, 26 Dec, after lesson 84) | Stamina 170–194 s; Defense 124–129 s; Ball 120–129 s, Wide Ball 114–124 s; Metal Ball 114–138 s; Flat 81–91 s; Semi-Flat 93–98 s; Rubber Flat 59–75 s; Metal Flat 98–100 s; Hollow Flat 87–93 s; Rampart Wide Defense 128–136 s (tip order on one top: `tiplife.mjs`) |
 | `solo.mjs` (Classic, 26 Dec, after lesson 83) | Stamina (Orbit Sharp, Orbit Wide Defense, stamina wheels) 171–197 s; Defense 124 s; Ball 122–126 s, Wide Ball 116–118 s; Metal Ball 126–132 s; Flat 93–100 s; Semi-Flat 109–116 s; Rubber Flat 59–75 s; Metal Flat 132–134 s; Hollow Flat 102–109 s; Rampart Wide Defense 128–133 s |
 | `solo.mjs` (Classic, 26 Dec, after lessons 81-82) | Stamina (Orbit Sharp, Orbit Wide Defense) 210–232 s; Defense 148–152 s; Ball 148–155 s, Wide Ball 141–146 s; Metal Ball 159–165 s; Flat 92–100 s; Semi-Flat 119–128 s; Rubber Flat 60–75 s; Metal Flat 132 s; Hollow Flat 107–109 s; Metal Sharp 227–232 s |
 | `solo.mjs` (Classic, 22 Dec) | Stamina (Orbit Sharp, Orbit Wide Defense) 155–173 s; Defense 133–141 s; Ball 144–149 s, Wide Ball 134–141 s; Flat 94–103 s; Semi-Flat 125–133 s; Rubber Flat 64–70 s; Metal Flat 144–149 s; Hollow Flat 106–117 s; Metal Ball 174–175 s; Metal Sharp 183–192 s |
@@ -235,4 +236,4 @@ Compare a change against these. Medians and single runs vary; rerun before trust
 | `recoil.mjs` | Heavy striker throws a light top 1.84, a light striker 1.37; tall top leaning 12° away: 25% of touches reach its track; upper attacker W105 at H145 pushes 2.0 |
 | `typematrix.mjs 3 classic` | Attack beats stamina 63–72% (2–4 ring-outs), defense beats attack 78–81%, stamina beats defense 67%, balance beats attack 67–70%; 4–8 ring-outs in all |
 | `typematrix.mjs 3 pro` (at `FLAT_TOP_POW` 1.5) | Attack 44/6/26/9; defense beats attack 81%; stamina beats defense 83% |
-| `fingerprint.mjs` | -2010945212 (26 Dec, after lesson 83; it uses random wobble draws seeded with the rest) |
+| `fingerprint.mjs` | 309261090 (26 Dec, after lesson 84; it uses random wobble draws seeded with the rest) |
